@@ -1,0 +1,138 @@
+﻿#pragma once
+
+#include "../Core/Common.hpp"
+#include "../Core/EngineSubsystem.hpp"
+
+#include "../Platform/Display.hpp"
+
+#include "GPUCommandBuffer.hpp"
+#include "GPUDevice.hpp"
+#include "GPUFence.hpp"
+#include "GPUSwapChain.hpp"
+
+namespace TUK
+{
+	struct DisplayCreateEvent;
+	struct DisplayCloseEvent;
+
+	/**
+	 * @class RenderSubsystem
+	 * @brief 창별 스왑 체인을 관리하고 프레임의 렌더 명령 기록을 배치합니다.
+	 */
+	class RenderSubsystem : public EngineSubsystem
+	{
+	public:
+		RenderSubsystem() noexcept;
+
+		/**
+		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
+		 * @return 렌더링 자원 생성 결과에 따른 계속 진행 또는 실패 상태
+		 */
+		SystemStatus OnStartup() override;
+
+		/**
+		 * @brief 프레임의 엔진 처리 시작 시 호출됩니다.
+		 * @return 계속 진행 상태
+		 */
+		SystemStatus OnPreTick() override;
+
+		/**
+		 * @brief 앱의 프레임 갱신에 앞서 엔진의 일반 처리 단계에서 호출됩니다.
+		 * @return 계속 진행 상태
+		 */
+		SystemStatus OnTick() override;
+
+		/**
+		 * @brief 앱의 프레임 갱신이 끝난 뒤 호출됩니다.
+		 * @return 렌더링을 마치면 계속 진행, 명령 처리에 실패하면 실패
+		 */
+		SystemStatus OnPostTick() override;
+
+		/**
+		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
+		 */
+		void OnShutdown() override;
+
+		/**
+		 * @brief 렌더링 단계에서 호출되는 동작을 처리합니다.
+		 * @return 결과에 접근할 참조
+		 */
+		[[nodiscard]] Delegate<GPUCommandBuffer&>& OnRender() noexcept;
+
+		/**
+		 * @brief 새로 만들어진 디스플레이에 렌더링 자원을 준비합니다.
+		 * @param[in] event 렌더링 자원을 준비할 디스플레이의 생성 이벤트
+		 */
+		void OnDisplayCreate(const DisplayCreateEvent& event);
+
+		/**
+		 * @brief 닫힌 디스플레이의 렌더링 자원을 정리합니다.
+		 * @param[in] event 렌더링 자원을 정리할 디스플레이의 닫힘 이벤트
+		 */
+		void OnDisplayClose(const DisplayCloseEvent& event);
+
+		/**
+		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
+		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
+		 */
+		[[nodiscard]] GPUDevice& GetDevice() noexcept;
+
+		/**
+		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
+		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
+		 */
+		[[nodiscard]] const GPUDevice& GetDevice() const noexcept;
+
+	private:
+		/**
+		 * @brief 장치를 생성합니다.
+		 * @return 성공 시 결과, 실패 시 오류 값
+		 */
+		[[nodiscard]] std::expected<GPUDevice, std::string> CreateDevice() const;
+
+		/**
+		 * @brief 렌더링 자원을 생성하고 명령을 실행하는 그래픽 장치.
+		 */
+		std::optional<GPUDevice> device;
+
+		/**
+		 * @brief 그래픽 장치 명령을 기록할 커맨드 버퍼.
+		 */
+		std::optional<GPUCommandBuffer> commandBuffer;
+
+		/**
+		 * @brief 디스플레이 식별자별 스왑 체인 목록.
+		 */
+		std::unordered_map<Display::ID, GPUSwapChain> swapChains;
+
+		/**
+		 * @brief 렌더링 명령의 실행 완료를 확인하는 펜스.
+		 */
+		std::optional<GPUFence> fence;
+
+		/**
+		 * @brief on 렌더링.
+		 */
+		Delegate<GPUCommandBuffer&> onRender;
+	};
+
+	inline RenderSubsystem::RenderSubsystem() noexcept
+		: EngineSubsystem(20)
+	{
+	}
+
+	inline Delegate<GPUCommandBuffer&>& RenderSubsystem::OnRender() noexcept
+	{
+		return onRender;
+	}
+
+	inline GPUDevice& RenderSubsystem::GetDevice() noexcept
+	{
+		return *device;
+	}
+
+	inline const GPUDevice& RenderSubsystem::GetDevice() const noexcept
+	{
+		return *device;
+	}
+}

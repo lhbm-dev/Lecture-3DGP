@@ -1,0 +1,534 @@
+﻿#pragma once
+
+#include "Framework/Objects.hpp"
+#include "Framework/Resources.hpp"
+
+/**
+ * @class EnemyJetController
+ * @brief 적 비행체의 이동, 공격 대상 선택과 발사 타이밍을 제어합니다.
+ */
+class EnemyJetController final : public TUK::Component
+{
+public:
+	using Component::Component;
+
+	/**
+	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
+	 */
+	void OnStart() override;
+
+	/**
+	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+	 */
+	void OnUpdate() override;
+
+	/**
+	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+	 */
+	void OnLateUpdate() override;
+
+	/**
+	 * @brief 적 전투기에 적용하는 이동 속도를 반환합니다.
+	 * @return 적 전투기의 이동 속도
+	 */
+	[[nodiscard]] TUK::F32 GetMoveSpeed() const noexcept;
+
+	/**
+	 * @brief 지정한 값으로 적 전투기의 이동 속도를 설정합니다.
+	 * @param value 적 전투기에게 적용할 이동 속도
+	 */
+	void SetMoveSpeed(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 회전 속도를 반환합니다.
+	 * @return 회전 속도
+	 */
+	[[nodiscard]] TUK::F32 GetRotationSpeed() const noexcept;
+
+	/**
+	 * @brief 회전 속도를 지정합니다.
+	 * @param value 새로 설정할 회전 속도
+	 */
+	void SetRotationSpeed(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 방향 전환 간격을 반환합니다.
+	 * @return 방향 전환 간격
+	 */
+	[[nodiscard]] TUK::F32 GetDirectionChangeInterval() const noexcept;
+
+	/**
+	 * @brief 방향 전환 간격을 지정합니다.
+	 * @param value 새로 설정할 방향 전환 간격
+	 */
+	void SetDirectionChangeInterval(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 감지 범위를 반환합니다.
+	 * @return 감지 범위
+	 */
+	[[nodiscard]] TUK::F32 GetDetectionRange() const noexcept;
+
+	/**
+	 * @brief 감지 범위를 지정합니다.
+	 * @param value 새로 설정할 감지 범위
+	 */
+	void SetDetectionRange(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 해제 범위를 반환합니다.
+	 * @return 해제 범위
+	 */
+	[[nodiscard]] TUK::F32 GetReleaseRange() const noexcept;
+
+	/**
+	 * @brief 해제 범위를 지정합니다.
+	 * @param value 새로 설정할 해제 범위
+	 */
+	void SetReleaseRange(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 공격 범위를 반환합니다.
+	 * @return 공격 범위
+	 */
+	[[nodiscard]] TUK::F32 GetAttackRange() const noexcept;
+
+	/**
+	 * @brief 공격 범위를 지정합니다.
+	 * @param value 새로 설정할 공격 범위
+	 */
+	void SetAttackRange(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 적 전투기의 발사 사이에 필요한 최소 시간 간격을 반환합니다.
+	 * @return 다음 발사까지 기다리는 최소 시간 간격
+	 */
+	[[nodiscard]] TUK::F32 GetFireInterval() const noexcept;
+
+	/**
+	 * @brief 지정한 값으로 적 전투기의 연속 발사 간격을 설정합니다.
+	 * @param value 다음 발사까지 기다릴 최소 시간 간격
+	 */
+	void SetFireInterval(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 발사체 속도를 반환합니다.
+	 * @return 발사체 속도
+	 */
+	[[nodiscard]] TUK::F32 GetProjectileSpeed() const noexcept;
+
+	/**
+	 * @brief 발사체 속도를 지정합니다.
+	 * @param value 새로 설정할 발사체 속도
+	 */
+	void SetProjectileSpeed(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 발사체 수명을 반환합니다.
+	 * @return 발사체 수명
+	 */
+	[[nodiscard]] TUK::F32 GetProjectileLifetime() const noexcept;
+
+	/**
+	 * @brief 발사체 수명을 지정합니다.
+	 * @param value 새로 설정할 발사체 수명
+	 */
+	void SetProjectileLifetime(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 연속 사격 각도를 반환합니다.
+	 * @return 연속 사격 각도
+	 */
+	[[nodiscard]] TUK::F32 GetBarrageAngle() const noexcept;
+
+	/**
+	 * @brief 연속 사격 각도를 지정합니다.
+	 * @param value 새로 설정할 연속 사격 각도
+	 */
+	void SetBarrageAngle(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 총구 오프셋을 반환합니다.
+	 * @return 총구 오프셋 참조
+	 */
+	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetMuzzleOffset() const noexcept;
+
+	/**
+	 * @brief 총구 오프셋을 지정합니다.
+	 * @param[in] value 새로 설정할 총구 오프셋
+	 */
+	void SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
+
+	/**
+	 * @brief 대상을 반환합니다.
+	 * @return 대상 포인터
+	 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+	 */
+	[[nodiscard]] TUK::GameObject* GetTarget() const noexcept;
+
+	/**
+	 * @brief 대상을 지정합니다.
+	 * @param value 새로 설정할 대상
+	 */
+	void SetTarget(TUK::GameObject* value) noexcept;
+
+	/**
+	 * @brief 최솟값 고도를 반환합니다.
+	 * @return 최솟값 고도
+	 */
+	[[nodiscard]] TUK::F32 GetMinAltitude() const noexcept;
+
+	/**
+	 * @brief 최솟값 고도를 지정합니다.
+	 * @param value 새로 설정할 최솟값 고도
+	 */
+	void SetMinAltitude(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 적 전투기의 현재 체력을 반환합니다.
+	 * @return 적 전투기의 현재 체력
+	 */
+	[[nodiscard]] TUK::I32 GetHealth() const noexcept;
+
+	/**
+	 * @brief 지정한 값으로 적 전투기의 체력을 설정합니다.
+	 * @param value 적 전투기에게 설정할 체력
+	 */
+	void SetHealth(TUK::I32 value) noexcept;
+
+	/**
+	 * @brief 적 전투기에게 남은 체력이 있는지 확인합니다.
+	 * @return 해당 객체의 생존 여부
+	 */
+	[[nodiscard]] bool IsAlive() const noexcept;
+
+	/**
+	 * @brief 지정한 피해량만큼 적 전투기의 체력을 줄입니다.
+	 * @param amount 현재 체력에서 뺄 피해량
+	 * @return 피해 적용 후 남은 체력의 소진 여부
+	 */
+	bool TakeDamage(TUK::I32 amount = 1) noexcept;
+
+private:
+	/**
+	 * @brief 난수 방향을 선택합니다.
+	 */
+	void SelectRandomDirection();
+
+	/**
+	 * @brief 대상을 갱신합니다.
+	 */
+	void UpdateTarget();
+
+	/**
+	 * @brief `Fire`를 처리합니다.
+	 * @param[in] direction 방향
+	 */
+	void Fire(const TUK::Vector3D<TUK::F32>& direction);
+
+	/**
+	 * @brief 체력의 기본값.
+	 */
+	static constexpr TUK::I32 DEFAULT_HEALTH = 5;
+
+	/**
+	 * @brief `MOVE_SPEED`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 14.0f;
+
+	/**
+	 * @brief `ROTATION_SPEED`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 90.0f;
+
+	/**
+	 * @brief `DIRECTION_CHANGE_INTERVAL`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_DIRECTION_CHANGE_INTERVAL = 3.0f;
+
+	/**
+	 * @brief `MIN_ALTITUDE`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_MIN_ALTITUDE = 25.0f;
+
+	/**
+	 * @brief `DETECTION_RANGE`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_DETECTION_RANGE = 50.0f;
+
+	/**
+	 * @brief `RELEASE_RANGE`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_RELEASE_RANGE = 70.0f;
+
+	/**
+	 * @brief `ATTACK_RANGE`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 35.0f;
+
+	/**
+	 * @brief `FIRE_INTERVAL`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 1.0f;
+
+	/**
+	 * @brief `BARRAGE_ANGLE`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_BARRAGE_ANGLE = 8.0f;
+
+	/**
+	 * @brief `PROJECTILE_SPEED`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_PROJECTILE_SPEED = 160.0f;
+
+	/**
+	 * @brief `PROJECTILE_LIFETIME`의 기본값.
+	 */
+	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
+
+	/**
+	 * @brief `MUZZLE_OFFSET`의 기본값.
+	 */
+	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 0.0f, 5.2f };
+
+	/**
+	 * @brief 적 전투기의 현재 체력.
+	 */
+	TUK::I32 health = DEFAULT_HEALTH;
+
+	/**
+	 * @brief 적 전투기가 이동할 때 적용할 기본 속도.
+	 */
+	TUK::F32 moveSpeed = DEFAULT_MOVE_SPEED;
+
+	/**
+	 * @brief 회전 속도.
+	 */
+	TUK::F32 rotationSpeed = DEFAULT_ROTATION_SPEED;
+
+	/**
+	 * @brief 방향 전환 간격.
+	 */
+	TUK::F32 directionChangeInterval = DEFAULT_DIRECTION_CHANGE_INTERVAL;
+
+	/**
+	 * @brief 최솟값 고도.
+	 */
+	TUK::F32 minAltitude = DEFAULT_MIN_ALTITUDE;
+
+	/**
+	 * @brief 감지 범위.
+	 */
+	TUK::F32 detectionRange = DEFAULT_DETECTION_RANGE;
+
+	/**
+	 * @brief 해제 범위.
+	 */
+	TUK::F32 releaseRange = DEFAULT_RELEASE_RANGE;
+
+	/**
+	 * @brief 공격 범위.
+	 */
+	TUK::F32 attackRange = DEFAULT_ATTACK_RANGE;
+
+	/**
+	 * @brief `fireInterval`.
+	 */
+	TUK::F32 fireInterval = DEFAULT_FIRE_INTERVAL;
+
+	/**
+	 * @brief 연속 사격 각도.
+	 */
+	TUK::F32 barrageAngle = DEFAULT_BARRAGE_ANGLE;
+
+	/**
+	 * @brief 발사체 속도.
+	 */
+	TUK::F32 projectileSpeed = DEFAULT_PROJECTILE_SPEED;
+
+	/**
+	 * @brief 적 전투기가 발사한 발사체가 유지될 최대 시간.
+	 */
+	TUK::F32 projectileLifetime = DEFAULT_PROJECTILE_LIFETIME;
+
+	/**
+	 * @brief 발사 지점의 로컬 오프셋.
+	 */
+	TUK::Vector3D<TUK::F32> muzzleOffset = DEFAULT_MUZZLE_OFFSET;
+
+	/**
+	 * @brief 방향 전환까지 남은 시간.
+	 */
+	TUK::F32 directionChangeTimeRemaining = 0.0f;
+
+	/**
+	 * @brief 발사까지 남은 시간.
+	 */
+	TUK::F32 fireTimeRemaining = 0.0f;
+
+	/**
+	 * @brief 대상 회전.
+	 */
+	TUK::Quaternion<TUK::F32> targetRotation{};
+
+	/**
+	 * @brief 대상.
+	 */
+	TUK::GameObject* target = nullptr;
+
+	/**
+	 * @brief 적 전투기가 생성한 발사체를 그릴 메시.
+	 */
+	const TUK::MeshAsset* projectileMesh = nullptr;
+
+	/**
+	 * @brief 적 전투기가 생성한 발사체에 적용할 머터리얼.
+	 */
+	const TUK::MaterialAsset* projectileMaterial = nullptr;
+};
+
+inline TUK::F32 EnemyJetController::GetMoveSpeed() const noexcept
+{
+	return moveSpeed;
+}
+
+inline void EnemyJetController::SetMoveSpeed(TUK::F32 value) noexcept
+{
+	moveSpeed = value;
+}
+
+inline TUK::F32 EnemyJetController::GetRotationSpeed() const noexcept
+{
+	return rotationSpeed;
+}
+
+inline void EnemyJetController::SetRotationSpeed(TUK::F32 value) noexcept
+{
+	rotationSpeed = value;
+}
+
+inline TUK::F32 EnemyJetController::GetDirectionChangeInterval() const noexcept
+{
+	return directionChangeInterval;
+}
+
+inline void EnemyJetController::SetDirectionChangeInterval(TUK::F32 value) noexcept
+{
+	directionChangeInterval = value;
+}
+
+inline TUK::F32 EnemyJetController::GetDetectionRange() const noexcept
+{
+	return detectionRange;
+}
+
+inline void EnemyJetController::SetDetectionRange(TUK::F32 value) noexcept
+{
+	detectionRange = value;
+}
+
+inline TUK::F32 EnemyJetController::GetReleaseRange() const noexcept
+{
+	return releaseRange;
+}
+
+inline void EnemyJetController::SetReleaseRange(TUK::F32 value) noexcept
+{
+	releaseRange = value;
+}
+
+inline TUK::F32 EnemyJetController::GetAttackRange() const noexcept
+{
+	return attackRange;
+}
+
+inline void EnemyJetController::SetAttackRange(TUK::F32 value) noexcept
+{
+	attackRange = value;
+}
+
+inline TUK::F32 EnemyJetController::GetFireInterval() const noexcept
+{
+	return fireInterval;
+}
+
+inline void EnemyJetController::SetFireInterval(TUK::F32 value) noexcept
+{
+	fireInterval = value;
+}
+
+inline TUK::F32 EnemyJetController::GetProjectileSpeed() const noexcept
+{
+	return projectileSpeed;
+}
+
+inline void EnemyJetController::SetProjectileSpeed(TUK::F32 value) noexcept
+{
+	projectileSpeed = value;
+}
+
+inline TUK::F32 EnemyJetController::GetProjectileLifetime() const noexcept
+{
+	return projectileLifetime;
+}
+
+inline void EnemyJetController::SetProjectileLifetime(TUK::F32 value) noexcept
+{
+	projectileLifetime = value;
+}
+
+inline TUK::F32 EnemyJetController::GetBarrageAngle() const noexcept
+{
+	return barrageAngle;
+}
+
+inline void EnemyJetController::SetBarrageAngle(TUK::F32 value) noexcept
+{
+	barrageAngle = value;
+}
+
+inline const TUK::Vector3D<TUK::F32>& EnemyJetController::GetMuzzleOffset() const noexcept
+{
+	return muzzleOffset;
+}
+
+inline void EnemyJetController::SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept
+{
+	muzzleOffset = value;
+}
+
+inline void EnemyJetController::SetTarget(TUK::GameObject* value) noexcept
+{
+	target = value;
+}
+
+inline TUK::F32 EnemyJetController::GetMinAltitude() const noexcept
+{
+	return minAltitude;
+}
+
+inline void EnemyJetController::SetMinAltitude(TUK::F32 value) noexcept
+{
+	minAltitude = std::max(0.0f, value);
+}
+
+inline TUK::I32 EnemyJetController::GetHealth() const noexcept
+{
+	return health;
+}
+
+inline void EnemyJetController::SetHealth(TUK::I32 value) noexcept
+{
+	health = std::max(0, value);
+}
+
+inline bool EnemyJetController::IsAlive() const noexcept
+{
+	return health > 0;
+}
+
+inline bool EnemyJetController::TakeDamage(TUK::I32 amount) noexcept
+{
+	health = std::max(0, health - amount);
+	return health <= 0;
+}

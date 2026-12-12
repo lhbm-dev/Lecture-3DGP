@@ -1,0 +1,29 @@
+﻿/**
+ * @file
+ * @brief 에셋 로드와 리소스 타입의 공개 인터페이스를 모읍니다.
+ */
+
+#pragma once
+
+#include "Resources/Asset.hpp"
+#include "Resources/AssetImporter.hpp"
+#include "Resources/AssetSubsystem.hpp"
+#include "Resources/CubemapAsset.hpp"
+#include "Resources/CubemapAssetImporter.hpp"
+#include "Resources/MaterialAsset.hpp"
+#include "Resources/MaterialAssetImporter.hpp"
+#include "Resources/MeshAsset.hpp"
+#include "Resources/MeshAssetImporter.hpp"
+#include "Resources/ModelAsset.hpp"
+#include "Resources/ModelAssetImporter.hpp"
+#include "Resources/ShaderAsset.hpp"
+#include "Resources/ShaderAssetImporter.hpp"
+#include "Resources/TextureAsset.hpp"
+#include "Resources/TextureAssetImporter.hpp"
+
+#include "Resources/BitmapFontAsset.hpp"
+#include "Resources/BitmapFontAssetImporter.hpp"
+#include "Resources/AnimationAsset.hpp"
+#include "Resources/AnimationAssetImporter.hpp"
+#include "Resources/TerrainAsset.hpp"
+#include "Resources/TerrainAssetImporter.hpp"
