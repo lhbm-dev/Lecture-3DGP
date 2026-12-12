@@ -1,0 +1,258 @@
+﻿#pragma once
+
+#include "../Core/Common.hpp"
+
+namespace TUK
+{
+	class Entity;
+	class GPUCommandBuffer;
+
+	/**
+	 * @class Component
+	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링 콜백을 정의합니다.
+	 */
+	class Component
+	{
+	public:
+		/**
+		 * @brief `Component` 인스턴스의 상태를 주어진 값으로 초기화합니다.
+		 * @param owner 소유자
+		 */
+		explicit Component(Entity& owner) noexcept;
+		virtual ~Component() noexcept = default;
+
+		Component(const Component&) = delete;
+		Component& operator=(const Component&) = delete;
+
+		Component(Component&&) noexcept = default;
+		Component& operator=(Component&&) noexcept = default;
+
+		/**
+		 * @brief 해당 컴포넌트의 초기 준비 단계에서 호출됩니다.
+		 */
+		virtual void OnAwake();
+
+		/**
+		 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
+		 */
+		virtual void OnStart();
+
+		/**
+		 * @brief 해당 컴포넌트를 활성화할 때 호출됩니다.
+		 */
+		virtual void OnEnable();
+
+		/**
+		 * @brief 해당 컴포넌트를 비활성화할 때 호출됩니다.
+		 */
+		virtual void OnDisable();
+
+		/**
+		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
+		 */
+		virtual void OnFixedUpdate();
+
+		/**
+		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+		 */
+		virtual void OnUpdate();
+
+		/**
+		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+		 */
+		virtual void OnLateUpdate();
+
+		/**
+		 * @brief 해당 렌더링 단계가 시작되기 직전에 호출됩니다.
+		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 */
+		virtual void OnPreRender(GPUCommandBuffer& commandBuffer);
+
+		/**
+		 * @brief 해당 렌더링 단계에서 호출됩니다.
+		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 */
+		virtual void OnRender(GPUCommandBuffer& commandBuffer);
+
+		/**
+		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
+		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 */
+		virtual void OnPostRender(GPUCommandBuffer& commandBuffer);
+
+		/**
+		 * @brief 해당 컴포넌트를 제거할 때 호출됩니다.
+		 */
+		virtual void OnDestroy();
+
+		/**
+		 * @brief 소유자를 반환합니다.
+		 * @return 소유자 참조
+		 */
+		[[nodiscard]] const Entity& GetOwner() const noexcept;
+
+		/**
+		 * @brief 소유자를 반환합니다.
+		 * @return 소유자 참조
+		 */
+		[[nodiscard]] Entity& GetOwner() noexcept;
+
+		/**
+		 * @brief 시작됨 상태에 해당하는지 확인합니다.
+		 * @return 해당 컴포넌트의 시작 처리 호출 여부
+		 */
+		[[nodiscard]] bool IsStarted() const noexcept;
+
+		/**
+		 * @brief 시작됨을 지정합니다.
+		 * @param value 새로 설정할 시작됨
+		 */
+		void SetStarted(bool value) noexcept;
+
+		/**
+		 * @brief 활성 상태에 해당하는지 확인합니다.
+		 * @return 해당 컴포넌트의 활성화 여부
+		 */
+		[[nodiscard]] bool IsEnabled() const noexcept;
+
+		/**
+		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
+		 * @param value 새로 설정할 활성
+		 */
+		void SetEnabled(bool value) noexcept;
+
+		/**
+		 * @brief 이 객체에 제거가 요청되었는지 확인합니다.
+		 * @return 해당 컴포넌트의 파괴 여부
+		 */
+		[[nodiscard]] bool IsDestroyed() const noexcept;
+
+		/**
+		 * @brief `Component`를 제거합니다.
+		 */
+		void Destroy() noexcept;
+
+	private:
+		/**
+		 * @brief 해당 컴포넌트를 소유하는 객체를 가리키는 포인터.
+		 */
+		Entity& owner;
+
+		/**
+		 * @brief 시작 처리가 실행되었는지 여부.
+		 */
+		bool isStarted = false;
+
+		/**
+		 * @brief 활성화 여부.
+		 */
+		bool isEnabled = true;
+
+		/**
+		 * @brief 객체에 제거 요청이 들어왔는지 여부.
+		 */
+		bool isDestroyed = false;
+	};
+
+	inline Component::Component(Entity& owner) noexcept
+		: owner(owner)
+	{
+	}
+
+	inline void Component::OnAwake()
+	{
+	}
+
+	inline void Component::OnStart()
+	{
+	}
+
+	inline void Component::OnEnable()
+	{
+	}
+
+	inline void Component::OnDisable()
+	{
+	}
+
+	inline void Component::OnFixedUpdate()
+	{
+	}
+
+	inline void Component::OnUpdate()
+	{
+	}
+
+	inline void Component::OnLateUpdate()
+	{
+	}
+
+	inline void Component::OnPreRender(GPUCommandBuffer&)
+	{
+	}
+
+	inline void Component::OnRender(GPUCommandBuffer&)
+	{
+	}
+
+	inline void Component::OnPostRender(GPUCommandBuffer&)
+	{
+	}
+
+	inline void Component::OnDestroy()
+	{
+	}
+
+	inline const Entity& Component::GetOwner() const noexcept
+	{
+		return owner;
+	}
+
+	inline Entity& Component::GetOwner() noexcept
+	{
+		return owner;
+	}
+
+	inline bool Component::IsStarted() const noexcept
+	{
+		return isStarted;
+	}
+
+	inline void Component::SetStarted(bool value) noexcept
+	{
+		isStarted = value;
+	}
+
+	inline bool Component::IsEnabled() const noexcept
+	{
+		return isEnabled;
+	}
+
+	inline void Component::SetEnabled(bool value) noexcept
+	{
+		if (isDestroyed || isEnabled == value)
+		{
+			return;
+		}
+
+		isEnabled = value;
+		if (isEnabled)
+		{
+			OnEnable();
+		}
+		else
+		{
+			OnDisable();
+		}
+	}
+
+	inline bool Component::IsDestroyed() const noexcept
+	{
+		return isDestroyed;
+	}
+
+	inline void Component::Destroy() noexcept
+	{
+		isDestroyed = true;
+	}
+}
