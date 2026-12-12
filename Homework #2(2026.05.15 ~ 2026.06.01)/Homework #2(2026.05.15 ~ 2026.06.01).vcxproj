@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{27c09634-fa24-45ec-80af-90a17d913e40}</ProjectGuid>
+    <RootNamespace>Homework22026051520260601</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\Caches\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\Caches\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\Caches\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\Caches\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources</AdditionalIncludeDirectories>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources</AdditionalIncludeDirectories>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources</AdditionalIncludeDirectories>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources</AdditionalIncludeDirectories>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Sources\Framework\Camera.cpp" />
+    <ClCompile Include="Sources\Game\CameraController.cpp" />
+    <ClCompile Include="Sources\Framework\Collider.cpp" />
+    <ClCompile Include="Sources\Framework\ColorRGB.cpp" />
+    <ClCompile Include="Sources\Framework\ColorRGBA.cpp" />
+    <ClCompile Include="Sources\Framework\Component.cpp" />
+    <ClCompile Include="Sources\Framework\CubeCollider.cpp" />
+    <ClCompile Include="Sources\Game\EnemyController.cpp" />
+    <ClCompile Include="Sources\Game\ExplodeParticle.cpp" />
+    <ClCompile Include="Sources\Framework\GameObject.cpp" />
+    <ClCompile Include="Sources\Framework\InputSystem.cpp" />
+    <ClCompile Include="Sources\Framework\Light.cpp" />
+    <ClCompile Include="Sources\Game\Main.cpp" />
+    <ClCompile Include="Sources\Framework\Material.cpp" />
+    <ClCompile Include="Sources\Game\MenuSceneController.cpp" />
+    <ClCompile Include="Sources\Framework\Matrix4x4.cpp" />
+    <ClCompile Include="Sources\Game\PlayerController.cpp" />
+    <ClCompile Include="Sources\Game\PlayerProjectile.cpp" />
+    <ClCompile Include="Sources\Precompiled.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Mesh.cpp" />
+    <ClCompile Include="Sources\Framework\MeshRenderer.cpp" />
+    <ClCompile Include="Sources\Framework\PhysicsSystem.cpp" />
+    <ClCompile Include="Sources\Framework\Quaternion.cpp" />
+    <ClCompile Include="Sources\Framework\RenderSystem.cpp" />
+    <ClCompile Include="Sources\Framework\Resource.cpp" />
+    <ClCompile Include="Sources\Framework\ResourceSystem.cpp" />
+    <ClCompile Include="Sources\Framework\Scene.cpp" />
+    <ClCompile Include="Sources\Framework\SceneSystem.cpp" />
+    <ClCompile Include="Sources\Game\Scene_Stage1.cpp" />
+    <ClCompile Include="Sources\Game\Scene_Menu.cpp" />
+    <ClCompile Include="Sources\Game\Scene_Title.cpp" />
+    <ClCompile Include="Sources\Framework\Shader.cpp" />
+    <ClCompile Include="Sources\Framework\SphereCollider.cpp" />
+    <ClCompile Include="Sources\Game\Scene_Stage2.cpp" />
+    <ClCompile Include="Sources\Game\StageSceneController.cpp" />
+    <ClCompile Include="Sources\Framework\StairCollider.cpp" />
+    <ClCompile Include="Sources\Framework\Transform.cpp" />
+    <ClCompile Include="Sources\Game\TitleSceneController.cpp" />
+    <ClCompile Include="Sources\Framework\Vector2D.cpp" />
+    <ClCompile Include="Sources\Framework\Vector3D.cpp" />
+    <ClCompile Include="Sources\Framework\Vector4D.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Sources\Framework\Framework.hpp" />
+    <ClInclude Include="Sources\Framework\Camera.hpp" />
+    <ClInclude Include="Sources\Game\CameraController.hpp" />
+    <ClInclude Include="Sources\Framework\Collider.hpp" />
+    <ClInclude Include="Sources\Framework\ColorRGB.hpp" />
+    <ClInclude Include="Sources\Framework\ColorRGBA.hpp" />
+    <ClInclude Include="Sources\Framework\Component.hpp" />
+    <ClInclude Include="Sources\Framework\CubeCollider.hpp" />
+    <ClInclude Include="Sources\Game\EnemyController.hpp" />
+    <ClInclude Include="Sources\Game\ExplodeParticle.hpp" />
+    <ClInclude Include="Sources\Framework\GameObject.hpp" />
+    <ClInclude Include="Sources\Framework\InputSystem.hpp" />
+    <ClInclude Include="Sources\Framework\Light.hpp" />
+    <ClInclude Include="Sources\Framework\Logger.hpp" />
+    <ClInclude Include="Sources\Framework\Material.hpp" />
+    <ClInclude Include="Sources\Framework\MathF.hpp" />
+    <ClInclude Include="Sources\Framework\Matrix4x4.hpp" />
+    <ClInclude Include="Sources\Game\MenuSceneController.hpp" />
+    <ClInclude Include="Sources\Framework\Mesh.hpp" />
+    <ClInclude Include="Sources\Framework\MeshRenderer.hpp" />
+    <ClInclude Include="Sources\Framework\PhysicsSystem.hpp" />
+    <ClInclude Include="Sources\Game\PlayerController.hpp" />
+    <ClInclude Include="Sources\Game\PlayerProjectile.hpp" />
+    <ClInclude Include="Sources\Precompiled.hpp" />
+    <ClInclude Include="Sources\Framework\Quaternion.hpp" />
+    <ClInclude Include="Sources\Framework\RenderSystem.hpp" />
+    <ClInclude Include="Sources\Framework\Resource.hpp" />
+    <ClInclude Include="Sources\Framework\ResourceSystem.hpp" />
+    <ClInclude Include="Sources\Framework\Scene.hpp" />
+    <ClInclude Include="Sources\Framework\SceneSystem.hpp" />
+    <ClInclude Include="Sources\Game\Scene_Stage1.hpp" />
+    <ClInclude Include="Sources\Game\Scene_Menu.hpp" />
+    <ClInclude Include="Sources\Game\Scene_Title.hpp" />
+    <ClInclude Include="Sources\Framework\Shader.hpp" />
+    <ClInclude Include="Sources\Framework\Singleton.hpp" />
+    <ClInclude Include="Sources\Framework\SphereCollider.hpp" />
+    <ClInclude Include="Sources\Game\Scene_Stage2.hpp" />
+    <ClInclude Include="Sources\Game\StageSceneController.hpp" />
+    <ClInclude Include="Sources\Framework\StairCollider.hpp" />
+    <ClInclude Include="Sources\Framework\Transform.hpp" />
+    <ClInclude Include="Sources\Game\TitleSceneController.hpp" />
+    <ClInclude Include="Sources\Framework\Vector2D.hpp" />
+    <ClInclude Include="Sources\Framework\Vector3D.hpp" />
+    <ClInclude Include="Sources\Framework\Vector4D.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Materials\Crosshair.bin" />
+    <None Include="Resources\Materials\PlayerProjectile.bin" />
+    <None Include="Resources\Meshes\Crosshair.bin" />
+    <None Include="Resources\Meshes\Sphere.bin" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Materials\Floor_Day.bin" />
+    <None Include="Resources\Materials\Floor_Night.bin" />
+    <None Include="Resources\Materials\Stair_Day.bin" />
+    <None Include="Resources\Materials\Stair_Night.bin" />
+    <None Include="Resources\Materials\Wall_Day.bin" />
+    <None Include="Resources\Materials\Wall_Night.bin" />
+    <None Include="Resources\Meshes\Cube.bin" />
+    <None Include="Resources\Meshes\Button.bin" />
+    <None Include="Resources\Meshes\Floor.bin" />
+    <None Include="Resources\Meshes\Day.bin" />
+    <None Include="Resources\Meshes\Night.bin" />
+    <None Include="Resources\Meshes\Player.bin" />
+    <None Include="Resources\Meshes\Stair.bin" />
+    <None Include="Resources\Meshes\Title.bin" />
+    <None Include="Resources\Meshes\Wall.bin" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Scenes\Scene_Stage1.bin" />
+    <None Include="Resources\Scenes\Scene_Stage2.bin" />
+    <None Include="Resources\Shaders\GameObject.hlsl">
+      <FileType>Document</FileType>
+    </None>
+    <None Include="Resources\Shaders\UIObject.hlsl">
+      <FileType>Document</FileType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Shaders\DeferredLighting.hlsl">
+      <FileType>Document</FileType>
+    </None>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
