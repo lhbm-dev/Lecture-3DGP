@@ -1,0 +1,338 @@
+﻿#include "Precompiled.hpp"
+#include "EnemyController.hpp"
+
+#include <cmath>
+#include <numbers>
+
+#include "Framework/Framework.hpp"
+
+#include "EnemyProjectile.hpp"
+#include "ExplodeParticle.hpp"
+
+using namespace TUK;
+
+float EnemyController::GetVisualYawOffsetDegrees() const noexcept
+{
+	return visualYawOffsetDegrees;
+}
+
+void EnemyController::SetVisualYawOffsetDegrees(float newYawDegrees) noexcept
+{
+	visualYawOffsetDegrees = newYawDegrees;
+}
+
+void EnemyController::Die()
+{
+	GameObject* const owner{ GetOwner() };
+	if (owner == nullptr || owner->IsDestroyed() || isDying)
+	{
+		return;
+	}
+
+	isDying = true;
+
+	if (Transform* const transform{ owner->GetComponent<Transform>() }; transform != nullptr)
+	{
+		SpawnExplosionParticles(transform->GetWorldPosition());
+	}
+
+	if (Scene* const scene{ owner->GetScene() })
+	{
+		scene->Destroy(owner);
+	}
+}
+
+void EnemyController::OnAwake()
+{
+	PickNewWanderState();
+	AcquirePlayerTarget();
+}
+
+void EnemyController::OnUpdate()
+{
+	GameObject* const owner{ GetOwner() };
+	if (owner == nullptr)
+	{
+		return;
+	}
+
+	Transform* const transform{ owner->GetComponent<Transform>() };
+	if (transform == nullptr)
+	{
+		return;
+	}
+
+	attackTimer += TimeSystem::GetInstance().GetDeltaTime();
+	AcquirePlayerTarget();
+
+	const float deltaTime{ TimeSystem::GetInstance().GetDeltaTime() };
+	if (playerTarget == nullptr)
+	{
+		UpdateWander(deltaTime, transform);
+		return;
+	}
+
+	const Vector3D toPlayerFull{ playerTarget->GetWorldPosition() - transform->GetWorldPosition() };
+	const Vector3D toPlayer{ Vector3D::ProjectOnPlane(toPlayerFull, Vector3D::GetUp()) };
+	const float    distanceToPlayer{ toPlayer.GetMagnitude() };
+
+	if (distanceToPlayer > detectionRange || !HasLineOfSightToPlayer(transform))
+	{
+		UpdateWander(deltaTime, transform);
+		return;
+	}
+
+	if (!toPlayer.IsZero())
+	{
+		FaceDirection(transform, toPlayer);
+	}
+
+	if (distanceToPlayer > chaseStopDistance)
+	{
+		MoveInDirection(transform, toPlayer, moveSpeed, deltaTime);
+	}
+
+	if (distanceToPlayer <= attackRange && attackTimer >= attackCooldown)
+	{
+		FireProjectile(
+			transform,
+			toPlayer.IsZero() ? transform->GetWorldRotation() * Vector3D::GetForward() : toPlayer);
+		attackTimer = 0.0f;
+	}
+}
+
+void EnemyController::OnCollisionEnter(Collider* other)
+{
+	GameObject* const owner{ GetOwner() };
+	if (owner == nullptr || owner->IsDestroyed() || other == nullptr || other->GetOwner() == nullptr)
+	{
+		return;
+	}
+
+	GameObject* const otherOwner{ other->GetOwner() };
+	if (otherOwner->GetTag() != L"PlayerProjectile")
+	{
+		return;
+	}
+
+	Die();
+}
+
+void EnemyController::AcquirePlayerTarget()
+{
+	if (playerTarget != nullptr && playerTarget->GetOwner() != nullptr && !playerTarget->GetOwner()->IsDestroyed())
+	{
+		return;
+	}
+
+	GameObject* const owner{ GetOwner() };
+	if (owner == nullptr)
+	{
+		playerTarget = nullptr;
+		return;
+	}
+
+	Scene* const scene{ owner->GetScene() };
+	if (scene == nullptr)
+	{
+		playerTarget = nullptr;
+		return;
+	}
+
+	GameObject* const playerObject{ scene->FindObjectByTag(L"Player") };
+	playerTarget = playerObject != nullptr ? playerObject->GetComponent<Transform>() : nullptr;
+}
+
+bool EnemyController::HasLineOfSightToPlayer(Transform* newTransform) const
+{
+	if (newTransform == nullptr || playerTarget == nullptr)
+	{
+		return false;
+	}
+
+	const Vector3D eyePosition{ newTransform->GetWorldPosition() + Vector3D(0.0f, 2.0f, 0.0f) };
+	const Vector3D targetPosition{ playerTarget->GetWorldPosition() + Vector3D(0.0f, 2.0f, 0.0f) };
+	const Vector3D toPlayer{ targetPosition - eyePosition };
+	if (toPlayer.IsZero())
+	{
+		return true;
+	}
+
+	const Vector3D rayDirection{ toPlayer.GetNormalized() };
+	const Vector3D rayOrigin{ eyePosition + rayDirection * 6.0f };
+
+	PhysicsSystem::RaycastHit hitInfo{};
+	if (!PhysicsSystem::GetInstance().Raycast(rayOrigin, rayDirection, hitInfo, detectionRange))
+	{
+		return false;
+	}
+
+	return hitInfo.gameObject != nullptr && hitInfo.gameObject->GetTag() == L"Player";
+}
+
+void EnemyController::UpdateWander(float newDeltaTime, Transform* newTransform)
+{
+	wanderTimeRemaining -= newDeltaTime;
+	if (wanderTimeRemaining <= 0.0f || wanderDirection.IsZero())
+	{
+		PickNewWanderState();
+	}
+
+	MoveInDirection(newTransform, wanderDirection, moveSpeed * 0.6f, newDeltaTime);
+	FaceDirection(newTransform, wanderDirection);
+}
+
+void EnemyController::PickNewWanderState()
+{
+	std::uniform_real_distribution<float> angleDistribution(0.0f, std::numbers::pi_v<float> * 2.0f);
+	std::uniform_real_distribution<float> durationDistribution(wanderDurationMin, wanderDurationMax);
+
+	const float angle{ angleDistribution(randomEngine) };
+	wanderDirection = Vector3D(std::sin(angle), 0.0f, std::cos(angle)).GetNormalized();
+	wanderTimeRemaining = durationDistribution(randomEngine);
+}
+
+void EnemyController::MoveInDirection(
+	Transform*      newTransform,
+	const Vector3D& direction,
+	float           newSpeed,
+	float           newDeltaTime)
+{
+	if (newTransform == nullptr || direction.IsZero())
+	{
+		return;
+	}
+
+	const Vector3D moveDirection{ direction.GetNormalized() };
+	newTransform->SetWorldPosition(newTransform->GetWorldPosition() + moveDirection * newSpeed * newDeltaTime);
+}
+
+void EnemyController::FaceDirection(Transform* newTransform, const Vector3D& direction)
+{
+	if (newTransform == nullptr || direction.IsZero())
+	{
+		return;
+	}
+
+	Vector3D horizontalDir{ direction.x, 0.0f, direction.z };
+	if (horizontalDir.IsZero())
+	{
+		return;
+	}
+
+	horizontalDir.Normalize();
+	const float      yawDegrees{ std::atan2(horizontalDir.x, horizontalDir.z) * Mathf::Rad2Deg };
+	const Quaternion finalTarget{ Quaternion::Euler(0.0f, yawDegrees + visualYawOffsetDegrees, 0.0f) };
+
+	const float      deltaTime{ TimeSystem::GetInstance().GetDeltaTime() };
+	const Quaternion currentRotation{ newTransform->GetWorldRotation() };
+
+	newTransform->SetWorldRotation(Quaternion::RotateTowards(currentRotation, finalTarget, turnSpeed * deltaTime));
+}
+
+void EnemyController::FireProjectile(Transform* newTransform, const Vector3D& direction)
+{
+	GameObject* const owner{ GetOwner() };
+	if (owner == nullptr || newTransform == nullptr)
+	{
+		return;
+	}
+
+	Scene* const scene{ owner->GetScene() };
+	if (scene == nullptr)
+	{
+		return;
+	}
+
+	const Vector3D projectileDirection{ direction.GetNormalized() };
+	if (projectileDirection.IsZero())
+	{
+		return;
+	}
+
+	GameObject* const projectile{ scene->Instantiate(
+		newTransform->GetWorldPosition() + projectileDirection * 8.0f + Vector3D(0.0f, 2.0f, 0.0f),
+		Quaternion::LookRotation(projectileDirection, Vector3D::GetUp())) };
+	projectile->SetName(L"EnemyProjectile");
+	projectile->SetTag(L"EnemyProjectile");
+
+	Mesh* const     mesh{ ResourceSystem::GetInstance().GetResource<Mesh>(L"Resources/Meshes/PlayerProjectile.bin") };
+	Material* const material{ ResourceSystem::GetInstance().GetResource<Material>(
+		L"Resources/Materials/EnemyProjectile.bin") };
+	if (mesh == nullptr || material == nullptr)
+	{
+		scene->Destroy(projectile);
+		return;
+	}
+
+	MeshRenderer* const meshRenderer{ projectile->AddComponent<MeshRenderer>() };
+	meshRenderer->SetMesh(mesh);
+	meshRenderer->SetMaterial(material);
+
+	if (Transform* const projectileTransform{ projectile->GetComponent<Transform>() }; projectileTransform != nullptr)
+	{
+		projectileTransform->SetLocalScale(Vector3D(4.0f, 4.0f, 4.0f));
+	}
+
+	EnemyProjectile* const projectileLogic{ projectile->AddComponent<EnemyProjectile>() };
+	projectileLogic->SetDirection(projectileDirection);
+	projectileLogic->SetSpeed(projectileSpeed);
+	projectileLogic->SetLifeTime(projectileLifetime);
+
+	SphereCollider* const projectileCollider{ projectile->AddComponent<SphereCollider>() };
+	projectileCollider->SetRadius(0.2f);
+	projectileCollider->SetStatic(false);
+	projectileCollider->UpdateVolume();
+}
+
+void EnemyController::SpawnExplosionParticles(const Vector3D& center)
+{
+	GameObject* const owner{ GetOwner() };
+
+	Scene* const scene{ owner->GetScene() };
+	if (scene == nullptr)
+	{
+		return;
+	}
+
+	Mesh* const     particleMesh{ ResourceSystem::GetInstance().GetResource<Mesh>(L"Resources/Meshes/Particle.bin") };
+	Material* const particleMaterial{ ResourceSystem::GetInstance().GetResource<Material>(
+		L"Resources/Materials/ExplodeParticle.bin") };
+	if (particleMesh == nullptr || particleMaterial == nullptr)
+	{
+		return;
+	}
+
+	constexpr int particleCount{ 64 };
+	for (int index = 0; index < particleCount; ++index)
+	{
+		std::uniform_real_distribution<float> angleDist(0.0f, Mathf::Pi * 2.0f);
+		std::uniform_real_distribution<float> speedDist(20.0f, 40.0f);
+		std::uniform_real_distribution<float> verticalDist(10.0f, 30.0f);
+
+		const float    angle{ angleDist(randomEngine) };
+		const float    speed{ speedDist(randomEngine) };
+		const Vector3D horizontalDirection{ std::cos(angle), 0.0f, std::sin(angle) };
+		const Vector3D velocity{ horizontalDirection.x * speed,
+								 verticalDist(randomEngine),
+								 horizontalDirection.z * speed };
+
+		GameObject* const particle{ scene->Instantiate(center, Quaternion::GetIdentity()) };
+		particle->SetName(L"ExplodeParticle");
+		particle->SetTag(L"Particle");
+
+		if (Transform* const particleTransform{ particle->GetComponent<Transform>() }; particleTransform != nullptr)
+		{
+			particleTransform->SetLocalScale(Vector3D(1.0f, 1.0f, 1.0f));
+		}
+
+		MeshRenderer* const meshRenderer{ particle->AddComponent<MeshRenderer>() };
+		meshRenderer->SetMesh(particleMesh);
+		meshRenderer->SetMaterial(particleMaterial);
+
+		ExplodeParticle* const explodeParticle{ particle->AddComponent<ExplodeParticle>() };
+		explodeParticle->SetVelocity(velocity);
+		explodeParticle->SetLifeTime(1.0f);
+		explodeParticle->SetGravity(-25.0f);
+	}
+}

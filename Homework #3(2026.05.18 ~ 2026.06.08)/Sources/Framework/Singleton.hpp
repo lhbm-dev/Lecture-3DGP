@@ -1,0 +1,36 @@
+﻿#pragma once
+
+namespace TUK
+{
+	/**
+	 * @class Singleton
+	 * @brief 파생 형식의 공유 인스턴스 접근을 제공합니다.
+	 */
+	template <class TInstance>
+	class Singleton
+	{
+	public:
+		Singleton() noexcept = default;
+		virtual ~Singleton() noexcept = default;
+
+		/**
+		 * @brief 인스턴스를 반환합니다.
+		 * @return 인스턴스 참조
+		 */
+		[[nodiscard]] static TInstance& GetInstance();
+
+	private:
+		Singleton(const Singleton&) = delete;
+		Singleton& operator=(const Singleton&) = delete;
+
+		Singleton(Singleton&&) = delete;
+		Singleton& operator=(Singleton&&) = delete;
+	};
+
+	template <class TInstance>
+	inline TInstance& Singleton<TInstance>::GetInstance()
+	{
+		static TInstance instance{};
+		return instance;
+	}
+}
