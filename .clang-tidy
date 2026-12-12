@@ -1,0 +1,51 @@
+---
+# 프로젝트 C++ 헤더 파일 확장자는 .hpp만 사용한다(.h 확장자 미사용).
+# cppcoreguidelines-use-enum-class
+# 비트 플래그의 일반 enum 예외는 clang-tidy가 구분하지 못하므로 문서에서 확인한다.
+Checks: >
+  -*,
+  clang-diagnostic-pessimizing-move,
+  cppcoreguidelines-pro-type-const-cast,
+  google-explicit-constructor,
+  misc-static-assert,
+  performance-inefficient-vector-operation,
+  readability-const-return-type,
+  modernize-use-equals-default,
+  modernize-use-nodiscard,
+  modernize-use-nullptr,
+  performance-noexcept-destructor,
+  performance-noexcept-move-constructor,
+  performance-noexcept-swap,
+  modernize-use-override,
+  readability-braces-around-statements,
+  readability-identifier-naming
+WarningsAsErrors: ''
+ExtraArgs:
+  - '-Wpessimizing-move'
+HeaderFilterRegex: '(^|[\\/])Homework #[0-9]+\(.*\.hpp$'
+ExcludeHeaderFilterRegex: '(^|[\\/])(External|external|ThirdParty|third_party|Vendor|vendor)([\\/]|$)'
+FormatStyle: file
+
+CheckOptions:
+  cppcoreguidelines-pro-type-const-cast.StrictMode: 'false'
+  readability-braces-around-statements.ShortStatementLines: '0'
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(wWinMain|_tWinMain|WinMain|main)$'
+  readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.MemberCase: camelBack
+  readability-identifier-naming.VariableCase: camelBack
+  readability-identifier-naming.ParameterCase: camelBack
+  readability-identifier-naming.ConstantParameterCase: camelBack
+  readability-identifier-naming.ConstantCase: UPPER_CASE
+  readability-identifier-naming.ConstantMemberCase: UPPER_CASE
+  readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
+  readability-identifier-naming.StaticConstantCase: UPPER_CASE
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+...
