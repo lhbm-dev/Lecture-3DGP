@@ -1,0 +1,61 @@
+﻿#include "Precompiled.hpp"
+#include "SkyboxRenderer.hpp"
+
+#include "../Content/CubemapAsset.hpp"
+#include "../Content/MaterialAsset.hpp"
+
+#include "../Core/Assert.hpp"
+#include "../Core/Logger.hpp"
+#include "../Core/SystemContext.hpp"
+#include "../Core/Types.hpp"
+
+#include "GPUCommandBuffer.hpp"
+#include "GPUConstants.hpp"
+#include "RenderSubsystem.hpp"
+
+namespace TUK
+{
+	namespace
+	{
+		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
+	}
+
+	void SkyboxRenderer::OnRender(SystemContext& systemContext)
+	{
+		if (!cubemap || !material)
+		{
+			return;
+		}
+
+		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
+		const SkyboxConstants constants{ .color = color };
+		const GPUTexture2D&   texture = cubemap->GetTexture();
+		const auto            description = texture.GetD3DResource().GetDesc();
+
+		D3D12_SHADER_RESOURCE_VIEW_DESC view{};
+		view.Format = description.Format;
+		view.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBE;
+		view.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		view.TextureCube.MipLevels = description.MipLevels;
+
+		const TextureSlots textures{ &texture };
+		const auto         bound = commandBuffer.SetGraphicsConstants(constants).and_then([&]()
+		{
+			return commandBuffer.BindTextures(textures, &view);
+		});
+		if (!bound)
+		{
+			LOG_ERROR("스카이박스 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());
+			return;
+		}
+
+		commandBuffer.SetGPUGraphicsPipeline(material->GetGraphicsPipeline());
+		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
+
+		constexpr U32 FULLSCREEN_VERTEX_COUNT = 3;
+		commandBuffer.Draw(FULLSCREEN_VERTEX_COUNT);
+	}
+}

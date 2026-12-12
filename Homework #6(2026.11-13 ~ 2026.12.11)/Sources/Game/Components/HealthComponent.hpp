@@ -1,0 +1,219 @@
+﻿#pragma once
+
+#include <algorithm>
+
+#include "Framework/Core.hpp"
+#include "Framework/Objects.hpp"
+
+/**
+ * @class HealthComponent
+ * @brief 엔티티의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 기능을 제공합니다.
+ * @note 생성 시 한 번 초기화합니다. 사망하거나 체력 이벤트를 통지하는 동안에는 체력 변경 요청을 무시합니다.
+ */
+class HealthComponent final : public TUK::Component
+{
+public:
+	using Component::Component;
+
+	/**
+	 * @brief 해당 컴포넌트를 제거할 때 등록된 체력 이벤트를 모두 해제합니다.
+	 */
+	void OnDestroy([[maybe_unused]] TUK::SystemContext& systemContext) override;
+
+	/**
+	 * @brief 현재 체력과 최대 체력을 한 번에 초기화합니다.
+	 * @param initialMaxHealth 양수인 초기 최대 체력
+	 * @note 초기화가 끝난 뒤의 재호출은 무시합니다.
+	 */
+	void InitializeHealth(TUK::I32 initialMaxHealth) noexcept;
+
+	/**
+	 * @brief 현재 체력을 반환합니다.
+	 * @return 현재 체력
+	 */
+	[[nodiscard]] TUK::I32 GetHealth() const noexcept;
+
+	/**
+	 * @brief 현재 체력을 설정하고 값이 바뀌면 변경 및 사망 이벤트를 통지합니다.
+	 * @param value 적용할 체력
+	 */
+	void SetHealth(TUK::I32 value) noexcept;
+
+	/**
+	 * @brief 최대 체력을 반환합니다.
+	 * @return 최대 체력
+	 */
+	[[nodiscard]] TUK::I32 GetMaxHealth() const noexcept;
+
+	/**
+	 * @brief 최대 체력을 설정하고 현재 체력이 최대치를 넘지 않도록 보정합니다.
+	 * @param value 적용할 최대 체력
+	 */
+	void SetMaxHealth(TUK::I32 value) noexcept;
+
+	/**
+	 * @brief 남은 체력이 있는지 확인합니다.
+	 * @return 현재 생존 여부
+	 */
+	[[nodiscard]] bool IsAlive() const noexcept;
+
+	/**
+	 * @brief 지정한 피해량을 현재 체력에서 뺍니다.
+	 * @param amount 차감할 피해량
+	 */
+	void TakeDamage(TUK::I32 amount = 1) noexcept;
+
+	/**
+	 * @brief 현재 체력을 즉시 0으로 만들고 사망 이벤트를 통지합니다.
+	 */
+	void Kill() noexcept;
+
+	/**
+	 * @brief 현재 체력 또는 최대 체력이 바뀔 때 호출되는 이벤트를 반환합니다.
+	 * @return 현재 체력과 최대 체력을 전달하는 델리게이트
+	 */
+	[[nodiscard]] TUK::Delegate<TUK::I32, TUK::I32>& OnValueChanged() noexcept;
+
+	/**
+	 * @brief 체력이 양수에서 0으로 떨어졌을 때 1회 호출되는 이벤트를 반환합니다.
+	 * @return 사망 통지 델리게이트
+	 */
+	[[nodiscard]] TUK::Delegate<>& OnDead() noexcept;
+
+private:
+	/**
+	 * @brief 체력을 유효한 범위로 보정해 저장하고 변경과 사망을 통지합니다.
+	 * @param nextHealth 적용할 현재 체력
+	 * @param nextMaxHealth 적용할 최대 체력
+	 */
+	void ApplyHealth(TUK::I32 nextHealth, TUK::I32 nextMaxHealth) noexcept;
+
+	/**
+	 * @brief 엔티티의 현재 체력.
+	 */
+	TUK::I32 health = 0;
+
+	/**
+	 * @brief 엔티티의 최대 체력.
+	 */
+	TUK::I32 maxHealth = 0;
+
+	/**
+	 * @brief 최초 체력 설정을 마쳤는지 나타냅니다.
+	 */
+	bool isInitialized = false;
+
+	/**
+	 * @brief 체력 변경 또는 사망 이벤트를 통지 중인지 나타냅니다.
+	 */
+	bool isNotifying = false;
+
+	/**
+	 * @brief 체력 값 변경 시 통지하는 이벤트.
+	 */
+	TUK::Delegate<TUK::I32, TUK::I32> onValueChanged;
+
+	/**
+	 * @brief 체력이 0이 되었을 때 통지하는 이벤트.
+	 */
+	TUK::Delegate<> onDead;
+};
+
+inline void HealthComponent::OnDestroy([[maybe_unused]] TUK::SystemContext& systemContext)
+{
+	onValueChanged.Clear();
+	onDead.Clear();
+}
+
+inline void HealthComponent::InitializeHealth(TUK::I32 initialMaxHealth) noexcept
+{
+	if (isInitialized)
+	{
+		return;
+	}
+
+	ASSERT_FMT(initialMaxHealth > 0, "초기 최대 체력은 양수여야 합니다.");
+	isInitialized = true;
+	ApplyHealth(initialMaxHealth, initialMaxHealth);
+}
+
+inline TUK::I32 HealthComponent::GetHealth() const noexcept
+{
+	return health;
+}
+
+inline void HealthComponent::SetHealth(TUK::I32 value) noexcept
+{
+	if (IsAlive())
+	{
+		ApplyHealth(value, maxHealth);
+	}
+}
+
+inline TUK::I32 HealthComponent::GetMaxHealth() const noexcept
+{
+	return maxHealth;
+}
+
+inline void HealthComponent::SetMaxHealth(TUK::I32 value) noexcept
+{
+	if (IsAlive())
+	{
+		ApplyHealth(health, value);
+	}
+}
+
+inline bool HealthComponent::IsAlive() const noexcept
+{
+	return health > 0;
+}
+
+inline void HealthComponent::TakeDamage(TUK::I32 amount) noexcept
+{
+	if (amount > 0)
+	{
+		SetHealth(health - amount);
+	}
+}
+
+inline void HealthComponent::Kill() noexcept
+{
+	SetHealth(0);
+}
+
+inline TUK::Delegate<TUK::I32, TUK::I32>& HealthComponent::OnValueChanged() noexcept
+{
+	return onValueChanged;
+}
+
+inline TUK::Delegate<>& HealthComponent::OnDead() noexcept
+{
+	return onDead;
+}
+
+inline void HealthComponent::ApplyHealth(TUK::I32 nextHealth, TUK::I32 nextMaxHealth) noexcept
+{
+	if (isNotifying)
+	{
+		return;
+	}
+
+	nextMaxHealth = std::max(0, nextMaxHealth);
+	nextHealth = std::clamp(nextHealth, 0, nextMaxHealth);
+	if (nextHealth == health && nextMaxHealth == maxHealth)
+	{
+		return;
+	}
+
+	const bool hasDied = IsAlive() && nextHealth == 0;
+	health = nextHealth;
+	maxHealth = nextMaxHealth;
+
+	isNotifying = true;
+	onValueChanged.Broadcast(health, maxHealth);
+	if (hasDied)
+	{
+		onDead.Broadcast();
+	}
+	isNotifying = false;
+}

@@ -1,0 +1,125 @@
+﻿#include "Precompiled.hpp"
+#include "MeshRenderer.hpp"
+
+#include "../Content/MaterialAsset.hpp"
+#include "../Content/MeshAsset.hpp"
+#include "../Content/TerrainAsset.hpp"
+#include "../Content/TextureAsset.hpp"
+
+#include "../Core/Assert.hpp"
+#include "../Core/Logger.hpp"
+#include "../Core/SystemContext.hpp"
+#include "../Core/Types.hpp"
+
+#include "../Objects/Entity.hpp"
+#include "../Objects/Terrain.hpp"
+#include "../Objects/Transform.hpp"
+
+#include "GPUCommandBuffer.hpp"
+#include "GPUConstants.hpp"
+#include "GPUMesh.hpp"
+#include "RenderSubsystem.hpp"
+
+namespace TUK
+{
+	namespace
+	{
+		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
+
+		/**
+		 * @brief 머티리얼과 월드 변환을 적용해 지정한 메시를 그립니다.
+		 * @param commandBuffer 메시 그리기 명령을 기록할 버퍼
+		 * @param gpuMesh 그릴 메시의 정점과 인덱스 데이터
+		 * @param material 그리기에 사용할 파이프라인, 상수와 텍스처
+		 * @param color 머티리얼의 기본색에 곱할 색
+		 * @param objectConstants 월드 행렬과 텍스처 스크롤 설정
+		 */
+		void DrawMesh(
+			GPUCommandBuffer&      commandBuffer,
+			const GPUMesh&         gpuMesh,
+			const MaterialAsset&   material,
+			const ColorRGBA<F32>&  color,
+			const ObjectConstants& objectConstants)
+		{
+			if (material.GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
+			{
+				LOG_ERROR("메시 머티리얼이 현재 렌더 타깃과 호환되지 않습니다.");
+				return;
+			}
+
+			MaterialConstants constants{ .baseColor = material.GetBaseColor() * color,
+										 .emissiveColor = material.GetEmissiveColor(),
+										 .metallic = material.GetMetallic(),
+										 .roughness = material.GetRoughness(),
+										 .specularColor = material.GetSpecularColor() };
+
+			static_assert(GPUCommandBuffer::TEXTURE_SLOT_COUNT == static_cast<U32>(MaterialTextureSlot::COUNT));
+			TextureSlots            textures{};
+			const MaterialTextures& materialTextures = material.GetTextures();
+			for (U32 index = 0; index < textures.size(); ++index)
+			{
+				if (const TextureAsset* texture = materialTextures[index])
+				{
+					textures[index] = &texture->GetTexture();
+					constants.textureMask |= 1u << index;
+				}
+			}
+
+			const auto bound = commandBuffer.SetGraphicsConstants(constants)
+								   .and_then(
+									   [&]()
+			{
+				return commandBuffer.BindTextures(textures);
+			})
+								   .and_then([&]()
+			{
+				return commandBuffer.SetGraphicsConstants(objectConstants);
+			});
+			if (!bound)
+			{
+				LOG_ERROR("메시 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());
+				return;
+			}
+
+			commandBuffer.SetGPUGraphicsPipeline(material.GetGraphicsPipeline());
+			commandBuffer.SetPrimitiveTopology(material.GetPrimitive());
+			commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
+			commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
+			commandBuffer.DrawIndexedInstanced(gpuMesh.GetIndexCount(), 1);
+		}
+	}
+
+	void MeshRenderer::OnRender(SystemContext& systemContext)
+	{
+		if (!material)
+		{
+			return;
+		}
+
+		const Entity*  owner = GetOwner();
+		const GPUMesh* gpuMesh = nullptr;
+		if (mesh)
+		{
+			gpuMesh = &mesh->GetGPUMesh();
+		}
+		else if (const Terrain* terrain = owner->GetComponent<Terrain>(); terrain && terrain->IsValid())
+		{
+			gpuMesh = &terrain->GetTerrain()->GetGPUMesh();
+		}
+
+		if (!gpuMesh)
+		{
+			return;
+		}
+
+		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
+		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
+		const ObjectConstants objectConstants{ .world = worldMatrix,
+											   .textureScrollBands = textureScrollBands,
+											   .textureScrollOffset = textureScrollOffset };
+		DrawMesh(commandBuffer, *gpuMesh, *material, color, objectConstants);
+	}
+}

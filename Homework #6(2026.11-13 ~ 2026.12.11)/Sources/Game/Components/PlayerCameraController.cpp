@@ -1,0 +1,138 @@
+﻿#include "Precompiled.hpp"
+#include "PlayerCameraController.hpp"
+
+#include "Framework/Content.hpp"
+#include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
+#include "Framework/Platform.hpp"
+
+using namespace TUK;
+
+namespace
+{
+	using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
+}
+
+void PlayerCameraController::OnStart(SystemContext& systemContext)
+{
+	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/Crosshairs/Outline/crosshair-010.dds");
+	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
+}
+
+void PlayerCameraController::OnLateUpdate(SystemContext& systemContext)
+{
+	if (!target || target->IsDestroyed() || target->GetOwner()->IsDestroyed())
+	{
+		return;
+	}
+
+	Transform* cameraTransform = GetTransform();
+	if (cameraTransform == target)
+	{
+		return;
+	}
+
+	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
+	if (input->IsKeyPressed(KeyCode::ENTER))
+	{
+		SetFirstPerson(!isFirstPerson);
+	}
+
+	if (isFirstPerson)
+	{
+		if (firstPersonTarget && firstPersonTarget != cameraTransform && !firstPersonTarget->IsDestroyed() &&
+			!firstPersonTarget->GetOwner()->IsDestroyed())
+		{
+			cameraTransform->SetWorldPosition(firstPersonTarget->TransformPoint(firstPersonTargetOffset));
+			cameraTransform->SetWorldRotation(firstPersonTarget->GetWorldRotation());
+			return;
+		}
+
+		cameraTransform->SetWorldPosition(target->GetWorldPosition() + target->TransformDirection(firstPersonOffset));
+		cameraTransform->SetWorldRotation(target->GetWorldRotation());
+		return;
+	}
+
+	const Vector3D<F32>   offset = target->TransformDirection(Vector3D<F32>(0.0f, followHeight, -followDistance));
+	const Vector3D<F32>   up = target->GetUp();
+	const Vector3D<F32>   desiredPosition = target->GetWorldPosition() + offset;
+	const Quaternion<F32> desiredRotation = Quaternion<F32>::LookRotation(-offset, up);
+
+	if (shouldSnapToThirdPerson)
+	{
+		cameraTransform->SetWorldPosition(desiredPosition);
+		cameraTransform->SetWorldRotation(desiredRotation);
+		shouldSnapToThirdPerson = false;
+		return;
+	}
+
+	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+	const F32 t = Mathf::Clamp(smoothSpeed * deltaTime, 0.0f, 1.0f);
+
+	const Vector3D<F32> currentPosition = cameraTransform->GetWorldPosition();
+	const Vector3D<F32> newPosition{ Mathf::Lerp(currentPosition.GetX(), desiredPosition.GetX(), t),
+									 Mathf::Lerp(currentPosition.GetY(), desiredPosition.GetY(), t),
+									 Mathf::Lerp(currentPosition.GetZ(), desiredPosition.GetZ(), t) };
+
+	const Quaternion<F32> newRotation = Quaternion<F32>::Slerp(cameraTransform->GetWorldRotation(), desiredRotation, t);
+	cameraTransform->SetWorldPosition(newPosition);
+	cameraTransform->SetWorldRotation(newRotation);
+}
+
+void PlayerCameraController::OnPostRender(SystemContext& systemContext)
+{
+	if (!isFirstPerson || !target || !crosshairTexture || !crosshairMaterial)
+	{
+		return;
+	}
+
+	RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+	const D3D12_RECT& bounds = commandBuffer.GetActiveTargetBounds();
+	const F32         width = static_cast<F32>(bounds.right - bounds.left);
+	const F32         height = static_cast<F32>(bounds.bottom - bounds.top);
+	if (width <= 0.0f || height <= 0.0f)
+	{
+		return;
+	}
+
+	const CD3DX12_VIEWPORT viewport(static_cast<F32>(bounds.left), static_cast<F32>(bounds.top), width, height);
+	commandBuffer.SetViewport(viewport);
+	commandBuffer.SetScissorRect(bounds);
+
+	const ObjectConstants  objectConstants{ .world = Matrix4x4<F32>::Scale({ CROSSHAIR_SIZE, CROSSHAIR_SIZE, 1.0f }) };
+	const ImageUIConstants uiConstants{ .viewportSize = { width, height }, .color = ColorRGBA<F32>::GetWhite() };
+	const TextureSlots     textures{ &crosshairTexture->GetTexture() };
+
+	const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
+						   .and_then(
+							   [&]()
+	{
+		return commandBuffer.SetGraphicsConstants(uiConstants);
+	})
+						   .and_then([&]()
+	{
+		return commandBuffer.BindTextures(textures);
+	});
+	if (!bound)
+	{
+		LOG_ERROR("조준선 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());
+		return;
+	}
+
+	commandBuffer.SetGPUGraphicsPipeline(crosshairMaterial->GetGraphicsPipeline());
+	commandBuffer.SetPrimitiveTopology(crosshairMaterial->GetPrimitive());
+
+	constexpr U32 CROSSHAIR_VERTEX_COUNT = 4;
+	commandBuffer.Draw(CROSSHAIR_VERTEX_COUNT);
+}

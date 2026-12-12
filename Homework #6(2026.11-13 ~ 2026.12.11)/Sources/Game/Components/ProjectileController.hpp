@@ -1,0 +1,208 @@
+﻿#pragma once
+
+#include <string>
+#include <string_view>
+
+#include "Framework/Core.hpp"
+#include "Framework/Objects.hpp"
+
+/**
+ * @class ProjectileController
+ * @brief 발사체 이동과 명중 판정을 처리하고 피격 효과와 대상 파괴를 연결합니다.
+ */
+class ProjectileController final : public TUK::Component
+{
+public:
+	using Component::Component;
+
+	/**
+	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
+	 */
+	void OnStart(TUK::SystemContext&) override;
+
+	/**
+	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+	 */
+	void OnUpdate(TUK::SystemContext&) override;
+
+	/**
+	 * @brief 지정한 방향으로 발사체를 조준할 회전을 계산합니다.
+	 * @param[in] direction 발사 방향
+	 * @return 발사 방향의 회전
+	 */
+	[[nodiscard]] static TUK::Quaternion<TUK::F32> ComputeAimRotation(
+		const TUK::Vector3D<TUK::F32>& direction) noexcept;
+
+	/**
+	 * @brief 새 발사체의 외형에 적용할 균일 배율을 무작위로 정합니다.
+	 * @return 발사체 메시의 크기 배율
+	 */
+	[[nodiscard]] static TUK::Vector3D<TUK::F32> SampleVisualScale();
+
+	/**
+	 * @brief 발사 위치를 반환합니다.
+	 * @return 발사 위치 참조
+	 */
+	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetLaunchPosition() const noexcept;
+
+	/**
+	 * @brief 지정한 좌표를 발사체가 출발할 위치로 설정합니다.
+	 * @param[in] value 발사체의 출발 위치
+	 */
+	void SetLaunchPosition(const TUK::Vector3D<TUK::F32>& value) noexcept;
+
+	/**
+	 * @brief 발사 방향을 반환합니다.
+	 * @return 발사 방향 참조
+	 */
+	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetLaunchDirection() const noexcept;
+
+	/**
+	 * @brief 지정한 벡터로 발사체가 움직일 방향을 설정합니다.
+	 * @param[in] value 발사체의 진행 방향
+	 */
+	void SetLaunchDirection(const TUK::Vector3D<TUK::F32>& value) noexcept;
+
+	/**
+	 * @brief 이동 속도를 반환합니다.
+	 * @return 이동 속도
+	 */
+	[[nodiscard]] TUK::F32 GetMoveSpeed() const noexcept;
+
+	/**
+	 * @brief 이동 속도를 지정합니다.
+	 * @param value 새로 설정할 이동 속도
+	 */
+	void SetMoveSpeed(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 수명을 반환합니다.
+	 * @return 수명
+	 */
+	[[nodiscard]] TUK::F32 GetLifetime() const noexcept;
+
+	/**
+	 * @brief 지정한 시간으로 발사체가 유지될 최대 시간을 설정합니다.
+	 * @param value 발사체가 생성된 뒤 유지될 최대 시간
+	 */
+	void SetLifetime(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 충돌 처리 대상 판정에 사용하는 태그를 반환합니다.
+	 * @return 발사체가 충돌 대상으로 확인할 태그
+	 */
+	[[nodiscard]] std::string_view GetTargetTag() const noexcept;
+
+	/**
+	 * @brief 지정한 태그로 충돌 시 처리할 대상을 제한합니다.
+	 * @param value 충돌 처리 대상으로 인정할 태그
+	 */
+	void SetTargetTag(std::string_view value) noexcept;
+
+	/**
+	 * @brief 발사체가 생성된 뒤 경과한 시간을 반환합니다.
+	 * @return 발사체 생성 후 누적된 경과 시간
+	 */
+	[[nodiscard]] TUK::F32 GetElapsedTime() const noexcept;
+
+	/**
+	 * @brief 경과 시간을 지정합니다.
+	 * @param value 새로 설정할 경과 시간
+	 */
+	void SetElapsedTime(TUK::F32 value) noexcept;
+
+private:
+	/**
+	 * @brief 발사체가 이동을 시작할 위치.
+	 */
+	TUK::Vector3D<TUK::F32> launchPosition = TUK::Vector3D<TUK::F32>::GetZero();
+
+	/**
+	 * @brief 발사체가 이동할 방향.
+	 */
+	TUK::Vector3D<TUK::F32> launchDirection = TUK::Vector3D<TUK::F32>::GetForward();
+
+	/**
+	 * @brief 이동 속도.
+	 */
+	TUK::F32 moveSpeed = 0.0f;
+
+	/**
+	 * @brief 발사체가 생성된 뒤 유지될 최대 시간.
+	 */
+	TUK::F32 lifetime = 0.0f;
+
+	/**
+	 * @brief 발사체의 충돌 대상으로 인정할 태그.
+	 */
+	std::string targetTag;
+
+	/**
+	 * @brief 발사체가 생성된 뒤 누적된 경과 시간.
+	 */
+	TUK::F32 elapsedTime = 0.0f;
+};
+
+inline const TUK::Vector3D<TUK::F32>& ProjectileController::GetLaunchPosition() const noexcept
+{
+	return launchPosition;
+}
+
+inline void ProjectileController::SetLaunchPosition(const TUK::Vector3D<TUK::F32>& value) noexcept
+{
+	launchPosition = value;
+	if (TUK::Transform* transform = GetTransform())
+	{
+		transform->SetWorldPosition(value);
+	}
+}
+
+inline const TUK::Vector3D<TUK::F32>& ProjectileController::GetLaunchDirection() const noexcept
+{
+	return launchDirection;
+}
+
+inline void ProjectileController::SetLaunchDirection(const TUK::Vector3D<TUK::F32>& value) noexcept
+{
+	launchDirection = value.IsZero() ? TUK::Vector3D<TUK::F32>::GetForward() : value.GetNormalized();
+}
+
+inline TUK::F32 ProjectileController::GetMoveSpeed() const noexcept
+{
+	return moveSpeed;
+}
+
+inline void ProjectileController::SetMoveSpeed(TUK::F32 value) noexcept
+{
+	moveSpeed = value;
+}
+
+inline TUK::F32 ProjectileController::GetLifetime() const noexcept
+{
+	return lifetime;
+}
+
+inline void ProjectileController::SetLifetime(TUK::F32 value) noexcept
+{
+	lifetime = value;
+}
+
+inline std::string_view ProjectileController::GetTargetTag() const noexcept
+{
+	return targetTag;
+}
+
+inline void ProjectileController::SetTargetTag(std::string_view value) noexcept
+{
+	targetTag = value;
+}
+
+inline TUK::F32 ProjectileController::GetElapsedTime() const noexcept
+{
+	return elapsedTime;
+}
+
+inline void ProjectileController::SetElapsedTime(TUK::F32 value) noexcept
+{
+	elapsedTime = value;
+}

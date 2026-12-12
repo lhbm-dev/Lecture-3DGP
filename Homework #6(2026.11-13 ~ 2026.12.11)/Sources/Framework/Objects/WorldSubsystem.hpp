@@ -1,0 +1,232 @@
+﻿#pragma once
+
+#include "../Core/AppSubsystem.hpp"
+#include "../Core/Delegate.hpp"
+
+#include "World.hpp"
+
+namespace TUK
+{
+	/**
+	 * @class WorldSubsystem
+	 * @brief 월드 등록과 전환을 관리하고 현재 월드의 프레임을 진행합니다.
+	 */
+	class WorldSubsystem : public AppSubsystem
+	{
+	public:
+		WorldSubsystem() noexcept;
+		~WorldSubsystem() noexcept override;
+
+		/**
+		 * @brief 퇴장한 월드의 엔티티를 다음 월드로 넘기는 중인지 확인합니다.
+		 * @return 엔티티를 넘기는 중이면 참
+		 */
+		[[nodiscard]] bool IsTransferringPersistentEntities() const noexcept;
+
+		/**
+		 * @brief 지정한 월드를 해당 서브시스템에 등록합니다.
+		 * @param world 해당 서브시스템에 등록할 월드
+		 * @return 등록한 월드
+		 */
+		World* AddWorld(std::unique_ptr<World> world);
+
+		/**
+		 * @brief 지정한 타입으로 등록된 월드를 찾습니다.
+		 * @tparam TWorld 찾을 월드 타입
+		 * @return 해당 타입으로 등록된 첫 번째 월드, 없으면 널 값
+		 */
+		template <std::derived_from<World> TWorld>
+		[[nodiscard]] TWorld* FindWorldByType() noexcept;
+
+		/**
+		 * @brief 월드 퇴장을 처리합니다.
+		 */
+		void ExitWorld();
+
+		/**
+		 * @brief 등록된 대상 월드로의 교체를 요청합니다.
+		 * @param[in] targetWorld 전환할 등록 월드의 비소유 포인터
+		 * @return 전환 요청을 수락했는지 여부
+		 */
+		[[nodiscard]] virtual bool RequestWorldChange(World* targetWorld);
+
+		/**
+		 * @brief 월드 진입을 구독할 수 있는 이벤트를 반환합니다.
+		 * @return 월드에 진입할 때 등록된 리스너에 알리는 이벤트
+		 */
+		[[nodiscard]] Delegate<World*>& OnEnterWorld() noexcept;
+
+		/**
+		 * @brief 월드 퇴장을 구독할 수 있는 이벤트를 반환합니다.
+		 * @return 월드에서 벗어날 때 등록된 리스너에 알리는 이벤트
+		 */
+		[[nodiscard]] Delegate<World*>& OnExitWorld() noexcept;
+
+		/**
+		 * @brief 현재 실행 중인 월드를 반환합니다.
+		 * @return 현재 실행 중인 월드, 활성 월드가 없으면 널 값
+		 */
+		[[nodiscard]] World* GetCurrentWorld() noexcept;
+
+		/**
+		 * @brief 현재 실행 중인 월드를 반환합니다.
+		 * @return 현재 실행 중인 월드, 활성 월드가 없으면 널 값
+		 */
+		[[nodiscard]] const World* GetCurrentWorld() const noexcept;
+
+		/**
+		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void PreRender(SystemContext& systemContext);
+
+		/**
+		 * @brief 현재 월드의 렌더링을 실행합니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void Render(SystemContext& systemContext);
+
+		/**
+		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void PostRender(SystemContext& systemContext);
+
+		/**
+		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 시작 월드를 선택했으면 계속 진행, 등록된 월드가 없으면 실패
+		 */
+		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
+
+		/**
+		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
+		 */
+		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext) override;
+
+		/**
+		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
+		 */
+		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& systemContext) override;
+
+		/**
+		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
+		 */
+		SystemStatus OnUpdate([[maybe_unused]] SystemContext& systemContext) override;
+
+		/**
+		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
+		 */
+		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& systemContext) override;
+
+		/**
+		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
+		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
+
+	protected:
+		/**
+		 * @brief 대상이 등록된 월드이며 현재 월드와 다른지 확인합니다.
+		 * @param targetWorld 교체할 대상 월드
+		 * @return 대상으로 지정할 수 있으면 참
+		 */
+		[[nodiscard]] bool CanRequestWorldChange(const World* targetWorld) const noexcept;
+
+	private:
+		/**
+		 * @brief 현재 실행 중인 월드의 퇴장 처리를 수행합니다.
+		 * @param hasPersistentEntities 다음 월드로 넘길 엔티티가 있으면 참
+		 */
+		void ExitCurrentWorld(bool hasPersistentEntities = false);
+
+		/**
+		 * @brief 월드에서 나갔을 때 관련 리스너에 알립니다.
+		 * @param world 월드
+		 */
+		void NotifyIfWorldExited(World* world);
+
+		/**
+		 * @brief 해당 서브시스템에 등록한 월드 목록.
+		 */
+		std::vector<std::unique_ptr<World>> worlds;
+
+		/**
+		 * @brief 현재 실행 중인 월드.
+		 */
+		World* currentWorld = nullptr;
+
+		/**
+		 * @brief 퇴장 이벤트 시 다음 월드로 넘길 엔티티가 있는지 나타냅니다.
+		 */
+		bool isTransferringPersistentEntities = false;
+
+		/**
+		 * @brief 다음 전환을 위해 예약한 월드.
+		 */
+		World* nextWorld = nullptr;
+
+		/**
+		 * @brief 월드 진입 이벤트.
+		 */
+		Delegate<World*> onEnterWorld;
+
+		/**
+		 * @brief 월드 퇴장 이벤트.
+		 */
+		Delegate<World*> onExitWorld;
+	};
+
+	inline WorldSubsystem::WorldSubsystem() noexcept
+		: AppSubsystem(20)
+		, worlds()
+	{
+	}
+
+	inline bool WorldSubsystem::IsTransferringPersistentEntities() const noexcept
+	{
+		return isTransferringPersistentEntities;
+	}
+
+	template <std::derived_from<World> TWorld>
+	TWorld* WorldSubsystem::FindWorldByType() noexcept
+	{
+		for (const std::unique_ptr<World>& world : worlds)
+		{
+			if (TWorld* match = dynamic_cast<TWorld*>(world.get()))
+			{
+				return match;
+			}
+		}
+
+		return nullptr;
+	}
+
+	inline Delegate<World*>& WorldSubsystem::OnEnterWorld() noexcept
+	{
+		return onEnterWorld;
+	}
+
+	inline Delegate<World*>& WorldSubsystem::OnExitWorld() noexcept
+	{
+		return onExitWorld;
+	}
+
+	inline World* WorldSubsystem::GetCurrentWorld() noexcept
+	{
+		return currentWorld;
+	}
+
+	inline const World* WorldSubsystem::GetCurrentWorld() const noexcept
+	{
+		return currentWorld;
+	}
+}

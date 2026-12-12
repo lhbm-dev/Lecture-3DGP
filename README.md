@@ -1,15 +1,17 @@
-# Lecture 3DGP
+# 6번 과제
 
-2026학년도 「3D게임프로그래밍 1·2」 수업에서 제출한 과제 모음집.
-각 과제의 세부 사항 및 소스 코드는 각 과제 브랜치 내 `README.md`를 참조.
+월드 전환과 전차·전투기 레벨.
 
-## 과제 목록
+## 개발 환경 및 종속성
 
-| 과제 | 브랜치 | 제출 여부 |
-| --- | --- | --- |
-| 1번 과제 | [`project/homework-1`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-1) | O |
-| 2번 과제 | [`project/homework-2`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-2) | O |
-| 3번 과제 | [`project/homework-3`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-3) | O |
-| 4번 과제 | [`project/homework-4`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-4) | O |
-| 5번 과제 | [`project/homework-5`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-5) | O |
-| 6번 과제 | [`project/homework-6`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-6) | X |
+| 항목 | 내용 |
+| --- | --- |
+| 플랫폼 | Windows (x64) |
+| 빌드 환경 | MSVC (`v143`) |
+| 언어 | C++ (`/std:c++latest`) |
+| 종속성 | Windows SDK (DirectX 12, DXGI) |
+| 외부 라이브러리 | DirectX-Headers, DirectXMath, DirectXTK12, DirectXTex, DirectXMesh, DXC, GameInput, XAudio2 Redist |
+
+외부 라이브러리는 과제 폴더의 `External/`에 포함되어 있습니다.
+
+솔루션: [`Lecture_3DGP.slnx`](./Lecture_3DGP.slnx)

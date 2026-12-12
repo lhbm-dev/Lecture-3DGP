@@ -1,0 +1,84 @@
+﻿#include "Precompiled.hpp"
+#include "AssetPlugin.hpp"
+
+#include "../Core/App.hpp"
+#include "../Core/Logger.hpp"
+#include "../Core/SystemContext.hpp"
+
+#include "../Graphics/RenderSubsystem.hpp"
+
+#include "../Objects/WorldSubsystem.hpp"
+
+#include "AnimationClipImporter.hpp"
+#include "AssetSubsystem.hpp"
+#include "BitmapFontAssetImporter.hpp"
+#include "CubemapAssetImporter.hpp"
+#include "MaterialAssetImporter.hpp"
+#include "MeshAssetImporter.hpp"
+#include "ModelAssetImporter.hpp"
+#include "ShaderAssetImporter.hpp"
+#include "TerrainAssetImporter.hpp"
+#include "TextureAssetImporter.hpp"
+
+namespace TUK
+{
+	SystemStatus AssetPlugin::OnInstall(SystemContext& systemContext)
+	{
+		AssetSubsystem* assetSubsystem = systemContext.GetApp().AddSubsystem<AssetSubsystem>();
+		if (!assetSubsystem)
+		{
+			LOG_ERROR("에셋 서브시스템을 추가하지 못했습니다.");
+			return SystemStatus::FAILURE;
+		}
+
+		assetSubsystem->AddImporter<ModelAssetImporter>();
+		assetSubsystem->AddImporter<MaterialAssetImporter>();
+		assetSubsystem->AddImporter<ShaderAssetImporter>();
+		assetSubsystem->AddImporter<BitmapFontAssetImporter>();
+		assetSubsystem->AddImporter<AnimationClipImporter>();
+
+		if (RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>())
+		{
+			const GPUDevice& device = renderSubsystem->GetDevice();
+			assetSubsystem->AddImporter<MeshAssetImporter>(device);
+			assetSubsystem->AddImporter<TextureAssetImporter>(device);
+			assetSubsystem->AddImporter<CubemapAssetImporter>(device);
+			assetSubsystem->AddImporter<TerrainAssetImporter>(device);
+		}
+
+		if (WorldSubsystem* worldSubsystem = systemContext.FindAppSubsystemByType<WorldSubsystem>())
+		{
+			enterWorldListenerId = worldSubsystem->OnEnterWorld().AddListener(
+				std::bind_front(&AssetSubsystem::OnWorldEntered, assetSubsystem));
+			exitWorldListenerId =
+				worldSubsystem->OnExitWorld().AddListener([worldSubsystem, assetSubsystem](const World* world)
+			{
+				// 유지된 컴포넌트는 다음 월드에서도 이전에 로드한 에셋을 참조합니다.
+				if (!worldSubsystem->IsTransferringPersistentEntities())
+				{
+					assetSubsystem->OnWorldExited(world);
+				}
+			});
+		}
+
+		return SystemStatus::CONTINUE;
+	}
+
+	void AssetPlugin::OnUninstall(SystemContext& systemContext)
+	{
+		if (WorldSubsystem* worldSubsystem = systemContext.FindAppSubsystemByType<WorldSubsystem>())
+		{
+			if (enterWorldListenerId != 0)
+			{
+				worldSubsystem->OnEnterWorld().RemoveListener(enterWorldListenerId);
+			}
+			if (exitWorldListenerId != 0)
+			{
+				worldSubsystem->OnExitWorld().RemoveListener(exitWorldListenerId);
+			}
+		}
+
+		enterWorldListenerId = 0;
+		exitWorldListenerId = 0;
+	}
+}

@@ -1,0 +1,115 @@
+﻿#include "Precompiled.hpp"
+#include "PlayerJetController.hpp"
+
+#include "Framework/Core.hpp"
+#include "Framework/Physics.hpp"
+#include "Framework/Platform.hpp"
+
+#include "HealthComponent.hpp"
+#include "ProjectileController.hpp"
+
+using namespace TUK;
+
+PlayerJetController::PlayerJetController(Entity* owner) noexcept
+	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
+{
+}
+
+void PlayerJetController::OnUpdate(SystemContext& systemContext)
+{
+	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
+	Transform*          transform = GetTransform();
+	const InputAction*  moveAction = input->GetAction("Move");
+	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
+	if (!axis.IsZero())
+	{
+		const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
+		Vector3D<F32> direction(axis.GetX(), 0.0f, axis.GetY());
+		if (direction.GetSqrMagnitude() > 1.0f)
+		{
+			direction.Normalize();
+		}
+
+		const F32           speedMultiplier = input->IsKeyHeld(KeyCode::LEFT_SHIFT) ? boostMultiplier : 1.0f;
+		const F32           distance = GetMoveSpeed() * speedMultiplier * timeSubsystem->GetDeltaTime();
+		const Vector3D<F32> position = transform->GetWorldPosition();
+		const Vector3D<F32> movement = transform->TransformDirection(direction) * distance;
+		const F32           travelDistance = movement.GetMagnitude();
+
+		const PhysicsSubsystem* physics = systemContext.GetAppSubsystem<PhysicsSubsystem>();
+		ASSERT_FMT(physics, "PhysicsSubsystem을 찾을 수 없습니다.");
+
+		RaycastHit hit{};
+		if (travelDistance > 0.0f && physics->Raycast(
+										 Ray{ .origin = position, .direction = movement },
+										 hit,
+										 travelDistance,
+										 LayerMask(LayerMask::ALL),
+										 [](const Collider* collider)
+		{
+			return !collider->IsTrigger() && collider->CompareTag("Terrain");
+		}))
+		{
+			CrashIntoTerrain();
+			return;
+		}
+
+		transform->SetWorldPosition(position + movement);
+	}
+
+	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
+	if (mouseDelta.GetX() == 0 && mouseDelta.GetY() == 0)
+	{
+		return;
+	}
+
+	const F32 pitch = static_cast<F32>(mouseDelta.GetY()) * GetRotationSpeed();
+	const F32 yaw = static_cast<F32>(mouseDelta.GetX()) * GetRotationSpeed();
+	transform->Rotate(Vector3D<F32>(pitch, yaw, 0.0f));
+}
+
+void PlayerJetController::OnLateUpdate(SystemContext& systemContext)
+{
+	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
+	if (!input->IsMouseButtonPressed(ButtonCode::LEFT))
+	{
+		return;
+	}
+
+	const Transform*    transform = GetTransform();
+	const Vector3D<F32> direction = transform->GetForward();
+	SpawnProjectile(
+		GetMuzzleWorldPosition(transform),
+		ProjectileController::ComputeAimRotation(direction),
+		EProjectileSide::PLAYER);
+}
+
+void PlayerJetController::OnCollisionEnter(const Collision& collision)
+{
+	if (!collision.entity || !collision.entity->CompareTag("Terrain"))
+	{
+		return;
+	}
+
+	CrashIntoTerrain();
+}
+
+void PlayerJetController::CrashIntoTerrain()
+{
+	Entity* owner = GetOwner();
+	LOG_INFO("LevelJet 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
+	if (HealthComponent* health = GetComponent<HealthComponent>())
+	{
+		health->Kill();
+	}
+	else
+	{
+		owner->Destroy();
+	}
+}

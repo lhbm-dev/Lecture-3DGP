@@ -1,0 +1,200 @@
+﻿#pragma once
+
+#include <filesystem>
+#include <string>
+#include <string_view>
+
+#include "Framework/Core.hpp"
+#include "Framework/Content.hpp"
+
+#include "Framework/Math.hpp"
+
+#include "Framework/Objects.hpp"
+
+#include "Framework/Platform.hpp"
+
+#include "Framework/UI.hpp"
+
+class PlayerCameraController;
+
+/**
+ * @class World_LevelBase
+ * @brief 전투 스테이지의 환경 구성, HUD, 입력 및 결과 전환을 제공합니다.
+ */
+class World_LevelBase : public TUK::World
+{
+public:
+	/**
+	 * @brief 해당 스테이지에 남아 있는 적의 수를 반환합니다.
+	 * @return 남아 있는 적의 수
+	 */
+	[[nodiscard]] TUK::USize GetEnemyCount() const noexcept;
+
+protected:
+	/**
+	 * @brief 해당 스테이지에 들어갈 때 호출됩니다.
+	 */
+	void OnEnter(TUK::SystemContext& systemContext) final;
+
+	/**
+	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+	 */
+	void OnLateUpdate(TUK::SystemContext& systemContext) final;
+
+	/**
+	 * @brief 해당 스테이지를 벗어날 때 호출됩니다.
+	 */
+	void OnExit(TUK::SystemContext& systemContext) final;
+
+	/**
+	 * @brief 스테이지별 환경과 플레이어 및 적을 배치합니다.
+	 * @param[in,out] systemContext 스테이지 초기화에 사용할 시스템 컨텍스트
+	 * @param[in,out] assets 스테이지 에셋을 불러올 서브시스템
+	 * @return 시작 시 배치한 적의 수
+	 */
+	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& systemContext, TUK::AssetSubsystem* assets) = 0;
+
+	/**
+	 * @brief 지정한 지형 에셋과 머티리얼을 사용해 지형과 충돌체를 생성합니다.
+	 * @param[in,out] assets 에셋을 불러올 서브시스템
+	 * @param[in] terrainPath 지형 에셋 경로
+	 * @param[in] materialPath 지형 머티리얼 경로
+	 * @return 생성한 지형 컴포넌트
+	 */
+	[[nodiscard]] TUK::Terrain* CreateTerrain(
+		TUK::AssetSubsystem*         assets,
+		const std::filesystem::path& terrainPath,
+		const std::filesystem::path& materialPath);
+
+	/**
+	 * @brief 플레이어의 수평 시작점인 원점에서 지표면 위치를 반환합니다.
+	 * @param[in] terrain 높이를 조회할 지형, 널 값이면 높이 0
+	 * @return X와 Z가 0인 지표면 위치
+	 */
+	[[nodiscard]] static TUK::Vector3D<TUK::F32> GetPlayerGroundSpawn(const TUK::Terrain* terrain) noexcept;
+
+	/**
+	 * @brief 플레이어 추적 카메라를 배치하고 커서 이동 범위를 설정합니다.
+	 * @param[in,out] systemContext 입력 및 디스플레이에 접근할 시스템 컨텍스트
+	 * @param height 카메라의 시작 높이
+	 * @return 생성한 카메라 컨트롤러
+	 */
+	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::SystemContext& systemContext, TUK::F32 height);
+
+	/**
+	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
+	 * @param[in,out] assets 에셋을 불러올 서브시스템
+	 * @param name 스카이박스 엔티티 이름
+	 * @param[in] cubemapPath 큐브맵 에셋 경로
+	 */
+	void CreateSkybox(TUK::AssetSubsystem* assets, std::string_view name, const std::filesystem::path& cubemapPath);
+
+	/**
+	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
+	 * @param height 방향광 엔티티의 높이
+	 * @param[in] angles 방향광의 오일러 각도
+	 * @param[in] color 직접광 색상
+	 * @param intensity 직접광 세기
+	 * @param[in] ambientColor 주변광 색상
+	 */
+	void CreateDirectionalLight(
+		TUK::F32                        height,
+		const TUK::Vector3D<TUK::F32>&  angles,
+		const TUK::ColorRGBA<TUK::F32>& color,
+		TUK::F32                        intensity,
+		const TUK::ColorRGBA<TUK::F32>& ambientColor);
+
+	/**
+	 * @brief 적의 배치 칸을 기준으로 지형 위의 시작 위치를 구합니다.
+	 * @param[in] terrain 높이와 배치 범위를 조회할 지형
+	 * @param index 적의 배치 순서
+	 * @param spawnCount 배치할 적의 총수
+	 * @param altitude 지표면에서 띄울 높이
+	 * @return 적의 시작 위치
+	 * @pre 배치 순서는 0 이상이며 총수보다 작아야 합니다.
+	 */
+	[[nodiscard]] static TUK::Vector3D<TUK::F32> GetEnemySpawnPosition(
+		const TUK::Terrain* terrain,
+		TUK::I32            index,
+		TUK::I32            spawnCount,
+		TUK::F32            altitude);
+
+	/**
+	 * @brief 지정한 HUD 행에 텍스트를 표시합니다.
+	 * @param[in] systemContext 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
+	 * @param row 위에서부터 0으로 시작하는 행 번호
+	 * @param name 텍스트 엔티티 이름
+	 * @param text 처음 표시할 문자열
+	 * @return 생성한 텍스트 뷰, 디스플레이가 없으면 널 값
+	 */
+	[[nodiscard]] TUK::TextView* CreateHudTextView(
+		const TUK::SystemContext& systemContext,
+		TUK::AssetSubsystem*      assets,
+		TUK::USize                row,
+		std::string_view          name,
+		std::string               text);
+
+private:
+	/**
+	 * @brief 플레이어 체력과 남은 적의 수를 표시할 HUD를 생성합니다.
+	 * @param[in] systemContext 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
+	 */
+	void CreateHud(const TUK::SystemContext& systemContext, TUK::AssetSubsystem* assets);
+
+	/**
+	 * @brief 플레이어와 적 엔티티의 체력 변경·사망 이벤트를 HUD와 스테이지 상태에 연결합니다.
+	 */
+	void BindHealthEvents();
+
+	/**
+	 * @brief 플레이어 사망을 기록하고 카메라 추적을 해제합니다.
+	 */
+	void OnPlayerDead();
+
+	/**
+	 * @brief 적이 사망했을 때 남은 적 수와 HUD를 갱신합니다.
+	 */
+	void OnEnemyDead();
+
+	/**
+	 * @brief 해당 스테이지에 남아 있는 적의 수.
+	 */
+	TUK::USize enemyCount = 0;
+
+	/**
+	 * @brief 해당 스테이지 시작 시 배치한 적의 총수.
+	 */
+	TUK::USize totalEnemyCount = 0;
+
+	/**
+	 * @brief 해당 스테이지에서 플레이어가 사망했는지 나타냅니다.
+	 */
+	bool hasPlayerDied = false;
+
+	/**
+	 * @brief 해당 스테이지의 결과 화면 전환이 예약되었는지 여부.
+	 */
+	bool isGameOver = false;
+
+	/**
+	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.
+	 */
+	TUK::TextView* hpTextView = nullptr;
+
+	/**
+	 * @brief 남은 적의 수를 표시하는 텍스트 뷰.
+	 */
+	TUK::TextView* leftTextView = nullptr;
+
+	/**
+	 * @brief 메뉴 복귀 입력 콜백을 해제할 때 사용하는 식별자.
+	 */
+	TUK::InputAction::ActionCallback::ListenerId cancelListenerId = -1;
+};
+
+inline TUK::USize World_LevelBase::GetEnemyCount() const noexcept
+{
+	return enemyCount;
+}

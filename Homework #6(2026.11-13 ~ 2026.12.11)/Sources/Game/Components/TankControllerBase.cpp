@@ -1,0 +1,365 @@
+﻿#include "Precompiled.hpp"
+#include "TankControllerBase.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <numbers>
+#include <string_view>
+
+#include "Framework/Core.hpp"
+#include "Framework/Content.hpp"
+
+#include "Framework/Graphics.hpp"
+
+#include "Framework/Math.hpp"
+
+#include "Framework/Objects.hpp"
+
+using namespace TUK;
+
+namespace
+{
+	constexpr std::array TREAD_KEYS{ FloatKey{ 0.0f, 0.0f }, FloatKey{ 1.0f, 1.0f } };
+	constexpr FloatTrack TREAD_TRACK{ TREAD_KEYS };
+
+	/**
+	 * @struct TrackLayout
+	 * @brief 궤도 메시의 원본 UV 띠와 한 바퀴의 경로 길이를 정의합니다.
+	 */
+	struct TrackLayout
+	{
+		/**
+		 * @brief 확장자를 제외한 메시 파일 이름.
+		 */
+		std::string_view meshName;
+
+		/**
+		 * @brief 원본 UV에서 바깥쪽과 안쪽 띠의 최소 및 최대 V 좌표.
+		 */
+		Vector4D<F32> scrollBands;
+
+		/**
+		 * @brief U 좌표가 한 바퀴 움직이는 데 필요한 경로 길이와 방향.
+		 */
+		F32 signedLoopLength;
+	};
+
+	/**
+	 * @brief 현재 전차 에셋의 UV 띠와 정점 간 길이로부터 구한 궤도 설정.
+	 */
+	const std::array TRACK_LAYOUTS{
+		TrackLayout{ "E_50_Track_L", { 0.1066f, 0.1595f, 0.0533f, 0.1062f }, -14.894f },
+		TrackLayout{ "E_50_Track_R", { 0.1599f, 0.2128f, 0.0000f, 0.0529f }, -14.894f },
+		TrackLayout{ "Panzer_VI_E_Track_L", { 0.0001f, 0.0566f, 0.1701f, 0.2266f }, 12.694f },
+		TrackLayout{ "Panzer_VI_E_Track_R", { 0.0568f, 0.1133f, 0.1134f, 0.1699f }, 12.694f },
+		TrackLayout{ "T_34_76(1942)_Track_L", { 0.0001f, 0.0380f, 0.1144f, 0.1523f }, 12.394f },
+		TrackLayout{ "T_34_76(1942)_Track_R", { 0.0382f, 0.07615f, 0.07625f, 0.1142f }, 12.394f }
+	};
+
+	/**
+	 * @brief 라디안을 도로 환산하는 배율.
+	 */
+	constexpr F32 RADIANS_TO_DEGREES = 180.0f / std::numbers::pi_v<F32>;
+
+	/**
+	 * @brief 부모 바로 아래에서 메시 이름의 접미사로 부품을 찾습니다.
+	 * @param[in] parent 부품의 부모 변환
+	 * @param suffix 찾을 메시 이름의 접미사
+	 * @return 일치하는 부품의 변환, 없으면 널 값
+	 */
+	[[nodiscard]] Transform* FindChildByMeshSuffix(Transform& parent, std::string_view suffix) noexcept
+	{
+		for (Transform* child : parent.GetChildren())
+		{
+			const Entity*       childEntity = child->GetOwner();
+			const MeshRenderer* renderer = childEntity->GetComponent<MeshRenderer>();
+			const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
+			if (mesh && mesh->GetName().ends_with(suffix))
+			{
+				return child;
+			}
+		}
+
+		return nullptr;
+	}
+
+	/**
+	 * @brief 진행 방향을 지형의 경사면에 투영해 차체 회전을 계산합니다.
+	 * @param[in] forwardDirection 차체가 진행할 방향
+	 * @param[in] surfaceNormal 차체에 적용할 위쪽 방향
+	 * @return 지형에 맞춘 차체 회전
+	 */
+	Quaternion<F32> ComputeSlopeAlignedRotation(
+		const Vector3D<F32>& forwardDirection,
+		const Vector3D<F32>& surfaceNormal) noexcept
+	{
+		Vector3D<F32> up = surfaceNormal;
+		if (up.GetSqrMagnitude() <= Mathf::EPSILON)
+		{
+			up = Vector3D<F32>::GetUp();
+		}
+		else
+		{
+			up.Normalize();
+		}
+
+		Vector3D<F32> alignedForward = Vector3D<F32>::ProjectOnPlane(forwardDirection, up);
+		if (alignedForward.GetSqrMagnitude() <= Mathf::EPSILON)
+		{
+			alignedForward = forwardDirection;
+		}
+
+		if (alignedForward.GetSqrMagnitude() <= Mathf::EPSILON)
+		{
+			alignedForward = Vector3D<F32>::GetForward();
+		}
+		else
+		{
+			alignedForward.Normalize();
+		}
+
+		return Quaternion<F32>::LookRotation(alignedForward, up);
+	}
+}
+
+void TankControllerBase::BindTankModel(Transform& hull)
+{
+	BindTreads(hull);
+
+	Transform* foundTurret = FindChildByMeshSuffix(hull, "_Turret");
+	Transform* foundMantlet = foundTurret ? FindChildByMeshSuffix(*foundTurret, "_Mantlet") : nullptr;
+	Transform* foundBarrel = foundMantlet ? FindChildByMeshSuffix(*foundMantlet, "_Gun") : nullptr;
+	if (!foundBarrel)
+	{
+		return;
+	}
+
+	const Matrix4x4<F32> barrelToHull =
+		foundBarrel->GetLocalMatrix() * foundMantlet->GetLocalMatrix() * foundTurret->GetLocalMatrix();
+	if (!barrelToHull.TryGetInverse(hullToBarrelAtRest))
+	{
+		return;
+	}
+
+	turret = foundTurret;
+	mantlet = foundMantlet;
+	barrel = foundBarrel;
+	turretRest = turret->GetLocalRotation();
+	mantletRest = mantlet->GetLocalRotation();
+}
+
+void TankControllerBase::AdvanceTreads(
+	const Vector3D<F32>&   displacement,
+	const Quaternion<F32>& previousRotation,
+	const Quaternion<F32>& currentRotation)
+{
+	Animator* animator = GetOwner()->GetComponent<Animator>();
+	if (!animator)
+	{
+		return;
+	}
+
+	Vector3D<F32> previousForward = previousRotation * Vector3D<F32>::GetForward();
+	Vector3D<F32> currentForward = currentRotation * Vector3D<F32>::GetForward();
+	const F32     forwardDistance = displacement.Dot(previousForward);
+	previousForward.SetY(0.0f);
+	currentForward.SetY(0.0f);
+
+	const F32 yawDelta =
+		std::atan2(Vector3D<F32>::Cross(previousForward, currentForward).GetY(), previousForward.Dot(currentForward));
+
+	for (const TankTreadBinding& binding : treadBindings)
+	{
+		if (!binding.trackIndex)
+		{
+			continue;
+		}
+
+		const F32 distance = forwardDistance - yawDelta * binding.lateralOffset;
+		animator->AdvanceDriven(*binding.trackIndex, static_cast<F64>(distance) / binding.signedLoopLength);
+	}
+}
+
+const Transform* TankControllerBase::GetBarrel() const noexcept
+{
+	return barrel;
+}
+
+Vector3D<F32> TankControllerBase::ToBarrelLocal(const Vector3D<F32>& hullOffset) const noexcept
+{
+	return hullToBarrelAtRest.MultiplyPoint(hullOffset);
+}
+
+void TankControllerBase::RotateAimBy(F32 yawDelta, F32 pitchDelta) noexcept
+{
+	if (!barrel)
+	{
+		return;
+	}
+
+	SetTurretYaw(std::remainder(yaw + yawDelta, 360.0f));
+	SetGunPitch(std::clamp(pitch + pitchDelta, MIN_PITCH, MANUAL_MAX_PITCH));
+}
+
+void TankControllerBase::AimTowards(const Vector3D<F32>* point, F32 yawStep, F32 pitchStep, F32 maxDepression) noexcept
+{
+	if (!barrel)
+	{
+		return;
+	}
+
+	F32 desiredYaw = 0.0f;
+	if (point)
+	{
+		const Quaternion<F32> neutralTurret = turretRest * turret->GetParent()->GetWorldRotation();
+		const Vector3D<F32>   localTarget =
+			Quaternion<F32>::Inverse(neutralTurret) * (*point - turret->GetWorldPosition());
+		desiredYaw = localTarget.GetX() == 0.0f && localTarget.GetZ() == 0.0f
+						 ? yaw
+						 : std::atan2(localTarget.GetX(), localTarget.GetZ()) * RADIANS_TO_DEGREES;
+	}
+	const F32 yawError = std::remainder(desiredYaw - yaw, 360.0f);
+	SetTurretYaw(std::remainder(yaw + std::clamp(yawError, -yawStep, yawStep), 360.0f));
+
+	F32 desiredPitch = 0.0f;
+	if (point)
+	{
+		const Quaternion<F32> neutralMantlet = mantletRest * turret->GetWorldRotation();
+		const Vector3D<F32>   localTarget =
+			Quaternion<F32>::Inverse(neutralMantlet) * (*point - mantlet->GetWorldPosition());
+		desiredPitch =
+			std::atan2(-localTarget.GetY(), std::hypot(localTarget.GetX(), localTarget.GetZ())) * RADIANS_TO_DEGREES;
+		desiredPitch = std::clamp(desiredPitch, MIN_PITCH, maxDepression);
+	}
+	SetGunPitch(pitch + std::clamp(desiredPitch - pitch, -pitchStep, pitchStep));
+}
+
+Quaternion<F32> TankControllerBase::ExtractHorizontalYawRotation(const Quaternion<F32>& rotation) noexcept
+{
+	Vector3D<F32> horizontalForward = rotation * Vector3D<F32>::GetForward();
+	horizontalForward.SetY(0.0f);
+	if (horizontalForward.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		return Quaternion<F32>::GetIdentity();
+	}
+
+	horizontalForward.Normalize();
+	return Quaternion<F32>::LookRotation(horizontalForward, Vector3D<F32>::GetUp());
+}
+
+F32 TankControllerBase::ComputeTiltBlendFactor(F32 alignSpeed, F32 deltaTime) noexcept
+{
+	if (alignSpeed <= 0.0f)
+	{
+		return 1.0f;
+	}
+
+	return Mathf::Clamp(alignSpeed * deltaTime, 0.0f, 1.0f);
+}
+
+Quaternion<F32> TankControllerBase::AlignToTerrain(
+	Vector3D<F32>&       worldPosition,
+	const Vector3D<F32>& forwardDirection,
+	F32                  blendFactor) noexcept
+{
+	Vector3D<F32>  targetUp = Vector3D<F32>::GetUp();
+	const Entity*  terrainEntity = GetWorld()->FindEntityByTag("Terrain");
+	const Terrain* terrain = terrainEntity ? terrainEntity->GetComponent<Terrain>() : nullptr;
+	if (terrain && terrain->IsValid())
+	{
+		worldPosition.SetY(terrain->SampleHeightAtWorldPosition(worldPosition));
+		targetUp = terrain->SampleNormalAtWorldPosition(worldPosition);
+	}
+
+	const F32 clampedBlend = Mathf::Clamp(blendFactor, 0.0f, 1.0f);
+	if (smoothedUp.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		smoothedUp = targetUp;
+	}
+	else
+	{
+		smoothedUp = Vector3D<F32>::Slerp(smoothedUp, targetUp, clampedBlend);
+	}
+
+	if (smoothedUp.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		smoothedUp = Vector3D<F32>::GetUp();
+	}
+	else
+	{
+		smoothedUp.Normalize();
+	}
+
+	return ComputeSlopeAlignedRotation(forwardDirection, smoothedUp);
+}
+
+void TankControllerBase::BindTreads(const Transform& hull)
+{
+	Animator* animator = GetOwner()->GetComponent<Animator>();
+	if (!animator)
+	{
+		return;
+	}
+
+	const Vector3D<F32> hullScale = hull.GetWorldScale();
+	for (const Transform* child : hull.GetChildren())
+	{
+		const Entity*       childOwner = child->GetOwner();
+		const MeshRenderer* renderer = childOwner->GetComponent<MeshRenderer>();
+		const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
+		if (!mesh)
+		{
+			continue;
+		}
+
+		for (const TrackLayout& layout : TRACK_LAYOUTS)
+		{
+			if (mesh->GetName() != layout.meshName)
+			{
+				continue;
+			}
+
+			const F32 loopLength = layout.signedLoopLength * std::abs(hullScale.GetZ());
+			if (loopLength == 0.0f)
+			{
+				break;
+			}
+
+			const F32         localX = child->GetLocalMatrix().MultiplyPoint(mesh->GetBoundsCenter()).GetX();
+			TankTreadBinding& binding = treadBindings[localX < 0.0f ? 0 : 1];
+			binding.trackIndex = animator->PlayDrivenLoop(
+				childOwner->GetName(),
+				TREAD_TRACK,
+				1.0f,
+				[bands = layout.scrollBands](Entity* target, F32 offset)
+			{
+				if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
+				{
+					targetRenderer->SetTextureScroll(bands, offset);
+				}
+			});
+			binding.lateralOffset = localX * hullScale.GetX();
+			binding.signedLoopLength = loopLength;
+			break;
+		}
+	}
+}
+
+void TankControllerBase::SetTurretYaw(F32 angle) noexcept
+{
+	if (angle != yaw)
+	{
+		yaw = angle;
+		turret->SetLocalRotation(Quaternion<F32>::Euler(0.0f, yaw, 0.0f) * turretRest);
+	}
+}
+
+void TankControllerBase::SetGunPitch(F32 angle) noexcept
+{
+	if (angle != pitch)
+	{
+		pitch = angle;
+		mantlet->SetLocalRotation(Quaternion<F32>::Euler(pitch, 0.0f, 0.0f) * mantletRest);
+	}
+}

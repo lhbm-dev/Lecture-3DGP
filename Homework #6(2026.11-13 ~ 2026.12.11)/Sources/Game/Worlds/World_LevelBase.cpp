@@ -1,0 +1,337 @@
+﻿#include "Precompiled.hpp"
+#include "World_LevelBase.hpp"
+
+#include <algorithm>
+#include <format>
+#include <string>
+#include <utility>
+
+#include "../Components/HealthComponent.hpp"
+#include "../Components/PlayerCameraController.hpp"
+
+#include "Framework/Content.hpp"
+#include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
+#include "Framework/Objects.hpp"
+#include "Framework/Physics.hpp"
+#include "Framework/Platform.hpp"
+#include "Framework/UI.hpp"
+#include "Framework/Utilities.hpp"
+
+#include "World_LevelClear.hpp"
+#include "World_LevelFail.hpp"
+#include "World_Title.hpp"
+
+using namespace TUK;
+
+void World_LevelBase::OnEnter(SystemContext& systemContext)
+{
+	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
+	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	enemyCount = 0;
+	totalEnemyCount = 0;
+	hasPlayerDied = false;
+	isGameOver = false;
+	hpTextView = nullptr;
+	leftTextView = nullptr;
+
+	totalEnemyCount = CreateLevel(systemContext, assets);
+	enemyCount = totalEnemyCount;
+	CreateHud(systemContext, assets);
+	BindHealthEvents();
+
+	if (InputAction* cancelAction = input->GetAction("Cancel"))
+	{
+		cancelListenerId = cancelAction->OnStarted().AddListener([this](const InputActionContext&)
+		{
+			WorldSubsystem* worlds = GetWorldSubsystem();
+			static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+		});
+	}
+}
+
+void World_LevelBase::OnLateUpdate(SystemContext& systemContext)
+{
+	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+	input->UpdateCursorClip(systemContext);
+
+	if (isGameOver || (!hasPlayerDied && enemyCount != 0))
+	{
+		return;
+	}
+
+	// 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
+	WorldSubsystem* worlds = GetWorldSubsystem();
+	if (hasPlayerDied)
+	{
+		isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelFail>());
+		if (isGameOver)
+		{
+			LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
+		}
+	}
+	else
+	{
+		isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
+	}
+}
+
+void World_LevelBase::OnExit(SystemContext& systemContext)
+{
+	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+	input->EnableCursorBlock(systemContext, false);
+
+	if (cancelListenerId != -1)
+	{
+		if (InputAction* cancelAction = input->GetAction("Cancel"))
+		{
+			cancelAction->OnStarted().RemoveListener(cancelListenerId);
+		}
+		cancelListenerId = -1;
+	}
+
+	hpTextView = nullptr;
+	leftTextView = nullptr;
+}
+
+Terrain* World_LevelBase::CreateTerrain(
+	AssetSubsystem*              assets,
+	const std::filesystem::path& terrainPath,
+	const std::filesystem::path& materialPath)
+{
+	Entity* terrainEntity = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{});
+	terrainEntity->SetName("Terrain");
+	terrainEntity->SetTag("Terrain");
+
+	Terrain* terrain = terrainEntity->AddComponent<Terrain>();
+	terrain->SetTerrain(assets->LoadAsset<TerrainAsset>(terrainPath));
+
+	MeshRenderer* terrainRenderer = terrainEntity->AddComponent<MeshRenderer>();
+	terrainRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>(materialPath));
+	terrainEntity->AddComponent<TerrainCollider>();
+	return terrain;
+}
+
+Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noexcept
+{
+	Vector3D<F32> spawn = Vector3D<F32>::GetZero();
+	if (terrain && terrain->IsValid())
+	{
+		spawn.SetY(terrain->SampleHeightAtWorldPosition(spawn));
+	}
+	return spawn;
+}
+
+PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& systemContext, F32 height)
+{
+	const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	ASSERT_FMT(display, "스테이지를 표시할 디스플레이가 없습니다.");
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	InputSubsystem*     input = systemContext.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+	input->SetCursorBoundary(systemContext, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
+	input->EnableCursorBlock(systemContext, true);
+
+	Entity* cameraEntity = Instantiate(Vector3D<F32>(0.0f, height, -10.0f), Quaternion<F32>{});
+	cameraEntity->SetName("Camera");
+	cameraEntity->SetTag("Main Camera");
+
+	Camera* camera = cameraEntity->AddComponent<Camera>();
+	camera->SetFarPlane(1500.0f);
+	camera->SetViewport(
+		CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
+	camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
+	camera->SetClearColor(ColorRGBA<F32>::GetBlue());
+	return cameraEntity->AddComponent<PlayerCameraController>();
+}
+
+void World_LevelBase::CreateSkybox(
+	AssetSubsystem*              assets,
+	std::string_view             name,
+	const std::filesystem::path& cubemapPath)
+{
+	Entity* skybox = Instantiate();
+	skybox->SetName(name);
+	skybox->SetTag("Skybox");
+
+	SkyboxRenderer* skyboxRenderer = skybox->AddComponent<SkyboxRenderer>();
+	skyboxRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(cubemapPath));
+	skyboxRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat"));
+}
+
+void World_LevelBase::CreateDirectionalLight(
+	F32                   height,
+	const Vector3D<F32>&  angles,
+	const ColorRGBA<F32>& color,
+	F32                   intensity,
+	const ColorRGBA<F32>& ambientColor)
+{
+	Entity* lightEntity = Instantiate(Vector3D<F32>(0.0f, height, 0.0f), Quaternion<F32>::Euler(angles));
+	lightEntity->SetName("Directional Light");
+	lightEntity->SetTag("Light");
+
+	DirectionalLight* light = lightEntity->AddComponent<DirectionalLight>();
+	light->SetColor(color);
+	light->SetIntensity(intensity);
+	light->SetAmbientColor(ambientColor);
+}
+
+Vector3D<F32> World_LevelBase::GetEnemySpawnPosition(const Terrain* terrain, I32 index, I32 spawnCount, F32 altitude)
+{
+	constexpr I32 MAX_COLUMNS = 10;
+	const I32     columnCount = std::min(spawnCount, MAX_COLUMNS);
+	const I32     rowCount = (spawnCount - 1) / columnCount + 1;
+
+	const bool hasTerrain = terrain && terrain->IsValid();
+	const F32  width = hasTerrain ? terrain->GetLocalWidth() * 0.8f : 200.0f;
+	const F32  depth = hasTerrain ? terrain->GetLocalDepth() * 0.8f : 200.0f;
+
+	const F32 x = -width * 0.5f + (static_cast<F32>(index % columnCount) + Random::RandFloat(0.25f, 0.75f)) *
+									  (width / static_cast<F32>(columnCount));
+	const F32 z = -depth * 0.5f + (static_cast<F32>(index / columnCount) + Random::RandFloat(0.25f, 0.75f)) *
+									  (depth / static_cast<F32>(rowCount));
+
+	Vector3D<F32> position(x, 0.0f, z);
+	const F32     terrainHeight = hasTerrain ? terrain->SampleHeightAtWorldPosition(position) : 0.0f;
+	position.SetY(terrainHeight + altitude);
+	return position;
+}
+
+TextView* World_LevelBase::CreateHudTextView(
+	const SystemContext& systemContext,
+	AssetSubsystem*      assets,
+	USize                row,
+	std::string_view     name,
+	std::string          text)
+{
+	constexpr F32 HUD_WIDTH = 300.0f;
+	constexpr F32 HUD_ROW_HEIGHT = 32.0f;
+	constexpr F32 HUD_ROW_GAP = 10.0f;
+	constexpr F32 HUD_MARGIN_X = 14.0f;
+	constexpr F32 HUD_MARGIN_Y = 14.0f;
+
+	const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (!display)
+	{
+		return nullptr;
+	}
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	const F32           hudX = -static_cast<F32>(clientSize.GetX()) * 0.5f + HUD_WIDTH * 0.5f + HUD_MARGIN_X;
+	const F32           firstRowY = -static_cast<F32>(clientSize.GetY()) * 0.5f + HUD_ROW_HEIGHT * 0.5f + HUD_MARGIN_Y;
+	const F32           hudY = firstRowY + static_cast<F32>(row) * (HUD_ROW_HEIGHT + HUD_ROW_GAP);
+
+	Entity* hudEntity = Instantiate();
+	hudEntity->SetName(name);
+
+	Transform* hudTransform = hudEntity->GetTransform();
+	hudTransform->SetLocalPosition(Vector3D<F32>(hudX, hudY, 0.0f));
+	hudTransform->SetLocalRotation(Quaternion<F32>{});
+	hudTransform->SetLocalScale(Vector3D<F32>(HUD_WIDTH, HUD_ROW_HEIGHT, 1.0f));
+
+	TextView* textView = hudEntity->AddComponent<TextView>();
+	textView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
+	textView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
+	textView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+	textView->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
+	textView->SetFontSize(28.0f);
+	textView->SetColor(ColorRGBA<F32>::GetWhite());
+	textView->SetText(std::move(text));
+	return textView;
+}
+
+void World_LevelBase::CreateHud(const SystemContext& systemContext, AssetSubsystem* assets)
+{
+	hpTextView = CreateHudTextView(systemContext, assets, 0, "HP Text", {});
+	leftTextView = CreateHudTextView(
+		systemContext,
+		assets,
+		1,
+		"Left Text",
+		std::format("LEFT: {}/{}", totalEnemyCount, totalEnemyCount));
+}
+
+void World_LevelBase::BindHealthEvents()
+{
+	for (Entity* entity : GetEntities())
+	{
+		if (entity->IsDestroyed())
+		{
+			continue;
+		}
+
+		HealthComponent* health = entity->GetComponent<HealthComponent>();
+		if (!health)
+		{
+			continue;
+		}
+
+		if (entity->CompareTag("Player"))
+		{
+			if (hpTextView)
+			{
+				hpTextView->SetText(std::format("HP: {}/{}", health->GetHealth(), health->GetMaxHealth()));
+			}
+
+			health->OnValueChanged().AddListener([this](I32 current, I32 max)
+			{
+				if (hpTextView)
+				{
+					hpTextView->SetText(std::format("HP: {}/{}", current, max));
+				}
+			});
+			health->OnDead().AddListener([this, entity]()
+			{
+				entity->Destroy();
+				OnPlayerDead();
+			});
+		}
+		else if (entity->CompareTag("Enemy"))
+		{
+			health->OnDead().AddListener([this, entity]()
+			{
+				entity->Destroy();
+				OnEnemyDead();
+			});
+		}
+	}
+}
+
+void World_LevelBase::OnPlayerDead()
+{
+	hasPlayerDied = true;
+
+	for (Entity* entity : GetEntities())
+	{
+		if (PlayerCameraController* camera = entity->GetComponent<PlayerCameraController>())
+		{
+			camera->SetTarget(nullptr);
+		}
+	}
+}
+
+void World_LevelBase::OnEnemyDead()
+{
+	if (enemyCount > 0)
+	{
+		--enemyCount;
+	}
+
+	if (leftTextView)
+	{
+		leftTextView->SetText(std::format("LEFT: {}/{}", enemyCount, totalEnemyCount));
+	}
+}
