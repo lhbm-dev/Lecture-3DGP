@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Engine`의 메인 실행 루프와 틱 기반 생명주기 흐름을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Engine.hpp"
 
 #include "App.hpp"

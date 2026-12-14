@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Camera`의 활성 등록과 뷰·투영 행렬 계산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Camera.hpp"
 
 #include "../Entities/Entity.hpp"

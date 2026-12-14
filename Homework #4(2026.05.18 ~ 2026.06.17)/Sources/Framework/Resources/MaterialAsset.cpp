@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `MaterialAsset`의 직렬화, 역직렬화 및 그래픽 파이프라인 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MaterialAsset.hpp"
 
 #include <algorithm>

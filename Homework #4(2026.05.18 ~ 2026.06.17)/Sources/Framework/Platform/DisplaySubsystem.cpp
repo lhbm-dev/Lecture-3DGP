@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `DisplaySubsystem`의 Win32 창 클래스 등록, 창 생성 및 윈도우 프로시저 처리를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "DisplaySubsystem.hpp"
 
 #include "Resource.hpp"

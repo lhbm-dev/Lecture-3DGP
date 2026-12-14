@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `MyEngine`의 디스플레이·렌더·이벤트 서브시스템 등록 절차를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyEngine.hpp"
 
 #include "Framework/Platform.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티에 부착되는 `Component` 기반 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -9,14 +14,14 @@ namespace TUK
 
 	/**
 	 * @class Component
-	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링 콜백을 정의합니다.
+	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링 콜백을 제공합니다.
 	 */
 	class Component
 	{
 	public:
 		/**
-		 * @brief `Component` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param owner 소유자
+		 * @brief 소유 엔티티 참조로 컴포넌트를 초기화합니다.
+		 * @param[in,out] owner 해당 컴포넌트를 소유하는 엔티티
 		 */
 		explicit Component(Entity& owner) noexcept;
 		virtual ~Component() noexcept = default;
@@ -64,19 +69,19 @@ namespace TUK
 
 		/**
 		 * @brief 해당 렌더링 단계가 시작되기 직전에 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		virtual void OnPreRender(GPUCommandBuffer& commandBuffer);
 
 		/**
 		 * @brief 해당 렌더링 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		virtual void OnRender(GPUCommandBuffer& commandBuffer);
 
 		/**
 		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		virtual void OnPostRender(GPUCommandBuffer& commandBuffer);
 
@@ -86,55 +91,55 @@ namespace TUK
 		virtual void OnDestroy();
 
 		/**
-		 * @brief 소유자를 반환합니다.
-		 * @return 소유자 참조
+		 * @brief 소유 엔티티의 읽기 전용 참조를 반환합니다.
+		 * @return 소유 엔티티 상수 참조
 		 */
 		[[nodiscard]] const Entity& GetOwner() const noexcept;
 
 		/**
-		 * @brief 소유자를 반환합니다.
-		 * @return 소유자 참조
+		 * @brief 소유 엔티티의 참조를 반환합니다.
+		 * @return 소유 엔티티 참조
 		 */
 		[[nodiscard]] Entity& GetOwner() noexcept;
 
 		/**
-		 * @brief 시작됨 상태에 해당하는지 확인합니다.
+		 * @brief 시작 콜백이 이미 실행되었는지 확인합니다.
 		 * @return 해당 컴포넌트의 시작 처리 호출 여부
 		 */
 		[[nodiscard]] bool IsStarted() const noexcept;
 
 		/**
-		 * @brief 시작됨을 지정합니다.
-		 * @param value 새로 설정할 시작됨
+		 * @brief 시작 콜백 실행 여부를 설정합니다.
+		 * @param[in] value 설정할 시작 완료 여부
 		 */
 		void SetStarted(bool value) noexcept;
 
 		/**
-		 * @brief 활성 상태에 해당하는지 확인합니다.
+		 * @brief 활성 상태인지 확인합니다.
 		 * @return 해당 컴포넌트의 활성화 여부
 		 */
 		[[nodiscard]] bool IsEnabled() const noexcept;
 
 		/**
-		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
-		 * @param value 새로 설정할 활성
+		 * @brief 해당 컴포넌트의 활성 상태를 설정하고 필요 시 활성/비활성 콜백을 호출합니다.
+		 * @param[in] value 설정할 활성화 여부
 		 */
 		void SetEnabled(bool value) noexcept;
 
 		/**
-		 * @brief 이 객체에 제거가 요청되었는지 확인합니다.
-		 * @return 해당 컴포넌트의 파괴 여부
+		 * @brief 제거가 요청되었는지 확인합니다.
+		 * @return 해당 컴포넌트의 제거 요청 여부
 		 */
 		[[nodiscard]] bool IsDestroyed() const noexcept;
 
 		/**
-		 * @brief `Component`를 제거합니다.
+		 * @brief 해당 컴포넌트에 제거를 요청합니다.
 		 */
 		void Destroy() noexcept;
 
 	private:
 		/**
-		 * @brief 해당 컴포넌트를 소유하는 객체를 가리키는 포인터.
+		 * @brief 해당 컴포넌트를 소유하는 엔티티 참조.
 		 */
 		Entity& owner;
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 과제 전용 엔진 초기화 클래스 `MyEngine`을 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 

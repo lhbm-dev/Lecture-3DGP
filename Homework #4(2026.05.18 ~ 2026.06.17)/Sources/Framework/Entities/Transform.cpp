@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Transform`의 계층 변환 행렬 계산과 부모-자식 연결 관리를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Transform.hpp"
 
 namespace TUK

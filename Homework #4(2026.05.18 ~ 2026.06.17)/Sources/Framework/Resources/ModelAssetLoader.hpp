@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 모델 에셋을 파일에서 읽고 GPU 파트를 구성하는 `ModelAssetLoader` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <filesystem>
@@ -33,29 +38,29 @@ namespace TUK
 		using AssetType = ModelAsset;
 
 		/**
-		 * @brief `ModelAssetLoader` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] device 장치
-		 * @param assets 에셋 목록
+		 * @brief 그래픽 장치와 에셋 서브시스템 참조로 모델 로더를 초기화합니다.
+		 * @param[in] device GPU 메시 생성에 사용할 그래픽 장치
+		 * @param[in,out] assets 종속 머티리얼을 읽어들일 에셋 서브시스템
 		 */
 		ModelAssetLoader(const GPUDevice& device, AssetSubsystem& assets) noexcept;
 		~ModelAssetLoader() noexcept override = default;
 
 		/**
-		 * @brief `ModelAssetLoader`를 로드합니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 모델 바이너리 파일을 읽어 `ModelAsset`을 생성합니다.
+		 * @param[in] path 읽어들일 모델 파일 경로
+		 * @return 성공 시 생성된 모델 에셋 소유 포인터, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<Asset>, std::string> Load(
 			const std::filesystem::path& path) const override;
 
 	private:
 		/**
-		 * @brief 장치.
+		 * @brief GPU 버퍼 생성에 사용하는 그래픽 장치 참조.
 		 */
 		const GPUDevice& device;
 
 		/**
-		 * @brief 에셋 목록.
+		 * @brief 종속 에셋 로드에 사용하는 에셋 서브시스템 참조.
 		 */
 		AssetSubsystem& assets;
 	};

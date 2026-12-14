@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 메시 기하 정점 데이터와 인덱스 정보를 보관하는 `MeshAsset` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <span>
 #include <string>
@@ -19,7 +24,7 @@ namespace TUK
 {
 	/**
 	 * @class MeshAsset
-	 * @brief 그리기에 사용하는 그래픽 장치 메시를 에셋의 수명에 맞춰 보관합니다.
+	 * @brief 메시의 정점 속성, 경계 정보 및 인덱스 배열을 보관합니다.
 	 */
 	class MeshAsset final : public Asset
 	{
@@ -34,15 +39,15 @@ namespace TUK
 		MeshAsset& operator=(MeshAsset&&) noexcept = default;
 
 		/**
-		 * @brief `Serialize`를 처리합니다.
-		 * @return 해당 애셋의 내용을 직렬화한 문자열
+		 * @brief 메시 기하 데이터를 바이너리 문자열로 직렬화합니다.
+		 * @return 직렬화된 메시 데이터 문자열
 		 */
 		[[nodiscard]] std::string Serialize() const override;
 
 		/**
-		 * @brief `Deserialize`를 처리합니다.
-		 * @param text 텍스트
-		 * @return 입력 데이터에서 해당 에셋을 역직렬화했는지 여부
+		 * @brief 바이너리 문자열 뷰에서 메시 기하 데이터를 역직렬화합니다.
+		 * @param[in] text 직렬화된 메시 데이터가 담긴 문자열 뷰
+		 * @return 역직렬화 성공 여부
 		 */
 		[[nodiscard]] bool Deserialize(std::string_view text) override;
 
@@ -53,56 +58,56 @@ namespace TUK
 		[[nodiscard]] std::string_view GetName() const noexcept;
 
 		/**
-		 * @brief 이름을 지정합니다.
-		 * @param value 새로 설정할 이름
+		 * @brief 해당 메시 에셋의 이름을 설정합니다.
+		 * @param[in] value 새로 설정할 메시 이름
 		 */
 		void SetName(std::string_view value) noexcept;
 
 		/**
-		 * @brief 경계 중심을 반환합니다.
-		 * @return 경계 중심 참조
+		 * @brief 경계 상자 중심 좌표를 반환합니다.
+		 * @return 경계 상자 중심 좌표 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetBoundsCenter() const noexcept;
 
 		/**
-		 * @brief 경계 반폭을 반환합니다.
-		 * @return 경계 반폭 참조
+		 * @brief 경계 상자 반폭 벡터를 반환합니다.
+		 * @return 경계 상자 반폭 벡터 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetBoundsExtents() const noexcept;
 
 		/**
-		 * @brief `Positions`를 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 정점 위치 배열 뷰를 반환합니다.
+		 * @return 정점 위치 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const Vector3D<F32>> GetPositions() const noexcept;
 
 		/**
-		 * @brief `Colors`를 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 정점 색상 배열 뷰를 반환합니다.
+		 * @return 정점 색상 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const ColorRGBA<F32>> GetColors() const noexcept;
 
 		/**
-		 * @brief `Normals`를 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 정점 법선 배열 뷰를 반환합니다.
+		 * @return 정점 법선 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const Vector3D<F32>> GetNormals() const noexcept;
 
 		/**
-		 * @brief 텍스처 좌표를 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 정점 텍스처 좌표 배열 뷰를 반환합니다.
+		 * @return 텍스처 좌표 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const Vector2D<F32>> GetTextureCoords() const noexcept;
 
 		/**
-		 * @brief 정점 목록을 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief DirectXTK12 정점 구조체 배열 뷰를 반환합니다.
+		 * @return 통합 정점 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const DirectX::VertexPositionNormalColor> GetVertices() const noexcept;
 
 		/**
-		 * @brief 인덱스 목록을 반환합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 삼각형 정점 인덱스 배열 뷰를 반환합니다.
+		 * @return 인덱스 배열의 읽기 전용 범위
 		 */
 		[[nodiscard]] std::span<const U32> GetIndices() const noexcept;
 
@@ -113,27 +118,27 @@ namespace TUK
 		std::string name;
 
 		/**
-		 * @brief 경계 중심.
+		 * @brief 경계 상자 중심 좌표.
 		 */
 		Vector3D<F32> boundsCenter{};
 
 		/**
-		 * @brief 경계 반폭.
+		 * @brief 경계 상자 반폭.
 		 */
 		Vector3D<F32> boundsExtents{};
 
 		/**
-		 * @brief `positions` 목록.
+		 * @brief 정점 위치 목록.
 		 */
 		std::vector<Vector3D<F32>> positions;
 
 		/**
-		 * @brief `colors` 목록.
+		 * @brief 정점 색상 목록.
 		 */
 		std::vector<ColorRGBA<F32>> colors;
 
 		/**
-		 * @brief `normals` 목록.
+		 * @brief 정점 법선 벡터 목록.
 		 */
 		std::vector<Vector3D<F32>> normals;
 

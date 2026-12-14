@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `MaterialAssetLoader`의 머티리얼 바이너리 파일 읽기 및 GPU 자원 업로드 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MaterialAssetLoader.hpp"
 
 #include <algorithm>

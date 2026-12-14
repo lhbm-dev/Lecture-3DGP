@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 머티리얼 표면 속성과 그래픽 파이프라인 상태를 보관하는 `MaterialAsset` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <cassert>
@@ -27,7 +32,7 @@ namespace TUK
 
 	/**
 	 * @class MaterialAsset
-	 * @brief 렌더링 파이프라인, 셰이더, 텍스처와 표면 속성을 하나의 에셋으로 제공합니다.
+	 * @brief 그래픽 파이프라인 상태, 셰이더 경로와 표면 속성을 하나의 머티리얼 에셋으로 제공합니다.
 	 */
 	class MaterialAsset final : public Asset
 	{
@@ -42,25 +47,25 @@ namespace TUK
 		MaterialAsset& operator=(MaterialAsset&&) noexcept = default;
 
 		/**
-		 * @brief `Serialize`를 처리합니다.
-		 * @return 해당 애셋의 내용을 직렬화한 문자열
+		 * @brief 머티리얼 속성과 셰이더 경로를 바이너리 문자열로 직렬화합니다.
+		 * @return 직렬화된 머티리얼 데이터 문자열
 		 */
 		[[nodiscard]] std::string Serialize() const override;
 
 		/**
-		 * @brief `Deserialize`를 처리합니다.
-		 * @param text 텍스트
-		 * @return 입력 데이터에서 해당 에셋을 역직렬화했는지 여부
+		 * @brief 바이너리 문자열 뷰에서 머티리얼 속성과 셰이더 경로를 역직렬화합니다.
+		 * @param[in] text 직렬화된 머티리얼 데이터가 담긴 문자열 뷰
+		 * @return 역직렬화 성공 여부
 		 */
 		[[nodiscard]] bool Deserialize(std::string_view text) override;
 
 		/**
-		 * @brief `MaterialAsset`를 그래픽 장치에 업로드합니다.
-		 * @param[in] device 장치
-		 * @param assets 에셋 목록
-		 * @param[in] path 경로
-		 * @param format 형식
-		 * @return 에셋 렌더링 데이터의 그래픽 장치 준비 성공 여부
+		 * @brief 지정한 셰이더 경로를 로드하고 파이프라인 상태 객체를 그래픽 장치에 생성합니다.
+		 * @param[in] device 파이프라인 상태를 생성할 그래픽 장치
+		 * @param[in,out] assets 셰이더 에셋을 읽어들일 에셋 서브시스템
+		 * @param[in] path 상대 셰이더 경로 기준이 될 머티리얼 파일 경로
+		 * @param[in] format 출력 렌더 타깃의 DXGI 픽셀 형식
+		 * @return GPU 파이프라인 상태 준비 성공 여부
 		 */
 		[[nodiscard]] bool Upload(
 			const GPUDevice&             device,
@@ -69,14 +74,14 @@ namespace TUK
 			DXGI_FORMAT                  format);
 
 		/**
-		 * @brief `MaterialAsset`를 생성합니다.
-		 * @param[in] device 장치
-		 * @param[in] vertexShader 정점 셰이더
-		 * @param[in] pixelShader 픽셀 셰이더
-		 * @param targetFormat 렌더 타깃 픽셀의 저장 형식
-		 * @param cullMode 컬링 모드
-		 * @param fillMode 채우기 모드
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 정점·픽셀 셰이더와 래스터라이저 설정으로 머티리얼 에셋을 생성합니다.
+		 * @param[in] device 파이프라인 상태를 생성할 그래픽 장치
+		 * @param[in] vertexShader 사용할 정점 셰이더 에셋
+		 * @param[in] pixelShader 사용할 픽셀 셰이더 에셋
+		 * @param[in] targetFormat 렌더 타깃 픽셀의 DXGI 형식
+		 * @param[in] cullMode 삼각형 뒷면 컬링 모드
+		 * @param[in] fillMode 프리미티브 채우기 모드
+		 * @return 성공 시 생성된 머티리얼 에셋, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<MaterialAsset, std::string> Create(
 			const GPUDevice&   device,
@@ -153,8 +158,8 @@ namespace TUK
 		[[nodiscard]] F32 GetSmoothness() const noexcept;
 
 		/**
-		 * @brief `Smoothness`를 지정합니다.
-		 * @param value 새로 설정할 `Smoothness`
+		 * @brief 표면의 매끄러움 정도를 설정합니다.
+		 * @param[in] value 설정할 매끄러움 값 (`1.0f - value`가 거칠기에 반영됨)
 		 */
 		void SetSmoothness(F32 value) noexcept;
 
@@ -166,31 +171,31 @@ namespace TUK
 
 		/**
 		 * @brief 금속성을 지정합니다.
-		 * @param value 새로 설정할 금속성
+		 * @param[in] value 새로 설정할 금속성
 		 */
 		void SetMetallic(F32 value) noexcept;
 
 		/**
-		 * @brief `SpecularHighlight`를 반환합니다.
-		 * @return `SpecularHighlight`
+		 * @brief 정반사 하이라이트 강도를 반환합니다.
+		 * @return 정반사 하이라이트 강도
 		 */
 		[[nodiscard]] F32 GetSpecularHighlight() const noexcept;
 
 		/**
-		 * @brief `SpecularHighlight`를 지정합니다.
-		 * @param value 새로 설정할 `SpecularHighlight`
+		 * @brief 정반사 하이라이트 강도를 설정합니다.
+		 * @param[in] value 새로 설정할 정반사 하이라이트 강도
 		 */
 		void SetSpecularHighlight(F32 value) noexcept;
 
 		/**
-		 * @brief `GlossyReflection`를 반환합니다.
-		 * @return `GlossyReflection`
+		 * @brief 광택 반사 강도를 반환합니다.
+		 * @return 광택 반사 강도
 		 */
 		[[nodiscard]] F32 GetGlossyReflection() const noexcept;
 
 		/**
-		 * @brief `GlossyReflection`를 지정합니다.
-		 * @param value 새로 설정할 `GlossyReflection`
+		 * @brief 광택 반사 강도를 설정합니다.
+		 * @param[in] value 새로 설정할 광택 반사 강도
 		 */
 		void SetGlossyReflection(F32 value) noexcept;
 
@@ -202,29 +207,29 @@ namespace TUK
 
 		/**
 		 * @brief 거칠기를 지정합니다.
-		 * @param value 새로 설정할 거칠기
+		 * @param[in] value 새로 설정할 거칠기
 		 */
 		void SetRoughness(F32 value) noexcept;
 
 		/**
-		 * @brief 셰이더 경로를 반환합니다.
-		 * @return 셰이더 경로
+		 * @brief 셰이더 기본 경로를 반환합니다.
+		 * @return 셰이더 기본 경로 뷰
 		 */
 		[[nodiscard]] std::string_view GetShaderPath() const noexcept;
 
 		/**
-		 * @brief 셰이더 경로를 지정합니다.
-		 * @param value 새로 설정할 셰이더 경로
+		 * @brief 셰이더 기본 경로를 설정하고 정점·픽셀 셰이더 경로를 갱신합니다.
+		 * @param[in] value 새로 설정할 셰이더 기본 경로
 		 */
 		void SetShaderPath(std::string_view value) noexcept;
 
 	private:
 		/**
-		 * @brief `MaterialAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param graphicsPipelineState 그래픽 파이프라인 상태
-		 * @param targetFormat 렌더 타깃 픽셀의 저장 형식
-		 * @param cullMode 컬링 모드
-		 * @param fillMode 채우기 모드
+		 * @brief 그래픽 파이프라인 상태와 래스터라이저 옵션으로 인스턴스를 초기화합니다.
+		 * @param[in,out] graphicsPipelineState 그래픽 파이프라인 상태 객체
+		 * @param[in] targetFormat 렌더 타깃 픽셀의 DXGI 형식
+		 * @param[in] cullMode 뒷면 컬링 모드
+		 * @param[in] fillMode 채우기 모드
 		 */
 		explicit MaterialAsset(
 			GPUGraphicsPipelineState graphicsPipelineState,
@@ -283,17 +288,17 @@ namespace TUK
 		ColorRGBA<F32> specularColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 머터리얼 표면의 금속성.
+		 * @brief 머티리얼 표면의 금속성.
 		 */
 		F32 metallic = 0.0f;
 
 		/**
-		 * @brief `specularHighlight`.
+		 * @brief 정반사 하이라이트 강도.
 		 */
 		F32 specularHighlight = 0.0f;
 
 		/**
-		 * @brief `glossyReflection`.
+		 * @brief 광택 반사 강도.
 		 */
 		F32 glossyReflection = 0.0f;
 

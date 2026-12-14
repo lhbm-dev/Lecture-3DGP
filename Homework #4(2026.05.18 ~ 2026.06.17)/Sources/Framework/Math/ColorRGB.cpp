@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `ColorRGB` 템플릿 인스턴스화와 색 공간 변환 및 직렬화 함수를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ColorRGB.hpp"
 
 #include <cstring>

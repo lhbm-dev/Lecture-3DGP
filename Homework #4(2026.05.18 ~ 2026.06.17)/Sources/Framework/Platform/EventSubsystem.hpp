@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Win32 메시지 및 지연·즉시 이벤트를 전달하는 `EventSubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <cassert>
 #include <concepts>
@@ -62,61 +67,66 @@ namespace TUK
 		void OnShutdown() override;
 
 		/**
-		 * @brief 이벤트를 추가합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param event 이벤트
+		 * @brief 지정한 이벤트 객체를 지연 처리 대기열에 추가합니다.
+		 * @tparam TEvent 대기열에 추가할 이벤트 형식
+		 * @param[in,out] event 대기열에 저장할 이벤트 객체
 		 */
 		template <std::derived_from<Event> TEvent>
 		void PushEvent(TEvent&& event);
 
 		/**
 		 * @brief 지정한 인자로 이벤트를 생성해 나중에 처리하도록 대기열에 넣습니다.
-		 * @tparam TEvent 대기열에 넣을 이벤트의 타입
-		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 대기열에 넣을 이벤트의 생성 인자
+		 * @tparam TEvent 대기열에 넣을 이벤트 형식
+		 * @tparam TArgs 이벤트 생성자에 전달할 인자 형식 목록
+		 * @param[in] args 이벤트 생성자에 전달할 인자 목록
 		 */
 		template <std::derived_from<Event> TEvent, class... TArgs>
 		void PushEvent(TArgs&&... args);
 
 		/**
-		 * @brief 이벤트를 처리를 요청합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param event 이벤트
+		 * @brief 지정한 이벤트 객체를 등록된 리스너들에게 즉시 전달합니다.
+		 * @tparam TEvent 전달할 이벤트 형식
+		 * @param[in] event 즉시 전달할 이벤트 객체
 		 */
 		template <std::derived_from<Event> TEvent>
 		void DispatchEvent(TEvent&& event);
 
 		/**
 		 * @brief 지정한 인자로 이벤트를 생성해 등록된 리스너에 즉시 전달합니다.
-		 * @tparam TEvent 즉시 전달할 이벤트의 타입
-		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 즉시 전달할 이벤트의 생성 인자
+		 * @tparam TEvent 즉시 전달할 이벤트 형식
+		 * @tparam TArgs 이벤트 생성자에 전달할 인자 형식 목록
+		 * @param[in] args 이벤트 생성자에 전달할 인자 목록
 		 */
 		template <std::derived_from<Event> TEvent, class... TArgs>
 		void DispatchEvent(TArgs&&... args);
 
 		/**
 		 * @brief 지정한 이벤트가 전달될 때 호출할 함수를 등록합니다.
-		 * @tparam TEvent 구독할 이벤트 타입
+		 * @tparam TEvent 구독할 이벤트 형식
 		 * @param[in] callback 해당 이벤트를 받았을 때 호출할 함수
 		 */
 		template <std::derived_from<Event> TEvent>
 		void AddListener(std::function<void(const TEvent&)> callback);
 
 		/**
-		 * @brief 추가 리스너.
+		 * @brief 지정한 이벤트가 전달될 때 호출할 객체 멤버 함수를 리스너로 등록합니다.
+		 * @tparam TEvent 구독할 이벤트 형식
+		 * @tparam TInstance 리스너 객체 형식
+		 * @tparam TArg 콜백이 받는 이벤트 매개변수 형식
+		 * @param[in,out] instance 이벤트를 수신할 객체 포인터
+		 * @param[in] callback 이벤트 수신 시 호출할 멤버 함수 포인터
 		 */
 		template <std::derived_from<Event> TEvent, class TInstance, class TArg>
 		requires std::invocable<void (TInstance::*)(TArg), TInstance*, const TEvent&>
 		void AddListener(TInstance* instance, void (TInstance::*callback)(TArg));
 
 		/**
-		 * @brief 리스너를 추가합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @tparam TInstance 인스턴스에 사용할 타입
-		 * @tparam TArg `Arg`에 사용할 타입
-		 * @param[in] instance 공유 인스턴스
-		 * @param callback 콜백
+		 * @brief 지정한 이벤트가 전달될 때 호출할 상수 객체 멤버 함수를 리스너로 등록합니다.
+		 * @tparam TEvent 구독할 이벤트 형식
+		 * @tparam TInstance 리스너 객체 형식
+		 * @tparam TArg 콜백이 받는 이벤트 매개변수 형식
+		 * @param[in] instance 이벤트를 수신할 상수 객체 포인터
+		 * @param[in] callback 이벤트 수신 시 호출할 상수 멤버 함수 포인터
 		 */
 		template <std::derived_from<Event> TEvent, class TInstance, class TArg>
 		requires std::invocable<void (TInstance::*)(TArg) const, const TInstance*, const TEvent&>
@@ -135,12 +145,12 @@ namespace TUK
 		struct QueuedEvent
 		{
 			/**
-			 * @brief 유형.
+			 * @brief 저장된 이벤트의 실제 형식 정보.
 			 */
 			std::type_index type;
 
 			/**
-			 * @brief 이 객체가 소유하는 이벤트.
+			 * @brief 대기열이 소유하는 이벤트 객체 포인터.
 			 */
 			std::unique_ptr<const Event, EventDeleter> event;
 		};

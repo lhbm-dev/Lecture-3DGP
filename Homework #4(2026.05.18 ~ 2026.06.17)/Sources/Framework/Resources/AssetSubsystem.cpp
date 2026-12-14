@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `AssetSubsystem`의 생명주기 콜백과 등록 에셋 정리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 
 #include "AssetSubsystem.hpp"
 

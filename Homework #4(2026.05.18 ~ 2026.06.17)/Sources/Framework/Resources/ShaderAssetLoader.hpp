@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief HLSL 셰이더 파일을 읽어 `ShaderAsset`을 생성하는 `ShaderAssetLoader` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -22,9 +27,9 @@ namespace TUK
 		using AssetType = ShaderAsset;
 
 		/**
-		 * @brief `ShaderAssetLoader`를 로드합니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 HLSL 파일 경로에서 셰이더를 컴파일해 `ShaderAsset`을 생성합니다.
+		 * @param[in] path 읽어들일 셰이더 파일 경로
+		 * @return 성공 시 생성된 셰이더 에셋 소유 포인터, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<Asset>, std::string> Load(
 			const std::filesystem::path& path) const override;

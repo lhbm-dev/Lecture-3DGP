@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUMesh`의 정점·인덱스 버퍼 뷰 구성과 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUMesh.hpp"
 
 #include <limits>

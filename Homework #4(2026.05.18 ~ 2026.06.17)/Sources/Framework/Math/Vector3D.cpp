@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Vector3D` 템플릿 인스턴스화와 3차원 벡터 연산 및 직렬화 함수를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector3D.hpp"
 
 #include <cstring>

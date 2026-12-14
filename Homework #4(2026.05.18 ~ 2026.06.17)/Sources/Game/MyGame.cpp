@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 과제 게임 앱의 서브시스템 등록과 창·로더 초기화 절차를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyGame.hpp"
 
 #include "Worlds/World_Stage.hpp"

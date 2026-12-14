@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 과제의 모든 스테이지와 게임 플레이 규칙을 구현하는 `World_Stage` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <chrono>
 #include <cstddef>
@@ -21,7 +26,8 @@ namespace TUK
 	class Transform;
 }
 
-/** @enum Stage
+/**
+ * @enum Stage
  * @brief 시작 화면, 메뉴, 튜토리얼 및 레벨의 등록 순서를 정의합니다.
  */
 enum class Stage
@@ -57,15 +63,16 @@ enum class Stage
 	LEVEL_3
 };
 
-/** @class World_Stage
+/**
+ * @class World_Stage
  * @brief 과제의 텍스처 없는 3차원 씬과 게임 규칙을 제공합니다.
  */
 class World_Stage final : public TUK::World
 {
 public:
 	/**
-	 * @brief `World_Stage` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-	 * @param stage 스테이지
+	 * @brief 실행할 스테이지 단계를 지정해 월드 인스턴스를 초기화합니다.
+	 * @param[in] stage 해당 월드가 담당할 스테이지 단계
 	 */
 	explicit World_Stage(Stage stage) noexcept;
 
@@ -119,22 +126,22 @@ private:
 	struct MenuChoice
 	{
 		/**
-		 * @brief 엔티티.
+		 * @brief 메뉴 항목을 표현하는 3차원 텍스트 엔티티 포인터.
 		 */
 		TUK::Entity* entity;
 
 		/**
-		 * @brief `halfExtents`.
+		 * @brief 선택 판정용 경계 상자의 반폭 벡터.
 		 */
 		Point halfExtents;
 
 		/**
-		 * @brief `action`.
+		 * @brief 선택 시 수행할 메뉴 동작 종류.
 		 */
 		MenuAction action;
 
 		/**
-		 * @brief 결과를 저장할 대상.
+		 * @brief 선택 동작 시 전환할 목적지 스테이지.
 		 */
 		Stage destination;
 	};
@@ -146,17 +153,17 @@ private:
 	struct Enemy
 	{
 		/**
-		 * @brief 엔티티.
+		 * @brief 적 모델을 포함하는 엔티티 포인터.
 		 */
 		TUK::Entity* entity;
 
 		/**
-		 * @brief 위치.
+		 * @brief 적의 기준 월드 위치.
 		 */
 		Point position;
 
 		/**
-		 * @brief `cooldown`.
+		 * @brief 다음 발사까지 남은 대기 시간.
 		 */
 		TUK::F32 cooldown;
 	};
@@ -168,22 +175,22 @@ private:
 	struct MovingObject
 	{
 		/**
-		 * @brief 엔티티.
+		 * @brief 이동하는 객체의 엔티티 포인터.
 		 */
 		TUK::Entity* entity;
 
 		/**
-		 * @brief 속도 벡터.
+		 * @brief 초당 이동 속도 벡터.
 		 */
 		Point velocity;
 
 		/**
-		 * @brief 시간 왼쪽.
+		 * @brief 소멸까지 남은 수명 시간.
 		 */
 		TUK::F32 timeLeft;
 
 		/**
-		 * @brief 대상 플레이어 여부.
+		 * @brief 발사체가 플레이어를 표적으로 삼는지 여부.
 		 */
 		bool targetsPlayer;
 	};
@@ -205,107 +212,107 @@ private:
 
 	/**
 	 * @brief 현재 입력과 경과 시간을 바탕으로 시작 화면을 갱신합니다.
-	 * @param[in] input 시작 화면에서 선택 동작을 읽을 입력 상태
-	 * @param seconds 이전 화면 갱신 이후 경과한 시간
+	 * @param[in] input 시작 화면에서 선택 동작을 읽을 입력 제공자 포인터
+	 * @param[in] seconds 이전 화면 갱신 이후 경과한 시간 (초)
 	 */
 	void UpdateTitle(const TUK::InputProvider* input, TUK::F32 seconds);
 
 	/**
 	 * @brief 현재 입력과 경과 시간을 바탕으로 메뉴 화면을 갱신합니다.
-	 * @param[in] input 메뉴에서 항목 선택을 판정할 입력 상태
-	 * @param seconds 이전 메뉴 갱신 이후 경과한 시간
+	 * @param[in] input 메뉴에서 항목 선택을 판정할 입력 제공자 포인터
+	 * @param[in] seconds 이전 메뉴 갱신 이후 경과한 시간 (초)
 	 */
 	void UpdateMenu(const TUK::InputProvider* input, TUK::F32 seconds);
 
 	/**
 	 * @brief 현재 입력과 경과 시간을 바탕으로 플레이 중인 레벨을 갱신합니다.
-	 * @param[in] input 레벨에서 플레이어를 조작할 입력 상태
-	 * @param seconds 이전 레벨 갱신 이후 경과한 시간
+	 * @param[in] input 레벨에서 플레이어를 조작할 입력 제공자 참조
+	 * @param[in] seconds 이전 레벨 갱신 이후 경과한 시간 (초)
 	 */
 	void UpdateLevel(const TUK::InputProvider& input, TUK::F32 seconds);
 
 	/**
 	 * @brief 경과 시간만큼 레벨의 발사체를 이동시키고 충돌과 남은 수명을 확인합니다.
-	 * @param seconds 이번 갱신에서 진행할 시간
+	 * @param[in] seconds 이번 갱신에서 진행할 시간 (초)
 	 */
 	void UpdateProjectiles(TUK::F32 seconds);
 
 	/**
 	 * @brief 경과 시간만큼 레벨의 시각 효과를 진행합니다.
-	 * @param seconds 이번 갱신에서 진행할 시간
+	 * @param[in] seconds 이번 갱신에서 진행할 시간 (초)
 	 */
 	void UpdateEffects(TUK::F32 seconds);
 
 	/**
-	 * @brief 카메라를 갱신합니다.
+	 * @brief 현재 조작 모드와 기체 위치·시야각에 맞춰 카메라 변환을 갱신합니다.
 	 */
 	void UpdateCamera();
 
 	/**
-	 * @brief 방어막 상태에 맞춰 플레이어의 표시 색상을 갱신합니다.
+	 * @brief 방어막 상태에 맞춰 플레이어의 표시 머티리얼을 갱신합니다.
 	 */
 	void UpdateShield();
 
 	/**
-	 * @brief `SpawnBurst`를 처리합니다.
-	 * @param[in] position 위치
-	 * @param title `title`
+	 * @brief 지정한 위치에 이름 파편 또는 폭발 입자 효과를 생성합니다.
+	 * @param[in] position 입자 효과를 생성할 중심 월드 위치
+	 * @param[in] title 시작 화면 이름 파편 효과 여부
 	 */
 	void SpawnBurst(const Point& position, bool title);
 
 	/**
-	 * @brief `Win`를 표시합니다.
+	 * @brief 승리 상태 표시를 활성화하고 카메라 앞에 승리 문구 모델을 배치합니다.
 	 */
 	void ShowWin();
 
 	/**
-	 * @brief `Fire`를 처리합니다.
-	 * @param[in] origin 원점
-	 * @param[in] direction 방향
-	 * @param targetsPlayer 대상 플레이어
+	 * @brief 지정한 위치와 방향으로 발사체를 생성해 발사합니다.
+	 * @param[in] origin 발사체를 생성할 시작 월드 위치
+	 * @param[in] direction 발사체 진행 방향 벡터
+	 * @param[in] targetsPlayer 발사체가 플레이어를 표적으로 삼는지 여부
 	 */
 	void Fire(const Point& origin, const Point& direction, bool targetsPlayer);
 
 	/**
-	 * @brief 요청 스테이지를 처리합니다.
-	 * @param destination 결과를 저장할 대상
+	 * @brief 지정한 스테이지 월드로의 전환을 요청합니다.
+	 * @param[in] destination 전환할 목표 스테이지 단계
 	 */
 	void RequestStage(Stage destination);
 
 	/**
-	 * @brief 요청 exit를 처리합니다.
+	 * @brief 현재 월드 세션을 종료하고 애플리케이션 종료를 요청합니다.
 	 */
 	void RequestExit();
 
 	/**
 	 * @brief 지정한 모델을 불러와 해당 위치와 크기로 레벨에 배치합니다.
-	 * @param asset 불러올 모델 에셋의 이름
-	 * @param[in] position 모델을 배치할 위치
+	 * @param[in] asset 불러올 모델 에셋의 이름
+	 * @param[in] position 모델을 배치할 월드 위치
 	 * @param[in] scale 모델 크기에 적용할 축별 배율
-	 * @return 모델이 배치된 엔티티
-	 * @retval 널 포인터 모델 에셋을 불러올 수 없는 경우
+	 * @return 모델이 배치된 엔티티 포인터
+	 * @retval nullptr 모델 에셋을 불러올 수 없는 경우
 	 */
 	[[nodiscard]] TUK::Entity* SpawnModel(std::string_view asset, const Point& position, const Point& scale);
 
 	/**
-	 * @brief pick 메뉴 선택을 처리합니다.
-	 * @param[in] input 입력
-	 * @return 값이 있으면 계산 또는 조회 결과, 없으면 빈 선택 사항
+	 * @brief 마우스 포인터 위치에서 직교 광선과 교차하는 가장 가까운 메뉴 항목 인덱스를 찾습니다.
+	 * @param[in] input 마우스 포인터 좌표를 읽을 입력 제공자
+	 * @return 가장 가까운 메뉴 항목의 인덱스 (교차하는 항목이 없으면 빈 값)
 	 */
 	[[nodiscard]] std::optional<TUK::USize> PickMenuChoice(const TUK::InputProvider& input) const;
 
 	/**
-	 * @brief 대상이 될 적을 선택합니다.
-	 * @param[in] input 입력
-	 * @return 마우스로 가리킨 적의 인덱스, 해당하는 적이 없으면 선택 없음 인덱스
+	 * @brief 마우스 포인터 광선과 가장 가까운 적 객체의 인덱스를 찾습니다.
+	 * @param[in] input 마우스 포인터 좌표를 읽을 입력 제공자
+	 * @return 마우스로 가리킨 적의 인덱스 (해당하는 적이 없으면 선택 없음 인덱스)
 	 */
 	[[nodiscard]] TUK::USize PickEnemy(const TUK::InputProvider& input) const;
 
 	/**
-	 * @brief 지정한 가로 위치에서 현재 레벨의 지면 높이를 계산합니다.
-	 * @param x 높이를 계산할 가로 좌표
-	 * @param z 높이를 계산할 깊이 좌표
-	 * @return 지정한 가로 위치의 지면 높이
+	 * @brief 지정한 가로·깊이 위치에서 현재 레벨의 지면 높이를 계산합니다.
+	 * @param[in] x 높이를 계산할 가로 좌표
+	 * @param[in] z 높이를 계산할 깊이 좌표
+	 * @return 지정한 위치의 지면 높이
 	 */
 	[[nodiscard]] TUK::F32 GroundAt(TUK::F32 x, TUK::F32 z) const noexcept;
 
@@ -317,53 +324,53 @@ private:
 	[[nodiscard]] bool IsGroundBlocked(const Point& point) const noexcept;
 
 	/**
-	 * @brief 현재 레벨이 전차를 조작하는 레벨인지 확인합니다.
-	 * @return 현재 레벨이 전차 레벨인지 여부
+	 * @brief 현재 스테이지가 전차를 조작하는 레벨인지 확인합니다.
+	 * @return 전차 조작 레벨 여부
 	 */
 	[[nodiscard]] bool IsTankLevel() const noexcept;
 
 	/**
-	 * @brief 스테이지.
+	 * @brief 현재 월드가 실행 중인 스테이지 단계.
 	 */
 	const Stage stage;
 
 	/**
-	 * @brief 에셋 목록.
+	 * @brief 에셋 로드에 사용할 에셋 서브시스템 포인터.
 	 */
 	TUK::AssetSubsystem* assets = nullptr;
 
 	/**
-	 * @brief 입력.
+	 * @brief 키보드·마우스 입력 조회에 사용할 입력 서브시스템 포인터.
 	 */
 	TUK::InputSubsystem* input = nullptr;
 
 	/**
-	 * @brief 카메라.
+	 * @brief 활성 카메라 엔티티의 변환 컴포넌트 포인터.
 	 */
 	TUK::Transform* camera = nullptr;
 
 	/**
-	 * @brief 이름.
+	 * @brief 시작 화면의 작성자 이름 텍스트 엔티티 포인터.
 	 */
 	TUK::Entity* name = nullptr;
 
 	/**
-	 * @brief `title`.
+	 * @brief 시작 화면의 제목 텍스트 엔티티 포인터.
 	 */
 	TUK::Entity* title = nullptr;
 
 	/**
-	 * @brief 플레이어.
+	 * @brief 현재 레벨의 플레이어 기체 엔티티 포인터.
 	 */
 	TUK::Entity* player = nullptr;
 
 	/**
-	 * @brief 플레이어 렌더러.
+	 * @brief 방어막 머티리얼 전환에 사용할 플레이어 메시 렌더러 포인터.
 	 */
 	TUK::MeshRenderer* playerRenderer = nullptr;
 
 	/**
-	 * @brief shield 머터리얼.
+	 * @brief 방어막 활성화 시 적용할 머티리얼 에셋 포인터.
 	 */
 	const TUK::MaterialAsset* shieldMaterial = nullptr;
 
@@ -383,92 +390,92 @@ private:
 	std::vector<Point> obstacles;
 
 	/**
-	 * @brief `projectiles` 목록.
+	 * @brief 현재 비행 중인 발사체 목록.
 	 */
 	std::vector<MovingObject> projectiles;
 
 	/**
-	 * @brief `effects` 목록.
+	 * @brief 화면에 표시 중인 폭발 및 파편 시각 효과 목록.
 	 */
 	std::vector<MovingObject> effects;
 
 	/**
-	 * @brief `selectedChoice`.
+	 * @brief 현재 메뉴에서 선택되어 회전 연출 중인 항목 인덱스.
 	 */
 	std::optional<TUK::USize> selectedChoice;
 
 	/**
-	 * @brief 마지막 갱신 시점.
+	 * @brief 직전 프레임 갱신 시각.
 	 */
 	std::chrono::steady_clock::time_point lastUpdate{};
 
 	/**
-	 * @brief 선택된 적.
+	 * @brief 조준 또는 선택된 적의 인덱스.
 	 */
 	TUK::USize selectedEnemy = static_cast<TUK::USize>(-1);
 
 	/**
-	 * @brief 뷰 너비.
+	 * @brief 현재 화면의 가로 뷰 크기.
 	 */
 	TUK::F32 viewWidth = 1280.0f;
 
 	/**
-	 * @brief 뷰 높이.
+	 * @brief 현재 화면의 세로 뷰 크기.
 	 */
 	TUK::F32 viewHeight = 960.0f;
 
 	/**
-	 * @brief 시간.
+	 * @brief 스테이지 진입 후 누적 경과 시간.
 	 */
 	TUK::F32 time = 0.0f;
 
 	/**
-	 * @brief explosion 시간.
+	 * @brief 시작 화면 이름 폭발 연출 경과 시간 (비활성 시 음수).
 	 */
 	TUK::F32 explosionTime = -1.0f;
 
 	/**
-	 * @brief 메뉴 회전.
+	 * @brief 선택된 메뉴 항목의 현재 누적 회전 각도.
 	 */
 	TUK::F32 menuRotation = 0.0f;
 
 	/**
-	 * @brief `yaw`.
+	 * @brief 플레이어 기체의 현재 수평 회전각 (도 단위).
 	 */
 	TUK::F32 yaw = 0.0f;
 
 	/**
-	 * @brief `altitude`.
+	 * @brief 비행 기체의 현재 지면 기준 고도.
 	 */
 	TUK::F32 altitude = 7.0f;
 
 	/**
-	 * @brief `fireCooldown`.
+	 * @brief 다음 자동 사격까지 남은 재사용 대기 시간.
 	 */
 	TUK::F32 fireCooldown = 0.0f;
 
 	/**
-	 * @brief 플레이어 체력.
+	 * @brief 플레이어의 남은 체력.
 	 */
 	TUK::I32 playerHealth = 5;
 
 	/**
-	 * @brief `autoFire` 여부.
+	 * @brief 자동 사격 활성화 여부.
 	 */
 	bool autoFire = true;
 
 	/**
-	 * @brief `shield` 여부.
+	 * @brief 방어막 활성화 여부.
 	 */
 	bool shield = false;
 
 	/**
-	 * @brief `firstPerson` 여부.
+	 * @brief 1인칭 시점 카메라 사용 여부.
 	 */
 	bool firstPerson = false;
 
 	/**
-	 * @brief `won` 여부.
+	 * @brief 스테이지 승리 조건 달성 여부.
 	 */
 	bool won = false;
 };

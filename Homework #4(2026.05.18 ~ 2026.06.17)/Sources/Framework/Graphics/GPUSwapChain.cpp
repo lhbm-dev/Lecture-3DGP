@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUSwapChain`의 스왑 체인, 렌더 타깃 뷰 및 깊이·스텐실 버퍼 구성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUSwapChain.hpp"
 
 #include "../Platform/Display.hpp"

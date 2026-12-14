@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 렌더링용 시점과 투영 설정을 제공하는 `Camera` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <directx/d3dx12.h>
 
@@ -59,8 +64,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `Camera` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param owner 소유자
+		 * @brief 소유 엔티티 참조로 카메라 컴포넌트를 초기화합니다.
+		 * @param[in,out] owner 해당 카메라를 소유하는 엔티티
 		 */
 		explicit Camera(Entity& owner) noexcept;
 		~Camera() noexcept override = default;
@@ -76,14 +81,14 @@ namespace TUK
 		void OnDisable() override;
 
 		/**
-		 * @brief clear 플래그를 반환합니다.
-		 * @return clear 플래그
+		 * @brief 렌더링 전 초기화 플래그를 반환합니다.
+		 * @return 설정된 초기화 플래그
 		 */
 		[[nodiscard]] CameraClearFlags GetClearFlags() const noexcept;
 
 		/**
-		 * @brief clear 플래그를 지정합니다.
-		 * @param value 새로 설정할 clear 플래그
+		 * @brief 렌더링 전 초기화 플래그를 설정합니다.
+		 * @param[in] value 새로 설정할 초기화 플래그
 		 */
 		void SetClearFlags(CameraClearFlags value) noexcept;
 
@@ -94,8 +99,8 @@ namespace TUK
 		[[nodiscard]] CameraProjectionType GetProjectionType() const noexcept;
 
 		/**
-		 * @brief 투영 유형을 지정합니다.
-		 * @param value 새로 설정할 투영 유형
+		 * @brief 투영 유형을 설정합니다.
+		 * @param[in] value 새로 설정할 투영 유형
 		 */
 		void SetProjectionType(CameraProjectionType value) noexcept;
 
@@ -137,7 +142,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief clear 플래그.
+		 * @brief 렌더링 전 초기화 플래그.
 		 */
 		CameraClearFlags clearFlags;
 

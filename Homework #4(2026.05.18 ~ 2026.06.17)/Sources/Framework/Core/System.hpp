@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 서브시스템을 소유하고 생명주기를 실행하는 `System` 기반 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <concepts>
 #include <functional>
@@ -36,7 +41,7 @@ namespace TUK
 		virtual SystemStatus Startup();
 
 		/**
-		 * @brief `Routine`를 처리합니다.
+		 * @brief 한 프레임의 기본 루틴을 처리합니다.
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
 		virtual SystemStatus Routine();
@@ -48,53 +53,55 @@ namespace TUK
 
 	protected:
 		/**
-		 * @brief 서브시스템을 추가합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 처리 결과가 가리키는 대상의 포인터
+		 * @brief 지정한 형식의 서브시스템을 생성하여 등록합니다.
+		 * @tparam TSubsystem 등록할 서브시스템 형식
+		 * @return 이미 등록되었거나 새로 생성된 서브시스템의 포인터
 		 */
 		template <std::derived_from<Subsystem> TSubsystem>
 		TSubsystem* AddSubsystem();
 
 		/**
 		 * @brief 지정한 형식의 서브시스템을 해당 시스템에서 조회합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
+		 * @tparam TSubsystem 조회할 서브시스템 형식
 		 * @return 지정한 형식으로 등록된 시스템 서브시스템의 포인터
+		 * @retval nullptr 지정한 형식의 서브시스템이 등록되어 있지 않은 경우
 		 */
 		template <std::derived_from<Subsystem> TSubsystem>
 		[[nodiscard]] TSubsystem* GetSubsystem();
 
 		/**
 		 * @brief 지정한 형식의 서브시스템을 해당 시스템에서 조회합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 지정한 형식으로 등록된 시스템 서브시스템의 포인터
+		 * @tparam TSubsystem 조회할 서브시스템 형식
+		 * @return 지정한 형식으로 등록된 시스템 서브시스템의 상수 포인터
+		 * @retval nullptr 지정한 형식의 서브시스템이 등록되어 있지 않은 경우
 		 */
 		template <std::derived_from<Subsystem> TSubsystem>
 		[[nodiscard]] const TSubsystem* GetSubsystem() const;
 
 		/**
-		 * @brief `Subsystems`를 반환합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return `Subsystems`
+		 * @brief 지정한 형식의 모든 등록된 서브시스템 뷰를 반환합니다.
+		 * @tparam TSubsystem 조회할 서브시스템 기본 형식
+		 * @return 지정한 형식과 호환되는 서브시스템 참조들을 순회하는 뷰
 		 */
 		template <std::derived_from<Subsystem> TSubsystem>
 		[[nodiscard]] auto GetSubsystems();
 
 		/**
-		 * @brief `Subsystems`를 반환합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return `Subsystems`
+		 * @brief 지정한 형식의 모든 등록된 서브시스템 읽기 전용 뷰를 반환합니다.
+		 * @tparam TSubsystem 조회할 서브시스템 기본 형식
+		 * @return 지정한 형식과 호환되는 서브시스템 상수 참조들을 순회하는 뷰
 		 */
 		template <std::derived_from<Subsystem> TSubsystem>
 		[[nodiscard]] const auto GetSubsystems() const;
 
 	private:
 		/**
-		 * @brief 이 객체가 소유하는 `subsystems`.
+		 * @brief 해당 시스템이 소유하는 서브시스템 목록.
 		 */
 		std::vector<std::unique_ptr<Subsystem>> subsystems;
 
 		/**
-		 * @brief 형식별 서브시스템.
+		 * @brief 형식 정보로 빠르게 조회하기 위한 서브시스템 색인 테이블.
 		 */
 		std::unordered_map<std::type_index, Subsystem*> subsystemsByType;
 	};

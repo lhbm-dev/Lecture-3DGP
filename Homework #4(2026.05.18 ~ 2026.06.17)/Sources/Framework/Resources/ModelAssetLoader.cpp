@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `ModelAssetLoader`의 모델 바이너리 파일 읽기 및 파트 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ModelAssetLoader.hpp"
 
 #include <cstddef>

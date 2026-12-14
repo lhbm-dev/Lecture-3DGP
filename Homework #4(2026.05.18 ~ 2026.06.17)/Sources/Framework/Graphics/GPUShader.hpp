@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더 바이트코드를 보관하는 `GPUShader` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <dxcapi.h>
 
@@ -19,17 +24,17 @@ namespace TUK
 {
 	/**
 	 * @class GPUShader
-	 * @brief 파이프라인 생성에 필요한 컴파일된 다이렉트3디 12 셰이더 바이트코드를 보관합니다.
+	 * @brief 파이프라인 생성에 필요한 컴파일된 Direct3D 12 셰이더 바이트코드를 보관합니다.
 	 */
 	class GPUShader
 	{
 	public:
 		/**
-		 * @brief `GPUShader`를 생성합니다.
-		 * @param[in] path 경로
-		 * @param target 대상
-		 * @param entryPoint 항목 점
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief HLSL 소스 파일을 지정한 대상 프로파일과 진입점으로 컴파일해 셰이더를 생성합니다.
+		 * @param[in] path 컴파일할 HLSL 셰이더 파일 경로
+		 * @param[in] target DXC 셰이더 대상 프로파일 문자열
+		 * @param[in] entryPoint 셰이더 진입점 함수 이름
+		 * @return 성공 시 컴파일된 GPU 셰이더, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUShader, std::string> Create(
 			const std::filesystem::path& path,
@@ -45,26 +50,26 @@ namespace TUK
 		GPUShader& operator=(GPUShader&&) noexcept = default;
 
 		/**
-		 * @brief DXC 바이너리 데이터를 반환합니다.
-		 * @return DXC 바이너리 데이터 참조
+		 * @brief DXC 컴파일 결과 블롭 참조를 반환합니다.
+		 * @return DXC 컴파일 결과 블롭 참조
 		 */
 		[[nodiscard]] IDxcBlob& GetDXCBlob() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 바이트코드를 반환합니다.
-		 * @return D 3 D bytecode
+		 * @brief Direct3D 12 파이프라인 생성용 셰이더 바이트코드 구조체를 반환합니다.
+		 * @return Direct3D 12 셰이더 바이트코드 구조체
 		 */
 		[[nodiscard]] D3D12_SHADER_BYTECODE GetD3DBytecode() const noexcept;
 
 	private:
 		/**
-		 * @brief `GPUShader` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param dxcBlob `dxcBlob`
+		 * @brief 컴파일된 DXC 블롭 포인터로 셰이더 인스턴스를 초기화합니다.
+		 * @param[in] dxcBlob 컴파일된 DXC 바이트코드 블롭
 		 */
 		explicit GPUShader(ComPtr<IDxcBlob> dxcBlob) noexcept;
 
 		/**
-		 * @brief `dxcBlob`.
+		 * @brief 컴파일된 셰이더 바이트코드를 보관하는 DXC 블롭.
 		 */
 		ComPtr<IDxcBlob> dxcBlob;
 	};

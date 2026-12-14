@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 렌더 타깃 텍스처와 뷰 핸들을 묶는 `GPUTarget` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <directx/d3d12.h>
 
@@ -14,16 +19,16 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `DEPTH_FORMAT`.
+		 * @brief 기본 깊이·스텐실 버퍼 DXGI 형식.
 		 */
 		static constexpr DXGI_FORMAT DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
 
 		/**
-		 * @brief `GPUTarget` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] texture 텍스처
-		 * @param rtvHandle 렌더 타깃 뷰 핸들
-		 * @param dsvHandle 깊이 스텐실 뷰 핸들
-		 * @param format 형식
+		 * @brief 대상 텍스처와 렌더 타깃·깊이 뷰 핸들로 인스턴스를 초기화합니다.
+		 * @param[in] texture 출력 대상 텍스처
+		 * @param[in] rtvHandle 렌더 타깃 뷰 CPU 서술자 핸들
+		 * @param[in] dsvHandle 깊이·스텐실 뷰 CPU 서술자 핸들
+		 * @param[in] format 렌더 타깃의 DXGI 픽셀 형식
 		 */
 		GPUTarget(
 			const GPUTexture&           texture,
@@ -39,47 +44,47 @@ namespace TUK
 		GPUTarget& operator=(GPUTarget&&) = delete;
 
 		/**
-		 * @brief 텍스처를 반환합니다.
+		 * @brief 대상 텍스처 참조를 반환합니다.
 		 * @return 텍스처 참조
 		 */
 		[[nodiscard]] const GPUTexture& GetTexture() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 렌더 타깃 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 렌더 타깃 뷰 핸들
+		 * @brief Direct3D 12 렌더 타깃 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 렌더 타깃 뷰 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DRTVHandle() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 깊이·스텐실 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 깊이·스텐실 뷰 핸들
+		 * @brief Direct3D 12 깊이·스텐실 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 깊이·스텐실 뷰 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DDSVHandle() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 형식을 반환합니다.
-		 * @return 디엑스지아이 형식
+		 * @brief 렌더 타깃의 DXGI 픽셀 형식을 반환합니다.
+		 * @return DXGI 픽셀 형식
 		 */
 		[[nodiscard]] DXGI_FORMAT GetDXGIFormat() const noexcept;
 
 	private:
 		/**
-		 * @brief 텍스처.
+		 * @brief 출력 대상 텍스처 포인터.
 		 */
 		const GPUTexture* texture;
 
 		/**
-		 * @brief 렌더 타깃 뷰 핸들.
+		 * @brief 렌더 타깃 뷰 CPU 서술자 핸들.
 		 */
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle;
 
 		/**
-		 * @brief 깊이 스텐실 뷰 핸들.
+		 * @brief 깊이·스텐실 뷰 CPU 서술자 핸들.
 		 */
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle;
 
 		/**
-		 * @brief 형식.
+		 * @brief 렌더 타깃의 DXGI 픽셀 형식.
 		 */
 		DXGI_FORMAT format;
 	};

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 시스템 생명주기 처리 결과를 나타내는 `SystemStatus` 열거형을 선언합니다.
+ */
+
+#pragma once
 
 #include "Common.hpp"
 

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Entity`의 소멸 및 컴포넌트 제거 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Entity.hpp"
 
 #include <algorithm>

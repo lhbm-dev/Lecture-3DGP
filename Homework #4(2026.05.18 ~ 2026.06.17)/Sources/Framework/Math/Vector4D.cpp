@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Vector4D` 템플릿 인스턴스화와 4차원 동차 벡터 연산 및 직렬화 함수를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector4D.hpp"
 
 #include <cstring>

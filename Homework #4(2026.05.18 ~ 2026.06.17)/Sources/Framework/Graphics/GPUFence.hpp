@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief GPU 명령 실행 완료를 동기화하는 `GPUFence` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <string>
@@ -16,7 +21,7 @@ namespace TUK
 
 	/**
 	 * @class GPUFence
-	 * @brief 그래픽 장치 제출 완료를 기다리는 데 필요한 다이렉트3디 12 펜스 상태를 관리합니다.
+	 * @brief 그래픽 장치 제출 완료를 기다리는 데 필요한 Direct3D 12 펜스 상태를 관리합니다.
 	 */
 	class GPUFence
 	{
@@ -47,21 +52,21 @@ namespace TUK
 		[[nodiscard]] bool IsCompleted() const noexcept;
 
 		/**
-		 * @brief `GPUFence`를 생성합니다.
-		 * @param[in] device 장치
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 그래픽 장치에 연결된 동기화 펜스를 생성합니다.
+		 * @param[in] device 펜스를 생성할 그래픽 장치
+		 * @return 성공 시 생성된 GPU 펜스, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUFence, std::string> Create(const GPUDevice& device);
 
 	private:
 		/**
-		 * @brief `GPUFence` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param d3dFence 다이렉트3디 펜스
+		 * @brief Direct3D 12 펜스 포인터로 인스턴스를 초기화합니다.
+		 * @param[in] d3dFence 생성된 Direct3D 12 펜스 포인터
 		 */
 		explicit GPUFence(ComPtr<ID3D12Fence> d3dFence) noexcept;
 
 		/**
-		 * @brief 다이렉트3디 펜스.
+		 * @brief Direct3D 12 펜스.
 		 */
 		ComPtr<ID3D12Fence> d3dFence;
 

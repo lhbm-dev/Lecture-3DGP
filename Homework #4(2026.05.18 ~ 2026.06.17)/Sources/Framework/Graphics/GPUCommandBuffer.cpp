@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 그래픽 명령 버퍼의 생성, 상태 바인딩 및 상수 업로드 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUCommandBuffer.hpp"
 
 #include <cassert>
@@ -25,17 +30,17 @@ namespace TUK
 	{
 		/**
 		 * @struct CameraConstants
-		 * @brief 카메라 행렬과 조명 값을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
+		 * @brief 카메라 뷰·투영 행렬을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 		 */
 		struct CameraConstants final
 		{
 			/**
-			 * @brief 뷰.
+			 * @brief 뷰 변환 행렬.
 			 */
 			DirectX::XMFLOAT4X4 view;
 
 			/**
-			 * @brief 투영.
+			 * @brief 투영 변환 행렬.
 			 */
 			DirectX::XMFLOAT4X4 projection;
 		};
@@ -47,14 +52,14 @@ namespace TUK
 		struct ObjectConstants final
 		{
 			/**
-			 * @brief 월드.
+			 * @brief 월드 변환 행렬.
 			 */
 			DirectX::XMFLOAT4X4 world;
 		};
 
 		/**
 		 * @struct MaterialConstants
-		 * @brief 표면 색상, 거칠기, 금속도와 텍스처 플래그를 셰이더에 전달합니다.
+		 * @brief 표면 색상, 거칠기와 금속도를 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 		 */
 		struct MaterialConstants final
 		{
@@ -69,7 +74,7 @@ namespace TUK
 			DirectX::XMFLOAT4 emissiveColor;
 
 			/**
-			 * @brief 머터리얼 표면의 금속성.
+			 * @brief 머티리얼 표면의 금속성.
 			 */
 			F32 metallic;
 
@@ -79,7 +84,7 @@ namespace TUK
 			F32 roughness;
 
 			/**
-			 * @brief 패딩.
+			 * @brief 16바이트 정렬을 맞추기 위한 패딩.
 			 */
 			F32 padding[2]{};
 		};
@@ -101,7 +106,7 @@ namespace TUK
 			OBJECT = 1,
 
 			/**
-			 * @brief 머터리얼 상수를 연결하는 슬롯을 의미합니다.
+			 * @brief 머티리얼 상수를 연결하는 슬롯을 의미합니다.
 			 */
 			MATERIAL = 2,
 

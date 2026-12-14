@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 고정 폭 자료형 별칭과 엔진의 공통 선언을 제공합니다.
+ * @brief 고정 폭 자료형 별칭과 엔진의 공통 선언을 모읍니다.
  */
 
 #pragma once
@@ -80,6 +80,10 @@ namespace TUK
 	 */
 	using Byte = std::byte;
 
+	/**
+	 * @brief 32비트 정수 또는 부동소수점 스칼라 형식 개념을 정의합니다.
+	 * @tparam TValue 검사할 값 형식
+	 */
 	template <class TValue>
 	concept Scalarable = std::same_as<TValue, I32> || std::same_as<TValue, F32>;
 }

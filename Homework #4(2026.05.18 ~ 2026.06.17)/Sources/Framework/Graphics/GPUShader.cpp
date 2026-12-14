@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUShader`의 DXC 셰이더 컴파일 및 바이트코드 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUShader.hpp"
 
 #include <dxcapi.h>

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `MeshAsset`의 기하 데이터 직렬화 및 역직렬화 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshAsset.hpp"
 
 #include <istream>

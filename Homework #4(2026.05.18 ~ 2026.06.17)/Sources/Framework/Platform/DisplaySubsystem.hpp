@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Win32 창 생성·메시지 펌핑·정리를 담당하는 `DisplaySubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <functional>
@@ -19,7 +24,7 @@ namespace TUK
 
 	/**
 	 * @class DisplaySubsystem
-	 * @brief 윈도우 32비트 창 클래스 등록, 창 생성 및 정리를 담당합니다.
+	 * @brief Win32 창 클래스 등록, 창 생성 및 메시지 처리를 담당합니다.
 	 */
 	class DisplaySubsystem : public EngineSubsystem
 	{
@@ -65,19 +70,19 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 디스플레이를 닫고 등록 목록에서 제거합니다.
-		 * @param display 닫고 등록을 해제할 디스플레이
+		 * @param[in,out] display 닫고 등록을 해제할 디스플레이
 		 */
 		void DestroyDisplay(Display& display) noexcept;
 
 		/**
-		 * @brief 등록된 디스플레이를 순회할 수 있는 범위를 반환합니다.
-		 * @return 해당 서브시스템에 등록된 디스플레이 목록
+		 * @brief 등록된 디스플레이 포인터 뷰를 반환합니다.
+		 * @return 등록된 디스플레이 포인터들을 순회하는 뷰
 		 */
 		[[nodiscard]] auto GetDisplays() noexcept;
 
 		/**
-		 * @brief 등록된 디스플레이를 순회할 수 있는 범위를 반환합니다.
-		 * @return 해당 서브시스템에 등록된 디스플레이 목록
+		 * @brief 등록된 디스플레이의 읽기 전용 포인터 뷰를 반환합니다.
+		 * @return 등록된 디스플레이 상수 포인터들을 순회하는 뷰
 		 */
 		[[nodiscard]] const auto GetDisplays() const noexcept;
 
@@ -89,43 +94,47 @@ namespace TUK
 
 		/**
 		 * @brief 등록 목록에서 지정한 위치의 디스플레이를 조회합니다.
-		 * @param index 등록 목록에서 조회할 위치
-		 * @return 지정한 위치에 등록된 디스플레이
+		 * @param[in] index 등록 목록에서 조회할 인덱스
+		 * @return 지정한 위치에 등록된 디스플레이 참조
 		 */
 		[[nodiscard]] Display& GetDisplay(USize index) noexcept;
 
 		/**
-		 * @brief 등록 목록에서 지정한 위치의 디스플레이를 조회합니다.
-		 * @param index 등록 목록에서 조회할 위치
-		 * @return 지정한 위치에 등록된 디스플레이
+		 * @brief 등록 목록에서 지정한 위치의 읽기 전용 디스플레이를 조회합니다.
+		 * @param[in] index 등록 목록에서 조회할 인덱스
+		 * @return 지정한 위치에 등록된 디스플레이 상수 참조
 		 */
 		[[nodiscard]] const Display& GetDisplay(USize index) const noexcept;
 
 		/**
-		 * @brief 지정한 윈도우 핸들에 해당하는 디스플레이를 찾습니다.
-		 * @param hWnd 윈도우 32비트 창 핸들
-		 * @return 일치하는 디스플레이의 포인터, 없으면 `nullptr`
+		 * @brief 지정한 Win32 창 핸들에 해당하는 디스플레이를 조회합니다.
+		 * @param[in] hWnd 조회할 Win32 창 핸들
+		 * @return 일치하는 디스플레이의 포인터
+		 * @retval nullptr 일치하는 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] Display* FindDisplayByHWND(HWND hWnd) noexcept;
 
 		/**
-		 * @brief 지정한 윈도우 핸들에 해당하는 디스플레이를 찾습니다.
-		 * @param hWnd 윈도우 32비트 창 핸들
-		 * @return 일치하는 디스플레이의 포인터, 없으면 `nullptr`
+		 * @brief 지정한 Win32 창 핸들에 해당하는 디스플레이를 조회합니다.
+		 * @param[in] hWnd 조회할 Win32 창 핸들
+		 * @return 일치하는 디스플레이의 상수 포인터
+		 * @retval nullptr 일치하는 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] const Display* FindDisplayByHWND(HWND hWnd) const noexcept;
 
 		/**
-		 * @brief 지정한 디스플레이 식별자에 해당하는 디스플레이를 찾습니다.
-		 * @param id 식별자
-		 * @return 일치하는 디스플레이의 포인터, 없으면 `nullptr`
+		 * @brief 지정한 디스플레이 식별자에 해당하는 디스플레이를 조회합니다.
+		 * @param[in] id 조회할 디스플레이 고유 식별자
+		 * @return 일치하는 디스플레이의 포인터
+		 * @retval nullptr 일치하는 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] Display* FindDisplayByID(Display::ID id) noexcept;
 
 		/**
-		 * @brief 지정한 디스플레이 식별자에 해당하는 디스플레이를 찾습니다.
-		 * @param id 식별자
-		 * @return 일치하는 디스플레이의 포인터, 없으면 `nullptr`
+		 * @brief 지정한 디스플레이 식별자에 해당하는 디스플레이를 조회합니다.
+		 * @param[in] id 조회할 디스플레이 고유 식별자
+		 * @return 일치하는 디스플레이의 상수 포인터
+		 * @retval nullptr 일치하는 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] const Display* FindDisplayByID(Display::ID id) const noexcept;
 
@@ -138,26 +147,26 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 창 핸들에 대응하는 디스플레이가 등록되어 있는지 확인합니다.
-		 * @param hWnd 디스플레이를 식별할 창 핸들
+		 * @param[in] hWnd 디스플레이를 식별할 창 핸들
 		 * @return 해당 창 핸들에 대응하는 디스플레이의 등록 여부
 		 */
 		[[nodiscard]] bool IsDisplayValid(HWND hWnd) const noexcept;
 
 		/**
 		 * @brief 지정한 식별자의 디스플레이가 등록되어 있는지 확인합니다.
-		 * @param id 등록 여부를 확인할 디스플레이 식별자
+		 * @param[in] id 등록 여부를 확인할 디스플레이 식별자
 		 * @return 지정한 식별자의 디스플레이 등록 여부
 		 */
 		[[nodiscard]] bool IsDisplayValid(Display::ID id) const noexcept;
 
 	private:
 		/**
-		 * @brief `WNDCLASS_NAME_LENGTH`.
+		 * @brief Win32 창 클래스 이름 버퍼의 최대 길이.
 		 */
 		static constexpr USize WNDCLASS_NAME_LENGTH = 256;
 
 		/**
-		 * @brief 공유 인스턴스.
+		 * @brief 현재 모듈의 Win32 애플리케이션 인스턴스 핸들.
 		 */
 		HINSTANCE instance;
 

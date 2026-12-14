@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 과제의 타이틀·메뉴·전투 스테이지 진행과 상호작용 로직을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_Stage.hpp"
 
 #include <algorithm>
@@ -82,9 +87,9 @@ namespace
 
 	/**
 	 * @brief 지정한 두 키의 입력을 하나의 이동 축 값으로 변환합니다.
-	 * @param input 키의 눌림 상태를 조회할 입력 제공자
-	 * @param positive 양의 방향으로 이동하는 키
-	 * @param negative 음의 방향으로 이동하는 키
+	 * @param[in] input 키의 눌림 상태를 조회할 입력 제공자
+	 * @param[in] positive 양의 방향으로 이동하는 키
+	 * @param[in] negative 음의 방향으로 이동하는 키
 	 * @return 양의 키만 누르면 1, 음의 키만 누르면 -1, 둘 다 누르거나 누르지 않으면 0
 	 */
 	[[nodiscard]] F32 KeyAxis(const InputProvider& input, KeyCode positive, KeyCode negative)
@@ -94,9 +99,9 @@ namespace
 
 	/**
 	 * @brief 마우스의 화면 좌표를 시작 화면의 직교 좌표로 변환합니다.
-	 * @param input 마우스 위치를 조회할 입력 제공자
-	 * @param width 입력 좌표의 기준 화면 너비
-	 * @param height 입력 좌표의 기준 화면 높이
+	 * @param[in] input 마우스 위치를 조회할 입력 제공자
+	 * @param[in] width 입력 좌표의 기준 화면 너비
+	 * @param[in] height 입력 좌표의 기준 화면 높이
 	 * @return 직교 뷰의 중심을 원점으로 하는 마우스 위치
 	 */
 	[[nodiscard]] Vector2D<F32> GetOrthographicPointer(const InputProvider& input, F32 width, F32 height)
@@ -174,7 +179,7 @@ void World_Stage::EnterMenu()
 		choices.push_back({ label, halfExtents, action, destination });
 	};
 
-	// 반폭은 3번 과제의 원본 메시를 기준으로 하며, 임포터는 해당 스케일을 유지합니다.
+	// 반폭은 3번 과제의 원본 메시를 기준으로 하며, 변환 후에도 해당 스케일을 유지합니다.
 	addChoice("TutorialText", -2.4f, 2.0f, 3.67f, MenuAction::SELECT, Stage::TUTORIAL);
 	addChoice("Level1Text", 2.4f, 2.0f, 2.85f, MenuAction::SELECT, Stage::LEVEL_1);
 	addChoice("Level2Text", -2.4f, 0.2f, 2.84f, MenuAction::SELECT, Stage::LEVEL_2);

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 창별 스왑 체인과 프레임 렌더링 콜백 실행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "RenderSubsystem.hpp"
 
 #include <iostream>
@@ -59,7 +64,7 @@ namespace TUK
 			return SystemStatus::FAILURE;
 		}
 
-		// 媛??ㅼ솑 泥댁씤???뚮㈃??紐낅졊??湲곕줉.
+		// 각 스왑 체인의 렌더링 대상에 그리기 명령을 기록합니다.
 		for (auto& [display, swapChain] : swapChains)
 		{
 			const GPUTarget   target = swapChain.GetCurrentBackBufferTarget();
@@ -88,7 +93,7 @@ namespace TUK
 			return SystemStatus::FAILURE;
 		}
 
-		// 紐⑤뱺 ?ㅼ솑 泥댁씤??Present.
+		// 모든 스왑 체인의 뒷면 버퍼를 화면에 표시합니다.
 		for (auto& swapChain : swapChains | std::views::values)
 		{
 			swapChain.Present();

@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief 메쉬의 정점 색과 조명으로 픽셀 색을 계산합니다.
+ * @brief 머티리얼 표면 속성과 조명으로 표준 메시의 픽셀 색상을 계산합니다.
  */
 
 cbuffer MaterialConstants : register(b2, space0)
@@ -19,7 +19,7 @@ cbuffer MaterialConstants : register(b2, space0)
 struct FragmentInput
 {
     /**
-     * @brief 위치.
+     * @brief 클립 공간 정점 위치.
      */
     float4 position : SV_POSITION;
 

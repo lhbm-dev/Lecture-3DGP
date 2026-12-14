@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Quaternion` 템플릿 인스턴스화와 사원수 회전·보간·변환 연산을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Quaternion.hpp"
 
 #include <cstring>

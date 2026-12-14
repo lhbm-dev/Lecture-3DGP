@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 새 창 생성 시 초기 속성을 지정하는 `DisplayOptions` 구조체를 선언합니다.
+ */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 	#define WIN32_LEAN_AND_MEAN
@@ -19,32 +24,32 @@ namespace TUK
 	struct DisplayOptions final
 	{
 		/**
-		 * @brief `caption`.
+		 * @brief 초기 창 제목 문자열.
 		 */
 		LPCTSTR caption;
 
 		/**
-		 * @brief 위치.
+		 * @brief 초기 창 좌상단 위치.
 		 */
 		Vector2D<I32> position;
 
 		/**
-		 * @brief 크기.
+		 * @brief 초기 창 전체 크기.
 		 */
 		Vector2D<I32> size;
 
 		/**
-		 * @brief 스타일.
+		 * @brief 기본 Win32 창 스타일 플래그.
 		 */
 		DWORD style;
 
 		/**
-		 * @brief 확장 스타일.
+		 * @brief 확장 Win32 창 스타일 플래그.
 		 */
 		DWORD styleEx;
 
 		/**
-		 * @brief `show`.
+		 * @brief 초기 창 표시 명령 (`SW_*` 상수).
 		 */
 		I32 show;
 	};

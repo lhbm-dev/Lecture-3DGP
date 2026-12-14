@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 과제 게임 앱 서브시스템과 스테이지를 구성하는 `MyGame` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Platform.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 머티리얼 에셋을 파일에서 읽고 GPU 파이프라인을 구성하는 `MaterialAssetLoader` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <directx/d3d12.h>
 
@@ -14,7 +19,7 @@ namespace TUK
 
 	/**
 	 * @class MaterialAssetLoader
-	 * @brief 머터리얼 파일을 읽고 연결된 렌더링 자원을 구성합니다.
+	 * @brief 머티리얼 파일을 읽고 연결된 그래픽 파이프라인 자원을 구성합니다.
 	 */
 	class MaterialAssetLoader final : public AssetLoader
 	{
@@ -25,10 +30,10 @@ namespace TUK
 		using AssetType = MaterialAsset;
 
 		/**
-		 * @brief `MaterialAssetLoader` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] device 장치
-		 * @param assets 에셋 목록
-		 * @param targetFormat 렌더 타깃 픽셀의 저장 형식
+		 * @brief 그래픽 장치, 에셋 서브시스템과 대상 픽셀 형식으로 로더를 초기화합니다.
+		 * @param[in] device 파이프라인 상태 생성에 사용할 그래픽 장치
+		 * @param[in,out] assets 종속 셰이더를 읽어들일 에셋 서브시스템
+		 * @param[in] targetFormat 렌더 타깃 픽셀의 DXGI 형식
 		 */
 		MaterialAssetLoader(
 			const GPUDevice& device,
@@ -37,26 +42,26 @@ namespace TUK
 		~MaterialAssetLoader() noexcept override = default;
 
 		/**
-		 * @brief `MaterialAssetLoader`를 로드합니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 머티리얼 바이너리 파일을 읽어 `MaterialAsset`을 생성합니다.
+		 * @param[in] path 읽어들일 머티리얼 파일 경로
+		 * @return 성공 시 생성된 머티리얼 에셋 소유 포인터, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<Asset>, std::string> Load(
 			const std::filesystem::path& path) const override;
 
 	private:
 		/**
-		 * @brief 장치.
+		 * @brief 파이프라인 상태 생성에 사용하는 그래픽 장치 참조.
 		 */
 		const GPUDevice& device;
 
 		/**
-		 * @brief 에셋 목록.
+		 * @brief 셰이더 에셋 로드에 사용하는 에셋 서브시스템 참조.
 		 */
 		AssetSubsystem& assets;
 
 		/**
-		 * @brief 렌더 타깃 픽셀의 저장 형식.
+		 * @brief 렌더 타깃 픽셀의 DXGI 형식.
 		 */
 		DXGI_FORMAT targetFormat;
 	};

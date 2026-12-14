@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `ModelAsset`의 노드 계층 직렬화, 역직렬화 및 GPU 파트 업로드 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ModelAsset.hpp"
 #include "MeshAsset.hpp"
 

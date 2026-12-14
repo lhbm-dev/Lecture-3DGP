@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 파일에서 에셋을 읽어들이는 `AssetLoader` 추상 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <filesystem>
@@ -27,9 +32,9 @@ namespace TUK
 		AssetLoader& operator=(AssetLoader&&) noexcept = delete;
 
 		/**
-		 * @brief `AssetLoader`를 로드합니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 파일 경로에서 에셋을 읽어 생성합니다.
+		 * @param[in] path 읽어들일 에셋 파일 경로
+		 * @return 성공 시 생성된 에셋 소유 포인터, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] virtual std::expected<std::unique_ptr<Asset>, std::string> Load(
 			const std::filesystem::path& path) const = 0;

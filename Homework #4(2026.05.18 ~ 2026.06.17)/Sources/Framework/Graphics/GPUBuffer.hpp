@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 그래픽 장치 버퍼 자원을 래핑하는 `GPUBuffer` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <cstddef>
 #include <expected>
@@ -32,18 +37,18 @@ namespace TUK
 		GPUBuffer& operator=(GPUBuffer&&) noexcept = default;
 
 		/**
-		 * @brief `GPUBuffer`를 기록합니다.
-		 * @param[in] data 데이터
-		 * @param offset 오프셋
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 버퍼의 지정한 오프셋에 데이터를 기록합니다.
+		 * @param[in] data 기록할 바이트 데이터 범위
+		 * @param[in] offset 버퍼 내 쓰기 시작 바이트 오프셋
+		 * @return 성공 시 빈 결과, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] std::expected<void, std::string> Write(std::span<const U8> data, U64 offset = 0);
 
 		/**
-		 * @brief `GPUBuffer`를 읽습니다.
-		 * @param data 데이터
-		 * @param offset 오프셋
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 버퍼의 지정한 오프셋에서 데이터를 읽습니다.
+		 * @param[out] data 읽은 바이트를 저장할 출력 버퍼 범위
+		 * @param[in] offset 버퍼 내 읽기 시작 바이트 오프셋
+		 * @return 성공 시 빈 결과, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] std::expected<void, std::string> Read(std::span<U8> data, U64 offset = 0) const;
 
@@ -54,8 +59,8 @@ namespace TUK
 		[[nodiscard]] U64 GetSizeInBytes() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 힙 유형을 반환합니다.
-		 * @return 다이렉트3디 힙 유형
+		 * @brief Direct3D 12 힙 유형을 반환합니다.
+		 * @return Direct3D 12 힙 유형
 		 */
 		[[nodiscard]] D3D12_HEAP_TYPE GetD3DHeapType() const noexcept;
 
@@ -66,19 +71,19 @@ namespace TUK
 		[[nodiscard]] D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 리소스를 반환합니다.
-		 * @return 다이렉트3디 리소스 참조
+		 * @brief Direct3D 12 리소스 참조를 반환합니다.
+		 * @return Direct3D 12 리소스 참조
 		 */
 		[[nodiscard]] ID3D12Resource& GetD3DResource() const noexcept;
 
 		/**
-		 * @brief `GPUBuffer`를 생성합니다.
-		 * @param[in] device 장치
-		 * @param heapType 힙 유형
-		 * @param sizeInBytes 바이트 단위 크기
-		 * @param initialState 초기 상태
-		 * @param flags 플래그
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 힙 유형과 크기로 GPU 버퍼를 생성합니다.
+		 * @param[in] device 버퍼를 생성할 그래픽 장치
+		 * @param[in] heapType 할당할 Direct3D 12 힙 유형
+		 * @param[in] sizeInBytes 생성할 버퍼의 바이트 크기
+		 * @param[in] initialState 초기 리소스 상태
+		 * @param[in] flags 리소스 생성 플래그
+		 * @return 성공 시 생성된 GPU 버퍼, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUBuffer, std::string> Create(
 			const GPUDevice&      device,
@@ -88,10 +93,10 @@ namespace TUK
 			D3D12_RESOURCE_FLAGS  flags = D3D12_RESOURCE_FLAG_NONE);
 
 		/**
-		 * @brief 업로드를 생성합니다.
-		 * @param[in] device 장치
-		 * @param[in] data 데이터
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 초기 데이터를 담은 업로드용 GPU 버퍼를 생성합니다.
+		 * @param[in] device 버퍼를 생성할 그래픽 장치
+		 * @param[in] data 업로드 버퍼에 복사할 초기 바이트 데이터
+		 * @return 성공 시 생성된 업로드 버퍼, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUBuffer, std::string> CreateUpload(
 			const GPUDevice&           device,
@@ -99,14 +104,14 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief `GPUBuffer` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param d3dResource 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스
-		 * @param heapType 힙 유형
+		 * @brief Direct3D 12 리소스와 힙 유형으로 버퍼 객체를 초기화합니다.
+		 * @param[in] d3dResource 생성된 Direct3D 12 리소스 포인터
+		 * @param[in] heapType 할당된 Direct3D 12 힙 유형
 		 */
 		GPUBuffer(ComPtr<ID3D12Resource> d3dResource, D3D12_HEAP_TYPE heapType) noexcept;
 
 		/**
-		 * @brief 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스.
+		 * @brief 그래픽 장치 메모리 자원을 나타내는 Direct3D 12 리소스.
 		 */
 		ComPtr<ID3D12Resource> d3dResource;
 

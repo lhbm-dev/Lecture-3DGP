@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `ShaderAssetLoader`의 HLSL 파일 확장자 판별 및 셰이더 컴파일 로드 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ShaderAssetLoader.hpp"
 
 #include <utility>

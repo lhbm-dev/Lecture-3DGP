@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `World`의 엔티티 생성·탐색·제거 및 카메라 등록 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World.hpp"
 
 #include <algorithm>

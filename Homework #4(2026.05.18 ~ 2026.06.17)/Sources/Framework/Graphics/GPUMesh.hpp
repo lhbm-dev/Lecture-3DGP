@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정점·인덱스 버퍼와 프리미티브 토폴로지를 묶는 `GPUMesh` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <string>
@@ -40,8 +45,8 @@ namespace TUK
 		[[nodiscard]] U32 GetVertexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 정점 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 정점 버퍼 뷰
+		 * @brief Direct3D 12 정점 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 정점 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_VERTEX_BUFFER_VIEW GetD3DVertexBufferView() const noexcept;
 
@@ -58,25 +63,25 @@ namespace TUK
 		[[nodiscard]] U32 GetIndexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 인덱스 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 인덱스 버퍼 뷰
+		 * @brief Direct3D 12 인덱스 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 인덱스 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_INDEX_BUFFER_VIEW GetD3DIndexBufferView() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 토폴로지를 반환합니다.
-		 * @return 다이렉트3디 토폴로지
+		 * @brief Direct3D 12 프리미티브 토폴로지를 반환합니다.
+		 * @return Direct3D 12 프리미티브 토폴로지
 		 */
 		[[nodiscard]] D3D12_PRIMITIVE_TOPOLOGY GetD3DTopology() const noexcept;
 
 		/**
-		 * @brief `GPUMesh`를 생성합니다.
-		 * @param vertexBuffer 정점 버퍼
-		 * @param vertexStride 정점 간격
-		 * @param indexBuffer 인덱스 버퍼
-		 * @param indexFormat 인덱스 형식
-		 * @param topology 토폴로지
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 정점 버퍼, 인덱스 버퍼와 토폴로지로 GPU 메시를 생성합니다.
+		 * @param[in,out] vertexBuffer 소유권을 이전할 정점 GPU 버퍼
+		 * @param[in] vertexStride 정점 하나가 차지하는 바이트 간격
+		 * @param[in,out] indexBuffer 소유권을 이전할 인덱스 GPU 버퍼
+		 * @param[in] indexFormat 인덱스 원소의 DXGI 형식
+		 * @param[in] topology 그리기 시 적용할 프리미티브 토폴로지
+		 * @return 성공 시 생성된 GPU 메시, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUMesh, std::string> Create(
 			GPUBuffer                vertexBuffer,
@@ -87,12 +92,12 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief `GPUMesh` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param vertexBuffer 정점 버퍼
-		 * @param[in] vertexBufferView 정점 버퍼 뷰
-		 * @param indexBuffer 인덱스 버퍼
-		 * @param[in] indexBufferView 인덱스 버퍼 뷰
-		 * @param topology 토폴로지
+		 * @brief 정점·인덱스 버퍼와 뷰 정보로 GPU 메시 인스턴스를 초기화합니다.
+		 * @param[in,out] vertexBuffer 정점 GPU 버퍼
+		 * @param[in] vertexBufferView Direct3D 12 정점 버퍼 뷰
+		 * @param[in,out] indexBuffer 인덱스 GPU 버퍼
+		 * @param[in] indexBufferView Direct3D 12 인덱스 버퍼 뷰
+		 * @param[in] topology 프리미티브 토폴로지
 		 */
 		explicit GPUMesh(
 			GPUBuffer&&                     vertexBuffer,

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 GPU 셰이더와 원본 경로 메타데이터를 보관하는 `ShaderAsset` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <cassert>
 #include <filesystem>
@@ -22,23 +27,23 @@ namespace TUK
 	public:
 		ShaderAsset() noexcept = default;
 		/**
-		 * @brief `ShaderAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param shader 셰이더
-		 * @param sourcePath 원본 경로
+		 * @brief 컴파일된 셰이더와 원본 파일 경로로 셰이더 에셋을 초기화합니다.
+		 * @param[in,out] shader 소유권을 이전할 GPU 셰이더 객체
+		 * @param[in] sourcePath 셰이더 원본 파일 경로
 		 */
 		ShaderAsset(GPUShader shader, std::filesystem::path sourcePath = {}) noexcept;
 		~ShaderAsset() noexcept override = default;
 
 		/**
-		 * @brief `Serialize`를 처리합니다.
-		 * @return 해당 애셋의 내용을 직렬화한 문자열
+		 * @brief 셰이더 에셋 정보를 바이너리 문자열로 직렬화합니다.
+		 * @return 직렬화된 셰이더 에셋 문자열
 		 */
 		[[nodiscard]] std::string Serialize() const override;
 
 		/**
-		 * @brief `Deserialize`를 처리합니다.
-		 * @param text 텍스트
-		 * @return 입력 데이터에서 해당 에셋을 역직렬화했는지 여부
+		 * @brief 바이너리 문자열 뷰에서 셰이더 에셋을 역직렬화합니다.
+		 * @param[in] text 직렬화된 셰이더 에셋 문자열 뷰
+		 * @return 역직렬화 성공 여부
 		 */
 		[[nodiscard]] bool Deserialize(std::string_view text) override;
 
@@ -49,25 +54,25 @@ namespace TUK
 		ShaderAsset& operator=(ShaderAsset&&) noexcept = default;
 
 		/**
-		 * @brief 셰이더를 반환합니다.
-		 * @return 셰이더 참조
+		 * @brief 컴파일된 GPU 셰이더 참조를 반환합니다.
+		 * @return GPU 셰이더 상수 참조
 		 */
 		[[nodiscard]] const GPUShader& GetShader() const noexcept;
 
 		/**
-		 * @brief 원본 경로를 반환합니다.
-		 * @return 원본 경로 참조
+		 * @brief 셰이더 원본 파일 경로를 반환합니다.
+		 * @return 원본 파일 경로 상수 참조
 		 */
 		[[nodiscard]] const std::filesystem::path& GetSourcePath() const noexcept;
 
 	private:
 		/**
-		 * @brief 셰이더.
+		 * @brief 컴파일된 GPU 셰이더 객체.
 		 */
 		std::optional<GPUShader> shader;
 
 		/**
-		 * @brief 원본 경로.
+		 * @brief 셰이더 원본 HLSL 파일 경로.
 		 */
 		std::filesystem::path sourcePath;
 	};

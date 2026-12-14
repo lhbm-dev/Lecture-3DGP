@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `App`의 서브시스템 초기화 및 프레임 단계별 갱신 흐름을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "App.hpp"
 
 namespace TUK

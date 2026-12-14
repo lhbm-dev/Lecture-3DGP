@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUGraphicsPipelineState`의 Direct3D 12 파이프라인 상태 객체 생성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUGraphicsPipelineState.hpp"
 
 #include <format>

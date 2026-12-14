@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 그래픽 장치 텍스처 자원을 래핑하는 `GPUTexture` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <utility>
 
@@ -18,8 +23,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `GPUTexture` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param d3dResource 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스
+		 * @brief Direct3D 12 리소스 포인터로 텍스처 인스턴스를 초기화합니다.
+		 * @param[in] d3dResource 그래픽 장치 텍스처 자원을 나타내는 Direct3D 12 리소스
 		 */
 		explicit GPUTexture(ComPtr<ID3D12Resource> d3dResource) noexcept;
 		~GPUTexture() noexcept = default;
@@ -31,14 +36,14 @@ namespace TUK
 		GPUTexture& operator=(GPUTexture&&) noexcept = default;
 
 		/**
-		 * @brief 다이렉트3디 리소스를 반환합니다.
-		 * @return 다이렉트3디 리소스 참조
+		 * @brief Direct3D 12 리소스 참조를 반환합니다.
+		 * @return Direct3D 12 리소스 참조
 		 */
 		[[nodiscard]] ID3D12Resource& GetD3DResource() const noexcept;
 
 	private:
 		/**
-		 * @brief 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스.
+		 * @brief 그래픽 장치 메모리 자원을 나타내는 Direct3D 12 리소스.
 		 */
 		ComPtr<ID3D12Resource> d3dResource;
 	};

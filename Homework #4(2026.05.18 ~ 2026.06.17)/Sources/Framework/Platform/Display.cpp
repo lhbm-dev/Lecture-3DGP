@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Display`의 Win32 창 위치·크기·스타일 조회 및 변경 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Display.hpp"
 
 namespace TUK

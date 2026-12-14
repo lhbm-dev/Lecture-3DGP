@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창별 키보드 및 마우스 입력 상태를 기록·조회하는 `InputProvider` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <bitset>
 #include <utility>
@@ -28,7 +33,7 @@ namespace TUK
 		InputProvider& operator=(InputProvider&&) noexcept = default;
 
 		/**
-		 * @brief `InputProvider`를 초기 상태로 되돌립니다.
+		 * @brief 키·마우스 버튼 상태와 위치·변화량을 모두 초기 상태로 되돌립니다.
 		 */
 		void Reset() noexcept;
 
@@ -39,21 +44,21 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 키의 현재 눌림 상태를 기록합니다.
-		 * @param key 상태를 갱신할 키
-		 * @param isDown 눌림 상태이면 참, 떼어진 상태이면 거짓
+		 * @param[in] key 상태를 갱신할 키
+		 * @param[in] isDown 눌림 상태이면 참, 떼어진 상태이면 거짓
 		 */
 		void SetKey(KeyCode key, bool isDown) noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼의 현재 눌림 상태를 기록합니다.
-		 * @param button 상태를 갱신할 마우스 버튼
-		 * @param isDown 눌림 상태이면 참, 떼어진 상태이면 거짓
+		 * @param[in] button 상태를 갱신할 마우스 버튼
+		 * @param[in] isDown 눌림 상태이면 참, 떼어진 상태이면 거짓
 		 */
 		void SetMouseButton(ButtonCode button, bool isDown) noexcept;
 
 		/**
 		 * @brief 지정한 비트값으로 현재 눌린 마우스 버튼을 기록합니다.
-		 * @param buttons 현재 눌린 마우스 버튼을 나타내는 비트값
+		 * @param[in] buttons 현재 눌린 마우스 버튼을 나타내는 비트값
 		 */
 		void SetMouseButtons(U32 buttons) noexcept;
 
@@ -77,49 +82,49 @@ namespace TUK
 
 		/**
 		 * @brief 이번 갱신에서 해당 키를 처음 눌렀는지 확인합니다.
-		 * @param key 눌림 시작을 확인할 키
+		 * @param[in] key 눌림 시작을 확인할 키
 		 * @return 이번 갱신에서 해당 입력이 눌렸는지 여부
 		 */
 		[[nodiscard]] bool IsKeyPressed(KeyCode key) const noexcept;
 
 		/**
 		 * @brief 해당 키를 누르고 있는지 확인합니다.
-		 * @param key 현재 눌림을 확인할 키
+		 * @param[in] key 현재 눌림을 확인할 키
 		 * @return 지정한 키의 현재 눌림 여부
 		 */
 		[[nodiscard]] bool IsKeyHeld(KeyCode key) const noexcept;
 
 		/**
 		 * @brief 이번 갱신에서 해당 키를 뗐는지 확인합니다.
-		 * @param key 떼어진 시점을 확인할 키
+		 * @param[in] key 떼어진 시점을 확인할 키
 		 * @return 이번 갱신에서 해당 입력이 해제되었는지 여부
 		 */
 		[[nodiscard]] bool IsKeyReleased(KeyCode key) const noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼을 이번 갱신에서 처음 눌렀는지 확인합니다.
-		 * @param button 눌림 시작을 확인할 마우스 버튼
+		 * @param[in] button 눌림 시작을 확인할 마우스 버튼
 		 * @return 이번 갱신에서 해당 입력이 눌렸는지 여부
 		 */
 		[[nodiscard]] bool IsMouseButtonPressed(ButtonCode button) const noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼을 누르고 있는지 확인합니다.
-		 * @param button 현재 눌림을 확인할 마우스 버튼
+		 * @param[in] button 현재 눌림을 확인할 마우스 버튼
 		 * @return 지정한 마우스 버튼의 현재 눌림 여부
 		 */
 		[[nodiscard]] bool IsMouseButtonHeld(ButtonCode button) const noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼을 이번 갱신에서 뗐는지 확인합니다.
-		 * @param button 떼어진 시점을 확인할 마우스 버튼
+		 * @param[in] button 떼어진 시점을 확인할 마우스 버튼
 		 * @return 이번 갱신에서 해당 입력이 해제되었는지 여부
 		 */
 		[[nodiscard]] bool IsMouseButtonReleased(ButtonCode button) const noexcept;
 
 		/**
-		 * @brief 마우스 위치를 반환합니다.
-		 * @return 마우스 위치
+		 * @brief 현재 마우스 커서 위치를 반환합니다.
+		 * @return 현재 마우스 커서 위치 좌표
 		 */
 		[[nodiscard]] Vector2D<I32> GetMousePosition() const noexcept;
 
@@ -142,37 +147,37 @@ namespace TUK
 		using KeyState = std::bitset<256>;
 
 		/**
-		 * @brief `currentkeys`.
+		 * @brief 현재 프레임의 가상 키 눌림 상태 비트 집합.
 		 */
 		KeyState currentkeys{};
 
 		/**
-		 * @brief 이전 keys.
+		 * @brief 직전 프레임의 가상 키 눌림 상태 비트 집합.
 		 */
 		KeyState previousKeys{};
 
 		/**
-		 * @brief 현재 버튼.
+		 * @brief 현재 프레임에 눌린 마우스 버튼 비트 플래그.
 		 */
 		U32 currentButtons = 0;
 
 		/**
-		 * @brief 이전 버튼.
+		 * @brief 직전 프레임에 눌렸던 마우스 버튼 비트 플래그.
 		 */
 		U32 previousButtons = 0;
 
 		/**
-		 * @brief 마우스 위치.
+		 * @brief 현재 마우스 커서 위치.
 		 */
 		Vector2D<I32> mousePosition{};
 
 		/**
-		 * @brief 마우스 위치 변화량.
+		 * @brief 이번 프레임에 누적된 마우스 이동 변화량.
 		 */
 		Vector2D<I32> mousePositionDelta{};
 
 		/**
-		 * @brief 마우스 휠 변화량.
+		 * @brief 이번 프레임에 누적된 마우스 휠 회전 변화량.
 		 */
 		Vector2D<I32> mouseWheelDelta{};
 	};

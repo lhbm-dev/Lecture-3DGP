@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief 3차원 글자 메쉬의 색과 조명을 계산합니다.
+ * @brief 3차원 글자 메시의 머티리얼 색상과 조명으로 픽셀 색상을 계산합니다.
  */
 
 cbuffer MaterialConstants : register(b2, space0)
@@ -19,7 +19,7 @@ cbuffer MaterialConstants : register(b2, space0)
 struct FragmentInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 

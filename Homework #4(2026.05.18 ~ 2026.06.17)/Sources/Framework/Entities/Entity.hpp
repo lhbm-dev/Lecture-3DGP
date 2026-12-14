@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴포넌트를 소유하고 관리하는 `Entity` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <concepts>
 #include <memory>
@@ -26,21 +31,21 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `Entity` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param world 월드
+		 * @brief 소속 월드를 지정해 엔티티를 초기화합니다.
+		 * @param[in,out] world 해당 엔티티가 속할 월드
 		 */
 		explicit Entity(World& world) noexcept;
 		/**
-		 * @brief `Entity` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param world 월드
-		 * @param name 이름
+		 * @brief 소속 월드와 이름을 지정해 엔티티를 초기화합니다.
+		 * @param[in,out] world 해당 엔티티가 속할 월드
+		 * @param[in] name 설정할 엔티티 이름
 		 */
 		explicit Entity(World& world, std::string_view name) noexcept;
 		/**
-		 * @brief `Entity` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param world 월드
-		 * @param name 이름
-		 * @param tag 태그
+		 * @brief 소속 월드, 이름, 태그를 지정해 엔티티를 초기화합니다.
+		 * @param[in,out] world 해당 엔티티가 속할 월드
+		 * @param[in] name 설정할 엔티티 이름
+		 * @param[in] tag 설정할 엔티티 태그
 		 */
 		explicit Entity(World& world, std::string_view name, std::string_view tag) noexcept;
 		virtual ~Entity() noexcept;
@@ -53,121 +58,121 @@ namespace TUK
 
 		/**
 		 * @brief 해당 엔티티의 이름을 반환합니다.
-		 * @return 해당 엔티티의 이름에 대한 참조
+		 * @return 해당 엔티티의 이름에 대한 상수 참조
 		 */
 		[[nodiscard]] const std::string& GetName() const noexcept;
 
 		/**
-		 * @brief 이름을 지정합니다.
-		 * @param value 새로 설정할 이름
+		 * @brief 해당 엔티티의 이름을 설정합니다.
+		 * @param[in] value 새로 설정할 엔티티 이름
 		 */
 		void SetName(std::string_view value) noexcept;
 
 		/**
-		 * @brief 태그를 반환합니다.
-		 * @return 태그 참조
+		 * @brief 해당 엔티티의 태그를 반환합니다.
+		 * @return 해당 엔티티의 태그에 대한 상수 참조
 		 */
 		[[nodiscard]] const std::string& GetTag() const noexcept;
 
 		/**
-		 * @brief 태그를 지정합니다.
-		 * @param value 새로 설정할 태그
+		 * @brief 해당 엔티티의 태그를 설정합니다.
+		 * @param[in] value 새로 설정할 엔티티 태그
 		 */
 		void SetTag(std::string_view value) noexcept;
 
 		/**
-		 * @brief 현재 객체가 소속된 월드를 조회합니다.
-		 * @return 월드 참조
+		 * @brief 해당 엔티티가 속한 월드의 읽기 전용 참조를 반환합니다.
+		 * @return 소속 월드의 상수 참조
 		 */
 		[[nodiscard]] const World& GetWorld() const noexcept;
 
 		/**
-		 * @brief 현재 객체가 소속된 월드를 조회합니다.
-		 * @return 월드 참조
+		 * @brief 해당 엔티티가 속한 월드의 참조를 반환합니다.
+		 * @return 소속 월드 참조
 		 */
 		[[nodiscard]] World& GetWorld() noexcept;
 
 		/**
-		 * @brief 활성 상태에 해당하는지 확인합니다.
+		 * @brief 해당 엔티티의 활성 상태를 확인합니다.
 		 * @return 해당 엔티티의 활성화 여부
 		 */
 		[[nodiscard]] bool IsEnabled() const noexcept;
 
 		/**
-		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
-		 * @param value 새로 설정할 활성
+		 * @brief 해당 엔티티의 활성 상태를 설정합니다.
+		 * @param[in] value 설정할 활성화 여부
 		 */
 		void SetEnabled(bool value) noexcept;
 
 		/**
-		 * @brief 이 객체에 제거가 요청되었는지 확인합니다.
-		 * @return 해당 엔티티의 파괴 여부
+		 * @brief 해당 엔티티에 제거가 요청되었는지 확인합니다.
+		 * @return 해당 엔티티의 제거 요청 여부
 		 */
 		[[nodiscard]] bool IsDestroyed() const noexcept;
 
 		/**
-		 * @brief `Entity`를 제거합니다.
+		 * @brief 해당 엔티티에 제거를 요청합니다.
 		 */
 		void Destroy() noexcept;
 
 		/**
-		 * @brief 컴포넌트를 생성해 객체에 부착합니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @tparam TArgs 호출에 전달할 인자의 타입 목록
-		 * @param args 호출 대상에 전달할 인자 목록
-		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
+		 * @brief 지정한 형식의 컴포넌트를 생성해 해당 엔티티에 부착합니다.
+		 * @tparam TComponent 부착할 컴포넌트 형식
+		 * @tparam TArgs 컴포넌트 생성자에 전달할 인자 형식 목록
+		 * @param[in] args 컴포넌트 생성자에 전달할 인자 목록
+		 * @return 엔티티가 소유하는 새 컴포넌트의 비소유 포인터
 		 */
 		template <std::derived_from<Component> TComponent, class... TArgs>
 		requires std::constructible_from<TComponent, Entity&, TArgs...> TComponent* AddComponent(TArgs&&... args);
 
 		/**
-		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @brief 지정한 형식으로 등록되어 있고 제거 요청되지 않은 컴포넌트를 조회합니다.
+		 * @tparam TComponent 조회할 컴포넌트 형식
+		 * @return 일치하는 컴포넌트의 비소유 포인터
+		 * @retval nullptr 일치하는 유효한 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponent() noexcept;
 
 		/**
-		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @brief 지정한 형식으로 등록되어 있고 제거 요청되지 않은 컴포넌트를 조회합니다.
+		 * @tparam TComponent 조회할 컴포넌트 형식
+		 * @return 일치하는 컴포넌트의 비소유 상수 포인터
+		 * @retval nullptr 일치하는 유효한 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponent() const noexcept;
 
 		/**
-		 * @brief 컴포넌트 포함 여부를 확인합니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 해당 객체에 지정한 타입의 컴포넌트가 있는지 여부
+		 * @brief 지정한 형식의 유효한 컴포넌트 포함 여부를 확인합니다.
+		 * @tparam TComponent 확인할 컴포넌트 형식
+		 * @return 지정한 형식의 제거되지 않은 컴포넌트 보유 여부
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] bool HasComponent() const noexcept;
 
 		/**
-		 * @brief 컴포넌트를 제거합니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 지정한 컴포넌트의 제거 요청 처리 여부
+		 * @brief 지정한 형식의 컴포넌트에 제거를 요청합니다.
+		 * @tparam TComponent 제거를 요청할 컴포넌트 형식
+		 * @return 일치하는 컴포넌트를 찾아 제거를 요청했는지 여부
 		 */
 		template <std::derived_from<Component> TComponent>
 		bool RemoveComponent() noexcept;
 
 		/**
-		 * @brief 부착된 컴포넌트를 순회할 수 있도록 제공합니다.
-		 * @return 기존 저장소를 참조하는 소유권 없는 범위
+		 * @brief 부착된 컴포넌트 목록의 읽기 전용 뷰를 반환합니다.
+		 * @return 내부 컴포넌트 소유 포인터 배열에 대한 뷰
 		 */
 		[[nodiscard]] std::span<const std::unique_ptr<Component>> GetComponents() const noexcept;
 
 		/**
-		 * @brief 컴포넌트 목록을 제거합니다.
+		 * @brief 제거가 요청된 컴포넌트들을 실제로 파기하고 목록에서 정리합니다.
 		 */
 		void DestroyComponents();
 
 	private:
 		/**
-		 * @brief all 컴포넌트 목록을 제거합니다.
+		 * @brief 부착된 모든 컴포넌트를 비활성화하고 즉시 제거합니다.
 		 */
 		void DestroyAllComponents();
 
@@ -177,22 +182,22 @@ namespace TUK
 		std::string name{ "New Entity" };
 
 		/**
-		 * @brief 태그.
+		 * @brief 해당 엔티티의 태그.
 		 */
 		std::string tag{ "Untagged" };
 
 		/**
-		 * @brief 이 객체가 소유하는 컴포넌트 목록.
+		 * @brief 해당 엔티티가 소유하는 컴포넌트 목록.
 		 */
 		std::vector<std::unique_ptr<Component>> components;
 
 		/**
-		 * @brief 컴포넌트 목록 by 유형를 찾기 위한 연관 자료구조.
+		 * @brief 유형별 컴포넌트 조회를 위한 연관 컨테이너.
 		 */
 		std::unordered_map<std::type_index, Component*> componentsByType;
 
 		/**
-		 * @brief 월드.
+		 * @brief 해당 엔티티가 속한 월드 참조.
 		 */
 		World& world;
 
@@ -202,7 +207,7 @@ namespace TUK
 		bool isEnabled = true;
 
 		/**
-		 * @brief 객체에 제거 요청이 들어왔는지 여부.
+		 * @brief 제거 요청 여부.
 		 */
 		bool isDestroyed = false;
 	};

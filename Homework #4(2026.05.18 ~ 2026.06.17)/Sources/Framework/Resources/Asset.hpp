@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 에셋의 직렬화·역직렬화 인터페이스를 정의하는 `Asset` 추상 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <string>
 #include <string_view>
@@ -9,7 +14,7 @@ namespace TUK
 {
 	/**
 	 * @class Asset
-	 * @brief 로드된 에셋의 원본 경로와 이름을 보관합니다.
+	 * @brief 바이너리 직렬화와 역직렬화를 지원하는 에셋의 기본 계약을 제공합니다.
 	 */
 	class Asset
 	{
@@ -23,15 +28,15 @@ namespace TUK
 		Asset& operator=(Asset&&) noexcept = default;
 
 		/**
-		 * @brief `Serialize`를 처리합니다.
-		 * @return 해당 애셋의 내용을 직렬화한 문자열
+		 * @brief 에셋 데이터를 바이너리 문자열로 직렬화합니다.
+		 * @return 직렬화된 에셋 데이터 문자열
 		 */
 		[[nodiscard]] virtual std::string Serialize() const = 0;
 
 		/**
-		 * @brief `Deserialize`를 처리합니다.
-		 * @param text 텍스트
-		 * @return 입력 데이터에서 해당 에셋을 역직렬화했는지 여부
+		 * @brief 바이너리 문자열 뷰에서 에셋 데이터를 역직렬화합니다.
+		 * @param[in] text 직렬화된 에셋 데이터가 담긴 문자열 뷰
+		 * @return 역직렬화 성공 여부
 		 */
 		[[nodiscard]] virtual bool Deserialize(std::string_view text) = 0;
 

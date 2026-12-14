@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `Matrix4x4` 템플릿 인스턴스화와 행렬 변환·분해·역행렬 연산을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Matrix4x4.hpp"
 
 #include <cstring>

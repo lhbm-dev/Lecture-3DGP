@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 형식별 에셋 로더 등록과 에셋 생성·로드를 관리하는 `AssetSubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <concepts>
 #include <expected>
@@ -23,7 +28,7 @@ namespace TUK
 {
 	/**
 	 * @class AssetSubsystem
-	 * @brief 타입별 임포터와 경로별 로드 캐시를 관리합니다.
+	 * @brief 에셋 형식별 로더를 등록하고 로드·생성된 에셋을 소유·관리합니다.
 	 */
 	class AssetSubsystem : public AppSubsystem
 	{
@@ -33,30 +38,30 @@ namespace TUK
 		AssetSubsystem() noexcept;
 
 		/**
-		 * @brief `Loader`를 추가합니다.
-		 * @tparam TAssetLoader 에셋 로더에 사용할 타입
-		 * @tparam TArgs 호출에 전달할 인자의 타입 목록
-		 * @param args 호출 대상에 전달할 인자 목록
+		 * @brief 지정한 에셋 로더를 생성해 등록합니다.
+		 * @tparam TAssetLoader 등록할 에셋 로더 형식
+		 * @tparam TArgs 로더 생성자에 전달할 인자 형식 목록
+		 * @param[in,out] args 로더 생성자에 전달할 인자 목록
 		 */
 		template <std::derived_from<AssetLoader> TAssetLoader, class... TArgs>
 		void AddLoader(TArgs&&... args);
 
 		/**
-		 * @brief 등록된 로더로 요청 타입의 에셋을 읽습니다.
-		 * @tparam TAsset 로드하거나 조회할 에셋 타입
-		 * @param[in] path 경로
-		 * @return 에셋 서브시스템이 관리하는 에셋을 가리키는 비소유 포인터
-		 * @retval 널 포인터 등록된 처리기가 없거나 요청한 에셋을 로드할 수 없는 경우
+		 * @brief 등록된 로더를 사용해 지정한 파일 경로에서 에셋을 읽습니다.
+		 * @tparam TAsset 읽어들일 에셋 형식
+		 * @param[in] path 읽을 에셋 파일 경로
+		 * @return 서브시스템이 소유하는 에셋의 비소유 포인터
+		 * @retval nullptr 등록된 로더가 없거나 에셋 읽기 또는 형 변환에 실패한 경우
 		 */
 		template <std::derived_from<Asset> TAsset>
 		TAsset* LoadAsset(const std::filesystem::path& path);
 
 		/**
-		 * @brief 에셋을 생성합니다.
-		 * @tparam TAsset 로드하거나 조회할 에셋 타입
-		 * @tparam TArgs 호출에 전달할 인자의 타입 목록
-		 * @param args 호출 대상에 전달할 인자 목록
-		 * @return 처리 결과가 가리키는 대상의 포인터
+		 * @brief 지정한 형식의 에셋 인스턴스를 직접 생성해 등록합니다.
+		 * @tparam TAsset 생성할 에셋 형식
+		 * @tparam TArgs 에셋 생성자에 전달할 인자 형식 목록
+		 * @param[in,out] args 에셋 생성자에 전달할 인자 목록
+		 * @return 서브시스템이 소유하는 새 에셋의 비소유 포인터
 		 */
 		template <std::derived_from<Asset> TAsset, class... TArgs>
 		TAsset* CreateAsset(TArgs&&... args);
@@ -119,17 +124,17 @@ namespace TUK
 		using AssetDict = std::unordered_map<std::filesystem::path, AssetList>;
 
 		/**
-		 * @brief 에셋 로더.
+		 * @brief 등록된 에셋 로더 목록.
 		 */
 		AssetLoaderList assetLoaders;
 
 		/**
-		 * @brief 에셋 로더 by 유형.
+		 * @brief 에셋 형식별로 로더를 찾기 위한 매핑 테이블.
 		 */
 		AssetLoaderDict assetLoadersByType;
 
 		/**
-		 * @brief 에셋 목록.
+		 * @brief 서브시스템이 소유하는 에셋 목록.
 		 */
 		AssetList assets;
 	};

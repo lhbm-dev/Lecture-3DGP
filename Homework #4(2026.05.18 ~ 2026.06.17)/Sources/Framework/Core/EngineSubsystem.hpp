@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔진 프레임 단계에 참여하는 `EngineSubsystem` 추상 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Common.hpp"
 #include "Subsystem.hpp"

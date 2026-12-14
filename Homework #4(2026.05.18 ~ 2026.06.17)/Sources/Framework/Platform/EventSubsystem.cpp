@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `EventSubsystem`의 Win32 메시지 루프와 대기열 이벤트 디스패치 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EventSubsystem.hpp"
 
 namespace TUK

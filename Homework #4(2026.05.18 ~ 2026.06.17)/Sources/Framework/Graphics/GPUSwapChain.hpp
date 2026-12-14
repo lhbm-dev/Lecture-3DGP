@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창 뒷면 버퍼와 깊이 버퍼를 관리하는 `GPUSwapChain` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <memory_resource>
@@ -48,17 +53,17 @@ namespace TUK
 		[[nodiscard]] GPUTarget GetCurrentBackBufferTarget() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 스왑 체인을 반환합니다.
-		 * @return 디엑스지아이 스왑 체인 참조
+		 * @brief DXGI 스왑 체인 참조를 반환합니다.
+		 * @return DXGI 스왑 체인 참조
 		 */
 		[[nodiscard]] IDXGISwapChain4& GetDXGISwapChain() const noexcept;
 
 		/**
-		 * @brief `GPUSwapChain`를 생성합니다.
-		 * @param[in] device 장치
-		 * @param[in] display 디스플레이
-		 * @param[in] description `description`
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 디스플레이 창에 연결된 스왑 체인과 깊이·스텐실 버퍼를 생성합니다.
+		 * @param[in] device 스왑 체인 리소스를 생성할 그래픽 장치
+		 * @param[in] display 출력 대상 윈도우를 보유한 디스플레이
+		 * @param[in] description 스왑 체인 생성 서술 구조체
+		 * @return 성공 시 생성된 GPU 스왑 체인, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUSwapChain, std::string> Create(
 			const GPUDevice&             device,
@@ -67,13 +72,13 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief `GPUSwapChain` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param dxgiSwapChain 디엑스지아이 스왑 체인
-		 * @param rtvHeap 렌더 타깃 뷰 힙
-		 * @param dsvHeap 깊이 스텐실 뷰 힙
-		 * @param depthStencil 깊이·스텐실
-		 * @param backBuffers 뒤쪽 버퍼
-		 * @param rtvDescriptorSize 렌더 타깃 뷰 디스크립터 크기
+		 * @brief DXGI 스왑 체인과 서술자 힙·뒷면 버퍼 목록으로 인스턴스를 초기화합니다.
+		 * @param[in] dxgiSwapChain DXGI 스왑 체인 포인터
+		 * @param[in] rtvHeap 렌더 타깃 뷰 서술자 힙 포인터
+		 * @param[in] dsvHeap 깊이·스텐실 뷰 서술자 힙 포인터
+		 * @param[in] depthStencil 깊이·스텐실 리소스 포인터
+		 * @param[in,out] backBuffers 뒷면 버퍼 텍스처 목록
+		 * @param[in] rtvDescriptorSize 렌더 타깃 뷰 서술자 크기
 		 */
 		GPUSwapChain(
 			ComPtr<IDXGISwapChain4>      dxgiSwapChain,
@@ -84,17 +89,17 @@ namespace TUK
 			U32                          rtvDescriptorSize) noexcept;
 
 		/**
-		 * @brief 디엑스지아이 스왑 체인.
+		 * @brief DXGI 스왑 체인.
 		 */
 		ComPtr<IDXGISwapChain4> dxgiSwapChain;
 
 		/**
-		 * @brief 각 뒷면 버퍼의 렌더 타깃 뷰를 저장하는 힙.
+		 * @brief 각 뒷면 버퍼의 렌더 타깃 뷰를 저장하는 서술자 힙.
 		 */
 		ComPtr<ID3D12DescriptorHeap> rtvHeap;
 
 		/**
-		 * @brief 깊이·스텐실 뷰를 저장하는 힙.
+		 * @brief 깊이·스텐실 뷰를 저장하는 서술자 힙.
 		 */
 		ComPtr<ID3D12DescriptorHeap> dsvHeap;
 

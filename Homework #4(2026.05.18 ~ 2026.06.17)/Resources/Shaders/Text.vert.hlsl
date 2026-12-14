@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief 3차원 글자 메쉬의 정점 데이터를 렌더링 공간으로 변환합니다.
+ * @brief 3차원 글자 메시의 정점 위치와 법선을 렌더링 공간으로 변환합니다.
  */
 
 #pragma pack_matrix(row_major)
@@ -23,7 +23,7 @@ cbuffer ObjectConstants : register(b1, space0)
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 정점의 로컬 공간 위치.
 	 */
 	float3 position : POSITION;
 
@@ -40,7 +40,7 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 

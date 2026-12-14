@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창별 스왑 체인과 프레임 렌더링을 조율하는 `RenderSubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <functional>
 #include <memory_resource>
@@ -67,51 +72,51 @@ namespace TUK
 		void OnShutdown() override;
 
 		/**
-		 * @brief 리스너를 추가합니다.
-		 * @tparam TListener 리스너에 사용할 타입
-		 * @param listener 리스너
-		 * @param callback 콜백
+		 * @brief 렌더링 콜백을 수신할 객체와 멤버 함수 포인터를 리스너로 등록합니다.
+		 * @tparam TListener 리스너 객체 형식
+		 * @param[in,out] listener 콜백을 수신할 리스너 객체 포인터
+		 * @param[in] callback 프레임 렌더링 시 호출할 멤버 함수 포인터
 		 */
 		template <class TListener>
 		void AddListener(TListener* listener, void (TListener::*callback)(GPUCommandBuffer&));
 
 		/**
-		 * @brief 리스너를 추가합니다.
-		 * @tparam TListener 리스너에 사용할 타입
-		 * @param[in] listener 리스너
-		 * @param callback 콜백
+		 * @brief 렌더링 콜백을 수신할 상수 객체와 멤버 함수 포인터를 리스너로 등록합니다.
+		 * @tparam TListener 리스너 객체 형식
+		 * @param[in] listener 콜백을 수신할 상수 리스너 객체 포인터
+		 * @param[in] callback 프레임 렌더링 시 호출할 상수 멤버 함수 포인터
 		 */
 		template <class TListener>
 		void AddListener(const TListener* listener, void (TListener::*callback)(GPUCommandBuffer&) const);
 
 		/**
-		 * @brief 디스플레이 created를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 새 디스플레이가 생성되었을 때 해당 디스플레이용 스왑 체인을 생성합니다.
+		 * @param[in] event 디스플레이 생성 이벤트 정보
 		 */
 		void OnDisplayCreated(const DisplayCreateEvent& event);
 
 		/**
-		 * @brief 디스플레이 closed를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 디스플레이가 닫혔을 때 연결된 스왑 체인을 제거하고 GPU 완료를 대기합니다.
+		 * @param[in] event 디스플레이 닫힘 이벤트 정보
 		 */
 		void OnDisplayClosed(const DisplayCloseEvent& event);
 
 		/**
 		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
-		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
+		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치 참조
 		 */
 		[[nodiscard]] GPUDevice& GetDevice() noexcept;
 
 		/**
-		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
-		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
+		 * @brief 화면을 그리는 데 사용하는 그래픽 장치의 읽기 전용 참조를 반환합니다.
+		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치 상수 참조
 		 */
 		[[nodiscard]] const GPUDevice& GetDevice() const noexcept;
 
 	private:
 		/**
-		 * @brief 리스너를 추가합니다.
-		 * @param callback 콜백
+		 * @brief 프레임 렌더링 시 실행할 콜백 함수를 등록합니다.
+		 * @param[in] callback 등록할 렌더링 콜백
 		 */
 		void AddListener(RenderCallback callback);
 
@@ -136,7 +141,7 @@ namespace TUK
 		std::optional<GPUFence> fence;
 
 		/**
-		 * @brief `listeners` 목록.
+		 * @brief 프레임마다 순서대로 호출할 렌더링 콜백 목록.
 		 */
 		std::vector<RenderCallback> listeners;
 	};

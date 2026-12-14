@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUBuffer`의 Direct3D 12 버퍼 생성과 CPU 읽기·쓰기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUBuffer.hpp"
 
 #include <cstring>

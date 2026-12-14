@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `MeshRenderer`의 모델 파트 순회 및 그리기 명령 기록 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshRenderer.hpp"
 
 #include <iostream>

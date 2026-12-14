@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `GPUDevice`의 Direct3D 12 장치, 명령 큐 및 공용 루트 시그니처 생성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUDevice.hpp"
 
 #include <array>

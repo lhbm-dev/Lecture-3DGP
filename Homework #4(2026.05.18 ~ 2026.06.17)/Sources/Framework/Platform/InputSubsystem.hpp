@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 디스플레이별 입력 공급자를 관리하고 폴링하는 `InputSubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <unordered_map>
 
@@ -66,80 +71,82 @@ namespace TUK
 		void OnShutdown() override;
 
 		/**
-		 * @brief `Provider`를 추가합니다.
-		 * @param[in] display 디스플레이
+		 * @brief 지정한 디스플레이에 대응하는 입력 공급자를 등록합니다.
+		 * @param[in] display 입력을 수집할 대상 디스플레이
 		 */
 		void AddProvider(const Display& display);
 
 		/**
-		 * @brief 클라이언트 영역 크기를 반환합니다.
-		 * @return 클라이언트 영역 크기
+		 * @brief 현재 활성 디스플레이의 클라이언트 영역 크기를 반환합니다.
+		 * @return 활성 디스플레이의 클라이언트 영역 너비와 높이
 		 */
 		[[nodiscard]] Vector2D<I32> GetClientSize() const noexcept;
 
 		/**
-		 * @brief `Provider`를 제거합니다.
-		 * @param[in] display 디스플레이
+		 * @brief 지정한 디스플레이에 연결된 입력 공급자를 제거합니다.
+		 * @param[in] display 연결을 해제할 디스플레이
 		 */
 		void RemoveProvider(const Display& display);
 
 		/**
-		 * @brief `Create`를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 디스플레이가 생성되었을 때 입력 공급자를 추가합니다.
+		 * @param[in] event 디스플레이 생성 이벤트 정보
 		 */
 		void OnCreate(const DisplayCreateEvent& event);
 
 		/**
-		 * @brief 닫기를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 디스플레이가 닫힐 때 연결된 입력 공급자를 제거합니다.
+		 * @param[in] event 디스플레이 닫힘 이벤트 정보
 		 */
 		void OnClose(const DisplayCloseEvent& event);
 
 		/**
-		 * @brief `Focus`를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 디스플레이 포커스 변경 시 활성 디스플레이 상태를 갱신합니다.
+		 * @param[in] event 디스플레이 포커스 이벤트 정보
 		 */
 		void OnFocus(const DisplayFocusEvent& event);
 
 		/**
-		 * @brief `Activation`를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 입력 활성화 이벤트에 따라 활성 디스플레이의 입력 상태를 처리합니다.
+		 * @param[in] event 입력 활성화 이벤트 정보
 		 */
 		void OnActivation(const InputActivationEvent& event);
 
 		/**
-		 * @brief 현재 입력 상태를 확인할 수 있는 공급자를 반환합니다.
-		 * @return 현재 키와 마우스 상태를 제공하는 입력 공급자
+		 * @brief 현재 활성 디스플레이에 연결된 입력 공급자 포인터를 반환합니다.
+		 * @return 활성 디스플레이의 입력 공급자 상수 포인터
+		 * @retval nullptr 활성 디스플레이 또는 등록된 공급자가 없는 경우
 		 */
 		[[nodiscard]] const InputProvider* GetProvider() const noexcept;
 
 		/**
-		 * @brief 현재 입력 상태를 확인할 수 있는 공급자를 반환합니다.
-		 * @param[in] display 디스플레이
-		 * @return 현재 키와 마우스 상태를 제공하는 입력 공급자
+		 * @brief 지정한 디스플레이에 연결된 입력 공급자 포인터를 반환합니다.
+		 * @param[in] display 입력 공급자를 조회할 디스플레이
+		 * @return 지정한 디스플레이의 입력 공급자 상수 포인터
+		 * @retval nullptr 해당 디스플레이에 등록된 공급자가 없는 경우
 		 */
 		[[nodiscard]] const InputProvider* GetProvider(const Display& display) const noexcept;
 
 	private:
 		/**
-		 * @brief `Keyboard`에 대해 상태를 확인합니다.
-		 * @param provider `provider`
+		 * @brief Win32 키보드 상태를 폴링해 지정한 입력 공급자에 반영합니다.
+		 * @param[in,out] provider 키 상태를 기록할 입력 공급자
 		 */
 		void PollKeyboard(InputProvider& provider) noexcept;
 
 		/**
-		 * @brief 마우스에 대해 상태를 확인합니다.
-		 * @param provider `provider`
+		 * @brief Win32 마우스 버튼 및 커서 위치 상태를 폴링해 지정한 입력 공급자에 반영합니다.
+		 * @param[in,out] provider 마우스 상태를 기록할 입력 공급자
 		 */
 		void PollMouse(InputProvider& provider) noexcept;
 
 		/**
-		 * @brief 현재 입력을 받는 디스플레이.
+		 * @brief 현재 입력을 받는 디스플레이 포인터.
 		 */
 		const Display* activeDisplay;
 
 		/**
-		 * @brief `providers`를 찾기 위한 연관 자료구조.
+		 * @brief 디스플레이별 입력 공급자 매핑 테이블.
 		 */
 		std::unordered_map<const Display*, InputProvider> providers;
 

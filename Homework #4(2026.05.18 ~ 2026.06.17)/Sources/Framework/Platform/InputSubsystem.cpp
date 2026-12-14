@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `InputSubsystem`의 Win32 키보드·마우스 폴링 및 디스플레이별 입력 상태 관리를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "InputSubsystem.hpp"
 
 #include "Display.hpp"

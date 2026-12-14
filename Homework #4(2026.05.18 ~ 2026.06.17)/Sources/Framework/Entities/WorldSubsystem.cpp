@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief `WorldSubsystem`의 월드 전환, 컴포넌트 갱신 및 렌더 순회 로직을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "WorldSubsystem.hpp"
 
 #include <cstdlib>

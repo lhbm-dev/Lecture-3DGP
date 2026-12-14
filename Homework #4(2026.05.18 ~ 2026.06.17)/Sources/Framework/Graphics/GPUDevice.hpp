@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 장치와 명령 큐를 관리하는 `GPUDevice` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <expected>
 #include <string>
@@ -15,7 +20,7 @@ namespace TUK
 {
 	/**
 	 * @class GPUDevice
-	 * @brief 다이렉트3디 12의 버퍼, 명령 버퍼, 스왑 체인 및 파이프라인 생성을 제공합니다.
+	 * @brief Direct3D 12 장치, 명령 큐, DXGI 팩토리 및 기본 루트 시그니처를 제공합니다.
 	 */
 	class GPUDevice
 	{
@@ -29,42 +34,42 @@ namespace TUK
 		GPUDevice& operator=(GPUDevice&&) noexcept = default;
 
 		/**
-		 * @brief 디엑스지아이 팩토리를 반환합니다.
-		 * @return 디엑스지아이 팩토리 참조
+		 * @brief DXGI 팩토리 참조를 반환합니다.
+		 * @return DXGI 팩토리 참조
 		 */
 		[[nodiscard]] IDXGIFactory6& GetDXGIFactory() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 장치를 반환합니다.
-		 * @return 다이렉트3디 장치 참조
+		 * @brief Direct3D 12 장치 참조를 반환합니다.
+		 * @return Direct3D 12 장치 참조
 		 */
 		[[nodiscard]] ID3D12Device& GetD3DDevice() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 명령 큐를 반환합니다.
-		 * @return 다이렉트3디 명령 큐 참조
+		 * @brief Direct3D 12 명령 큐 참조를 반환합니다.
+		 * @return Direct3D 12 명령 큐 참조
 		 */
 		[[nodiscard]] ID3D12CommandQueue& GetD3DCommandQueue() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 루트 시그니처를 반환합니다.
-		 * @return 다이렉트3디 루트 시그니처 참조
+		 * @brief 공용 Direct3D 12 루트 시그니처 참조를 반환합니다.
+		 * @return Direct3D 12 루트 시그니처 참조
 		 */
 		[[nodiscard]] ID3D12RootSignature& GetD3DRootSignature() const noexcept;
 
 		/**
-		 * @brief `GPUDevice`를 생성합니다.
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 하드웨어 어댑터로 Direct3D 12 그래픽 장치를 생성합니다.
+		 * @return 성공 시 생성된 그래픽 장치, 실패 시 오류 메시지
 		 */
 		[[nodiscard]] static std::expected<GPUDevice, std::string> Create();
 
 	private:
 		/**
-		 * @brief `GPUDevice` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param dxgiFactory 디엑스지아이 팩토리
-		 * @param d3dDevice 다이렉트3디 장치
-		 * @param d3dCommandQueue 다이렉트3디 명령 큐
-		 * @param d3dRootSignature 다이렉트3디 루트 시그니처
+		 * @brief 생성된 Direct3D 12 및 DXGI 객체들로 장치 인스턴스를 초기화합니다.
+		 * @param[in] dxgiFactory DXGI 팩토리 포인터
+		 * @param[in] d3dDevice Direct3D 12 장치 포인터
+		 * @param[in] d3dCommandQueue Direct3D 12 명령 큐 포인터
+		 * @param[in] d3dRootSignature 공용 루트 시그니처 포인터
 		 */
 		explicit GPUDevice(
 			ComPtr<IDXGIFactory6>       dxgiFactory,
@@ -73,22 +78,22 @@ namespace TUK
 			ComPtr<ID3D12RootSignature> d3dRootSignature) noexcept;
 
 		/**
-		 * @brief 디엑스지아이 팩토리.
+		 * @brief DXGI 팩토리.
 		 */
 		ComPtr<IDXGIFactory6> dxgiFactory;
 
 		/**
-		 * @brief 다이렉트3디 장치.
+		 * @brief Direct3D 12 장치.
 		 */
 		ComPtr<ID3D12Device> d3dDevice;
 
 		/**
-		 * @brief 다이렉트3디 명령 큐.
+		 * @brief Direct3D 12 명령 큐.
 		 */
 		ComPtr<ID3D12CommandQueue> d3dCommandQueue;
 
 		/**
-		 * @brief 다이렉트3디 루트 시그니처.
+		 * @brief Direct3D 12 루트 시그니처.
 		 */
 		ComPtr<ID3D12RootSignature> d3dRootSignature;
 	};

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창 생성·닫힘·이동·크기 변경 관련 디스플레이 이벤트 구조체들을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -36,7 +41,7 @@ namespace TUK
 	struct DisplayFocusEvent : Event
 	{
 		/**
-		 * @brief `Focused` 여부.
+		 * @brief 창이 입력 포커스를 획득했는지 여부.
 		 */
 		bool isFocused = false;
 	};
@@ -48,7 +53,7 @@ namespace TUK
 	struct DisplayMoveEvent : Event
 	{
 		/**
-		 * @brief 위치.
+		 * @brief 갱신된 창 좌상단 위치.
 		 */
 		Vector2D<I32> position{ 0, 0 };
 	};
@@ -60,7 +65,7 @@ namespace TUK
 	struct DisplayResizeEvent : Event
 	{
 		/**
-		 * @brief 크기.
+		 * @brief 갱신된 클라이언트 영역 크기.
 		 */
 		Vector2D<I32> size{ 0, 0 };
 	};

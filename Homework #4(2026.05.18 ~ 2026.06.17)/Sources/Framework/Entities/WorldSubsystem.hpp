@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 전환과 프레임 실행을 관리하는 `WorldSubsystem` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <memory>
 #include <vector>
@@ -23,54 +28,56 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 월드를 해당 서브시스템에 등록합니다.
-		 * @param world 해당 서브시스템에 등록할 월드
-		 * @return 등록한 월드
+		 * @param[in,out] world 해당 서브시스템에 등록할 월드
+		 * @return 등록한 월드 참조
 		 */
 		World& AddWorld(std::unique_ptr<World> world);
 
 		/**
-		 * @brief 월드 퇴장을 처리합니다.
+		 * @brief 현재 활성 월드를 퇴장 처리하고 소유 엔티티를 비웁니다.
 		 */
 		void ExitWorld();
 
 		/**
-		 * @brief 요청 월드를 처리합니다.
-		 * @param index 인덱스
+		 * @brief 지정한 인덱스의 월드로 다음 전환을 예약합니다.
+		 * @param[in] index 전환할 월드의 등록 인덱스
 		 */
 		void RequestWorld(USize index) noexcept;
 
 		/**
-		 * @brief 요청 exit를 처리합니다.
+		 * @brief 현재 월드를 종료하고 앱 실행 중단을 요청합니다.
 		 */
 		void RequestExit() noexcept;
 
 		/**
 		 * @brief 현재 실행 중인 월드를 반환합니다.
-		 * @return 현재 실행 중인 월드, 활성 월드가 없으면 널 값
+		 * @return 현재 실행 중인 월드의 포인터
+		 * @retval nullptr 활성 월드가 없는 경우
 		 */
 		[[nodiscard]] World* GetCurrentWorld() noexcept;
 
 		/**
-		 * @brief 현재 실행 중인 월드를 반환합니다.
-		 * @return 현재 실행 중인 월드, 활성 월드가 없으면 널 값
+		 * @brief 현재 실행 중인 월드의 읽기 전용 포인터를 반환합니다.
+		 * @return 현재 실행 중인 월드의 상수 포인터
+		 * @retval nullptr 활성 월드가 없는 경우
 		 */
 		[[nodiscard]] const World* GetCurrentWorld() const noexcept;
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void PreRender(GPUCommandBuffer& commandBuffer);
 
 		/**
 		 * @brief 현재 월드의 렌더링을 실행합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void Render(GPUCommandBuffer& commandBuffer);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void PostRender(GPUCommandBuffer& commandBuffer);
 
@@ -126,7 +133,7 @@ namespace TUK
 		World* nextWorld = nullptr;
 
 		/**
-		 * @brief `exitRequested` 여부.
+		 * @brief 종료가 요청되었는지 여부.
 		 */
 		bool exitRequested = false;
 	};

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창 입력 활성화 상태 변경 이벤트 구조체 `InputActivationEvent`를 선언합니다.
+ */
+
+#pragma once
 
 #include "Event.hpp"
 
