@@ -46,10 +46,13 @@ namespace TUK
 			return;
 		}
 
-		const World* world = GetWorld();
+		const Entity* owner = GetOwner();
+		ASSERT_FMT(owner, "렌더러의 소유 엔티티를 찾을 수 없습니다.");
+
+		const World* world = owner->GetWorld();
 		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
 
-		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
+		const Matrix4x4<F32>& worldMatrix = owner->GetTransform()->GetWorldMatrix();
 		if (const BoundingFrustum* frustum = world->GetRenderFrustum())
 		{
 			const Vector4D<F32> CENTER_ROW = worldMatrix.GetRow(3);
