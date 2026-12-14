@@ -14,9 +14,9 @@ class Transition : public BaseTransition
 public:
 	/**
 	 * @brief 화면 전환이 재생 중인 프레임의 갱신 단계에서 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnPlayingUpdate(TUK::SystemContext& systemContext) override;
+	void OnPlayingUpdate(TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 재생 상태와 진행률을 초기값으로 되돌립니다.

@@ -16,16 +16,16 @@ namespace TUK
 	public:
 		/**
 		 * @brief 플러그인이 엔진에 설치될 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 에셋 서브시스템 등록에 성공했으면 계속 진행, 실패하면 실패
 		 */
-		SystemStatus OnInstall(SystemContext& systemContext) override;
+		SystemStatus OnInstall(SystemContext& context) override;
 
 		/**
 		 * @brief 플러그인이 엔진에서 해제될 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnUninstall(SystemContext& systemContext) override;
+		void OnUninstall(SystemContext& context) override;
 
 	private:
 		/**

@@ -44,29 +44,29 @@ namespace TUK
 		std::unreachable();
 	}
 
-	SystemStatus Engine::Startup(SystemContext& systemContext)
+	SystemStatus Engine::Startup(SystemContext& context)
 	{
-		return System::Startup(systemContext);
+		return System::Startup(context);
 	}
 
-	SystemStatus Engine::Routine(SystemContext& systemContext)
+	SystemStatus Engine::Routine(SystemContext& context)
 	{
-		if (SystemStatus status = PreTick(systemContext); status != SystemStatus::CONTINUE)
+		if (SystemStatus status = PreTick(context); status != SystemStatus::CONTINUE)
 		{
 			return status;
 		}
 
-		if (SystemStatus status = Tick(systemContext); status != SystemStatus::CONTINUE)
+		if (SystemStatus status = Tick(context); status != SystemStatus::CONTINUE)
 		{
 			return status;
 		}
 
-		if (SystemStatus status = app->Routine(systemContext); status != SystemStatus::CONTINUE)
+		if (SystemStatus status = app->Routine(context); status != SystemStatus::CONTINUE)
 		{
 			return status;
 		}
 
-		if (SystemStatus status = PostTick(systemContext); status != SystemStatus::CONTINUE)
+		if (SystemStatus status = PostTick(context); status != SystemStatus::CONTINUE)
 		{
 			return status;
 		}
@@ -74,16 +74,16 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void Engine::Shutdown(SystemContext& systemContext)
+	void Engine::Shutdown(SystemContext& context)
 	{
-		System::Shutdown(systemContext);
+		System::Shutdown(context);
 	}
 
-	SystemStatus Engine::PreTick(SystemContext& systemContext)
+	SystemStatus Engine::PreTick(SystemContext& context)
 	{
 		for (EngineSubsystem* subsystem : GetSubsystems())
 		{
-			if (const SystemStatus status = subsystem->OnPreTick(systemContext); status != SystemStatus::CONTINUE)
+			if (const SystemStatus status = subsystem->OnPreTick(context); status != SystemStatus::CONTINUE)
 			{
 				return status;
 			}
@@ -92,11 +92,11 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus Engine::Tick(SystemContext& systemContext)
+	SystemStatus Engine::Tick(SystemContext& context)
 	{
 		for (EngineSubsystem* subsystem : GetSubsystems())
 		{
-			if (const SystemStatus status = subsystem->OnTick(systemContext); status != SystemStatus::CONTINUE)
+			if (const SystemStatus status = subsystem->OnTick(context); status != SystemStatus::CONTINUE)
 			{
 				return status;
 			}
@@ -105,11 +105,11 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus Engine::PostTick(SystemContext& systemContext)
+	SystemStatus Engine::PostTick(SystemContext& context)
 	{
 		for (EngineSubsystem* subsystem : GetSubsystems())
 		{
-			if (const SystemStatus status = subsystem->OnPostTick(systemContext); status != SystemStatus::CONTINUE)
+			if (const SystemStatus status = subsystem->OnPostTick(context); status != SystemStatus::CONTINUE)
 			{
 				return status;
 			}

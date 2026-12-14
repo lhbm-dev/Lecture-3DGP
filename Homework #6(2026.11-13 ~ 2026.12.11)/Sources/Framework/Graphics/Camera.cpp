@@ -17,12 +17,12 @@
 
 namespace TUK
 {
-	void Camera::OnEnable([[maybe_unused]] SystemContext& systemContext)
+	void Camera::OnEnable([[maybe_unused]] SystemContext& context)
 	{
 		GetWorld()->AddCamera(this);
 	}
 
-	void Camera::OnDisable([[maybe_unused]] SystemContext& systemContext)
+	void Camera::OnDisable([[maybe_unused]] SystemContext& context)
 	{
 		GetWorld()->RemoveCamera(this);
 	}

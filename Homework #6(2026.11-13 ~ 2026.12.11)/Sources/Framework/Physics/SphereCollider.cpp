@@ -12,7 +12,7 @@
 namespace TUK
 {
 #ifdef _DEBUG
-	void SphereCollider::OnDrawGizmos(SystemContext& systemContext)
+	void SphereCollider::OnDrawGizmos(SystemContext& context)
 	{
 		if (!IsQueryEnabled())
 		{
@@ -56,7 +56,7 @@ namespace TUK
 				}
 			}
 		}
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

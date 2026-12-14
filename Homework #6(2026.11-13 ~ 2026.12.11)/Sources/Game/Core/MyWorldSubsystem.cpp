@@ -23,23 +23,23 @@ bool MyWorldSubsystem::RequestWorldChange(World* targetWorld)
 	return true;
 }
 
-SystemStatus MyWorldSubsystem::OnStartup(SystemContext& systemContext)
+SystemStatus MyWorldSubsystem::OnStartup(SystemContext& context)
 {
 	OnEnterWorld() += std::bind_front(&MyWorldSubsystem::OnWorldEntered, this);
 	OnExitWorld() += std::bind_front(&MyWorldSubsystem::OnWorldExited, this);
-	return WorldSubsystem::OnStartup(systemContext);
+	return WorldSubsystem::OnStartup(context);
 }
 
-SystemStatus MyWorldSubsystem::OnUpdate(SystemContext& systemContext)
+SystemStatus MyWorldSubsystem::OnUpdate(SystemContext& context)
 {
-	const SystemStatus status = WorldSubsystem::OnUpdate(systemContext);
+	const SystemStatus status = WorldSubsystem::OnUpdate(context);
 	if (status != SystemStatus::CONTINUE)
 	{
 		return status;
 	}
 
 	const bool wasCovering = worldTransition.GetState() == TransitionState::OPEN;
-	worldTransition.Update(systemContext);
+	worldTransition.Update(context);
 	if (wasCovering && worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
 	{
 		OnFadeCovered();
@@ -48,10 +48,10 @@ SystemStatus MyWorldSubsystem::OnUpdate(SystemContext& systemContext)
 	return SystemStatus::CONTINUE;
 }
 
-void MyWorldSubsystem::PostRender(SystemContext& systemContext)
+void MyWorldSubsystem::PostRender(SystemContext& context)
 {
-	WorldSubsystem::PostRender(systemContext);
-	worldTransition.Render(systemContext);
+	WorldSubsystem::PostRender(context);
+	worldTransition.Render(context);
 }
 
 void MyWorldSubsystem::OnFadeCovered()

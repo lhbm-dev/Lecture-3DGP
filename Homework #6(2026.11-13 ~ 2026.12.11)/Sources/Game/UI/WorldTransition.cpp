@@ -15,7 +15,7 @@ namespace
 	constexpr FloatTrack FADE_TRACK{ FADE_KEYS };
 }
 
-void WorldTransition::Render(SystemContext& systemContext) const
+void WorldTransition::Render(SystemContext& context) const
 {
 	const F32 opacity = FADE_TRACK.Sample(GetProgress());
 	if (opacity <= 0.0f)
@@ -23,7 +23,7 @@ void WorldTransition::Render(SystemContext& systemContext) const
 		return;
 	}
 
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	// 월드 퇴장 시 에셋 캐시가 비워지므로 현재 프레임에서 사용할 머티리얼만 조회합니다.
@@ -33,7 +33,7 @@ void WorldTransition::Render(SystemContext& systemContext) const
 		return;
 	}
 
-	RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

@@ -22,9 +22,9 @@
 
 namespace TUK
 {
-	SystemStatus AssetPlugin::OnInstall(SystemContext& systemContext)
+	SystemStatus AssetPlugin::OnInstall(SystemContext& context)
 	{
-		AssetSubsystem* assetSubsystem = systemContext.GetApp().AddSubsystem<AssetSubsystem>();
+		AssetSubsystem* assetSubsystem = context.GetApp().AddSubsystem<AssetSubsystem>();
 		if (!assetSubsystem)
 		{
 			LOG_ERROR("에셋 서브시스템을 추가하지 못했습니다.");
@@ -37,7 +37,7 @@ namespace TUK
 		assetSubsystem->AddImporter<BitmapFontAssetImporter>();
 		assetSubsystem->AddImporter<AnimationClipImporter>();
 
-		if (RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>())
+		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
 		{
 			const GPUDevice& device = renderSubsystem->GetGPUDevice();
 			assetSubsystem->AddImporter<MeshAssetImporter>(device);
@@ -46,7 +46,7 @@ namespace TUK
 			assetSubsystem->AddImporter<TerrainAssetImporter>(device);
 		}
 
-		if (WorldSubsystem* worldSubsystem = systemContext.FindAppSubsystemByType<WorldSubsystem>())
+		if (WorldSubsystem* worldSubsystem = context.FindAppSubsystemByType<WorldSubsystem>())
 		{
 			enterWorldListenerId = worldSubsystem->OnEnterWorld().AddListener(
 				std::bind_front(&AssetSubsystem::OnWorldEntered, assetSubsystem));
@@ -64,9 +64,9 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void AssetPlugin::OnUninstall(SystemContext& systemContext)
+	void AssetPlugin::OnUninstall(SystemContext& context)
 	{
-		if (WorldSubsystem* worldSubsystem = systemContext.FindAppSubsystemByType<WorldSubsystem>())
+		if (WorldSubsystem* worldSubsystem = context.FindAppSubsystemByType<WorldSubsystem>())
 		{
 			if (enterWorldListenerId != 0)
 			{

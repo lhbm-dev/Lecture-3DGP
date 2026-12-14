@@ -142,10 +142,10 @@ namespace TUK
 #ifdef _DEBUG
 		/**
 		 * @brief 지정한 경로에서 충돌 영역 표시에 사용할 머티리얼을 불러옵니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @param[in] path 디버그 머티리얼을 불러올 파일 경로
 		 */
-		void LoadDebugMaterial(SystemContext& systemContext, const std::filesystem::path& path);
+		void LoadDebugMaterial(SystemContext& context, const std::filesystem::path& path);
 
 		/**
 		 * @brief 지정한 월드 행렬로 충돌 영역을 그릴 렌더링 상태를 준비합니다.

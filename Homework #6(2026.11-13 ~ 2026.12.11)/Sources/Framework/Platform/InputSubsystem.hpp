@@ -27,44 +27,44 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 입력 인터페이스 초기화 결과에 따른 계속 진행 또는 실패 상태
 		 */
-		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnStartup([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
+		void OnShutdown([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 입력 처리가 활성화되어 있는지 확인합니다.
@@ -170,23 +170,23 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 커서 경계 고정 기능을 켜거나 끕니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @param[in] enabled 커서 고정을 활성화하려면 참, 해제하려면 거짓
 		 */
-		void EnableCursorBlock(SystemContext& systemContext, bool enabled) noexcept;
+		void EnableCursorBlock(SystemContext& context, bool enabled) noexcept;
 
 		/**
 		 * @brief 커서 이동을 제한할 클라이언트 영역 경계를 설정합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @param[in] boundary 커서를 제한할 클라이언트 영역 사각형
 		 */
-		void SetCursorBoundary(SystemContext& systemContext, const D3D12_RECT& boundary) noexcept;
+		void SetCursorBoundary(SystemContext& context, const D3D12_RECT& boundary) noexcept;
 
 		/**
 		 * @brief 현재 활성 디스플레이와 고정 설정에 맞춰 Win32 커서 가두기 영역을 갱신합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void UpdateCursorClip(SystemContext& systemContext) noexcept;
+		void UpdateCursorClip(SystemContext& context) noexcept;
 
 	private:
 		/**

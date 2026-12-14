@@ -12,16 +12,16 @@
 
 namespace TUK
 {
-	SystemStatus RenderPlugin::OnInstall(SystemContext& systemContext)
+	SystemStatus RenderPlugin::OnInstall(SystemContext& context)
 	{
-		EventSubsystem* eventSubsystem = systemContext.GetEngineSubsystem<EventSubsystem>();
+		EventSubsystem* eventSubsystem = context.GetEngineSubsystem<EventSubsystem>();
 		if (!eventSubsystem)
 		{
 			LOG_ERROR("이벤트 서브시스템을 가져오지 못했습니다.");
 			return SystemStatus::FAILURE;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngine().AddSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngine().AddSubsystem<RenderSubsystem>();
 		if (!renderSubsystem)
 		{
 			LOG_ERROR("렌더링 서브시스템을 추가하지 못했습니다.");
@@ -36,9 +36,9 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void RenderPlugin::OnUninstall(SystemContext& systemContext)
+	void RenderPlugin::OnUninstall(SystemContext& context)
 	{
-		if (EventSubsystem* eventSubsystem = systemContext.GetEngineSubsystem<EventSubsystem>())
+		if (EventSubsystem* eventSubsystem = context.GetEngineSubsystem<EventSubsystem>())
 		{
 			if (displayCreateListenerId != 0)
 			{

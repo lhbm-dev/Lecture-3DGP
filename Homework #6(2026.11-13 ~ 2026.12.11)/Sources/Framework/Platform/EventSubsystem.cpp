@@ -3,12 +3,12 @@
 
 namespace TUK
 {
-	SystemStatus EventSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus EventSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus EventSubsystem::OnPreTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus EventSubsystem::OnPreTick([[maybe_unused]] SystemContext& context)
 	{
 		MSG message{};
 		while (PeekMessage(&message, nullptr, 0, 0, PM_REMOVE))
@@ -25,7 +25,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus EventSubsystem::OnTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus EventSubsystem::OnTick([[maybe_unused]] SystemContext& context)
 	{
 		readBuffer.swap(writeBuffer);
 
@@ -43,12 +43,12 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus EventSubsystem::OnPostTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus EventSubsystem::OnPostTick([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	void EventSubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext)
+	void EventSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		writeBuffer.clear();
 		readBuffer.clear();

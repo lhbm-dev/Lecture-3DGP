@@ -12,9 +12,9 @@
 
 using namespace TUK;
 
-void TitleAnimationSequence::OnLateUpdate(SystemContext& systemContext)
+void TitleAnimationSequence::OnLateUpdate(SystemContext& context)
 {
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 deltaTime = timeSubsystem->GetUnscaledDeltaTime();

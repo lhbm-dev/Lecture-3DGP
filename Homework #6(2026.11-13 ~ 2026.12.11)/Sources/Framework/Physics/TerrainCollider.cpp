@@ -95,19 +95,19 @@ namespace TUK
 	}
 
 #ifdef _DEBUG
-	void TerrainCollider::OnAwake(SystemContext& systemContext)
+	void TerrainCollider::OnAwake(SystemContext& context)
 	{
-		LoadDebugMaterial(systemContext, "Content/Materials/DebugTerrainCollider.tukmat");
+		LoadDebugMaterial(context, "Content/Materials/DebugTerrainCollider.tukmat");
 	}
 
-	void TerrainCollider::OnDrawGizmos(SystemContext& systemContext)
+	void TerrainCollider::OnDrawGizmos(SystemContext& context)
 	{
 		if (!IsQueryEnabled())
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

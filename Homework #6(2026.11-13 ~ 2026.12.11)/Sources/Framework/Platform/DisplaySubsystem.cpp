@@ -170,7 +170,7 @@ namespace TUK
 		std::unreachable();
 	}
 
-	SystemStatus DisplaySubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus DisplaySubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		LoadString(instance, IDS_WNDCLASS, wndClassName, sizeof(wndClassName) / sizeof(TCHAR));
 
@@ -193,17 +193,17 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus DisplaySubsystem::OnPreTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus DisplaySubsystem::OnPreTick([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus DisplaySubsystem::OnTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus DisplaySubsystem::OnTick([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus DisplaySubsystem::OnPostTick([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus DisplaySubsystem::OnPostTick([[maybe_unused]] SystemContext& context)
 	{
 		const USize removed = std::erase_if(
 			displays,
@@ -218,7 +218,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void DisplaySubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext)
+	void DisplaySubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		displays.clear();
 		if (wndClass)
@@ -230,11 +230,11 @@ namespace TUK
 	}
 
 	std::expected<Display*, std::string> DisplaySubsystem::CreateDisplay(
-		SystemContext&        systemContext,
+		SystemContext&        context,
 		const DisplayOptions& options) noexcept
 	{
 		std::unique_ptr<Display> newWindow = std::make_unique<Display>(nullptr);
-		WindowCreateParams       params{ newWindow.get(), &systemContext };
+		WindowCreateParams       params{ newWindow.get(), &context };
 
 		HWND hWnd = CreateWindowEx(
 			options.styleEx,

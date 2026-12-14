@@ -12,16 +12,16 @@
 
 namespace TUK
 {
-	SystemStatus InputPlugin::OnInstall(SystemContext& systemContext)
+	SystemStatus InputPlugin::OnInstall(SystemContext& context)
 	{
-		EventSubsystem* eventSubsystem = systemContext.GetEngineSubsystem<EventSubsystem>();
+		EventSubsystem* eventSubsystem = context.GetEngineSubsystem<EventSubsystem>();
 		if (!eventSubsystem)
 		{
 			LOG_ERROR("이벤트 서브시스템을 가져오지 못했습니다.");
 			return SystemStatus::FAILURE;
 		}
 
-		InputSubsystem* inputSubsystem = systemContext.GetApp().AddSubsystem<InputSubsystem>();
+		InputSubsystem* inputSubsystem = context.GetApp().AddSubsystem<InputSubsystem>();
 		if (!inputSubsystem)
 		{
 			LOG_ERROR("입력 서브시스템을 추가하지 못했습니다.");
@@ -40,9 +40,9 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void InputPlugin::OnUninstall(SystemContext& systemContext)
+	void InputPlugin::OnUninstall(SystemContext& context)
 	{
-		if (EventSubsystem* eventSubsystem = systemContext.GetEngineSubsystem<EventSubsystem>())
+		if (EventSubsystem* eventSubsystem = context.GetEngineSubsystem<EventSubsystem>())
 		{
 			if (inputActivationListenerId != 0)
 			{

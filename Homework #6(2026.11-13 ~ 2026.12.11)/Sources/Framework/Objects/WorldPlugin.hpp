@@ -23,16 +23,16 @@ namespace TUK
 	public:
 		/**
 		 * @brief 해당 플러그인이 설치될 때 호출되어 월드 서브시스템을 등록하고 렌더 콜백을 연결합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 월드 서브시스템 등록에 성공했으면 계속 진행, 실패하면 실패
 		 */
-		SystemStatus OnInstall(SystemContext& systemContext) override;
+		SystemStatus OnInstall(SystemContext& context) override;
 
 		/**
 		 * @brief 해당 플러그인이 해제될 때 호출되어 등록한 월드 렌더링 리스너를 정리합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnUninstall(SystemContext& systemContext) override;
+		void OnUninstall(SystemContext& context) override;
 
 	private:
 		/**
@@ -42,16 +42,16 @@ namespace TUK
 	};
 
 	template <std::derived_from<WorldSubsystem> TWorldSubsystem>
-	SystemStatus WorldPlugin<TWorldSubsystem>::OnInstall(SystemContext& systemContext)
+	SystemStatus WorldPlugin<TWorldSubsystem>::OnInstall(SystemContext& context)
 	{
-		TWorldSubsystem* worldSubsystem = systemContext.GetApp().AddSubsystem<TWorldSubsystem>();
+		TWorldSubsystem* worldSubsystem = context.GetApp().AddSubsystem<TWorldSubsystem>();
 		if (!worldSubsystem)
 		{
 			LOG_ERROR("월드 서브시스템을 추가하지 못했습니다.");
 			return SystemStatus::FAILURE;
 		}
 
-		if (RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>())
+		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
 		{
 			renderWorldListenerId = renderSubsystem->OnRender().AddListener([worldSubsystem](SystemContext& context)
 			{
@@ -65,14 +65,14 @@ namespace TUK
 	}
 
 	template <std::derived_from<WorldSubsystem> TWorldSubsystem>
-	void WorldPlugin<TWorldSubsystem>::OnUninstall(SystemContext& systemContext)
+	void WorldPlugin<TWorldSubsystem>::OnUninstall(SystemContext& context)
 	{
 		if (renderWorldListenerId == 0)
 		{
 			return;
 		}
 
-		if (RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>())
+		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
 		{
 			renderSubsystem->OnRender().RemoveListener(renderWorldListenerId);
 		}

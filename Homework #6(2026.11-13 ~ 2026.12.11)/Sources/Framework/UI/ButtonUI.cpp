@@ -95,7 +95,7 @@ namespace TUK
 		}
 	}
 
-	void ButtonUI::OnUpdate(SystemContext& systemContext)
+	void ButtonUI::OnUpdate(SystemContext& context)
 	{
 		const Entity* owner = GetOwner();
 		const World*  world = owner->GetWorld();
@@ -104,7 +104,7 @@ namespace TUK
 			return IsEnabled() && !IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed() && world->IsEntered();
 		};
 
-		const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+		const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 		const InputProvider*  provider = input ? input->GetProvider() : nullptr;
 		const Display*        display = input ? input->GetActiveDisplay() : nullptr;
 		const Transform*      transform = GetTransform();
@@ -153,7 +153,7 @@ namespace TUK
 		}
 	}
 
-	void ButtonUI::OnDisable([[maybe_unused]] SystemContext& systemContext)
+	void ButtonUI::OnDisable([[maybe_unused]] SystemContext& context)
 	{
 		isPressed = false;
 		if (std::exchange(isHovered, false) && !IsDestroyed())
@@ -163,14 +163,14 @@ namespace TUK
 	}
 
 #ifdef _DEBUG
-	void ButtonUI::OnPostRender(SystemContext& systemContext)
+	void ButtonUI::OnPostRender(SystemContext& context)
 	{
 		if (!debugMaterial)
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();

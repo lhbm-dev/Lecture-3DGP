@@ -17,9 +17,9 @@ public:
 
 	/**
 	 * @brief 해당 컴포넌트가 제거될 때 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnDestroy([[maybe_unused]] TUK::SystemContext& systemContext) override;
+	void OnDestroy([[maybe_unused]] TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 현재 체력과 최대 체력을 한 번에 초기화합니다.
@@ -120,7 +120,7 @@ private:
 	TUK::Delegate<> onDead;
 };
 
-inline void HealthComponent::OnDestroy([[maybe_unused]] TUK::SystemContext& systemContext)
+inline void HealthComponent::OnDestroy([[maybe_unused]] TUK::SystemContext& context)
 {
 	onValueChanged.Clear();
 	onDead.Clear();

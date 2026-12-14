@@ -16,9 +16,9 @@ class WorldTransition : public Transition
 public:
 	/**
 	 * @brief 월드 렌더링 뒤 활성 렌더 타깃 전체에 페이드를 그립니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void Render(TUK::SystemContext& systemContext) const;
+	void Render(TUK::SystemContext& context) const;
 
 	/**
 	 * @brief 화면 전환 페이드가 현재 진행 중인지 확인합니다.

@@ -23,14 +23,14 @@ namespace TUK
 		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 	}
 
-	void SkyboxRenderer::OnRender(SystemContext& systemContext)
+	void SkyboxRenderer::OnRender(SystemContext& context)
 	{
 		if (!cubemap || !material)
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();

@@ -11,8 +11,8 @@ class MyGame : public TUK::App
 public:
 	/**
 	 * @brief 해당 게임을 초기화합니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 * @return 게임 실행에 필요한 구성을 마쳤는지 나타내는 시작 상태
 	 */
-	TUK::SystemStatus Startup(TUK::SystemContext& systemContext) override;
+	TUK::SystemStatus Startup(TUK::SystemContext& context) override;
 };

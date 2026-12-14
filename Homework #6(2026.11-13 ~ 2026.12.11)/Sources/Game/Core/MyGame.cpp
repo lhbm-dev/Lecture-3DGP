@@ -17,24 +17,24 @@
 
 using namespace TUK;
 
-SystemStatus MyGame::Startup(SystemContext& systemContext)
+SystemStatus MyGame::Startup(SystemContext& context)
 {
-	if (!AddPlugin<InputPlugin>(systemContext))
+	if (!AddPlugin<InputPlugin>(context))
 	{
 		return SystemStatus::FAILURE;
 	}
 
-	if (!AddPlugin<WorldPlugin<MyWorldSubsystem>>(systemContext))
+	if (!AddPlugin<WorldPlugin<MyWorldSubsystem>>(context))
 	{
 		return SystemStatus::FAILURE;
 	}
 
-	if (!AddPlugin<AssetPlugin>(systemContext))
+	if (!AddPlugin<AssetPlugin>(context))
 	{
 		return SystemStatus::FAILURE;
 	}
 
-	if (!AddPlugin<PhysicsPlugin>(systemContext))
+	if (!AddPlugin<PhysicsPlugin>(context))
 	{
 		return SystemStatus::FAILURE;
 	}
@@ -59,7 +59,7 @@ SystemStatus MyGame::Startup(SystemContext& systemContext)
 	worldSubsystem->AddWorld(std::make_unique<World_LevelFail>());
 	worldSubsystem->AddWorld(std::make_unique<World_LevelClear>());
 
-	DisplaySubsystem* displaySubsystem = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+	DisplaySubsystem* displaySubsystem = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displaySubsystem, "디스플레이 서브시스템이 nullptr입니다.");
 
 	TCHAR caption[256]{};
@@ -73,7 +73,7 @@ SystemStatus MyGame::Startup(SystemContext& systemContext)
 	options.styleEx = WS_EX_APPWINDOW;
 	options.show = SW_SHOW;
 
-	auto result = displaySubsystem->CreateDisplay(systemContext, options);
+	auto result = displaySubsystem->CreateDisplay(context, options);
 	if (!result)
 	{
 		LOG_ERROR("디스플레이 생성에 실패했습니다: {}", result.error());
@@ -82,5 +82,5 @@ SystemStatus MyGame::Startup(SystemContext& systemContext)
 
 	result.value()->SetClientSize(options.size);
 
-	return App::Startup(systemContext);
+	return App::Startup(context);
 }

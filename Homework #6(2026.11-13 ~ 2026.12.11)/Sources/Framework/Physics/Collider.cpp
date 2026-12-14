@@ -28,23 +28,23 @@
 namespace TUK
 {
 #ifdef _DEBUG
-	void Collider::OnAwake(SystemContext& systemContext)
+	void Collider::OnAwake(SystemContext& context)
 	{
-		LoadDebugMaterial(systemContext, "Content/Materials/DebugCollider.tukmat");
+		LoadDebugMaterial(context, "Content/Materials/DebugCollider.tukmat");
 	}
 #endif
 
-	void Collider::OnEnable(SystemContext& systemContext)
+	void Collider::OnEnable(SystemContext& context)
 	{
-		if (PhysicsSubsystem* physics = systemContext.GetAppSubsystem<PhysicsSubsystem>())
+		if (PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
 		{
 			physics->AddCollider(this);
 		}
 	}
 
-	void Collider::OnDestroy(SystemContext& systemContext)
+	void Collider::OnDestroy(SystemContext& context)
 	{
-		if (PhysicsSubsystem* physics = systemContext.GetAppSubsystem<PhysicsSubsystem>())
+		if (PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
 		{
 			physics->RemoveCollider(this);
 		}
@@ -52,9 +52,9 @@ namespace TUK
 
 #ifdef _DEBUG
 
-	void Collider::LoadDebugMaterial(SystemContext& systemContext, const std::filesystem::path& path)
+	void Collider::LoadDebugMaterial(SystemContext& context, const std::filesystem::path& path)
 	{
-		if (AssetSubsystem* assetSubsystem = systemContext.GetAppSubsystem<AssetSubsystem>())
+		if (AssetSubsystem* assetSubsystem = context.GetAppSubsystem<AssetSubsystem>())
 		{
 			debugMaterial = assetSubsystem->LoadAsset<MaterialAsset>(path);
 		}

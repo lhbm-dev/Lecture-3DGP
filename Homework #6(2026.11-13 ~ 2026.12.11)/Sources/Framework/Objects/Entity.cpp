@@ -98,25 +98,25 @@ namespace TUK
 		UpdateComponents(&Component::OnLateUpdate);
 	}
 
-	void Entity::PreRender(SystemContext& systemContext)
+	void Entity::PreRender(SystemContext& context)
 	{
-		RenderComponents(&Component::OnPreRender, systemContext);
+		RenderComponents(&Component::OnPreRender, context);
 	}
 
-	void Entity::Render(SystemContext& systemContext)
+	void Entity::Render(SystemContext& context)
 	{
-		RenderComponents(&Component::OnRender, systemContext);
+		RenderComponents(&Component::OnRender, context);
 	}
 
-	void Entity::PostRender(SystemContext& systemContext)
+	void Entity::PostRender(SystemContext& context)
 	{
-		RenderComponents(&Component::OnPostRender, systemContext);
+		RenderComponents(&Component::OnPostRender, context);
 	}
 
 #ifdef _DEBUG
-	void Entity::DrawGizmos(SystemContext& systemContext)
+	void Entity::DrawGizmos(SystemContext& context)
 	{
-		RenderComponents(&Component::OnDrawGizmos, systemContext);
+		RenderComponents(&Component::OnDrawGizmos, context);
 	}
 #endif
 
@@ -156,7 +156,7 @@ namespace TUK
 		}
 	}
 
-	void Entity::RenderComponents(ComponentCallback callback, SystemContext& systemContext)
+	void Entity::RenderComponents(ComponentCallback callback, SystemContext& context)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
@@ -166,7 +166,7 @@ namespace TUK
 			Component* component = components[index].get();
 			if (component->IsStarted() && component->IsEnabled() && !component->IsDestroyed())
 			{
-				(component->*callback)(systemContext);
+				(component->*callback)(context);
 			}
 		}
 	}

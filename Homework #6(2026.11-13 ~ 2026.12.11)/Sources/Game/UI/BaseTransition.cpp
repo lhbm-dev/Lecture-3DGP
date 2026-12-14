@@ -3,15 +3,15 @@
 
 using namespace TUK;
 
-void BaseTransition::Update(SystemContext& systemContext)
+void BaseTransition::Update(SystemContext& context)
 {
 	if (isPlaying)
 	{
-		OnPlayingUpdate(systemContext);
+		OnPlayingUpdate(context);
 	}
 }
 
-void BaseTransition::OnPlayingUpdate([[maybe_unused]] SystemContext& systemContext)
+void BaseTransition::OnPlayingUpdate([[maybe_unused]] SystemContext& context)
 {
 }
 

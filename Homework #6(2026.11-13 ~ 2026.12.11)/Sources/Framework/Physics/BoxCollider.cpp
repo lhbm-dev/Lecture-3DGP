@@ -12,7 +12,7 @@
 namespace TUK
 {
 #ifdef _DEBUG
-	void BoxCollider::OnDrawGizmos(SystemContext& systemContext)
+	void BoxCollider::OnDrawGizmos(SystemContext& context)
 	{
 		if (!IsQueryEnabled())
 		{
@@ -33,7 +33,7 @@ namespace TUK
 			vertices[index] = corners[EDGE_INDICES[index]];
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

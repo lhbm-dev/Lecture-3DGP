@@ -13,9 +13,9 @@
 
 using namespace TUK;
 
-void PlayerTankController::OnStart(SystemContext& systemContext)
+void PlayerTankController::OnStart(SystemContext& context)
 {
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 	projectileMesh = assets->LoadAsset<MeshAsset>("Content/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh");
 	projectileMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Bullets_M.tukmat");
@@ -36,13 +36,13 @@ void PlayerTankController::OnStart(SystemContext& systemContext)
 	transform->SetWorldRotation(alignedRotation);
 }
 
-void PlayerTankController::OnUpdate(SystemContext& systemContext)
+void PlayerTankController::OnUpdate(SystemContext& context)
 {
 	Transform*            transform = GetTransform();
-	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const InputAction*  moveAction = input->GetAction("Move");
@@ -80,12 +80,12 @@ void PlayerTankController::OnUpdate(SystemContext& systemContext)
 	AdvanceTreads(movement - previousPosition, previousRotation, alignedRotation);
 }
 
-void PlayerTankController::OnLateUpdate(SystemContext& systemContext)
+void PlayerTankController::OnLateUpdate(SystemContext& context)
 {
-	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 previousReloadTime = reloadTimeRemaining;

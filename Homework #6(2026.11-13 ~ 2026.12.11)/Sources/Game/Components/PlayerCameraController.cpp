@@ -17,15 +17,15 @@ namespace
 	using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 }
 
-void PlayerCameraController::OnStart(SystemContext& systemContext)
+void PlayerCameraController::OnStart(SystemContext& context)
 {
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/Crosshairs/Outline/crosshair-010.dds");
 	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
 }
 
-void PlayerCameraController::OnLateUpdate(SystemContext& systemContext)
+void PlayerCameraController::OnLateUpdate(SystemContext& context)
 {
 	if (!target || target->IsDestroyed() || target->GetOwner()->IsDestroyed())
 	{
@@ -38,7 +38,7 @@ void PlayerCameraController::OnLateUpdate(SystemContext& systemContext)
 		return;
 	}
 
-	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	if (input->IsKeyPressed(KeyCode::ENTER))
@@ -74,7 +74,7 @@ void PlayerCameraController::OnLateUpdate(SystemContext& systemContext)
 		return;
 	}
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 deltaTime = timeSubsystem->GetDeltaTime();
@@ -90,14 +90,14 @@ void PlayerCameraController::OnLateUpdate(SystemContext& systemContext)
 	cameraTransform->SetWorldRotation(newRotation);
 }
 
-void PlayerCameraController::OnPostRender(SystemContext& systemContext)
+void PlayerCameraController::OnPostRender(SystemContext& context)
 {
 	if (!isFirstPerson || !target || !crosshairTexture || !crosshairMaterial)
 	{
 		return;
 	}
 
-	RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

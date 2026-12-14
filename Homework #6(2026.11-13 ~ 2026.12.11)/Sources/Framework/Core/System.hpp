@@ -27,43 +27,43 @@ namespace TUK
 
 		/**
 		 * @brief 등록된 서브시스템을 초기화합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 서브시스템 초기화 결과에 따른 계속 진행 또는 실패 상태
 		 */
-		virtual SystemStatus Startup(SystemContext& systemContext);
+		virtual SystemStatus Startup(SystemContext& context);
 
 		/**
 		 * @brief 한 프레임의 시스템 실행 단계를 수행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		virtual SystemStatus Routine(SystemContext& systemContext);
+		virtual SystemStatus Routine(SystemContext& context);
 
 		/**
 		 * @brief 등록된 서브시스템을 종료합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void Shutdown(SystemContext& systemContext);
+		virtual void Shutdown(SystemContext& context);
 
 	protected:
 		/**
 		 * @brief 지정한 타입의 플러그인을 설치하고 해당 시스템에 등록합니다.
 		 * @tparam TPlugin 설치할 플러그인 타입
 		 * @tparam TArgs 플러그인 생성자에 전달할 인자 타입 목록
-		 * @param[in,out] systemContext 플러그인 설치에 전달할 실행 컨텍스트
+		 * @param[in,out] context 플러그인 설치에 전달할 실행 컨텍스트
 		 * @param[in] args 플러그인 생성자에 전달할 인자 목록
 		 * @return 새로 설치한 플러그인, 같은 타입이 이미 등록되어 있으면 기존 플러그인, 설치에 실패하면 널 값
 		 */
 		template <std::derived_from<PluginBase> TPlugin, class... TArgs>
-		TPlugin* AddPlugin(SystemContext& systemContext, TArgs&&... args);
+		TPlugin* AddPlugin(SystemContext& context, TArgs&&... args);
 
 		/**
 		 * @brief 지정한 타입의 플러그인을 해제하고 해당 시스템에서 제거합니다.
 		 * @tparam TPlugin 제거할 플러그인 타입
-		 * @param[in,out] systemContext 플러그인 해제에 전달할 실행 컨텍스트
+		 * @param[in,out] context 플러그인 해제에 전달할 실행 컨텍스트
 		 */
 		template <std::derived_from<PluginBase> TPlugin>
-		void RemovePlugin(SystemContext& systemContext);
+		void RemovePlugin(SystemContext& context);
 
 		/**
 		 * @brief 지정한 타입으로 등록된 플러그인을 조회합니다.
@@ -92,10 +92,10 @@ namespace TUK
 		/**
 		 * @brief 지정한 타입의 서브시스템을 종료하고 해당 시스템에서 제거합니다.
 		 * @tparam TResult 제거할 서브시스템 타입
-		 * @param[in,out] systemContext 서브시스템의 종료 콜백에 전달할 실행 컨텍스트
+		 * @param[in,out] context 서브시스템의 종료 콜백에 전달할 실행 컨텍스트
 		 */
 		template <std::derived_from<TSubsystem> TResult>
-		void RemoveSubsystem(SystemContext& systemContext);
+		void RemoveSubsystem(SystemContext& context);
 
 		/**
 		 * @brief 지정한 타입의 서브시스템을 해당 시스템에서 조회합니다.
@@ -214,13 +214,13 @@ namespace TUK
 	};
 
 	template <std::derived_from<Subsystem> TSubsystem>
-	SystemStatus System<TSubsystem>::Startup(SystemContext& systemContext)
+	SystemStatus System<TSubsystem>::Startup(SystemContext& context)
 	{
 		std::ranges::stable_sort(subsystems, std::ranges::less{}, &Subsystem::GetPriority);
 
 		for (const std::unique_ptr<TSubsystem>& subsystem : subsystems)
 		{
-			if (const SystemStatus status = subsystem->OnStartup(systemContext); status != SystemStatus::CONTINUE)
+			if (const SystemStatus status = subsystem->OnStartup(context); status != SystemStatus::CONTINUE)
 			{
 				return status;
 			}
@@ -230,17 +230,17 @@ namespace TUK
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
-	SystemStatus System<TSubsystem>::Routine(SystemContext& systemContext)
+	SystemStatus System<TSubsystem>::Routine(SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
-	void System<TSubsystem>::Shutdown(SystemContext& systemContext)
+	void System<TSubsystem>::Shutdown(SystemContext& context)
 	{
 		for (const std::unique_ptr<PluginBase>& plugin : plugins | std::views::reverse)
 		{
-			plugin->OnUninstall(systemContext);
+			plugin->OnUninstall(context);
 		}
 		plugins.clear();
 		pluginsByType.clear();
@@ -253,7 +253,7 @@ namespace TUK
 			{
 				result->second.Broadcast(pointer);
 			}
-			pointer->OnShutdown(systemContext);
+			pointer->OnShutdown(context);
 		}
 
 		for (auto& [type, delegate] : onSubsystemAdded)
@@ -272,7 +272,7 @@ namespace TUK
 
 	template <std::derived_from<Subsystem> TSubsystem>
 	template <std::derived_from<PluginBase> TPlugin, class... TArgs>
-	TPlugin* System<TSubsystem>::AddPlugin(SystemContext& systemContext, TArgs&&... args)
+	TPlugin* System<TSubsystem>::AddPlugin(SystemContext& context, TArgs&&... args)
 	{
 		const std::type_index type(typeid(TPlugin));
 		const auto            result = pluginsByType.find(type);
@@ -283,9 +283,9 @@ namespace TUK
 
 		auto     plugin = std::make_unique<TPlugin>(std::forward<TArgs>(args)...);
 		TPlugin* pointer = plugin.get();
-		if (pointer->OnInstall(systemContext) != SystemStatus::CONTINUE)
+		if (pointer->OnInstall(context) != SystemStatus::CONTINUE)
 		{
-			pointer->OnUninstall(systemContext);
+			pointer->OnUninstall(context);
 			return nullptr;
 		}
 
@@ -296,7 +296,7 @@ namespace TUK
 
 	template <std::derived_from<Subsystem> TSubsystem>
 	template <std::derived_from<PluginBase> TPlugin>
-	void System<TSubsystem>::RemovePlugin(SystemContext& systemContext)
+	void System<TSubsystem>::RemovePlugin(SystemContext& context)
 	{
 		const std::type_index type(typeid(TPlugin));
 		const auto            result = pluginsByType.find(type);
@@ -306,7 +306,7 @@ namespace TUK
 		}
 
 		PluginBase* pointer = result->second;
-		pointer->OnUninstall(systemContext);
+		pointer->OnUninstall(context);
 
 		pluginsByType.erase(result);
 		std::erase_if(
@@ -368,7 +368,7 @@ namespace TUK
 
 	template <std::derived_from<Subsystem> TSubsystem>
 	template <std::derived_from<TSubsystem> TResult>
-	void System<TSubsystem>::RemoveSubsystem(SystemContext& systemContext)
+	void System<TSubsystem>::RemoveSubsystem(SystemContext& context)
 	{
 		const std::type_index type(typeid(TResult));
 		const auto            result = subsystemsByType.find(type);
@@ -382,7 +382,7 @@ namespace TUK
 		{
 			found->second.Broadcast(pointer);
 		}
-		pointer->OnShutdown(systemContext);
+		pointer->OnShutdown(context);
 
 		subsystemsByType.erase(result);
 		std::erase_if(

@@ -43,9 +43,9 @@ namespace TUK
 
 		/**
 		 * @brief 해당 월드의 진입 처리를 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void Enter(SystemContext& systemContext);
+		void Enter(SystemContext& context);
 
 		/**
 		 * @brief 프레임 시작 시점의 사전 갱신을 처리합니다.
@@ -69,21 +69,21 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void PreRender(SystemContext& systemContext);
+		void PreRender(SystemContext& context);
 
 		/**
 		 * @brief 활성 카메라별로 해당 월드의 엔티티를 렌더링합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void Render(SystemContext& systemContext);
+		void Render(SystemContext& context);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void PostRender(SystemContext& systemContext);
+		void PostRender(SystemContext& context);
 
 		/**
 		 * @brief 해당 월드의 퇴장 처리를 실행합니다.
@@ -431,9 +431,9 @@ namespace TUK
 		/**
 		 * @brief 모든 활성 엔티티에 지정한 렌더링 단계 콜백을 실행합니다.
 		 * @param[in] callback 각 활성 엔티티에 호출할 렌더링 멤버 함수
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void RenderEntities(RenderCallback callback, SystemContext& systemContext);
+		void RenderEntities(RenderCallback callback, SystemContext& context);
 
 		/**
 		 * @brief 제거가 요청된 엔티티를 해당 월드에서 정리합니다.

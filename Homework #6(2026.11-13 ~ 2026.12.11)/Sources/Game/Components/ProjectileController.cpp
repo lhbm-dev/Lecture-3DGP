@@ -52,16 +52,16 @@ namespace
 
 	/**
 	 * @brief 지정한 위치에 폭발 그림을 생성하고 재생이 끝나면 제거하도록 설정합니다.
-	 * @param[in,out] systemContext 폭발 그림에 필요한 리소스를 조회할 시스템 컨텍스트
+	 * @param[in,out] context 폭발 그림에 필요한 리소스를 조회할 시스템 컨텍스트
 	 * @param[in,out] world 폭발 그림을 배치할 월드
 	 * @param[in] position 폭발 그림의 월드 위치
 	 * @param[in] size 폭발 그림의 표시 크기
 	 */
-	void SpawnExplosionBillboard(SystemContext& systemContext, World* world, const Vector3D<F32>& position, F32 size)
+	void SpawnExplosionBillboard(SystemContext& context, World* world, const Vector3D<F32>& position, F32 size)
 	{
 		ASSERT_FMT(world, "월드가 nullptr입니다.");
 
-		AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 		ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 		Entity* explosion = world->Instantiate(position);
@@ -108,16 +108,16 @@ Vector3D<F32> ProjectileController::SampleVisualScale()
 	return Vector3D<F32>(scale, scale, scale);
 }
 
-void ProjectileController::OnStart([[maybe_unused]] SystemContext& systemContext)
+void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
 {
 	elapsedTime = 0.0f;
 }
 
-void ProjectileController::OnUpdate(SystemContext& systemContext)
+void ProjectileController::OnUpdate(SystemContext& context)
 {
 	Entity*              owner = GetOwner();
 	const F32            previousTime = elapsedTime;
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 deltaTime = timeSubsystem->GetDeltaTime();
@@ -127,7 +127,7 @@ void ProjectileController::OnUpdate(SystemContext& systemContext)
 	const Vector3D<F32> position = launchPosition + launchDirection * (moveSpeed * elapsedTime);
 	const F32           stepDistance = moveSpeed * (elapsedTime - previousTime);
 
-	const PhysicsSubsystem* physics = systemContext.GetAppSubsystem<PhysicsSubsystem>();
+	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
 	ASSERT_FMT(physics, "PhysicsSubsystem을 찾을 수 없습니다.");
 
 	RaycastHit nearestHit{};
@@ -148,7 +148,7 @@ void ProjectileController::OnUpdate(SystemContext& systemContext)
 	if (nearestHit.entity)
 	{
 		const bool isTargetHit = nearestHit.entity->CompareTag(targetTag);
-		SpawnExplosionBillboard(systemContext, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
+		SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
 
 		if (isTargetHit)
 		{

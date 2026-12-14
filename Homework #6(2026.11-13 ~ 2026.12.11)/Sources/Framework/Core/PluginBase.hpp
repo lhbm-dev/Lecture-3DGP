@@ -25,15 +25,15 @@ namespace TUK
 
 		/**
 		 * @brief 해당 플러그인이 시스템에 설치될 때 호출되어 서브시스템 등록과 이벤트 연결을 수행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 설치를 마쳤으면 계속 진행, 선행 서브시스템 누락 등으로 실패하면 실패
 		 */
-		virtual SystemStatus OnInstall(SystemContext& systemContext) = 0;
+		virtual SystemStatus OnInstall(SystemContext& context) = 0;
 
 		/**
 		 * @brief 해당 플러그인이 시스템에서 해제될 때 호출되어 등록한 리스너와 연결 상태를 정리합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void OnUninstall(SystemContext& systemContext) = 0;
+		virtual void OnUninstall(SystemContext& context) = 0;
 	};
 }

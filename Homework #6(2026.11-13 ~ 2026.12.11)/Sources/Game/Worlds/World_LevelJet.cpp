@@ -97,12 +97,12 @@ namespace
 	}
 }
 
-USize World_LevelJet::CreateLevel(SystemContext& systemContext, AssetSubsystem* assets)
+USize World_LevelJet::CreateLevel(SystemContext& context, AssetSubsystem* assets)
 {
 	const Terrain* terrain =
 		CreateTerrain(assets, "Content/Terrains/Terrain_LevelJet.tukterrain", "Content/Materials/RockyTerrain.tukmat");
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
-	PlayerCameraController* cameraController = CreatePlayerCamera(systemContext, groundSpawn.GetY() + FLIGHT_ALTITUDE);
+	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + FLIGHT_ALTITUDE);
 
 	CreateSkybox(
 		assets,

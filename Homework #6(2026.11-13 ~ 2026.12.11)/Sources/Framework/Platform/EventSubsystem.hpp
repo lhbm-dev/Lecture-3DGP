@@ -28,37 +28,37 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
-		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnStartup([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 프레임의 엔진 처리 시작 시 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 종료 메시지를 받으면 정상 종료, 아니면 계속 진행
 		 */
-		SystemStatus OnPreTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnPreTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신에 앞서 엔진의 일반 처리 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
-		SystemStatus OnTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
-		SystemStatus OnPostTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnPostTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
+		void OnShutdown([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 이벤트 값을 지연 큐에 복사합니다. 전달 중 추가된 이벤트는 다음 틱에서 처리합니다.

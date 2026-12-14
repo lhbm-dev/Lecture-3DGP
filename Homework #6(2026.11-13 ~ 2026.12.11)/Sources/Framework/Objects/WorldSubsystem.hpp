@@ -76,62 +76,62 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void PreRender(SystemContext& systemContext);
+		virtual void PreRender(SystemContext& context);
 
 		/**
 		 * @brief 현재 월드의 렌더링을 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void Render(SystemContext& systemContext);
+		virtual void Render(SystemContext& context);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void PostRender(SystemContext& systemContext);
+		virtual void PostRender(SystemContext& context);
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 시작 월드를 선택했으면 계속 진행, 등록된 월드가 없으면 실패
 		 */
-		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnStartup([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
-		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
+		void OnShutdown([[maybe_unused]] SystemContext& context) override;
 
 	protected:
 		/**

@@ -49,14 +49,14 @@ namespace TUK
 		}
 	}
 
-	void Animator::OnUpdate(SystemContext& systemContext)
+	void Animator::OnUpdate(SystemContext& context)
 	{
 		if (!currentClip && !timedTrack)
 		{
 			return;
 		}
 
-		const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+		const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 		ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 		UpdateTimedTrack(timeSubsystem->GetDeltaTime(), timeSubsystem->GetUnscaledDeltaTime());

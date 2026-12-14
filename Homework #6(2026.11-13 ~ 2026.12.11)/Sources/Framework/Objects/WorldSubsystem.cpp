@@ -50,31 +50,31 @@ namespace TUK
 		nextWorld = nullptr;
 	}
 
-	void WorldSubsystem::PreRender(SystemContext& systemContext)
+	void WorldSubsystem::PreRender(SystemContext& context)
 	{
 		if (currentWorld)
 		{
-			currentWorld->PreRender(systemContext);
+			currentWorld->PreRender(context);
 		}
 	}
 
-	void WorldSubsystem::Render(SystemContext& systemContext)
+	void WorldSubsystem::Render(SystemContext& context)
 	{
 		if (currentWorld)
 		{
-			currentWorld->Render(systemContext);
+			currentWorld->Render(context);
 		}
 	}
 
-	void WorldSubsystem::PostRender(SystemContext& systemContext)
+	void WorldSubsystem::PostRender(SystemContext& context)
 	{
 		if (currentWorld)
 		{
-			currentWorld->PostRender(systemContext);
+			currentWorld->PostRender(context);
 		}
 	}
 
-	SystemStatus WorldSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus WorldSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		if (worlds.empty())
 		{
@@ -85,7 +85,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus WorldSubsystem::OnEarlyUpdate(SystemContext& systemContext)
+	SystemStatus WorldSubsystem::OnEarlyUpdate(SystemContext& context)
 	{
 		// 렌더 중 퇴장한 월드의 에셋은 해당 프레임의 GPU 명령 제출 이후에 해제합니다.
 		if (currentWorld && currentWorld->context)
@@ -120,7 +120,7 @@ namespace TUK
 		if (!currentWorld->IsEntered())
 		{
 			World* enteringWorld = currentWorld;
-			enteringWorld->Enter(systemContext);
+			enteringWorld->Enter(context);
 			if (currentWorld == enteringWorld)
 			{
 				if (enteringWorld->IsEntered())
@@ -140,7 +140,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus WorldSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus WorldSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& context)
 	{
 		if (currentWorld)
 		{
@@ -151,7 +151,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus WorldSubsystem::OnUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus WorldSubsystem::OnUpdate([[maybe_unused]] SystemContext& context)
 	{
 		if (currentWorld)
 		{
@@ -162,7 +162,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus WorldSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus WorldSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& context)
 	{
 		if (currentWorld)
 		{
@@ -173,7 +173,7 @@ namespace TUK
 		return currentWorld || nextWorld ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
 	}
 
-	void WorldSubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext)
+	void WorldSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		ExitWorld();
 		onEnterWorld.Clear();

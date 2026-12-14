@@ -106,16 +106,16 @@ namespace TUK
 		}
 	}
 
-	void World::Enter(SystemContext& systemContext)
+	void World::Enter(SystemContext& context)
 	{
 		if (isEntered || isRunningPhase)
 		{
 			return;
 		}
 
-		RunPhase([this, &systemContext]()
+		RunPhase([this, &context]()
 		{
-			context = &systemContext;
+			this->context = &context;
 			isEntered = true;
 			OnEnter(GetSystemContext());
 		});
@@ -153,27 +153,27 @@ namespace TUK
 		UpdateEntities(&World::OnLateUpdate, &Entity::LateUpdate);
 	}
 
-	void World::PreRender(SystemContext& systemContext)
+	void World::PreRender(SystemContext& context)
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &systemContext]()
+			RunPhase([this, &context]()
 			{
-				RenderEntities(&Entity::PreRender, systemContext);
+				RenderEntities(&Entity::PreRender, context);
 			});
 		}
 	}
 
-	void World::Render(SystemContext& systemContext)
+	void World::Render(SystemContext& context)
 	{
 		if (!isEntered)
 		{
 			return;
 		}
 
-		RunPhase([this, &systemContext]()
+		RunPhase([this, &context]()
 		{
-			RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+			RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 			ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 			GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
@@ -236,10 +236,10 @@ namespace TUK
 
 				const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
 				const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
-				RenderEntities(&Entity::Render, systemContext);
+				RenderEntities(&Entity::Render, context);
 				renderFrustum = previousFrustum;
 #ifdef _DEBUG
-				RenderEntities(&Entity::DrawGizmos, systemContext);
+				RenderEntities(&Entity::DrawGizmos, context);
 #endif
 			}
 		});
@@ -250,13 +250,13 @@ namespace TUK
 		return renderFrustum;
 	}
 
-	void World::PostRender(SystemContext& systemContext)
+	void World::PostRender(SystemContext& context)
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &systemContext]()
+			RunPhase([this, &context]()
 			{
-				RenderEntities(&Entity::PostRender, systemContext);
+				RenderEntities(&Entity::PostRender, context);
 			});
 		}
 	}
@@ -307,13 +307,13 @@ namespace TUK
 		});
 	}
 
-	void World::RenderEntities(RenderCallback callback, SystemContext& systemContext)
+	void World::RenderEntities(RenderCallback callback, SystemContext& context)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
-		ForEachEntity([callback, &systemContext](Entity& entity)
+		ForEachEntity([callback, &context](Entity& entity)
 		{
-			(entity.*callback)(systemContext);
+			(entity.*callback)(context);
 		});
 	}
 

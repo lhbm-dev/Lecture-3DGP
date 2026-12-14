@@ -36,14 +36,14 @@ namespace TUK
 		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 	}
 
-	void BillboardRenderer::OnRender(SystemContext& systemContext)
+	void BillboardRenderer::OnRender(SystemContext& context)
 	{
 		if (!material || !texture)
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		if (!renderSubsystem)
 		{
 			return;

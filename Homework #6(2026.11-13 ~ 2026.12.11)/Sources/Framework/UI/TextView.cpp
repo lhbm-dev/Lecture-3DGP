@@ -97,7 +97,7 @@ namespace TUK
 		return found->second;
 	}
 
-	void TextView::OnPostRender(SystemContext& systemContext)
+	void TextView::OnPostRender(SystemContext& context)
 	{
 		if (!texture || !font || !material || text.empty())
 		{
@@ -120,7 +120,7 @@ namespace TUK
 			objectConstants.world[5] /= scaleY;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();

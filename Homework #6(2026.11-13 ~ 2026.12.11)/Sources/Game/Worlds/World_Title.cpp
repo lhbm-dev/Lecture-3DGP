@@ -68,12 +68,12 @@ namespace
 	/**
 	 * @brief 타이틀 화면용 메인 카메라와 궤도 연출 시퀀스를 생성합니다.
 	 * @param[in,out] world 카메라를 배치할 월드
-	 * @param[in] systemContext 디스플레이 크기를 조회할 시스템 컨텍스트
+	 * @param[in] context 디스플레이 크기를 조회할 시스템 컨텍스트
 	 * @return 생성된 타이틀 연출 시퀀스 컴포넌트
 	 */
-	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(World& world, const SystemContext& systemContext)
+	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(World& world, const SystemContext& context)
 	{
-		const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 		ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
 		const Display* display = displays->GetDisplay(0);
@@ -334,12 +334,12 @@ namespace
 	}
 }
 
-void World_Title::OnEnter(SystemContext& systemContext)
+void World_Title::OnEnter(SystemContext& context)
 {
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-	TitleAnimationSequence* sequence = CreateTitleCamera(*this, systemContext);
+	TitleAnimationSequence* sequence = CreateTitleCamera(*this, context);
 	CreateTitleSkyboxes(*this, assets, sequence);
 	CreateTitleLight(*this);
 	CreateTitleLogo(*this, assets);

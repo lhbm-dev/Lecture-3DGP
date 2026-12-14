@@ -29,16 +29,16 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 시스템의 시작을 계속할 수 있는지 나타내는 상태
 		 */
-		virtual SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) = 0;
+		virtual SystemStatus OnStartup([[maybe_unused]] SystemContext& context) = 0;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		virtual void OnShutdown([[maybe_unused]] SystemContext& systemContext) = 0;
+		virtual void OnShutdown([[maybe_unused]] SystemContext& context) = 0;
 
 		/**
 		 * @brief 서브시스템의 갱신 순서를 결정하는 우선순위를 반환합니다.

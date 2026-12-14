@@ -164,44 +164,44 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
-		SystemStatus OnStartup(SystemContext& systemContext) override;
+		SystemStatus OnStartup(SystemContext& context) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnShutdown(SystemContext& systemContext) override;
+		void OnShutdown(SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
-		SystemStatus OnEarlyUpdate(SystemContext& systemContext) override;
+		SystemStatus OnEarlyUpdate(SystemContext& context) override;
 
 		/**
 		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
-		SystemStatus OnFixedUpdate(SystemContext& systemContext) override;
+		SystemStatus OnFixedUpdate(SystemContext& context) override;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
-		SystemStatus OnUpdate(SystemContext& systemContext) override;
+		SystemStatus OnUpdate(SystemContext& context) override;
 
 		/**
 		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
-		SystemStatus OnLateUpdate(SystemContext& systemContext) override;
+		SystemStatus OnLateUpdate(SystemContext& context) override;
 
 	private:
 		/**

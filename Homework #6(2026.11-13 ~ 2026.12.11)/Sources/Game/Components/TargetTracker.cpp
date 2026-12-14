@@ -6,7 +6,7 @@
 
 using namespace TUK;
 
-void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& systemContext)
+void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& context)
 {
 	const Entity*       owner = GetOwner();
 	World*              world = GetWorld();

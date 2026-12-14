@@ -96,14 +96,14 @@ namespace TUK
 		}
 	}
 
-	void MeshRenderer::OnRender(SystemContext& systemContext)
+	void MeshRenderer::OnRender(SystemContext& context)
 	{
 		if (!material)
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		if (!renderSubsystem)
 		{
 			return;

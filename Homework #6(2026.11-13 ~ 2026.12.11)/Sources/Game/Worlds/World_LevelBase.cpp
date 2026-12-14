@@ -24,12 +24,12 @@
 
 using namespace TUK;
 
-void World_LevelBase::OnEnter(SystemContext& systemContext)
+void World_LevelBase::OnEnter(SystemContext& context)
 {
-	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	enemyCount = 0;
@@ -39,9 +39,9 @@ void World_LevelBase::OnEnter(SystemContext& systemContext)
 	hpTextView = nullptr;
 	leftTextView = nullptr;
 
-	totalEnemyCount = CreateLevel(systemContext, assets);
+	totalEnemyCount = CreateLevel(context, assets);
 	enemyCount = totalEnemyCount;
-	CreateHud(systemContext, assets);
+	CreateHud(context, assets);
 	BindHealthEvents();
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
@@ -54,11 +54,11 @@ void World_LevelBase::OnEnter(SystemContext& systemContext)
 	}
 }
 
-void World_LevelBase::OnLateUpdate(SystemContext& systemContext)
+void World_LevelBase::OnLateUpdate(SystemContext& context)
 {
-	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
-	input->UpdateCursorClip(systemContext);
+	input->UpdateCursorClip(context);
 
 	if (isGameOver || (!hasPlayerDied && enemyCount != 0))
 	{
@@ -81,11 +81,11 @@ void World_LevelBase::OnLateUpdate(SystemContext& systemContext)
 	}
 }
 
-void World_LevelBase::OnExit(SystemContext& systemContext)
+void World_LevelBase::OnExit(SystemContext& context)
 {
-	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
-	input->EnableCursorBlock(systemContext, false);
+	input->EnableCursorBlock(context, false);
 
 	if (cancelListenerId != -1)
 	{
@@ -128,19 +128,19 @@ Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noex
 	return spawn;
 }
 
-PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& systemContext, F32 height)
+PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& context, F32 height)
 {
-	const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
 	const Display* display = displays->GetDisplay(0);
 	ASSERT_FMT(display, "스테이지를 표시할 디스플레이가 없습니다.");
 
 	const Vector2D<I32> clientSize = display->GetClientSize();
-	InputSubsystem*     input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem*     input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
-	input->SetCursorBoundary(systemContext, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
-	input->EnableCursorBlock(systemContext, true);
+	input->SetCursorBoundary(context, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
+	input->EnableCursorBlock(context, true);
 
 	Entity* cameraEntity = Instantiate(Vector3D<F32>(0.0f, height, -10.0f), Quaternion<F32>{});
 	cameraEntity->SetName("Camera");
@@ -208,7 +208,7 @@ Vector3D<F32> World_LevelBase::GetEnemySpawnPosition(const Terrain* terrain, I32
 }
 
 TextView* World_LevelBase::CreateHudTextView(
-	const SystemContext& systemContext,
+	const SystemContext& context,
 	AssetSubsystem*      assets,
 	USize                row,
 	std::string_view     name,
@@ -220,7 +220,7 @@ TextView* World_LevelBase::CreateHudTextView(
 	constexpr F32 HUD_MARGIN_X = 14.0f;
 	constexpr F32 HUD_MARGIN_Y = 14.0f;
 
-	const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
 	const Display* display = displays->GetDisplay(0);
@@ -253,11 +253,11 @@ TextView* World_LevelBase::CreateHudTextView(
 	return textView;
 }
 
-void World_LevelBase::CreateHud(const SystemContext& systemContext, AssetSubsystem* assets)
+void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* assets)
 {
-	hpTextView = CreateHudTextView(systemContext, assets, 0, "HP Text", {});
+	hpTextView = CreateHudTextView(context, assets, 0, "HP Text", {});
 	leftTextView = CreateHudTextView(
-		systemContext,
+		context,
 		assets,
 		1,
 		"Left Text",

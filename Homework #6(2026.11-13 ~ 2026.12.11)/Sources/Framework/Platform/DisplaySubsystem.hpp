@@ -29,46 +29,46 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return Win32 창 클래스 등록 결과에 따른 계속 진행 또는 실패 상태
 		 */
-		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnStartup([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 프레임의 엔진 처리 시작 시 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
-		SystemStatus OnPreTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnPreTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신에 앞서 엔진의 일반 처리 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
-		SystemStatus OnTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 마지막 디스플레이가 닫히면 정상 종료, 아니면 계속 진행
 		 */
-		SystemStatus OnPostTick([[maybe_unused]] SystemContext& systemContext) override;
+		SystemStatus OnPostTick([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
+		void OnShutdown([[maybe_unused]] SystemContext& context) override;
 
 		/**
 		 * @brief 지정한 옵션에 맞춰 창을 생성하고 디스플레이를 등록합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @param[in] options 새 창의 크기와 표시 방식을 정할 옵션
 		 * @return 등록한 디스플레이, 창 생성에 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<Display*, std::string> CreateDisplay(
-			SystemContext&        systemContext,
+			SystemContext&        context,
 			const DisplayOptions& options) noexcept;
 
 		/**

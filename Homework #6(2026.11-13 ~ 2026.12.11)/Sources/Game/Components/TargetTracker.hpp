@@ -19,9 +19,9 @@ public:
 
 	/**
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnUpdate([[maybe_unused]] TUK::SystemContext& systemContext) override;
+	void OnUpdate([[maybe_unused]] TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 현재 추적 중인 표적이 월드에서 유효하면 반환합니다.

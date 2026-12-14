@@ -107,14 +107,14 @@ namespace
 	}
 }
 
-USize World_LevelTank::CreateLevel(SystemContext& systemContext, AssetSubsystem* assets)
+USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* assets)
 {
 	const Terrain* terrain = CreateTerrain(
 		assets,
 		"Content/Terrains/Terrain_LevelTank.tukterrain",
 		"Content/Materials/ForrestGround.tukmat");
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
-	PlayerCameraController* cameraController = CreatePlayerCamera(systemContext, groundSpawn.GetY() + 3.0f);
+	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
 
 	CreateSkybox(assets, "Skybox Day", "Content/Cubemaps/Polyverse Skies - Blue Sky/Polyverse Skies - Blue Sky.dds");
@@ -126,7 +126,7 @@ USize World_LevelTank::CreateLevel(SystemContext& systemContext, AssetSubsystem*
 		{ 0.18f, 0.20f, 0.24f, 1.0f });
 
 	PlayerTankController* playerController = SpawnPlayerTank(*this, assets, groundSpawn, cameraController);
-	if (TextView* reloadHud = CreateHudTextView(systemContext, assets, RELOAD_HUD_ROW, "Reload Text", "RELOAD: READY"))
+	if (TextView* reloadHud = CreateHudTextView(context, assets, RELOAD_HUD_ROW, "Reload Text", "RELOAD: READY"))
 	{
 		playerController->OnReloadTimeChanged().AddListener(
 			[reloadHud, previousTenths = 0](F32 remainingSeconds) mutable

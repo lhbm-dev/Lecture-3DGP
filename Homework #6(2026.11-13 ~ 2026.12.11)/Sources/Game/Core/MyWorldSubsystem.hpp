@@ -20,23 +20,23 @@ public:
 
 	/**
 	 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 * @return 시작 월드를 선택했는지 나타내는 상태
 	 */
-	TUK::SystemStatus OnStartup(TUK::SystemContext& systemContext) override;
+	TUK::SystemStatus OnStartup(TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 	 */
-	TUK::SystemStatus OnUpdate(TUK::SystemContext& systemContext) override;
+	TUK::SystemStatus OnUpdate(TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 현재 월드와 UI의 후처리 뒤에 화면 전환을 그립니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void PostRender(TUK::SystemContext& systemContext) override;
+	void PostRender(TUK::SystemContext& context) override;
 
 private:
 	/**

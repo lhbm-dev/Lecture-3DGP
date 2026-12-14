@@ -14,9 +14,9 @@
 
 using namespace TUK;
 
-void EnemyTankController::OnStart(SystemContext& systemContext)
+void EnemyTankController::OnStart(SystemContext& context)
 {
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 	projectileMesh = assets->LoadAsset<MeshAsset>("Content/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh");
 	projectileMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Bullets_M.tukmat");
@@ -30,11 +30,11 @@ void EnemyTankController::OnStart(SystemContext& systemContext)
 	transform->SetWorldRotation(alignedRotation);
 }
 
-void EnemyTankController::OnUpdate(SystemContext& systemContext)
+void EnemyTankController::OnUpdate(SystemContext& context)
 {
 	Transform* transform = GetTransform();
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
@@ -87,10 +87,10 @@ void EnemyTankController::OnUpdate(SystemContext& systemContext)
 	AdvanceTreads(nextPosition - position, previousRotation, alignedRotation);
 }
 
-void EnemyTankController::OnLateUpdate(SystemContext& systemContext)
+void EnemyTankController::OnLateUpdate(SystemContext& context)
 {
 	const Transform*     transform = GetTransform();
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 deltaTime = timeSubsystem->GetDeltaTime();

@@ -9,11 +9,11 @@
 
 using namespace TUK;
 
-void Transition::OnPlayingUpdate(SystemContext& systemContext)
+void Transition::OnPlayingUpdate(SystemContext& context)
 {
-	BaseTransition::OnPlayingUpdate(systemContext);
+	BaseTransition::OnPlayingUpdate(context);
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 rawDeltaTime = timeSubsystem->GetUnscaledDeltaTime();

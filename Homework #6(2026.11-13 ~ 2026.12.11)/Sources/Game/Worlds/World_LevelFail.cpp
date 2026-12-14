@@ -12,9 +12,9 @@
 
 using namespace TUK;
 
-void World_LevelFail::OnEnter(SystemContext& systemContext)
+void World_LevelFail::OnEnter(SystemContext& context)
 {
-	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	{
@@ -26,7 +26,7 @@ void World_LevelFail::OnEnter(SystemContext& systemContext)
 		cameraTransform->SetLocalRotation(Quaternion<F32>{});
 		cameraTransform->SetLocalPosition(Vector3D<F32>(0.0f, 0.0f, -10.0f));
 
-		const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 		ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
 		const Display* display = displays->GetDisplay(0);
@@ -93,7 +93,7 @@ void World_LevelFail::OnEnter(SystemContext& systemContext)
 		};
 	}
 
-	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
@@ -106,14 +106,14 @@ void World_LevelFail::OnEnter(SystemContext& systemContext)
 	}
 }
 
-void World_LevelFail::OnExit(SystemContext& systemContext)
+void World_LevelFail::OnExit(SystemContext& context)
 {
 	if (returnListenerId == -1)
 	{
 		return;
 	}
 
-	InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))

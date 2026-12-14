@@ -290,24 +290,24 @@ namespace TUK
 		return false;
 	}
 
-	SystemStatus PhysicsSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus PhysicsSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	void PhysicsSubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext)
+	void PhysicsSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		registeredColliders.clear();
 		colliders.clear();
 		activePairs.clear();
 	}
 
-	SystemStatus PhysicsSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus PhysicsSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus PhysicsSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus PhysicsSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& context)
 	{
 		std::map<ColliderPair, bool> currentPairs;
 		const USize                  colliderCount = colliders.size();
@@ -383,12 +383,12 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus PhysicsSubsystem::OnUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus PhysicsSubsystem::OnUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus PhysicsSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus PhysicsSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}

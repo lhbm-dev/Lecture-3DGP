@@ -16,42 +16,42 @@ namespace TUK
 	public:
 		/**
 		 * @brief 해당 앱을 초기화합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 앱 초기화 결과에 따른 계속 진행 또는 실패 상태
 		 */
-		SystemStatus Startup(SystemContext& systemContext) override;
+		SystemStatus Startup(SystemContext& context) override;
 
 		/**
 		 * @brief 앱 서브시스템의 사전 갱신, 고정 주기 갱신, 일반 갱신, 후처리를 순서대로 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 각 단계에서 처음 반환된 종료 또는 실패 상태, 모든 단계가 끝나면 계속 진행
 		 */
-		SystemStatus Routine(SystemContext& systemContext) override;
+		SystemStatus Routine(SystemContext& context) override;
 
 		/**
 		 * @brief 해당 앱을 종료합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void Shutdown(SystemContext& systemContext) override;
+		void Shutdown(SystemContext& context) override;
 
 		/**
 		 * @brief 지정한 타입의 플러그인을 설치하고 해당 앱에 등록합니다.
 		 * @tparam TPlugin 설치할 플러그인 타입
 		 * @tparam TArgs 플러그인 생성자에 전달할 인자 타입 목록
-		 * @param[in,out] systemContext 플러그인 설치에 전달할 실행 컨텍스트
+		 * @param[in,out] context 플러그인 설치에 전달할 실행 컨텍스트
 		 * @param[in] args 플러그인 생성자에 전달할 인자 목록
 		 * @return 새로 설치한 플러그인, 같은 타입이 이미 등록되어 있으면 기존 플러그인, 설치에 실패하면 널 값
 		 */
 		template <std::derived_from<PluginBase> TPlugin, class... TArgs>
-		TPlugin* AddPlugin(SystemContext& systemContext, TArgs&&... args);
+		TPlugin* AddPlugin(SystemContext& context, TArgs&&... args);
 
 		/**
 		 * @brief 지정한 타입의 플러그인을 해제하고 해당 앱에서 제거합니다.
 		 * @tparam TPlugin 제거할 플러그인 타입
-		 * @param[in,out] systemContext 플러그인 해제에 전달할 실행 컨텍스트
+		 * @param[in,out] context 플러그인 해제에 전달할 실행 컨텍스트
 		 */
 		template <std::derived_from<PluginBase> TPlugin>
-		void RemovePlugin(SystemContext& systemContext);
+		void RemovePlugin(SystemContext& context);
 
 		/**
 		 * @brief 지정한 타입으로 등록된 플러그인을 조회합니다.
@@ -80,10 +80,10 @@ namespace TUK
 		/**
 		 * @brief 지정한 타입의 서브시스템을 종료하고 해당 앱에서 제거합니다.
 		 * @tparam TSubsystem 제거할 서브시스템 타입
-		 * @param[in,out] systemContext 서브시스템의 종료 콜백에 전달할 실행 컨텍스트
+		 * @param[in,out] context 서브시스템의 종료 콜백에 전달할 실행 컨텍스트
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
-		void RemoveSubsystem(SystemContext& systemContext);
+		void RemoveSubsystem(SystemContext& context);
 
 		/**
 		 * @brief 지정한 타입의 서브시스템을 해당 앱에서 조회합니다.
@@ -160,43 +160,43 @@ namespace TUK
 	private:
 		/**
 		 * @brief 고정 주기 및 일반 갱신에 앞서 앱 서브시스템의 사전 갱신을 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 서브시스템이 요청한 첫 종료 또는 실패 상태, 모두 마치면 계속 진행
 		 */
-		SystemStatus EarlyUpdate(SystemContext& systemContext);
+		SystemStatus EarlyUpdate(SystemContext& context);
 
 		/**
 		 * @brief 앱 서브시스템에 한 번의 고정 주기 갱신을 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 서브시스템이 요청한 첫 종료 또는 실패 상태, 모두 마치면 계속 진행
 		 */
-		SystemStatus FixedUpdate(SystemContext& systemContext);
+		SystemStatus FixedUpdate(SystemContext& context);
 
 		/**
 		 * @brief 고정 주기 처리가 끝난 뒤 앱 서브시스템의 일반 프레임 갱신을 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 서브시스템이 요청한 첫 종료 또는 실패 상태, 모두 마치면 계속 진행
 		 */
-		SystemStatus Update(SystemContext& systemContext);
+		SystemStatus Update(SystemContext& context);
 
 		/**
 		 * @brief 일반 갱신이 끝난 뒤 앱 서브시스템의 후처리를 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 서브시스템이 요청한 첫 종료 또는 실패 상태, 모두 마치면 계속 진행
 		 */
-		SystemStatus LateUpdate(SystemContext& systemContext);
+		SystemStatus LateUpdate(SystemContext& context);
 	};
 
 	template <std::derived_from<PluginBase> TPlugin, class... TArgs>
-	TPlugin* App::AddPlugin(SystemContext& systemContext, TArgs&&... args)
+	TPlugin* App::AddPlugin(SystemContext& context, TArgs&&... args)
 	{
-		return System::AddPlugin<TPlugin>(systemContext, std::forward<TArgs>(args)...);
+		return System::AddPlugin<TPlugin>(context, std::forward<TArgs>(args)...);
 	}
 
 	template <std::derived_from<PluginBase> TPlugin>
-	void App::RemovePlugin(SystemContext& systemContext)
+	void App::RemovePlugin(SystemContext& context)
 	{
-		System::RemovePlugin<TPlugin>(systemContext);
+		System::RemovePlugin<TPlugin>(context);
 	}
 
 	template <std::derived_from<PluginBase> TPlugin>
@@ -218,9 +218,9 @@ namespace TUK
 	}
 
 	template <std::derived_from<AppSubsystem> TSubsystem>
-	void App::RemoveSubsystem(SystemContext& systemContext)
+	void App::RemoveSubsystem(SystemContext& context)
 	{
-		System::RemoveSubsystem<TSubsystem>(systemContext);
+		System::RemoveSubsystem<TSubsystem>(context);
 	}
 
 	template <std::derived_from<AppSubsystem> TSubsystem>

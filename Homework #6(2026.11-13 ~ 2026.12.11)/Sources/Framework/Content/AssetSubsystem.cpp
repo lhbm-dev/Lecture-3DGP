@@ -45,32 +45,32 @@ namespace TUK
 		UnloadAllAsset();
 	}
 
-	SystemStatus AssetSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus AssetSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus AssetSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus AssetSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus AssetSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus AssetSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus AssetSubsystem::OnUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus AssetSubsystem::OnUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus AssetSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus AssetSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	void AssetSubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext)
+	void AssetSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		UnloadAllAsset();
 		assetImportersByType.clear();

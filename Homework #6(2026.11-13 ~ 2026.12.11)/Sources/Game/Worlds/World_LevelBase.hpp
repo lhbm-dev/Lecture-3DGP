@@ -33,29 +33,29 @@ public:
 protected:
 	/**
 	 * @brief 해당 스테이지에 들어갈 때 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnEnter(TUK::SystemContext& systemContext) final;
+	void OnEnter(TUK::SystemContext& context) final;
 
 	/**
 	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnLateUpdate(TUK::SystemContext& systemContext) final;
+	void OnLateUpdate(TUK::SystemContext& context) final;
 
 	/**
 	 * @brief 해당 스테이지를 벗어날 때 호출됩니다.
-	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
-	void OnExit(TUK::SystemContext& systemContext) final;
+	void OnExit(TUK::SystemContext& context) final;
 
 	/**
 	 * @brief 스테이지별 환경과 플레이어 및 적을 배치합니다.
-	 * @param[in,out] systemContext 스테이지 초기화에 사용할 시스템 컨텍스트
+	 * @param[in,out] context 스테이지 초기화에 사용할 시스템 컨텍스트
 	 * @param[in,out] assets 스테이지 에셋을 불러올 서브시스템
 	 * @return 시작 시 배치한 적의 수
 	 */
-	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& systemContext, TUK::AssetSubsystem* assets) = 0;
+	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) = 0;
 
 	/**
 	 * @brief 지정한 지형 에셋과 머티리얼을 사용해 지형과 충돌체를 생성합니다.
@@ -78,11 +78,11 @@ protected:
 
 	/**
 	 * @brief 플레이어 추적 카메라를 배치하고 커서 이동 범위를 설정합니다.
-	 * @param[in,out] systemContext 입력 및 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] context 입력 및 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in] height 카메라의 시작 높이
 	 * @return 생성한 카메라 컨트롤러
 	 */
-	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::SystemContext& systemContext, TUK::F32 height);
+	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::SystemContext& context, TUK::F32 height);
 
 	/**
 	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
@@ -124,7 +124,7 @@ protected:
 
 	/**
 	 * @brief 지정한 HUD 행에 텍스트를 표시합니다.
-	 * @param[in] systemContext 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 * @param[in] row 위에서부터 0으로 시작하는 행 번호
 	 * @param[in] name 텍스트 엔티티 이름
@@ -133,7 +133,7 @@ protected:
 	 * @retval nullptr 디스플레이가 없어 생성할 수 없는 경우
 	 */
 	[[nodiscard]] TUK::TextView* CreateHudTextView(
-		const TUK::SystemContext& systemContext,
+		const TUK::SystemContext& context,
 		TUK::AssetSubsystem*      assets,
 		TUK::USize                row,
 		std::string_view          name,
@@ -142,10 +142,10 @@ protected:
 private:
 	/**
 	 * @brief 플레이어 체력과 남은 적의 수를 표시할 HUD를 생성합니다.
-	 * @param[in] systemContext 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 */
-	void CreateHud(const TUK::SystemContext& systemContext, TUK::AssetSubsystem* assets);
+	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
 
 	/**
 	 * @brief 플레이어와 적 엔티티의 체력 변경·사망 이벤트를 HUD와 스테이지 상태에 연결합니다.

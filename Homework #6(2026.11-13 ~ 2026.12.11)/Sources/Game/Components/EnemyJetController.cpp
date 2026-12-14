@@ -19,17 +19,17 @@ EnemyJetController::EnemyJetController(Entity* owner) noexcept
 {
 }
 
-void EnemyJetController::OnStart(SystemContext& systemContext)
+void EnemyJetController::OnStart(SystemContext& context)
 {
 	SelectRandomDirection();
-	JetControllerBase::OnStart(systemContext);
+	JetControllerBase::OnStart(context);
 }
 
-void EnemyJetController::OnUpdate(SystemContext& systemContext)
+void EnemyJetController::OnUpdate(SystemContext& context)
 {
 	Transform* transform = GetTransform();
 
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
@@ -79,10 +79,10 @@ void EnemyJetController::OnUpdate(SystemContext& systemContext)
 	transform->SetWorldPosition(nextPosition);
 }
 
-void EnemyJetController::OnLateUpdate(SystemContext& systemContext)
+void EnemyJetController::OnLateUpdate(SystemContext& context)
 {
 	const Transform*     transform = GetTransform();
-	const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	const F32 deltaTime = timeSubsystem->GetDeltaTime();

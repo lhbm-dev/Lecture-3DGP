@@ -21,14 +21,14 @@
 
 namespace TUK
 {
-	void ImageView::OnPostRender(SystemContext& systemContext)
+	void ImageView::OnPostRender(SystemContext& context)
 	{
 		if (!texture || !material)
 		{
 			return;
 		}
 
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();

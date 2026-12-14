@@ -58,7 +58,7 @@ namespace TUK
 		return frameCount;
 	}
 
-	SystemStatus TimeSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext) noexcept
+	SystemStatus TimeSubsystem::OnStartup([[maybe_unused]] SystemContext& context) noexcept
 	{
 		LARGE_INTEGER frequency{};
 		if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0 || !QueryPerformanceCounter(&startTime))
@@ -81,7 +81,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus TimeSubsystem::OnPreTick([[maybe_unused]] SystemContext& systemContext) noexcept
+	SystemStatus TimeSubsystem::OnPreTick([[maybe_unused]] SystemContext& context) noexcept
 	{
 		LARGE_INTEGER now{};
 		if (!QueryPerformanceCounter(&now))
@@ -106,17 +106,17 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus TimeSubsystem::OnTick([[maybe_unused]] SystemContext& systemContext) noexcept
+	SystemStatus TimeSubsystem::OnTick([[maybe_unused]] SystemContext& context) noexcept
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus TimeSubsystem::OnPostTick([[maybe_unused]] SystemContext& systemContext) noexcept
+	SystemStatus TimeSubsystem::OnPostTick([[maybe_unused]] SystemContext& context) noexcept
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	void TimeSubsystem::OnShutdown([[maybe_unused]] SystemContext& systemContext) noexcept
+	void TimeSubsystem::OnShutdown([[maybe_unused]] SystemContext& context) noexcept
 	{
 	}
 

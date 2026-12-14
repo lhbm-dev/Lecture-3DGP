@@ -33,9 +33,9 @@ namespace TUK
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param[in,out] systemContext 시간 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 시간 서브시스템에 접근할 컨텍스트
 		 */
-		void OnUpdate(SystemContext& systemContext) override;
+		void OnUpdate(SystemContext& context) override;
 
 		/**
 		 * @brief 클립의 첫 자세를 적용하고 재생을 시작합니다.

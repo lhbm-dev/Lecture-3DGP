@@ -11,12 +11,12 @@
 
 namespace TUK
 {
-	void DirectionalLight::OnEnable([[maybe_unused]] SystemContext& systemContext)
+	void DirectionalLight::OnEnable([[maybe_unused]] SystemContext& context)
 	{
 		GetWorld()->AddDirectionalLight(this);
 	}
 
-	void DirectionalLight::OnDisable([[maybe_unused]] SystemContext& systemContext)
+	void DirectionalLight::OnDisable([[maybe_unused]] SystemContext& context)
 	{
 		GetWorld()->RemoveDirectionalLight(this);
 	}

@@ -14,7 +14,7 @@ namespace TUK
 {
 	using namespace GameInput::v3;
 
-	SystemStatus InputSubsystem::OnStartup([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus InputSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		if (FAILED(GameInputCreate(&gameInput)))
 		{
@@ -25,7 +25,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus InputSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus InputSubsystem::OnEarlyUpdate([[maybe_unused]] SystemContext& context)
 	{
 		if (!isInputEnabled || !activeDisplay)
 		{
@@ -55,24 +55,24 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus InputSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus InputSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus InputSubsystem::OnUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus InputSubsystem::OnUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	SystemStatus InputSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& systemContext)
+	SystemStatus InputSubsystem::OnLateUpdate([[maybe_unused]] SystemContext& context)
 	{
 		return SystemStatus::CONTINUE;
 	}
 
-	void InputSubsystem::OnShutdown(SystemContext& systemContext)
+	void InputSubsystem::OnShutdown(SystemContext& context)
 	{
-		EnableCursorBlock(systemContext, false);
+		EnableCursorBlock(context, false);
 		ResetInputState();
 		actions.clear();
 		gameInput.Reset();
@@ -243,24 +243,24 @@ namespace TUK
 		hasMouseHistory = false;
 	}
 
-	void InputSubsystem::EnableCursorBlock(SystemContext& systemContext, bool enabled) noexcept
+	void InputSubsystem::EnableCursorBlock(SystemContext& context, bool enabled) noexcept
 	{
 		cursorBlockEnabled = enabled;
-		UpdateCursorClip(systemContext);
+		UpdateCursorClip(context);
 	}
 
-	void InputSubsystem::SetCursorBoundary(SystemContext& systemContext, const D3D12_RECT& boundary) noexcept
+	void InputSubsystem::SetCursorBoundary(SystemContext& context, const D3D12_RECT& boundary) noexcept
 	{
 		cursorBoundary = boundary;
 		if (cursorBlockEnabled)
 		{
-			UpdateCursorClip(systemContext);
+			UpdateCursorClip(context);
 		}
 	}
 
-	void InputSubsystem::UpdateCursorClip(SystemContext& systemContext) noexcept
+	void InputSubsystem::UpdateCursorClip(SystemContext& context) noexcept
 	{
-		const DisplaySubsystem* displays = systemContext.GetEngineSubsystem<DisplaySubsystem>();
+		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 		const Display* display = displays && displays->GetDisplayCount() > 0 ? displays->GetDisplay(0) : nullptr;
 		const HWND     window = display ? display->GetHWND() : nullptr;
 

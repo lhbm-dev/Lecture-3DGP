@@ -65,27 +65,27 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void PreRender(SystemContext& systemContext);
+		void PreRender(SystemContext& context);
 
 		/**
 		 * @brief 부착된 활성 컴포넌트의 렌더링을 실행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void Render(SystemContext& systemContext);
+		void Render(SystemContext& context);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void PostRender(SystemContext& systemContext);
+		void PostRender(SystemContext& context);
 #ifdef _DEBUG
 		/**
 		 * @brief 디버깅에 사용하는 기즈모의 렌더링 명령을 기록합니다.
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void DrawGizmos(SystemContext& systemContext);
+		void DrawGizmos(SystemContext& context);
 #endif
 
 		/**
@@ -337,9 +337,9 @@ namespace TUK
 		/**
 		 * @brief 부착된 활성 컴포넌트들에 지정한 렌더링 콜백을 실행합니다.
 		 * @param[in] callback 렌더링 단계에서 각 컴포넌트에 호출할 멤버 함수
-		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
-		void RenderComponents(ComponentCallback callback, SystemContext& systemContext);
+		void RenderComponents(ComponentCallback callback, SystemContext& context);
 
 		/**
 		 * @brief 제거가 요청된 컴포넌트를 정리합니다.

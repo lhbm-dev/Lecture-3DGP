@@ -11,9 +11,9 @@
 
 namespace TUK
 {
-	SystemStatus PlatformPlugin::OnInstall(SystemContext& systemContext)
+	SystemStatus PlatformPlugin::OnInstall(SystemContext& context)
 	{
-		Engine& engine = systemContext.GetEngine();
+		Engine& engine = context.GetEngine();
 
 		if (!engine.AddSubsystem<TimeSubsystem>())
 		{
@@ -36,7 +36,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void PlatformPlugin::OnUninstall([[maybe_unused]] SystemContext& systemContext)
+	void PlatformPlugin::OnUninstall([[maybe_unused]] SystemContext& context)
 	{
 	}
 }

@@ -15,9 +15,9 @@ PlayerJetController::PlayerJetController(Entity* owner) noexcept
 {
 }
 
-void PlayerJetController::OnUpdate(SystemContext& systemContext)
+void PlayerJetController::OnUpdate(SystemContext& context)
 {
-	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	Transform*          transform = GetTransform();
@@ -25,7 +25,7 @@ void PlayerJetController::OnUpdate(SystemContext& systemContext)
 	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
 	if (!axis.IsZero())
 	{
-		const TimeSubsystem* timeSubsystem = systemContext.GetEngineSubsystem<TimeSubsystem>();
+		const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 		ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 		Vector3D<F32> direction(axis.GetX(), 0.0f, axis.GetY());
@@ -40,7 +40,7 @@ void PlayerJetController::OnUpdate(SystemContext& systemContext)
 		const Vector3D<F32> movement = transform->TransformDirection(direction) * distance;
 		const F32           travelDistance = movement.GetMagnitude();
 
-		const PhysicsSubsystem* physics = systemContext.GetAppSubsystem<PhysicsSubsystem>();
+		const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
 		ASSERT_FMT(physics, "PhysicsSubsystem을 찾을 수 없습니다.");
 
 		RaycastHit hit{};
@@ -72,9 +72,9 @@ void PlayerJetController::OnUpdate(SystemContext& systemContext)
 	transform->Rotate(Vector3D<F32>(pitch, yaw, 0.0f));
 }
 
-void PlayerJetController::OnLateUpdate(SystemContext& systemContext)
+void PlayerJetController::OnLateUpdate(SystemContext& context)
 {
-	const InputSubsystem* input = systemContext.GetAppSubsystem<InputSubsystem>();
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	if (!input->IsMouseButtonPressed(ButtonCode::LEFT))

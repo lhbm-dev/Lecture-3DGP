@@ -9,9 +9,9 @@
 
 namespace TUK
 {
-	SystemStatus PhysicsPlugin::OnInstall(SystemContext& systemContext)
+	SystemStatus PhysicsPlugin::OnInstall(SystemContext& context)
 	{
-		if (!systemContext.GetApp().AddSubsystem<PhysicsSubsystem>())
+		if (!context.GetApp().AddSubsystem<PhysicsSubsystem>())
 		{
 			LOG_ERROR("물리 서브시스템을 추가하지 못했습니다.");
 			return SystemStatus::FAILURE;
@@ -20,7 +20,7 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
-	void PhysicsPlugin::OnUninstall([[maybe_unused]] SystemContext& systemContext)
+	void PhysicsPlugin::OnUninstall([[maybe_unused]] SystemContext& context)
 	{
 	}
 }
