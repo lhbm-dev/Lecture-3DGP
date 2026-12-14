@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Math/BoundingBox.hpp"
+#include "Math/BoundingFrustum.hpp"
 #include "Math/BoundingOrientedBox.hpp"
 #include "Math/BoundingSphere.hpp"
 #include "Math/CollisionTypes.hpp"

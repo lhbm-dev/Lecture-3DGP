@@ -11,9 +11,13 @@
 #include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"
 
+#include "../Math/BoundingBox.hpp"
+#include "../Math/BoundingFrustum.hpp"
+
 #include "../Objects/Entity.hpp"
 #include "../Objects/Terrain.hpp"
 #include "../Objects/Transform.hpp"
+#include "../Objects/World.hpp"
 
 #include "GPUCommandBuffer.hpp"
 #include "GPUConstants.hpp"
@@ -112,11 +116,24 @@ namespace TUK
 			return;
 		}
 
+		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
+		const World*          world = owner->GetWorld();
+		if (mesh && world)
+		{
+			if (const BoundingFrustum* frustum = world->GetRenderFrustum())
+			{
+				const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+				if (frustum->IsOutside(LOCAL_BOUNDS.GetTransformed(worldMatrix)))
+				{
+					return;
+				}
+			}
+		}
+
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
-		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
 		const ObjectConstants objectConstants{ .world = worldMatrix,
 											   .textureScrollBands = textureScrollBands,
 											   .textureScrollOffset = textureScrollOffset };

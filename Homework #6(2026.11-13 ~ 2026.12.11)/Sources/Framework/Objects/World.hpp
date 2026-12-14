@@ -9,6 +9,7 @@
 
 namespace TUK
 {
+	class BoundingFrustum;
 	class Camera;
 	class DirectionalLight;
 	class Entity;
@@ -329,6 +330,12 @@ namespace TUK
 		[[nodiscard]] std::span<const Camera* const> GetCameras() const noexcept;
 
 		/**
+		 * @brief 엔티티를 그리는 데 사용 중인 카메라의 프러스텀을 조회합니다.
+		 * @return 현재 렌더 콜백 동안 유효한 프러스텀, 해당 단계 밖에서는 널 값
+		 */
+		[[nodiscard]] const BoundingFrustum* GetRenderFrustum() const noexcept;
+
+		/**
 		 * @brief 해당 월드에 등록된 방향광 목록을 반환합니다.
 		 * @return 해당 월드의 렌더링에 등록된 방향광 목록
 		 */
@@ -463,6 +470,11 @@ namespace TUK
 		 * @brief 활성 카메라 목록.
 		 */
 		std::vector<Camera*> activeCameras{};
+
+		/**
+		 * @brief 현재 엔티티 렌더 단계에서 사용하는 카메라 프러스텀.
+		 */
+		const BoundingFrustum* renderFrustum = nullptr;
 
 		/**
 		 * @brief 활성 방향성 광원 목록.

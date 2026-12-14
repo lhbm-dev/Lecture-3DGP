@@ -315,6 +315,9 @@
     <ClInclude Include="Sources\Framework\Math\BoundingBox.hpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\BoundingFrustum.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Framework\Math\BoundingOrientedBox.hpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClInclude>
@@ -669,6 +672,9 @@
       <Filter>Sources\Framework\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Framework\Math\BoundingBox.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\BoundingFrustum.cpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Framework\Math\BoundingOrientedBox.cpp">

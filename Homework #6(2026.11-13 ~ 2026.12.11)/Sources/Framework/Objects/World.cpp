@@ -1,6 +1,8 @@
 ﻿#include "Precompiled.hpp"
 #include "World.hpp"
 
+#include <utility>
+
 #include "../Content/ModelAsset.hpp"
 
 #include "../Core/Assert.hpp"
@@ -15,6 +17,8 @@
 #include "../Graphics/GPUTarget.hpp"
 #include "../Graphics/MeshRenderer.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
+
+#include "../Math/BoundingFrustum.hpp"
 
 #include "Entity.hpp"
 #include "Transform.hpp"
@@ -232,12 +236,20 @@ namespace TUK
 				commandBuffer.ClearRenderTarget(color, clearRect);
 				commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
 
+				const BoundingFrustum  FRUSTUM(constants.view * constants.projection);
+				const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
 				RenderEntities(&Entity::Render, systemContext);
+				renderFrustum = previousFrustum;
 #ifdef _DEBUG
 				RenderEntities(&Entity::DrawGizmos, systemContext);
 #endif
 			}
 		});
+	}
+
+	const BoundingFrustum* World::GetRenderFrustum() const noexcept
+	{
+		return renderFrustum;
 	}
 
 	void World::PostRender(SystemContext& systemContext)

@@ -261,6 +261,7 @@
     <ClInclude Include="Sources\Framework\Graphics\MeshVertex.hpp" />
     <ClInclude Include="Sources\Framework\Math.hpp" />
     <ClInclude Include="Sources\Framework\Math\BoundingBox.hpp" />
+    <ClInclude Include="Sources\Framework\Math\BoundingFrustum.hpp" />
     <ClInclude Include="Sources\Framework\Math\BoundingOrientedBox.hpp" />
     <ClInclude Include="Sources\Framework\Math\BoundingSphere.hpp" />
     <ClInclude Include="Sources\Framework\Math\CollisionTypes.hpp" />
@@ -372,6 +373,7 @@
     <ClCompile Include="Sources\Framework\Graphics\GPUFence.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\GPUMesh.cpp" />
     <ClCompile Include="Sources\Framework\Math\BoundingBox.cpp" />
+    <ClCompile Include="Sources\Framework\Math\BoundingFrustum.cpp" />
     <ClCompile Include="Sources\Framework\Math\BoundingOrientedBox.cpp" />
     <ClCompile Include="Sources\Framework\Math\BoundingSphere.cpp" />
     <ClCompile Include="Sources\Framework\Math\ColorRGB.cpp" />
