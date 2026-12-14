@@ -19,7 +19,7 @@ namespace TUK
 		 * @brief 큐브맵의 여섯 면을 담은 텍스처를 반환합니다.
 		 * @return 텍스처 참조
 		 */
-		[[nodiscard]] const GPUTexture2D& GetTexture() const noexcept;
+		[[nodiscard]] const GPUTexture2D& GetGPUTexture2D() const noexcept;
 
 	private:
 		/**
@@ -34,7 +34,7 @@ namespace TUK
 	{
 	}
 
-	inline const GPUTexture2D& CubemapAsset::GetTexture() const noexcept
+	inline const GPUTexture2D& CubemapAsset::GetGPUTexture2D() const noexcept
 	{
 		return texture;
 	}

@@ -97,7 +97,7 @@ void PlayerCameraController::OnPostRender(SystemContext& systemContext)
 	RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-	GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 	const D3D12_RECT& bounds = commandBuffer.GetActiveTargetBounds();
 	const F32         width = static_cast<F32>(bounds.right - bounds.left);
 	const F32         height = static_cast<F32>(bounds.bottom - bounds.top);
@@ -112,7 +112,7 @@ void PlayerCameraController::OnPostRender(SystemContext& systemContext)
 
 	const ObjectConstants  objectConstants{ .world = Matrix4x4<F32>::Scale({ CROSSHAIR_SIZE, CROSSHAIR_SIZE, 1.0f }) };
 	const ImageUIConstants uiConstants{ .viewportSize = { width, height }, .color = ColorRGBA<F32>::GetWhite() };
-	const TextureSlots     textures{ &crosshairTexture->GetTexture() };
+	const TextureSlots     textures{ &crosshairTexture->GetGPUTexture2D() };
 
 	const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
 						   .and_then(
@@ -130,7 +130,7 @@ void PlayerCameraController::OnPostRender(SystemContext& systemContext)
 		return;
 	}
 
-	commandBuffer.SetGPUGraphicsPipeline(crosshairMaterial->GetGraphicsPipeline());
+	commandBuffer.SetGPUGraphicsPipeline(crosshairMaterial->GetGPUGraphicsPipeline());
 	commandBuffer.SetPrimitiveTopology(crosshairMaterial->GetPrimitive());
 
 	constexpr U32 CROSSHAIR_VERTEX_COUNT = 4;

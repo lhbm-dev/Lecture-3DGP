@@ -220,7 +220,7 @@ namespace TUK
 		 * @brief 그래픽 파이프라인을 반환합니다.
 		 * @return 그래픽 파이프라인 참조
 		 */
-		[[nodiscard]] const GPUGraphicsPipeline& GetGraphicsPipeline() const noexcept;
+		[[nodiscard]] const GPUGraphicsPipeline& GetGPUGraphicsPipeline() const noexcept;
 
 		/**
 		 * @brief 대상 형식을 반환합니다.
@@ -425,7 +425,7 @@ namespace TUK
 		return pixelShader;
 	}
 
-	inline const GPUGraphicsPipeline& MaterialAsset::GetGraphicsPipeline() const noexcept
+	inline const GPUGraphicsPipeline& MaterialAsset::GetGPUGraphicsPipeline() const noexcept
 	{
 		return pipeline;
 	}

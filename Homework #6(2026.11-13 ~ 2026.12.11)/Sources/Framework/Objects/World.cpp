@@ -176,7 +176,7 @@ namespace TUK
 			RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 			ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-			GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+			GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 			// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
 			const auto cameras = activeCameras;
 			for (const Camera* activeCamera : cameras)

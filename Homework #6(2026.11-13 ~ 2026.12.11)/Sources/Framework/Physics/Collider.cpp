@@ -75,7 +75,7 @@ namespace TUK
 			return false;
 		}
 
-		commandBuffer.SetGPUGraphicsPipeline(debugMaterial->GetGraphicsPipeline());
+		commandBuffer.SetGPUGraphicsPipeline(debugMaterial->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(debugMaterial->GetPrimitive());
 		return true;
 	}

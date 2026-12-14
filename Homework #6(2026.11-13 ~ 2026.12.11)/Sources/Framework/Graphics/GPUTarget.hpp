@@ -67,7 +67,7 @@ namespace TUK
 		 * @brief 텍스처를 반환합니다.
 		 * @return 텍스처 참조
 		 */
-		[[nodiscard]] const GPUTexture2D& GetTexture() const noexcept;
+		[[nodiscard]] const GPUTexture2D& GetGPUTexture2D() const noexcept;
 
 		/**
 		 * @brief 다이렉트3디 렌더 타깃 뷰 핸들을 반환합니다.
@@ -118,7 +118,7 @@ namespace TUK
 		ASSERT_FMT(this->texture, "texture가 nullptr입니다.");
 	}
 
-	inline const GPUTexture2D& GPUTarget::GetTexture() const noexcept
+	inline const GPUTexture2D& GPUTarget::GetGPUTexture2D() const noexcept
 	{
 		return *texture;
 	}

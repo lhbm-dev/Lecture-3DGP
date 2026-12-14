@@ -173,7 +173,7 @@ namespace TUK
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
 		if (auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
 		{
@@ -195,7 +195,7 @@ namespace TUK
 			return;
 		}
 
-		commandBuffer.SetGPUGraphicsPipeline(debugMaterial->GetGraphicsPipeline());
+		commandBuffer.SetGPUGraphicsPipeline(debugMaterial->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(debugMaterial->GetPrimitive());
 		constexpr U32 DEBUG_BORDER_VERTEX_COUNT = 5;
 		commandBuffer.Draw(DEBUG_BORDER_VERTEX_COUNT);

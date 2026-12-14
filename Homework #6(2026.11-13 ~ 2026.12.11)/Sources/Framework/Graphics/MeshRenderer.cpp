@@ -64,7 +64,7 @@ namespace TUK
 			{
 				if (const TextureAsset* texture = materialTextures[index])
 				{
-					textures[index] = &texture->GetTexture();
+					textures[index] = &texture->GetGPUTexture2D();
 					constants.textureMask |= 1u << index;
 				}
 			}
@@ -85,7 +85,7 @@ namespace TUK
 				return;
 			}
 
-			commandBuffer.SetGPUGraphicsPipeline(material.GetGraphicsPipeline());
+			commandBuffer.SetGPUGraphicsPipeline(material.GetGPUGraphicsPipeline());
 			commandBuffer.SetPrimitiveTopology(material.GetPrimitive());
 			commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
 			commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
@@ -137,7 +137,7 @@ namespace TUK
 			}
 		}
 
-		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const ObjectConstants objectConstants{ .world = worldMatrix,
 											   .textureScrollBands = textureScrollBands,
 											   .textureScrollOffset = textureScrollOffset };

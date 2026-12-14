@@ -19,7 +19,7 @@ namespace TUK
 		 * @brief 텍스처를 반환합니다.
 		 * @return 텍스처 참조
 		 */
-		[[nodiscard]] const GPUTexture2D& GetTexture() const noexcept;
+		[[nodiscard]] const GPUTexture2D& GetGPUTexture2D() const noexcept;
 
 	private:
 		/**
@@ -34,7 +34,7 @@ namespace TUK
 	{
 	}
 
-	inline const GPUTexture2D& TextureAsset::GetTexture() const noexcept
+	inline const GPUTexture2D& TextureAsset::GetGPUTexture2D() const noexcept
 	{
 		return texture;
 	}

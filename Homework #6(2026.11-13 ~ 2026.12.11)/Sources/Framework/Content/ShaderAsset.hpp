@@ -22,7 +22,7 @@ namespace TUK
 		 * @brief 셰이더를 반환합니다.
 		 * @return 셰이더 참조
 		 */
-		[[nodiscard]] const GPUShader& GetShader() const noexcept;
+		[[nodiscard]] const GPUShader& GetGPUShader() const noexcept;
 
 		/**
 		 * @brief 입력 요소를 반환합니다.
@@ -130,7 +130,7 @@ namespace TUK
 	{
 	}
 
-	inline const GPUShader& ShaderAsset::GetShader() const noexcept
+	inline const GPUShader& ShaderAsset::GetGPUShader() const noexcept
 	{
 		return shader;
 	}

@@ -39,7 +39,7 @@ namespace TUK
 
 		if (RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>())
 		{
-			const GPUDevice& device = renderSubsystem->GetDevice();
+			const GPUDevice& device = renderSubsystem->GetGPUDevice();
 			assetSubsystem->AddImporter<MeshAssetImporter>(device);
 			assetSubsystem->AddImporter<TextureAssetImporter>(device);
 			assetSubsystem->AddImporter<CubemapAssetImporter>(device);

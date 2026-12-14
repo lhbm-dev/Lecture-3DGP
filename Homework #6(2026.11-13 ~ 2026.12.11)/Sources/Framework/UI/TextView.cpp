@@ -123,21 +123,21 @@ namespace TUK
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-		GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		if (auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
 		{
 			LOG_ERROR("UI 텍스트 변환을 바인딩하지 못했습니다: {}", result.error());
 			return;
 		}
 
-		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{ &texture->GetTexture() };
+		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{ &texture->GetGPUTexture2D() };
 		if (auto result = commandBuffer.BindTextures(textures); !result)
 		{
 			LOG_ERROR("UI 텍스트 텍스처를 바인딩하지 못했습니다: {}", result.error());
 			return;
 		}
 
-		commandBuffer.SetGPUGraphicsPipeline(material->GetGraphicsPipeline());
+		commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 
 		const D3D12_VIEWPORT& viewport = commandBuffer.GetActiveViewport();

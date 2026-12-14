@@ -75,7 +75,7 @@ namespace TUK
 		 * @brief 현재 프레임을 그릴 뒷면 버퍼의 렌더링 대상을 반환합니다.
 		 * @return 현재 뒷면 버퍼와 해당 깊이·스텐실 자원을 사용하는 렌더링 대상
 		 */
-		[[nodiscard]] GPUTarget GetCurrentBackBufferTarget() const noexcept;
+		[[nodiscard]] GPUTarget GetGPUCurrentTarget() const noexcept;
 
 		/**
 		 * @brief 디엑스지아이 스왑 체인을 반환합니다.

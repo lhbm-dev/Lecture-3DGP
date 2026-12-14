@@ -65,7 +65,7 @@ namespace TUK
 			}
 		}
 
-		GPUCommandBuffer&        commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer&        commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const ObjectConstants    objectConstants{ .world = worldMatrix };
 		const BillboardConstants constants{ .size = size,
 											.frameIndex = frameIndex,
@@ -73,7 +73,7 @@ namespace TUK
 											.rows = rows,
 											.padding = Vector3D<F32>{},
 											.color = color };
-		const TextureSlots       textures{ &texture->GetTexture() };
+		const TextureSlots       textures{ &texture->GetGPUTexture2D() };
 
 		const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
 							   .and_then(
@@ -91,7 +91,7 @@ namespace TUK
 			return;
 		}
 
-		commandBuffer.SetGPUGraphicsPipeline(material->GetGraphicsPipeline());
+		commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 
 		constexpr U32 POINT_VERTEX_COUNT = 1;

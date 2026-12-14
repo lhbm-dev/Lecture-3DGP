@@ -61,7 +61,7 @@ namespace TUK
 		 * @brief 정점 버퍼를 반환합니다.
 		 * @return 정점 버퍼 참조
 		 */
-		[[nodiscard]] const GPUBuffer& GetVertexBuffer() const noexcept;
+		[[nodiscard]] const GPUBuffer& GetGPUVertexBuffer() const noexcept;
 
 		/**
 		 * @brief 해당 메시의 정점 수를 반환합니다.
@@ -79,7 +79,7 @@ namespace TUK
 		 * @brief 인덱스 버퍼를 반환합니다.
 		 * @return 인덱스 버퍼 참조
 		 */
-		[[nodiscard]] const GPUBuffer& GetIndexBuffer() const noexcept;
+		[[nodiscard]] const GPUBuffer& GetGPUIndexBuffer() const noexcept;
 
 		/**
 		 * @brief 해당 메시의 인덱스 수를 반환합니다.

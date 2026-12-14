@@ -247,7 +247,7 @@ namespace TUK
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
 
-		const auto description = target.GetTexture().GetD3DResource().GetDesc();
+		const auto description = target.GetGPUTexture2D().GetD3DResource().GetDesc();
 		activeTargetFormat = description.Format;
 		activeRTV = target.GetD3DRTVHandle();
 		activeDSV = target.GetD3DDSVHandle();

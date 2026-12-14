@@ -202,8 +202,8 @@ namespace TUK
 
 		for (auto& [display, swapChain] : swapChains)
 		{
-			const GPUTarget     target = swapChain.GetCurrentBackBufferTarget();
-			const GPUTexture2D& backBuffer = target.GetTexture();
+			const GPUTarget     target = swapChain.GetGPUCurrentTarget();
+			const GPUTexture2D& backBuffer = target.GetGPUTexture2D();
 
 			commandBuffer->Transition(backBuffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 			commandBuffer->SetGPUTarget(target);

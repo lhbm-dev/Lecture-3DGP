@@ -30,9 +30,9 @@ namespace TUK
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const SkyboxConstants constants{ .color = color };
-		const GPUTexture2D&   texture = cubemap->GetTexture();
+		const GPUTexture2D&   texture = cubemap->GetGPUTexture2D();
 		const auto            description = texture.GetD3DResource().GetDesc();
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC view{};
@@ -52,7 +52,7 @@ namespace TUK
 			return;
 		}
 
-		commandBuffer.SetGPUGraphicsPipeline(material->GetGraphicsPipeline());
+		commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 
 		constexpr U32 FULLSCREEN_VERTEX_COUNT = 3;

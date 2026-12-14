@@ -139,11 +139,11 @@ namespace TUK
 		}
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC description = vertex->CreatePipelineDescription(targetFormat);
-		description.VS = vertex->GetShader().GetD3DBytecode();
-		description.PS = pixel->GetShader().GetD3DBytecode();
-		description.HS = hull ? hull->GetShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
-		description.DS = domain ? domain->GetShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
-		description.GS = geometry ? geometry->GetShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.PS = pixel->GetGPUShader().GetD3DBytecode();
+		description.HS = hull ? hull->GetGPUShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
+		description.DS = domain ? domain->GetGPUShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
+		description.GS = geometry ? geometry->GetGPUShader().GetD3DBytecode() : D3D12_SHADER_BYTECODE{};
 
 		D3D_PRIMITIVE_TOPOLOGY primitive = vertex->GetPrimitive();
 		if (hull)

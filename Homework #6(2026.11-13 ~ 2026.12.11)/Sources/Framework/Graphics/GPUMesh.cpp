@@ -3,7 +3,7 @@
 
 namespace TUK
 {
-	const GPUBuffer& GPUMesh::GetVertexBuffer() const noexcept
+	const GPUBuffer& GPUMesh::GetGPUVertexBuffer() const noexcept
 	{
 		return vertexBuffer;
 	}
@@ -18,7 +18,7 @@ namespace TUK
 		return vertexBufferView;
 	}
 
-	const GPUBuffer& GPUMesh::GetIndexBuffer() const noexcept
+	const GPUBuffer& GPUMesh::GetGPUIndexBuffer() const noexcept
 	{
 		return indexBuffer;
 	}

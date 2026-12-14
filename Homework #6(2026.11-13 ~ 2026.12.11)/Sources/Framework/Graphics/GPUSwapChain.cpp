@@ -13,7 +13,7 @@ namespace TUK
 		dxgiSwapChain->Present(1, 0);
 	}
 
-	GPUTarget GPUSwapChain::GetCurrentBackBufferTarget() const noexcept
+	GPUTarget GPUSwapChain::GetGPUCurrentTarget() const noexcept
 	{
 		ASSERT_FMT(dxgiSwapChain.Get(), "dxgiSwapChain이 nullptr입니다.");
 		ASSERT_FMT(rtvHeap.Get(), "rtvHeap이 nullptr입니다.");

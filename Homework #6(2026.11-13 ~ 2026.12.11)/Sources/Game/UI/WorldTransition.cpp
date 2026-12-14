@@ -36,7 +36,7 @@ void WorldTransition::Render(SystemContext& systemContext) const
 	RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-	GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 	const D3D12_RECT& bounds = commandBuffer.GetActiveTargetBounds();
 	if (material->GetTargetFormat() != commandBuffer.GetActiveTargetFormat() || bounds.right <= bounds.left ||
 		bounds.bottom <= bounds.top)
@@ -55,7 +55,7 @@ void WorldTransition::Render(SystemContext& systemContext) const
 	const ColorRGBA<F32> color{ fadeColor.GetR(), fadeColor.GetG(), fadeColor.GetB(), fadeColor.GetA() * opacity };
 	commandBuffer.SetGraphicsRootConstants(GPUCommandBuffer::ROOT_CONSTANT_SLOT, std::as_bytes(std::span(&color, 1)));
 
-	commandBuffer.SetGPUGraphicsPipeline(material->GetGraphicsPipeline());
+	commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 	commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 	constexpr U32 FULLSCREEN_VERTEX_COUNT = 3;
 	commandBuffer.Draw(FULLSCREEN_VERTEX_COUNT);

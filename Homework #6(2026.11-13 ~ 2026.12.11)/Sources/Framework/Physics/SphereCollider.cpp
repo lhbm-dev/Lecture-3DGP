@@ -59,7 +59,7 @@ namespace TUK
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-		GPUCommandBuffer& commandBuffer = renderSubsystem->GetCommandBuffer();
+		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		DrawDebugLines(commandBuffer, vertices);
 	}
 #endif

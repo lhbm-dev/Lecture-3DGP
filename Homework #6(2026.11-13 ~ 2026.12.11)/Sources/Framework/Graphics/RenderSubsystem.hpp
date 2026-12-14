@@ -80,20 +80,20 @@ namespace TUK
 		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
 		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
 		 */
-		[[nodiscard]] GPUDevice& GetDevice() noexcept;
+		[[nodiscard]] GPUDevice& GetGPUDevice() noexcept;
 
 		/**
 		 * @brief 화면을 그리는 데 사용하는 그래픽 장치를 반환합니다.
 		 * @return 렌더링 자원을 만들고 명령을 실행하는 그래픽 장치
 		 */
-		[[nodiscard]] const GPUDevice& GetDevice() const noexcept;
+		[[nodiscard]] const GPUDevice& GetGPUDevice() const noexcept;
 
 		/**
 		 * @brief 현재 렌더링 명령을 기록할 커맨드 버퍼를 반환합니다.
 		 * @pre 렌더링 콜백에서 명령을 기록하는 동안 호출해야 합니다.
 		 * @return 현재 프레임의 렌더링 명령을 기록하는 커맨드 버퍼
 		 */
-		[[nodiscard]] GPUCommandBuffer& GetCommandBuffer() noexcept;
+		[[nodiscard]] GPUCommandBuffer& GetGPUCommandBuffer() noexcept;
 
 	private:
 		/**
@@ -138,17 +138,17 @@ namespace TUK
 		return onRender;
 	}
 
-	inline GPUDevice& RenderSubsystem::GetDevice() noexcept
+	inline GPUDevice& RenderSubsystem::GetGPUDevice() noexcept
 	{
 		return *device;
 	}
 
-	inline const GPUDevice& RenderSubsystem::GetDevice() const noexcept
+	inline const GPUDevice& RenderSubsystem::GetGPUDevice() const noexcept
 	{
 		return *device;
 	}
 
-	inline GPUCommandBuffer& RenderSubsystem::GetCommandBuffer() noexcept
+	inline GPUCommandBuffer& RenderSubsystem::GetGPUCommandBuffer() noexcept
 	{
 		return *commandBuffer;
 	}
