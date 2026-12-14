@@ -92,43 +92,40 @@ namespace TUK
 		}
 	}
 
-	namespace Logger
+	void Logger::Log(Category level, std::string_view message, const std::source_location& location)
 	{
-		void Log(Category level, std::string_view message, const std::source_location& location)
+		const std::string line = std::format(
+			"[{}] {} ({}:{})\n",
+			GetCategoryName(level),
+			message,
+			location.file_name(),
+			location.line());
+
+		std::osyncstream(std::clog) << line << std::flush;
+
+		const std::wstring wideLine = AsciiToWide(line);
+		if (!wideLine.empty())
 		{
-			const std::string line = std::format(
-				"[{}] {} ({}:{})\n",
-				GetCategoryName(level),
-				message,
-				location.file_name(),
-				location.line());
-
-			std::osyncstream(std::clog) << line << std::flush;
-
-			const std::wstring wideLine = AsciiToWide(line);
-			if (!wideLine.empty())
-			{
-				OutputDebugStringW(wideLine.c_str());
-			}
+			OutputDebugStringW(wideLine.c_str());
 		}
+	}
 
-		void Log(Category level, std::wstring_view message, const std::source_location& location)
+	void Logger::Log(Category level, std::wstring_view message, const std::source_location& location)
+	{
+		const std::string utf8Message = WideToAscii(message);
+		const std::string line = std::format(
+			"[{}] {} ({}:{})\n",
+			GetCategoryName(level),
+			utf8Message,
+			location.file_name(),
+			location.line());
+
+		std::osyncstream(std::clog) << line << std::flush;
+
+		const std::wstring wideLine = AsciiToWide(line);
+		if (!wideLine.empty())
 		{
-			const std::string utf8Message = WideToAscii(message);
-			const std::string line = std::format(
-				"[{}] {} ({}:{})\n",
-				GetCategoryName(level),
-				utf8Message,
-				location.file_name(),
-				location.line());
-
-			std::osyncstream(std::clog) << line << std::flush;
-
-			const std::wstring wideLine = AsciiToWide(line);
-			if (!wideLine.empty())
-			{
-				OutputDebugStringW(wideLine.c_str());
-			}
+			OutputDebugStringW(wideLine.c_str());
 		}
 	}
 }
