@@ -7,14 +7,14 @@
 
 /**
  * @class Transition
- * @brief 경과 시간으로 화면 전환 진행률을 계산하고 구간별 이벤트를 보냅니다.
+ * @brief 경과 시간 기반 화면 전환 진행률 계산과 구간별 이벤트 발행 기능을 제공합니다.
  */
 class Transition : public BaseTransition
 {
 public:
 	/**
 	 * @brief 화면 전환이 재생 중인 프레임의 갱신 단계에서 호출됩니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnPlayingUpdate(TUK::SystemContext& systemContext) override;
 
@@ -60,37 +60,37 @@ public:
 
 	/**
 	 * @brief 진행률을 0에서 1 사이로 제한해 저장하고 실제 값이 바뀌었을 때만 리스너에 알립니다.
-	 * @param value 해당 전환에 적용할 진행률
+	 * @param[in] value 해당 전환에 적용할 진행률
 	 */
 	void SetProgress(TUK::F32 value) noexcept override;
 
 	/**
-	 * @brief 열기 전환의 지속 시간을 반환합니다.
-	 * @return 열기 전환의 지속 시간
+	 * @brief 열기 전환에 걸리는 지속 시간을 반환합니다.
+	 * @return 열기 전환의 지속 시간(초)
 	 */
 	[[nodiscard]] TUK::F32 GetOpenDuration() const noexcept;
 
 	/**
-	 * @brief 열기 전환의 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @brief 열기 전환에 걸리는 지속 시간을 설정합니다.
+	 * @param[in] duration 열기 전환의 지속 시간(초)
 	 */
 	void SetOpenDuration(TUK::F32 duration) noexcept;
 
 	/**
-	 * @brief 닫기 지속 시간을 반환합니다.
-	 * @return 닫기 지속 시간
+	 * @brief 닫기 전환에 걸리는 지속 시간을 반환합니다.
+	 * @return 닫기 전환의 지속 시간(초)
 	 */
 	[[nodiscard]] TUK::F32 GetCloseDuration() const noexcept;
 
 	/**
-	 * @brief 닫기 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @brief 닫기 전환에 걸리는 지속 시간을 설정합니다.
+	 * @param[in] duration 닫기 전환의 지속 시간(초)
 	 */
 	void SetCloseDuration(TUK::F32 duration) noexcept;
 
 	/**
-	 * @brief 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @brief 열기와 닫기 전환의 지속 시간을 동일하게 설정합니다.
+	 * @param[in] duration 열기와 닫기 전환에 공통으로 적용할 지속 시간(초)
 	 */
 	void SetDuration(TUK::F32 duration) noexcept;
 
@@ -145,7 +145,7 @@ public:
 private:
 	/**
 	 * @brief 진행률을 적용하고 값이 바뀌면 구독자에게 알립니다.
-	 * @param value 적용할 진행률
+	 * @param[in] value 적용할 진행률
 	 */
 	void ApplyProgress(TUK::F32 value) noexcept;
 
@@ -160,12 +160,12 @@ private:
 	static constexpr TUK::F32 MAX_DELTA_TIME = 1.0f / 30.0f;
 
 	/**
-	 * @brief 열기 전환의 지속 시간.
+	 * @brief 열기 전환의 지속 시간(초).
 	 */
 	TUK::F32 openDuration = 0.35f;
 
 	/**
-	 * @brief 닫기 지속 시간.
+	 * @brief 닫기 전환의 지속 시간(초).
 	 */
 	TUK::F32 closeDuration = 0.35f;
 

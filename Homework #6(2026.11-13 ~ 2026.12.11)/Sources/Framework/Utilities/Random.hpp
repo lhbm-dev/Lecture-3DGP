@@ -23,7 +23,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시드로 난수열을 처음부터 다시 생성합니다.
-		 * @param seed 난수열의 초기값
+		 * @param[in] seed 난수열의 초기값
 		 */
 		void Seed(U32 seed);
 
@@ -35,16 +35,16 @@ namespace TUK
 
 		/**
 		 * @brief 0부터 종료값 직전까지 정수를 균일하게 선택합니다.
-		 * @param stop 범위에서 제외할 양의 종료값
+		 * @param[in] stop 범위에서 제외할 양의 종료값
 		 * @return 선택한 정수
 		 */
 		[[nodiscard]] I32 RandRange(I32 stop);
 
 		/**
 		 * @brief 시작값에서 지정한 간격으로 진행하며 종료값에 도달하기 전의 정수 중 하나를 선택합니다.
-		 * @param start 범위에 포함할 시작값
-		 * @param stop 범위에서 제외할 종료값
-		 * @param step 종료값 방향으로 진행하는 0이 아닌 간격
+		 * @param[in] start 범위에 포함할 시작값
+		 * @param[in] stop 범위에서 제외할 종료값
+		 * @param[in] step 종료값 방향으로 진행하는 0이 아닌 간격
 		 * @pre 선택 가능한 정수가 하나 이상 있어야 합니다.
 		 * @return 선택한 정수
 		 */
@@ -58,23 +58,23 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 확률로 성공 여부를 결정합니다.
-		 * @param probability 0 이상 1 이하의 성공 확률
-		 * @return 성공하면 참
+		 * @param[in] probability 0 이상 1 이하의 성공 확률
+		 * @return 성공하면 참, 그렇지 않으면 거짓
 		 */
 		[[nodiscard]] bool Chance(F64 probability);
 
 		/**
 		 * @brief 지정한 최솟값과 최댓값을 모두 포함하는 범위에서 정수 난수를 생성합니다.
-		 * @param min 범위에 포함되는 최솟값
-		 * @param max 범위에 포함되는 최댓값
+		 * @param[in] min 범위에 포함되는 최솟값
+		 * @param[in] max 범위에 포함되는 최댓값
 		 * @return 지정한 범위에서 뽑은 정수
 		 */
 		[[nodiscard]] I32 RandInt(I32 min, I32 max);
 
 		/**
 		 * @brief 지정한 두 경계 사이에서 실수 난수를 생성합니다. 두 값이 같으면 해당 값을 그대로 반환합니다.
-		 * @param min 범위의 하한으로 사용할 유한한 실수
-		 * @param max 범위의 상한으로 사용할 유한한 실수
+		 * @param[in] min 범위의 하한으로 사용할 유한한 실수
+		 * @param[in] max 범위의 상한으로 사용할 유한한 실수
 		 * @return 지정한 범위에서 뽑은 실수
 		 */
 		[[nodiscard]] F32 RandFloat(F32 min, F32 max);
@@ -82,7 +82,7 @@ namespace TUK
 		/**
 		 * @brief 연속된 요소 중 하나를 균일하게 선택합니다.
 		 * @tparam TItems 원본 범위 타입
-		 * @param items 비어 있지 않은 원본 범위
+		 * @param[in] items 비어 있지 않은 원본 범위
 		 * @return 선택한 요소의 복사본
 		 * @pre 원본 크기는 INT_MAX 이하여야 합니다.
 		 */
@@ -97,8 +97,8 @@ namespace TUK
 		/**
 		 * @brief 각 요소를 같은 확률로 중복을 허용해 선택합니다.
 		 * @tparam TItems 원본 범위 타입
-		 * @param items 선택할 요소가 하나 이상 필요한 경우 비어 있지 않은 원본 범위
-		 * @param count 선택 횟수
+		 * @param[in] items 선택할 요소가 하나 이상 필요한 경우 비어 있지 않은 원본 범위
+		 * @param[in] count 선택 횟수
 		 * @return 선택 순서로 나열한 요소 목록
 		 * @pre 요소를 선택할 때 원본 크기는 INT_MAX 이하여야 합니다.
 		 */
@@ -120,9 +120,9 @@ namespace TUK
 		 * @brief 각 요소의 상대 가중치에 따라 중복을 허용해 선택합니다.
 		 * @tparam TItems 원본 범위 타입
 		 * @tparam TWeights 가중치 범위 타입
-		 * @param items 선택할 원본 범위
-		 * @param weights 각 요소에 대응하는 유한한 음이 아닌 가중치
-		 * @param count 선택 횟수
+		 * @param[in] items 선택할 원본 범위
+		 * @param[in] weights 각 요소에 대응하는 유한한 음이 아닌 가중치
+		 * @param[in] count 선택 횟수
 		 * @pre 가중치의 합은 유한한 양수여야 합니다.
 		 * @return 선택 순서로 나열한 요소 목록
 		 */
@@ -159,8 +159,8 @@ namespace TUK
 		/**
 		 * @brief 원본을 유지하며 서로 다른 위치의 요소를 무작위로 선택합니다.
 		 * @tparam TItems 원본 범위 타입
-		 * @param items 선택할 원본 범위
-		 * @param count 원본 크기 이하의 표본 수
+		 * @param[in] items 선택할 원본 범위
+		 * @param[in] count 원본 크기 이하의 표본 수
 		 * @return 선택 순서로 나열한 요소 목록
 		 * @pre 요소를 선택할 때 원본 크기는 INT_MAX 이하여야 합니다.
 		 */

@@ -8,16 +8,21 @@ namespace TUK
 {
 	/**
 	 * @class CubemapAsset
-	 * @brief 스카이박스에서 샘플링할 큐브맵 텍스처를 보관합니다.
+	 * @brief 스카이박스에서 샘플링할 큐브맵 텍스처 보관 및 조회 기능을 제공합니다.
 	 */
 	class CubemapAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 파일 경로와 큐브맵 텍스처로 해당 에셋을 생성합니다.
+		 * @param[in] path 큐브맵 에셋의 원본 파일 경로
+		 * @param[in] cubeTexture 소유할 6면 큐브맵 GPU 텍스처
+		 */
 		explicit CubemapAsset(std::filesystem::path path, GPUTexture2D&& cubeTexture) noexcept;
 
 		/**
-		 * @brief 큐브맵의 여섯 면을 담은 텍스처를 반환합니다.
-		 * @return 텍스처 참조
+		 * @brief 큐브맵의 여섯 면을 담은 GPU 텍스처를 반환합니다.
+		 * @return 큐브맵 GPU 텍스처 참조
 		 */
 		[[nodiscard]] const GPUTexture2D& GetGPUTexture2D() const noexcept;
 

@@ -32,22 +32,22 @@ namespace TUK
 		Matrix4x4<F32> projection{};
 
 		/**
-		 * @brief 조명 방향.
+		 * @brief 주 방향광의 빛 진행 방향 벡터.
 		 */
 		Vector3D<F32> lightDirection{ -0.5f, -1.0f, 0.5f };
 
 		/**
-		 * @brief 조명 세기.
+		 * @brief 주 방향광 색상에 곱하는 밝기 세기.
 		 */
 		F32 lightIntensity = 1.0f;
 
 		/**
-		 * @brief 조명 색상.
+		 * @brief 주 방향광이 표면에 비추는 색상.
 		 */
 		ColorRGBA<F32> lightColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 주변광 조명 색상.
+		 * @brief 간접 조명 계산에 적용하는 주변광 색상.
 		 */
 		ColorRGBA<F32> ambientLightColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 	};
@@ -81,7 +81,7 @@ namespace TUK
 
 	/**
 	 * @struct MaterialConstants
-	 * @brief 표면 색상, 거칠기, 금속도와 텍스처 플래그를 셰이더에 전달합니다.
+	 * @brief 표면 색상, 거칠기, 금속도와 텍스처 플래그를 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 	 */
 	struct alignas(16) MaterialConstants final
 	{
@@ -101,7 +101,7 @@ namespace TUK
 		ColorRGBA<F32> emissiveColor{};
 
 		/**
-		 * @brief 머터리얼 표면의 금속성.
+		 * @brief 머티리얼 표면의 금속성.
 		 */
 		F32 metallic = 0.0f;
 
@@ -111,17 +111,17 @@ namespace TUK
 		F32 roughness = 0.0f;
 
 		/**
-		 * @brief 텍스처 마스크.
+		 * @brief 바인딩된 머티리얼 텍스처 슬롯을 나타내는 비트 마스크.
 		 */
 		U32 textureMask = 0;
 
 		/**
-		 * @brief 패딩.
+		 * @brief 16바이트 상수 버퍼 정렬을 맞추기 위한 패딩.
 		 */
 		F32 padding = 0.0f;
 
 		/**
-		 * @brief 정반사 색상.
+		 * @brief 비금속 표면의 정반사 색상.
 		 */
 		ColorRGBA<F32> specularColor{};
 	};
@@ -138,7 +138,7 @@ namespace TUK
 		static constexpr U32 ROOT_SLOT = 2;
 
 		/**
-		 * @brief 색상.
+		 * @brief 스카이박스 큐브맵 샘플에 곱할 색상.
 		 */
 		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
 	};
@@ -155,17 +155,17 @@ namespace TUK
 		static constexpr U32 ROOT_SLOT = 2;
 
 		/**
-		 * @brief 뷰포트 크기.
+		 * @brief 픽셀 좌표를 정규화 장치 좌표로 변환하기 위한 뷰포트 너비와 높이.
 		 */
 		Vector2D<F32> viewportSize{};
 
 		/**
-		 * @brief 패딩.
+		 * @brief 16바이트 상수 버퍼 정렬을 맞추기 위한 패딩.
 		 */
 		Vector2D<F32> padding{};
 
 		/**
-		 * @brief 색상.
+		 * @brief UI 이미지 텍스처에 곱할 색상.
 		 */
 		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
 	};
@@ -182,27 +182,27 @@ namespace TUK
 		static constexpr U32 ROOT_SLOT = 2;
 
 		/**
-		 * @brief 뷰포트 크기.
+		 * @brief 픽셀 좌표를 정규화 장치 좌표로 변환하기 위한 뷰포트 너비와 높이.
 		 */
 		Vector2D<F32> viewportSize{};
 
 		/**
-		 * @brief 패딩.
+		 * @brief 16바이트 상수 버퍼 정렬을 맞추기 위한 패딩.
 		 */
 		Vector2D<F32> padding{};
 
 		/**
-		 * @brief 글리프 사각형.
+		 * @brief 화면 공간에서 글리프가 배치될 사각형 좌표와 크기.
 		 */
 		Vector4D<F32> glyphRect{};
 
 		/**
-		 * @brief 글리프 UV.
+		 * @brief 글꼴 아틀라스에서 글리프를 샘플링할 UV 사각형 범위.
 		 */
 		Vector4D<F32> glyphUV{};
 
 		/**
-		 * @brief 텍스트 색상.
+		 * @brief 글리프 렌더링에 적용할 텍스트 색상.
 		 */
 		ColorRGBA<F32> textColor{};
 	};
@@ -231,22 +231,22 @@ namespace TUK
 		static constexpr U32 ROOT_SLOT = 2;
 
 		/**
-		 * @brief 방향.
+		 * @brief 방향광의 빛 진행 방향 벡터.
 		 */
 		Vector3D<F32> direction{ -0.5f, -1.0f, 0.5f };
 
 		/**
-		 * @brief 세기.
+		 * @brief 광원 색상에 곱하는 밝기 세기.
 		 */
 		F32 intensity = 1.0f;
 
 		/**
-		 * @brief 색상.
+		 * @brief 방향광이 표면에 비추는 색상.
 		 */
 		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 주변광 색상.
+		 * @brief 간접 조명 계산에 적용하는 주변광 색상.
 		 */
 		ColorRGBA<F32> ambientColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 	};
@@ -263,12 +263,12 @@ namespace TUK
 		static constexpr U32 ROOT_SLOT = 2;
 
 		/**
-		 * @brief 크기.
+		 * @brief 월드 공간 기준 빌보드 사각형의 가로·세로 크기.
 		 */
 		Vector2D<F32> size{ 1.0f, 1.0f };
 
 		/**
-		 * @brief 프레임 인덱스.
+		 * @brief 스프라이트 시트에서 표시할 프레임의 0 기반 인덱스.
 		 */
 		U32 frameIndex = 0;
 
@@ -283,12 +283,12 @@ namespace TUK
 		U32 rows = 1;
 
 		/**
-		 * @brief 패딩.
+		 * @brief 16바이트 상수 버퍼 정렬을 맞추기 위한 패딩.
 		 */
 		Vector3D<F32> padding{};
 
 		/**
-		 * @brief 색상.
+		 * @brief 빌보드 텍스처에 곱할 색상.
 		 */
 		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
 	};

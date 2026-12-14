@@ -12,7 +12,7 @@ namespace TUK
 
 	/**
 	 * @class Entity
-	 * @brief 월드 안에서 컴포넌트를 소유하고 갱신과 제거를 조정합니다.
+	 * @brief 월드 안에서 컴포넌트 소유, 계층 탐색 및 생명주기 갱신 기능을 제공합니다.
 	 */
 	class Entity
 	{
@@ -20,8 +20,25 @@ namespace TUK
 		friend class Component;
 
 	public:
+		/**
+		 * @brief 지정한 월드에 소속된 기본 이름의 엔티티를 초기화합니다.
+		 * @param[in] world 해당 엔티티가 소속될 월드
+		 */
 		explicit Entity(World* world) noexcept;
+
+		/**
+		 * @brief 지정한 월드와 이름으로 엔티티를 초기화합니다.
+		 * @param[in] world 해당 엔티티가 소속될 월드
+		 * @param[in] name 해당 엔티티에 부여할 이름
+		 */
 		explicit Entity(World* world, std::string_view name) noexcept;
+
+		/**
+		 * @brief 지정한 월드, 이름 및 태그로 엔티티를 초기화합니다.
+		 * @param[in] world 해당 엔티티가 소속될 월드
+		 * @param[in] name 해당 엔티티에 부여할 이름
+		 * @param[in] tag 해당 엔티티에 부여할 분류 태그
+		 */
 		explicit Entity(World* world, std::string_view name, std::string_view tag) noexcept;
 		virtual ~Entity() noexcept;
 
@@ -48,25 +65,25 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void PreRender(SystemContext& systemContext);
 
 		/**
 		 * @brief 부착된 활성 컴포넌트의 렌더링을 실행합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void Render(SystemContext& systemContext);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void PostRender(SystemContext& systemContext);
 #ifdef _DEBUG
 		/**
 		 * @brief 디버깅에 사용하는 기즈모의 렌더링 명령을 기록합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void DrawGizmos(SystemContext& systemContext);
 #endif
@@ -79,25 +96,25 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 해당 엔티티의 이름을 설정합니다.
-		 * @param value 해당 엔티티에 붙일 새 이름
+		 * @param[in] value 해당 엔티티에 붙일 새 이름
 		 */
 		void SetName(std::string_view value) noexcept;
 
 		/**
-		 * @brief 태그를 반환합니다.
+		 * @brief 해당 엔티티의 분류 태그를 반환합니다.
 		 * @return 해당 엔티티에 설정된 태그
 		 */
 		[[nodiscard]] const std::string& GetTag() const noexcept;
 
 		/**
 		 * @brief 지정한 값으로 해당 엔티티의 태그를 설정합니다.
-		 * @param value 해당 엔티티에 붙일 새 태그
+		 * @param[in] value 해당 엔티티에 붙일 새 태그
 		 */
 		void SetTag(std::string_view value) noexcept;
 
 		/**
-		 * @brief 이 객체의 태그가 입력과 일치하는지 검사합니다.
-		 * @param value 현재 태그와 비교할 문자열
+		 * @brief 해당 엔티티의 태그가 지정한 문자열과 일치하는지 확인합니다.
+		 * @param[in] value 현재 태그와 비교할 문자열
 		 * @return 현재 태그와 지정한 문자열의 일치 여부
 		 */
 		[[nodiscard]] bool CompareTag(std::string_view value) const noexcept;
@@ -110,7 +127,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 번호로 해당 엔티티의 물리 레이어를 설정합니다.
-		 * @param value 새로 설정할 물리 레이어 번호(0~31)
+		 * @param[in] value 새로 설정할 물리 레이어 번호(0~31)
 		 */
 		void SetLayer(U8 value) noexcept;
 
@@ -146,24 +163,24 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 해당 엔티티의 활성 상태를 설정합니다.
-		 * @param value 활성화하려면 참, 비활성화하려면 거짓
+		 * @param[in] value 활성화하려면 참, 비활성화하려면 거짓
 		 */
 		void SetEnabled(bool value) noexcept;
 
 		/**
-		 * @brief 장면이 바뀌어도 이 객체를 유지하는지 확인합니다.
+		 * @brief 월드 전환 시 해당 엔티티를 유지하는지 확인합니다.
 		 * @return 월드를 바꾼 뒤 해당 엔티티를 유지하는지 여부
 		 */
 		[[nodiscard]] bool ShouldDontDestoryOnLoad() const noexcept;
 
 		/**
-		 * @brief 월드 전환 시 이 엔티티와 자식 계층을 유지할지 지정합니다.
-		 * @param value 월드 전환 후에도 유지할지 여부
+		 * @brief 월드 전환 시 해당 엔티티와 자식 계층을 유지할지 설정합니다.
+		 * @param[in] value 월드 전환 후에도 유지할지 여부
 		 */
 		void SetDontDestroyOnLoad(bool value) noexcept;
 
 		/**
-		 * @brief 이 객체에 제거가 요청되었는지 확인합니다.
+		 * @brief 해당 엔티티에 제거가 요청되었는지 확인합니다.
 		 * @return 해당 엔티티의 파괴 요청 여부
 		 */
 		[[nodiscard]] bool IsDestroyed() const noexcept;
@@ -174,27 +191,27 @@ namespace TUK
 		void Destroy() noexcept;
 
 		/**
-		 * @brief 컴포넌트를 엔티티에 부착한 뒤 초기화 콜백을 즉시 실행합니다.
+		 * @brief 지정한 타입의 컴포넌트를 해당 엔티티에 부착하고 초기화 콜백을 즉시 실행합니다.
 		 * @tparam TComponent 생성할 컴포넌트 타입
-		 * @return 엔티티가 소유하는 컴포넌트의 비소유 포인터
+		 * @return 해당 엔티티가 소유하는 컴포넌트의 비소유 포인터
 		 */
 		template <std::derived_from<Component> TComponent>
 		TComponent* AddComponent();
 
 		/**
 		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @tparam TComponent 조회할 컴포넌트 타입
+		 * @return 해당 엔티티가 소유하는 컴포넌트를 가리키는 비소유 포인터
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponent() noexcept;
 
 		/**
 		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @tparam TComponent 조회할 컴포넌트 타입
+		 * @return 해당 엔티티가 소유하는 컴포넌트를 가리키는 읽기 전용 포인터
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponent() const noexcept;
@@ -202,7 +219,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 값
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -211,7 +228,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 값
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -220,8 +237,8 @@ namespace TUK
 		/**
 		 * @brief 자신과 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInChildren(bool includeInactive = false) noexcept;
@@ -229,8 +246,8 @@ namespace TUK
 		/**
 		 * @brief 자신과 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInChildren(bool includeInactive = false) const noexcept;
@@ -238,7 +255,7 @@ namespace TUK
 		/**
 		 * @brief 자신과 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -247,7 +264,7 @@ namespace TUK
 		/**
 		 * @brief 자신과 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -256,8 +273,8 @@ namespace TUK
 		/**
 		 * @brief 자신과 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInParent(bool includeInactive = false) noexcept;
@@ -265,23 +282,23 @@ namespace TUK
 		/**
 		 * @brief 자신과 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInParent(bool includeInactive = false) const noexcept;
 
 		/**
-		 * @brief 컴포넌트 포함 여부를 확인합니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
-		 * @return 해당 객체에 지정한 타입의 컴포넌트가 있는지 여부
+		 * @brief 해당 엔티티에 지정한 타입의 컴포넌트가 부착되어 있는지 확인합니다.
+		 * @tparam TComponent 보유 여부를 확인할 컴포넌트 타입
+		 * @return 지정한 타입의 컴포넌트 보유 여부
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] bool HasComponent() const noexcept;
 
 		/**
-		 * @brief 컴포넌트를 제거합니다.
-		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
+		 * @brief 해당 엔티티에서 지정한 타입의 컴포넌트에 제거를 요청합니다.
+		 * @tparam TComponent 제거할 컴포넌트 타입
 		 * @return 지정한 컴포넌트의 제거 요청 처리 여부
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -312,25 +329,25 @@ namespace TUK
 		[[nodiscard]] SystemContext& GetSystemContext() const noexcept;
 
 		/**
-		 * @brief 컴포넌트 목록을 갱신합니다.
-		 * @param callback 갱신 단계에서 각 컴포넌트에 호출할 함수
+		 * @brief 부착된 활성 컴포넌트들에 지정한 갱신 콜백을 실행합니다.
+		 * @param[in] callback 갱신 단계에서 각 컴포넌트에 호출할 멤버 함수
 		 */
 		void UpdateComponents(ComponentCallback callback);
 
 		/**
-		 * @brief 컴포넌트 목록을 렌더링합니다.
-		 * @param callback 렌더링 단계에서 각 컴포넌트에 호출할 함수
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 부착된 활성 컴포넌트들에 지정한 렌더링 콜백을 실행합니다.
+		 * @param[in] callback 렌더링 단계에서 각 컴포넌트에 호출할 멤버 함수
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void RenderComponents(ComponentCallback callback, SystemContext& systemContext);
 
 		/**
-		 * @brief 컴포넌트 목록을 제거합니다.
+		 * @brief 제거가 요청된 컴포넌트를 정리합니다.
 		 */
 		void DestroyComponents();
 
 		/**
-		 * @brief 부착된 모든 컴포넌트를 제거합니다.
+		 * @brief 부착된 모든 컴포넌트를 종료하고 제거합니다.
 		 */
 		void DestroyAllComponents();
 
@@ -340,7 +357,7 @@ namespace TUK
 		std::string name{ "New GameObject" };
 
 		/**
-		 * @brief 태그.
+		 * @brief 해당 엔티티를 분류하거나 검색할 때 사용하는 태그 문자열.
 		 */
 		std::string tag{ "Untagged" };
 
@@ -350,7 +367,7 @@ namespace TUK
 		U8 layer = 0;
 
 		/**
-		 * @brief 이 객체가 소유하는 컴포넌트 목록.
+		 * @brief 해당 엔티티가 소유하는 컴포넌트 목록.
 		 */
 		std::vector<std::unique_ptr<Component>> components;
 
@@ -370,17 +387,17 @@ namespace TUK
 		Transform* transform = nullptr;
 
 		/**
-		 * @brief 활성화 여부.
+		 * @brief 해당 엔티티의 활성화 여부.
 		 */
 		bool isEnabled = true;
 
 		/**
-		 * @brief 월드 전환 시 유지 여부.
+		 * @brief 월드 전환 시 해당 엔티티의 유지 여부.
 		 */
 		bool dontDestroyOnLoad = false;
 
 		/**
-		 * @brief 객체에 제거 요청이 들어왔는지 여부.
+		 * @brief 해당 엔티티에 제거 요청이 들어왔는지 여부.
 		 */
 		bool isDestroyed = false;
 	};

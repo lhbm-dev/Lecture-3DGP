@@ -29,7 +29,7 @@ namespace TUK
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle{};
 
 		/**
-		 * @brief 형식.
+		 * @brief 렌더 타깃의 DXGI 픽셀 형식.
 		 */
 		DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
 	};
@@ -64,26 +64,26 @@ namespace TUK
 		GPUTarget& operator=(GPUTarget&&) = delete;
 
 		/**
-		 * @brief 텍스처를 반환합니다.
-		 * @return 텍스처 참조
+		 * @brief 렌더링 대상 백 버퍼의 2차원 텍스처를 반환합니다.
+		 * @return 렌더링 대상 2차원 GPU 텍스처 참조
 		 */
 		[[nodiscard]] const GPUTexture2D& GetGPUTexture2D() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 렌더 타깃 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 렌더 타깃 뷰 핸들
+		 * @brief 출력 병합기에 바인딩할 Direct3D 12 렌더 타깃 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 렌더 타깃 뷰 CPU 디스크립터 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DRTVHandle() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 깊이·스텐실 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 깊이·스텐실 뷰 핸들
+		 * @brief 출력 병합기에 바인딩할 Direct3D 12 깊이·스텐실 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 깊이·스텐실 뷰 CPU 디스크립터 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DDSVHandle() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 형식을 반환합니다.
-		 * @return 디엑스지아이 형식
+		 * @brief 해당 렌더 타깃의 DXGI 픽셀 형식을 반환합니다.
+		 * @return 렌더 타깃의 DXGI 픽셀 형식
 		 */
 		[[nodiscard]] DXGI_FORMAT GetDXGIFormat() const noexcept;
 
@@ -104,7 +104,7 @@ namespace TUK
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle;
 
 		/**
-		 * @brief 형식.
+		 * @brief 렌더 타깃의 DXGI 픽셀 형식.
 		 */
 		DXGI_FORMAT format;
 	};

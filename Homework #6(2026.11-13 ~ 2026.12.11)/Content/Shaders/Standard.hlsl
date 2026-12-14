@@ -63,17 +63,17 @@ static const uint MASK_SLOT = 7u;
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 로컬 공간의 메시 정점 위치.
 	 */
 	float3 position : POSITION;
 
 	/**
-	 * @brief 표면의 법선 벡터.
+	 * @brief 로컬 공간의 표면 법선 벡터.
 	 */
 	float3 normal : NORMAL;
 
 	/**
-	 * @brief UV 0.
+	 * @brief 첫 번째 채널의 텍스처 UV 좌표.
 	 */
 	float2 uv0 : TEXCOORD0;
 };
@@ -85,27 +85,27 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 변환된 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
 	/**
-	 * @brief 표면의 법선 벡터.
+	 * @brief 뷰 공간의 표면 법선 벡터.
 	 */
 	float3 normal : NORMAL;
 
 	/**
-	 * @brief UV 0.
+	 * @brief 첫 번째 채널의 텍스처 UV 좌표.
 	 */
 	float2 uv0 : TEXCOORD0;
 
 	/**
-	 * @brief 뷰 위치.
+	 * @brief 뷰 공간의 정점 위치.
 	 */
 	float3 viewPosition : TEXCOORD1;
 
 	/**
-	 * @brief 조명 방향.
+	 * @brief 뷰 공간에서 광원을 향하는 정규화된 방향 벡터.
 	 */
 	nointerpolation float3 lightDirection : TEXCOORD2;
 

@@ -14,7 +14,7 @@ namespace TUK
 
 	/**
 	 * @class MeshRenderer
-	 * @brief 월드 변환과 머티리얼을 사용해 메시의 그리기 명령을 기록합니다.
+	 * @brief 월드 변환과 머티리얼을 사용해 메시 그리기 기능을 제공합니다.
 	 */
 	class MeshRenderer final : public Component
 	{
@@ -39,14 +39,14 @@ namespace TUK
 		void SetMesh(const MeshAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 메시 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 메시 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 메시 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 메시 렌더링에 사용하는 머티리얼을 가리키는 포인터
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 지정한 머터리얼로 해당 메시를 그리는 방식을 설정합니다.
-		 * @param[in] value 메시의 렌더링 방식과 표면 속성을 정할 머터리얼
+		 * @brief 지정한 머티리얼로 해당 메시를 그리는 방식을 설정합니다.
+		 * @param[in] value 메시의 렌더링 방식과 표면 속성을 정할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
@@ -65,7 +65,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 두 UV 띠에서 텍스처를 U 방향으로 이동합니다.
 		 * @param[in] bands 각 띠의 최소 및 최대 V 좌표
-		 * @param offset U 방향 오프셋
+		 * @param[in] offset U 방향 오프셋
 		 */
 		void SetTextureScroll(const Vector4D<F32>& bands, F32 offset) noexcept;
 
@@ -81,7 +81,7 @@ namespace TUK
 		const MeshAsset* mesh = nullptr;
 
 		/**
-		 * @brief 해당 메시를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 메시를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 

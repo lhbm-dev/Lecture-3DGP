@@ -33,12 +33,12 @@ namespace TUK
 			U32 bitDepth = 0;
 
 			/**
-			 * @brief 셀 크기.
+			 * @brief 격자 한 칸의 수평 크기.
 			 */
 			F32 cellSize = 4.0f;
 
 			/**
-			 * @brief 높이 스케일.
+			 * @brief 정규화 높이에 곱할 최대 높이 배율.
 			 */
 			F32 heightScale = 120.0f;
 
@@ -50,7 +50,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 경로의 확장자가 지형 에셋 형식인지 확인합니다.
-		 * @param path 확장자를 검사할 경로
+		 * @param[in] path 확장자를 검사할 경로
 		 * @return 지형 에셋 확장자 `.tukterrain` 또는 `.TUKTERRAIN` 일치 여부
 		 */
 		[[nodiscard]] bool HasTerrainExtension(const std::filesystem::path& path) noexcept
@@ -62,9 +62,9 @@ namespace TUK
 		/**
 		 * @brief 높이맵에서 표본을 읽어 해당 형식의 최댓값으로 나눕니다.
 		 * @tparam TSample 파일에 저장된 높이 표본의 정수 형식
-		 * @param file 높이 표본을 읽을 입력 파일
-		 * @param sampleCount 읽을 높이 표본 수
-		 * @param path 읽기 실패 메시지에 표시할 파일 경로
+		 * @param[in,out] file 높이 표본을 읽을 입력 파일
+		 * @param[in] sampleCount 읽을 높이 표본 수
+		 * @param[in] path 읽기 실패 메시지에 표시할 파일 경로
 		 * @return 정규화한 높이 표본 목록 또는 입력 오류 메시지
 		 */
 		template <class TSample>
@@ -93,12 +93,12 @@ namespace TUK
 
 		/**
 		 * @brief 높이 표본을 지형의 정점과 삼각형 인덱스로 변환합니다.
-		 * @param normalizedHeights 격자 순서대로 정렬된 정규화 높이
-		 * @param width 가로 방향 정점 수
-		 * @param height 세로 방향 정점 수
-		 * @param cellSize 인접 격자점 사이의 간격
-		 * @param heightScale 정규화 높이를 로컬 높이로 변환할 배율
-		 * @param uvTiling 텍스처 좌표의 가로·세로 반복 배율
+		 * @param[in] normalizedHeights 격자 순서대로 정렬된 정규화 높이
+		 * @param[in] width 가로 방향 정점 수
+		 * @param[in] height 세로 방향 정점 수
+		 * @param[in] cellSize 인접 격자점 사이의 간격
+		 * @param[in] heightScale 정규화 높이를 로컬 높이로 변환할 배율
+		 * @param[in] uvTiling 텍스처 좌표의 가로·세로 반복 배율
 		 * @param[out] outVertices 생성한 지형 정점을 저장할 목록
 		 * @param[out] outIndices 생성한 삼각형 인덱스를 저장할 목록
 		 */

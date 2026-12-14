@@ -12,7 +12,7 @@ namespace TUK
 {
 	/**
 	 * @enum InputPhase
-	 * @brief 입력 액션의 시작, 수행 및 해제 단계를 구분합니다.
+	 * @brief 입력 액션의 시작, 수행 및 해제 단계를 정의합니다.
 	 */
 	enum class InputPhase : U8
 	{
@@ -44,7 +44,7 @@ namespace TUK
 		InputPhase phase = InputPhase::STARTED;
 
 		/**
-		 * @brief 값.
+		 * @brief 버튼 또는 방향 입력에서 계산된 2차원 입력 값.
 		 */
 		Vector2D<F32> value{};
 	};
@@ -61,6 +61,10 @@ namespace TUK
 		 */
 		using ActionCallback = Delegate<const InputActionContext&>;
 
+		/**
+		 * @brief 지정한 이름으로 입력 동작 인스턴스를 초기화합니다.
+		 * @param[in] name 해당 입력 동작을 구분할 고유 이름
+		 */
 		explicit InputAction(std::string_view name) noexcept;
 		~InputAction() noexcept = default;
 
@@ -72,29 +76,29 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 키를 해당 입력 동작의 버튼으로 연결합니다.
-		 * @param key 입력 동작을 활성화할 키
+		 * @param[in] key 입력 동작을 활성화할 키
 		 */
 		void AddButtonBinding(KeyCode key);
 
 		/**
 		 * @brief 지정한 마우스 버튼을 해당 입력 동작에 연결합니다.
-		 * @param button 입력 동작을 활성화할 마우스 버튼
+		 * @param[in] button 입력 동작을 활성화할 마우스 버튼
 		 */
 		void AddMouseButtonBinding(ButtonCode button);
 
 		/**
 		 * @brief 지정한 두 키를 입력 축의 음의 방향과 양의 방향에 연결합니다.
-		 * @param negative 축에서 음의 방향을 입력할 키
-		 * @param positive 축에서 양의 방향을 입력할 키
+		 * @param[in] negative 축에서 음의 방향을 입력할 키
+		 * @param[in] positive 축에서 양의 방향을 입력할 키
 		 */
 		void AddAxis1DBinding(KeyCode negative, KeyCode positive);
 
 		/**
 		 * @brief 지정한 네 키를 입력 벡터의 상하좌우 방향에 연결합니다.
-		 * @param up 위쪽 방향을 입력할 키
-		 * @param down 아래쪽 방향을 입력할 키
-		 * @param left 왼쪽 방향을 입력할 키
-		 * @param right 오른쪽 방향을 입력할 키
+		 * @param[in] up 위쪽 방향을 입력할 키
+		 * @param[in] down 아래쪽 방향을 입력할 키
+		 * @param[in] left 왼쪽 방향을 입력할 키
+		 * @param[in] right 오른쪽 방향을 입력할 키
 		 */
 		void AddVector2DBinding(KeyCode up, KeyCode down, KeyCode left, KeyCode right);
 
@@ -106,7 +110,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 입력 상태로 동작의 값과 활성 상태를 갱신합니다.
 		 * @param[in] provider 현재 키와 마우스 버튼 상태를 읽을 입력 공급자
-		 * @param notifyListeners 입력 단계 변경을 리스너에 알릴지 여부
+		 * @param[in] notifyListeners 입력 단계 변경을 리스너에 알릴지 여부
 		 */
 		void Evaluate(const InputProvider& provider, bool notifyListeners = true);
 
@@ -154,7 +158,7 @@ namespace TUK
 	private:
 		/**
 		 * @enum BindingKind
-		 * @brief 입력 바인딩을 버튼 또는 축 입력 등으로 구분합니다.
+		 * @brief 입력 바인딩의 버튼·축·벡터 입력 유형을 정의합니다.
 		 */
 		enum class BindingKind : U8
 		{
@@ -191,27 +195,27 @@ namespace TUK
 			BindingKind kind = BindingKind::KEY_BUTTON;
 
 			/**
-			 * @brief primary 키.
+			 * @brief 버튼 키, 1차원 축의 음수 키 또는 2차원 벡터의 위쪽 키.
 			 */
 			KeyCode primaryKey = KeyCode::NONE;
 
 			/**
-			 * @brief secondary 키.
+			 * @brief 1차원 축의 양수 키 또는 2차원 벡터의 아래쪽 키.
 			 */
 			KeyCode secondaryKey = KeyCode::NONE;
 
 			/**
-			 * @brief 왼쪽 키.
+			 * @brief 2차원 벡터 바인딩에서 왼쪽 방향에 대응하는 키.
 			 */
 			KeyCode leftKey = KeyCode::NONE;
 
 			/**
-			 * @brief 오른쪽 키.
+			 * @brief 2차원 벡터 바인딩에서 오른쪽 방향에 대응하는 키.
 			 */
 			KeyCode rightKey = KeyCode::NONE;
 
 			/**
-			 * @brief 마우스 버튼.
+			 * @brief 마우스 버튼 바인딩에 연결된 마우스 버튼 코드.
 			 */
 			ButtonCode mouseButton = ButtonCode::NONE;
 		};
@@ -232,7 +236,7 @@ namespace TUK
 		Vector2D<F32> currentValue{};
 
 		/**
-		 * @brief 활성화 여부.
+		 * @brief 현재 입력 동작의 활성화 여부.
 		 */
 		bool isActive = false;
 

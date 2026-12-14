@@ -17,7 +17,7 @@ namespace TUK
 
 	/**
 	 * @class RenderSubsystem
-	 * @brief 창별 스왑 체인을 관리하고 프레임의 렌더 명령 기록을 배치합니다.
+	 * @brief 창별 스왑 체인 관리와 프레임 렌더링 명령 기록 기능을 제공합니다.
 	 */
 	class RenderSubsystem : public EngineSubsystem
 	{
@@ -26,35 +26,35 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 렌더링 자원 생성 결과에 따른 계속 진행 또는 실패 상태
 		 */
 		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 프레임의 엔진 처리 시작 시 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
 		SystemStatus OnPreTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신에 앞서 엔진의 일반 처리 단계에서 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
 		SystemStatus OnTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 끝난 뒤 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 렌더링을 마치면 계속 진행, 명령 처리에 실패하면 실패
 		 */
 		SystemStatus OnPostTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
 
@@ -97,7 +97,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 장치를 생성합니다.
+		 * @brief 하드웨어 어댑터를 탐색해 그래픽 장치와 공용 루트 시그니처를 생성합니다.
 		 * @return 그래픽 장치를 생성한 결과, 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<GPUDevice, std::string> CreateDevice() const;

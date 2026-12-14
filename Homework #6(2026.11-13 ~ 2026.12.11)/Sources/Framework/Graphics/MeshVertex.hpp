@@ -25,16 +25,19 @@ namespace TUK
 		Vector3D<F32> normal{};
 
 		/**
-		 * @brief 색상.
+		 * @brief 해당 정점의 기본 색상.
 		 */
 		ColorRGBA<F32> color{};
 
 		/**
-		 * @brief 텍스처 좌표.
+		 * @brief 해당 정점에 대응하는 텍스처 UV 좌표.
 		 */
 		Vector2D<F32> textureCoordinate{};
 	};
 
+	/**
+	 * @brief 메시 정점 구조체에 대응하는 Direct3D 12 입력 레이아웃 요소 목록.
+	 */
 	inline constexpr std::array<D3D12_INPUT_ELEMENT_DESC, 4> MESH_VERTEX_INPUT_ELEMENTS{
 		D3D12_INPUT_ELEMENT_DESC{ "POSITION",
 								  0,

@@ -79,6 +79,10 @@ namespace TUK
 	 */
 	using Byte = std::byte;
 
+	/**
+	 * @brief 32비트 정수 또는 단정밀도 부동소수점 스칼라 타입 여부를 판정하는 콘셉트를 정의합니다.
+	 * @tparam TValue 스칼라 가능 여부를 검사할 타입
+	 */
 	template <class TValue>
 	concept Scalarable = std::same_as<TValue, I32> || std::same_as<TValue, F32>;
 }

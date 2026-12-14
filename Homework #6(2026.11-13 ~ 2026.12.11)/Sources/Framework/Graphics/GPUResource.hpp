@@ -13,21 +13,21 @@ namespace TUK
 {
 	/**
 	 * @class GPUResource
-	 * @brief 버퍼와 텍스처가 사용하는 다이렉트3디 12 리소스의 수명을 관리합니다.
+	 * @brief 버퍼와 텍스처가 공유하는 Direct3D 12 리소스 소유 및 조회 기능을 제공합니다.
 	 */
 	class GPUResource
 	{
 	public:
 		/**
-		 * @brief 해당 그래픽 자원이 사용하는 다이렉트3디 리소스를 반환합니다.
-		 * @return 해당 자원의 저장 공간을 나타내는 다이렉트3디 리소스
+		 * @brief 해당 그래픽 자원이 사용하는 Direct3D 12 리소스를 반환합니다.
+		 * @return 해당 자원의 저장 공간을 나타내는 Direct3D 12 리소스 참조
 		 */
 		[[nodiscard]] ID3D12Resource& GetD3DResource() const noexcept;
 
 	protected:
 		/**
-		 * @brief 지정한 다이렉트3디 리소스를 관리할 그래픽 자원을 만듭니다.
-		 * @param resource 해당 그래픽 자원이 관리할 다이렉트3디 리소스
+		 * @brief 지정한 Direct3D 12 리소스를 관리할 그래픽 자원을 생성합니다.
+		 * @param[in] resource 해당 그래픽 자원이 소유할 Direct3D 12 리소스
 		 */
 		explicit GPUResource(Microsoft::WRL::ComPtr<ID3D12Resource>&& resource) noexcept;
 		~GPUResource() noexcept = default;
@@ -39,14 +39,14 @@ namespace TUK
 		GPUResource& operator=(GPUResource&&) noexcept = default;
 
 		/**
-		 * @brief 다이렉트3디 리소스 포함 여부를 확인합니다.
-		 * @return 다이렉트3디 리소스 연결 여부
+		 * @brief 유효한 Direct3D 12 리소스를 보유하고 있는지 확인합니다.
+		 * @return Direct3D 12 리소스 보유 여부
 		 */
 		[[nodiscard]] bool HasD3DResource() const noexcept;
 
 	private:
 		/**
-		 * @brief 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스.
+		 * @brief 그래픽 장치 메모리 자원을 나타내는 Direct3D 12 리소스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Resource> d3dResource;
 	};

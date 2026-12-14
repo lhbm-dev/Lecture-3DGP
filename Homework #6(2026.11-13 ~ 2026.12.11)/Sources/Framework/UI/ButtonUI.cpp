@@ -30,9 +30,9 @@ namespace TUK
 	namespace
 	{
 		/**
-		 * @brief 월드의 카메라를 역순으로 살펴보며 활성 카메라를 찾습니다.
-		 * @param world 카메라를 찾을 월드
-		 * @return 카메라와 소유 객체가 모두 활성 상태인 첫 카메라. 없으면 널 포인터
+		 * @brief 월드의 카메라를 역순으로 살펴보며 활성 UI 카메라를 찾습니다.
+		 * @param[in] world 카메라를 찾을 월드
+		 * @return 카메라와 소유 엔티티가 모두 활성 상태인 첫 카메라, 없으면 널 값
 		 */
 		const Camera* FindUICameraByActiveState(const World* world) noexcept
 		{
@@ -49,10 +49,10 @@ namespace TUK
 
 		/**
 		 * @brief 마우스 위치를 버튼의 로컬 좌표로 변환해 버튼 안에 있는지 확인합니다.
-		 * @param transform 버튼의 위치와 크기를 읽을 변환
-		 * @param camera 뷰포트와 잘라내기 영역을 읽을 카메라
-		 * @param cursor 창의 클라이언트 영역 기준 마우스 위치
-		 * @param clientSize 창의 클라이언트 영역 크기
+		 * @param[in] transform 버튼의 위치와 크기를 읽을 변환
+		 * @param[in] camera 뷰포트와 시저 영역을 읽을 카메라
+		 * @param[in] cursor 창의 클라이언트 영역 기준 마우스 위치
+		 * @param[in] clientSize 창의 클라이언트 영역 크기
 		 * @return 유효한 그리기 영역과 버튼 내부에 마우스가 있는지 여부
 		 */
 		bool HitTestButton(

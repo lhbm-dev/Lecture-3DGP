@@ -12,19 +12,56 @@ namespace TUK
 
 	/**
 	 * @class Vector2D
-	 * @brief 두 성분 값의 산술과 길이·방향 연산을 제공합니다.
+	 * @brief 두 성분 값의 산술과 길이·방향 연산 기능을 제공합니다.
+	 * @tparam TScalar 벡터 성분을 표현할 스칼라 타입
 	 */
 	template <Scalarable TScalar>
 	class Vector2D
 	{
 	public:
 		Vector2D() noexcept;
+
+		/**
+		 * @brief 두 성분을 동일한 스칼라 값으로 초기화합니다.
+		 * @param[in] scalar X와 Y 성분에 공통으로 지정할 값
+		 */
 		explicit Vector2D(TScalar scalar) noexcept;
+
+		/**
+		 * @brief 지정한 X, Y 성분으로 2차원 벡터를 초기화합니다.
+		 * @param[in] x X 축 성분 값
+		 * @param[in] y Y 축 성분 값
+		 */
 		Vector2D(TScalar x, TScalar y) noexcept;
+
+		/**
+		 * @brief 3차원 벡터의 X, Y 성분으로 2차원 벡터를 초기화합니다.
+		 * @param[in] vector X와 Y 성분을 복사할 3차원 벡터
+		 */
 		explicit Vector2D(const Vector3D<TScalar>& vector) noexcept;
+
+		/**
+		 * @brief 4차원 벡터의 X, Y 성분으로 2차원 벡터를 초기화합니다.
+		 * @param[in] vector X와 Y 성분을 복사할 4차원 벡터
+		 */
 		explicit Vector2D(const Vector4D<TScalar>& vector) noexcept;
+
+		/**
+		 * @brief DirectXMath SIMD 벡터의 앞 두 성분으로 2차원 벡터를 초기화합니다.
+		 * @param[in] vector X와 Y 성분을 담은 SIMD 벡터
+		 */
 		explicit Vector2D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
+
+		/**
+		 * @brief DirectXMath 2성분 실수 구조체로 2차원 벡터를 초기화합니다.
+		 * @param[in] source 복사할 2성분 실수 구조체
+		 */
 		explicit Vector2D(const DirectX::XMFLOAT2& source) noexcept requires std::same_as<TScalar, F32>;
+
+		/**
+		 * @brief DirectXMath 2성분 정수 구조체로 2차원 벡터를 초기화합니다.
+		 * @param[in] source 복사할 2성분 정수 구조체
+		 */
 		explicit Vector2D(const DirectX::XMINT2& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Vector2D(const Vector2D& other) noexcept = default;
@@ -67,33 +104,33 @@ namespace TUK
 		[[nodiscard]] std::partial_ordering operator<=>(const Vector2D& other) const noexcept;
 
 		/**
-		 * @brief 엑스축 성분을 반환합니다.
-		 * @return X
+		 * @brief 해당 벡터의 X 축 성분을 반환합니다.
+		 * @return X 축 성분 값
 		 */
 		[[nodiscard]] TScalar GetX() const noexcept;
 
 		/**
-		 * @brief 엑스축 성분을 지정합니다.
-		 * @param x X 성분에 지정할 값
+		 * @brief 지정한 값으로 해당 벡터의 X 축 성분을 설정합니다.
+		 * @param[in] x X 축 성분에 지정할 값
 		 */
 		void SetX(TScalar x) noexcept;
 
 		/**
-		 * @brief 와이축 성분을 반환합니다.
-		 * @return Y
+		 * @brief 해당 벡터의 Y 축 성분을 반환합니다.
+		 * @return Y 축 성분 값
 		 */
 		[[nodiscard]] TScalar GetY() const noexcept;
 
 		/**
-		 * @brief 와이축 성분을 지정합니다.
-		 * @param y Y 성분에 지정할 값
+		 * @brief 지정한 값으로 해당 벡터의 Y 축 성분을 설정합니다.
+		 * @param[in] y Y 축 성분에 지정할 값
 		 */
 		void SetY(TScalar y) noexcept;
 
 		/**
-		 * @brief 지정한 값으로 벡터의 각 성분을 설정합니다.
-		 * @param x X 성분에 저장할 값
-		 * @param y Y 성분에 저장할 값
+		 * @brief 지정한 값으로 해당 벡터의 두 성분을 한 번에 설정합니다.
+		 * @param[in] x X 축 성분에 저장할 값
+		 * @param[in] y Y 축 성분에 저장할 값
 		 */
 		void Set(TScalar x, TScalar y) noexcept;
 
@@ -128,15 +165,15 @@ namespace TUK
 		[[nodiscard]] Vector2D GetNormalized() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 입력 또는 구성 성분이 0인지 확인합니다.
-		 * @param epsilon 비교 시 허용할 오차
-		 * @return 허용 오차를 적용한 영 판정 결과
+		 * @brief 해당 벡터의 모든 성분이 허용 오차 내에서 0인지 확인합니다.
+		 * @param[in] epsilon 성분 비교 시 허용할 오차
+		 * @return 허용 오차를 적용한 영벡터 여부
 		 */
 		[[nodiscard]] bool IsZero(F32 epsilon = std::numeric_limits<F32>::epsilon()) const noexcept;
 
 		/**
-		 * @brief 입력 또는 구성 성분이 유한한 값인지 확인합니다.
-		 * @return 모든 성분이 유한한지 여부
+		 * @brief 해당 벡터의 모든 성분이 유한한 값인지 확인합니다.
+		 * @return 모든 성분의 유한성 여부
 		 */
 		[[nodiscard]] bool IsFinite() const noexcept;
 
@@ -201,25 +238,25 @@ namespace TUK
 		[[nodiscard]] static Vector2D GetNegativeInfinity() noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
+		 * @brief 지정한 벡터를 DirectXMath SIMD 벡터로 불러옵니다.
 		 * @param[in] vec 변환할 원본 벡터
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @return DirectXMath 연산에 사용할 SIMD 벡터
 		 */
 		[[nodiscard]] static DirectX::XMVECTOR Load(const Vector2D& vec) noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d 변환한 성분을 저장할 벡터
-		 * @param s 변환할 다이렉트엑스 벡터
+		 * @brief DirectXMath SIMD 벡터의 성분을 지정한 벡터 객체에 저장합니다.
+		 * @param[out] d 변환한 성분을 저장할 벡터
+		 * @param[in] s 저장할 원본 SIMD 벡터
 		 */
 		static void Store(Vector2D& d, DirectX::XMVECTOR s) noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 허용 오차 안에서 비교 대상이 같은지 확인합니다.
-		 * @param[in] lhs 왼쪽 피연산자
-		 * @param[in] rhs 오른쪽 피연산자
-		 * @param epsilon 비교 시 허용할 오차
-		 * @return 두 입력의 허용 오차 내 일치 여부
+		 * @brief 허용 오차 안에서 두 벡터의 성분이 같은지 확인합니다.
+		 * @param[in] lhs 비교할 첫 번째 벡터
+		 * @param[in] rhs 비교할 두 번째 벡터
+		 * @param[in] epsilon 성분 비교 시 허용할 오차
+		 * @return 두 벡터의 허용 오차 내 일치 여부
 		 */
 		[[nodiscard]] static bool IsApproximately(
 			const Vector2D& lhs,
@@ -245,20 +282,20 @@ namespace TUK
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 입력 값을 지정한 범위 안으로 제한합니다.
-		 * @param[in] value 값
-		 * @param[in] min 범위의 하한
-		 * @param[in] max 범위의 상한
-		 * @return 지정한 범위로 제한한 값
+		 * @brief 입력 벡터의 각 성분을 지정한 최소·최대 벡터 범위 안으로 제한합니다.
+		 * @param[in] value 범위를 제한할 원본 벡터
+		 * @param[in] min 각 성분의 하한 벡터
+		 * @param[in] max 각 성분의 상한 벡터
+		 * @return 지정한 범위로 제한된 벡터
 		 */
 		[[nodiscard]] static Vector2D Clamp(const Vector2D& value, const Vector2D& min, const Vector2D& max) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 벡터의 크기를 허용 범위로 제한합니다.
-		 * @param[in] vector 벡터
-		 * @param maxLength 최대 길이
-		 * @return 최대 길이로 제한한 벡터
+		 * @brief 입력 벡터의 길이를 지정한 최대 길이 이하로 제한합니다.
+		 * @param[in] vector 길이를 제한할 원본 벡터
+		 * @param[in] maxLength 허용할 최대 길이
+		 * @return 최대 길이 이하로 제한된 벡터
 		 */
 		[[nodiscard]] static Vector2D ClampMagnitude(const Vector2D& vector, F32 maxLength) noexcept
 			requires std::same_as<TScalar, F32>;
@@ -273,8 +310,8 @@ namespace TUK
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 방향을 유지하면서 크기를 정규화합니다.
-		 * @param[in] value 값
+		 * @brief 방향을 유지하면서 지정한 벡터의 길이를 1로 정규화합니다.
+		 * @param[in] value 정규화할 원본 벡터
 		 * @return 방향을 유지하고 길이를 1로 맞춘 벡터
 		 */
 		[[nodiscard]] static Vector2D Normalize(const Vector2D& value) noexcept requires std::same_as<TScalar, F32>;
@@ -288,17 +325,17 @@ namespace TUK
 		[[nodiscard]] static F32 Dot(const Vector2D& a, const Vector2D& b) noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 두 입력의 외적을 계산합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @return 두 입력의 외적
+		 * @brief 두 2차원 벡터의 외적 결과를 계산합니다.
+		 * @param[in] a 첫 번째 벡터
+		 * @param[in] b 두 번째 벡터
+		 * @return 두 벡터의 외적 결과
 		 */
 		[[nodiscard]] static Vector2D Cross(const Vector2D& a, const Vector2D& b) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
 		 * @brief 지정한 벡터에 수직인 2차원 벡터를 계산합니다.
-		 * @param[in] vector 벡터
+		 * @param[in] vector 기준 2차원 벡터
 		 * @return 지정한 벡터에 수직인 벡터
 		 */
 		[[nodiscard]] static Vector2D Perpendicular(const Vector2D& vector) noexcept requires std::same_as<TScalar, F32>
@@ -314,16 +351,16 @@ namespace TUK
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 두 입력 사이의 각도를 계산합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @return 두 입력 사이의 각도
+		 * @brief 두 방향 벡터 사이의 각도를 도 단위로 계산합니다.
+		 * @param[in] a 첫 번째 방향 벡터
+		 * @param[in] b 두 번째 방향 벡터
+		 * @return 두 방향 사이의 도 단위 각도
 		 */
 		[[nodiscard]] static F32 Angle(const Vector2D& a, const Vector2D& b) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 시작 방향에서 목표 방향까지 부호 있는 각도를 구합니다.
+		 * @brief 지정한 시작 방향에서 목표 방향까지 부호 있는 각도를 계산합니다.
 		 * @param[in] from 각도 계산의 시작 방향
 		 * @param[in] to 각도 계산의 목표 방향
 		 * @return 기준 방향에 따른 부호가 있는 각도
@@ -332,8 +369,8 @@ namespace TUK
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 법선을 기준으로 입사 벡터를 반사합니다.
-		 * @param[in] vector 벡터
+		 * @brief 표면 법선을 기준으로 입사 벡터를 반사합니다.
+		 * @param[in] vector 반사할 입사 방향 벡터
 		 * @param[in] normal 표면의 법선 벡터
 		 * @return 법선을 기준으로 반사한 벡터
 		 */
@@ -341,51 +378,51 @@ namespace TUK
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 두 값 사이를 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param t 보간 계수
-		 * @return 두 입력을 선형 보간한 값
+		 * @brief 보간 계수를 0과 1 사이로 제한해 두 벡터를 선형 보간합니다.
+		 * @param[in] a 보간 시작 벡터
+		 * @param[in] b 보간 끝 벡터
+		 * @param[in] t 보간 계수
+		 * @return 선형 보간된 벡터
 		 */
 		[[nodiscard]] static Vector2D Lerp(const Vector2D& a, const Vector2D& b, F32 t) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 보간 계수를 제한하지 않고 두 값을 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param t 보간 계수
-		 * @return 보간 계수를 제한하지 않고 선형 보간한 값
+		 * @brief 보간 계수를 제한하지 않고 두 벡터를 선형 보간합니다.
+		 * @param[in] a 보간 시작 벡터
+		 * @param[in] b 보간 끝 벡터
+		 * @param[in] t 보간 계수
+		 * @return 선형 보간된 벡터
 		 */
 		[[nodiscard]] static Vector2D LerpUnclamped(const Vector2D& a, const Vector2D& b, F32 t) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 두 방향 또는 회전 사이를 구면 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param t 보간 계수
-		 * @return 두 입력을 구면 보간한 값
+		 * @brief 보간 계수를 0과 1 사이로 제한해 두 방향 벡터를 구면 보간합니다.
+		 * @param[in] a 보간 시작 벡터
+		 * @param[in] b 보간 끝 벡터
+		 * @param[in] t 보간 계수
+		 * @return 구면 보간된 벡터
 		 */
 		[[nodiscard]] static Vector2D Slerp(const Vector2D& a, const Vector2D& b, F32 t) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 보간 계수를 제한하지 않고 구면 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param t 보간 계수
-		 * @return 보간 계수를 제한하지 않고 구면 보간한 값
+		 * @brief 보간 계수를 제한하지 않고 두 방향 벡터를 구면 보간합니다.
+		 * @param[in] a 보간 시작 벡터
+		 * @param[in] b 보간 끝 벡터
+		 * @param[in] t 보간 계수
+		 * @return 구면 보간된 벡터
 		 */
 		[[nodiscard]] static Vector2D SlerpUnclamped(const Vector2D& a, const Vector2D& b, F32 t) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 한 번에 이동할 수 있는 양을 제한해 목표 값에 접근합니다.
-		 * @param[in] current 현재 값
-		 * @param[in] target 대상
-		 * @param maxDistanceDelta 최댓값 거리 변화량
-		 * @return 지정한 최대 변화량으로 목표에 접근한 값
+		 * @brief 한 단계에서 이동할 수 있는 최대 거리를 제한해 목표 위치에 접근합니다.
+		 * @param[in] current 현재 위치 벡터
+		 * @param[in] target 접근할 목표 위치 벡터
+		 * @param[in] maxDistanceDelta 이번 단계에서 허용할 최대 이동 거리
+		 * @return 지정한 최대 거리만큼 목표에 접근한 벡터
 		 */
 		[[nodiscard]] static Vector2D MoveTowards(
 			const Vector2D& current,
@@ -393,13 +430,13 @@ namespace TUK
 			F32             maxDistanceDelta) noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 현재 값이 목표에 부드럽게 접근하도록 벡터와 보간 속도를 갱신합니다.
+		 * @brief 현재 위치가 목표 위치에 부드럽게 접근하도록 벡터와 보간 속도를 갱신합니다.
 		 * @param[in] current 보간을 시작할 현재 벡터
 		 * @param[in] target 보간으로 접근할 목표 벡터
-		 * @param currentVelocity 보간 전후의 속도를 저장할 벡터
-		 * @param smoothTime 목표에 접근하는 속도를 정할 완화 시간
-		 * @param maxSpeed 보간 중 허용할 최대 이동 속도
-		 * @param deltaTime 이번 보간 단계에서 진행할 시간
+		 * @param[in,out] currentVelocity 보간 전후의 속도를 읽고 갱신할 벡터
+		 * @param[in] smoothTime 목표에 접근하는 속도를 정할 완화 시간
+		 * @param[in] maxSpeed 보간 중 허용할 최대 이동 속도
+		 * @param[in] deltaTime 이번 보간 단계에서 진행할 시간
 		 * @return 이번 보간 단계가 끝난 뒤의 벡터
 		 */
 		[[nodiscard]] static Vector2D SmoothDamp(

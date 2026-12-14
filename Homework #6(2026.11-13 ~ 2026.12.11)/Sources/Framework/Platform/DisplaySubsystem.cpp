@@ -22,21 +22,28 @@ namespace TUK
 
 		/**
 		 * @struct WindowCreateParams
-		 * @brief 윈도우 32비트 창 생성 동안 디스플레이와 실행 컨텍스트를 창 프로시저에 전달합니다.
+		 * @brief Win32 창 생성 시 창 프로시저에 전달할 디스플레이와 실행 컨텍스트를 정의합니다.
 		 */
 		struct WindowCreateParams
 		{
 			/**
-			 * @brief 디스플레이.
+			 * @brief 새로 생성되는 창에 연결할 디스플레이.
 			 */
 			Display* display;
 
 			/**
-			 * @brief 실행 컨텍스트.
+			 * @brief 창 프로시저에서 서브시스템에 접근할 실행 컨텍스트.
 			 */
 			SystemContext* context;
 		};
 
+		/**
+		 * @brief 지정한 Win32 창의 추가 데이터 슬롯에 포인터 값을 기록합니다.
+		 * @param[in] hWnd 포인터를 기록할 Win32 창 핸들
+		 * @param[in] index 기록할 창 추가 데이터 슬롯 인덱스
+		 * @param[in] pointer 슬롯에 저장할 포인터 값
+		 * @return 슬롯 기록 성공 여부
+		 */
 		[[nodiscard]] bool SetWindowPointer(HWND hWnd, I32 index, const void* pointer) noexcept
 		{
 			SetLastError(ERROR_SUCCESS);

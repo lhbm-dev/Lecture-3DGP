@@ -67,8 +67,8 @@ namespace
 
 	/**
 	 * @brief 타이틀 화면용 메인 카메라와 궤도 연출 시퀀스를 생성합니다.
-	 * @param world 카메라를 배치할 월드
-	 * @param systemContext 디스플레이 크기를 조회할 시스템 컨텍스트
+	 * @param[in,out] world 카메라를 배치할 월드
+	 * @param[in] systemContext 디스플레이 크기를 조회할 시스템 컨텍스트
 	 * @return 생성된 타이틀 연출 시퀀스 컴포넌트
 	 */
 	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(World& world, const SystemContext& systemContext)
@@ -101,9 +101,9 @@ namespace
 
 	/**
 	 * @brief 타이틀 화면의 낮·밤 스카이박스를 생성하고 밤하늘 렌더러를 연출 시퀀스에 연결합니다.
-	 * @param world 스카이박스를 배치할 월드
-	 * @param assets 큐브맵과 머티리얼을 불러올 에셋 서브시스템
-	 * @param sequence 밤하늘 전환을 제어할 타이틀 연출 시퀀스
+	 * @param[in,out] world 스카이박스를 배치할 월드
+	 * @param[in,out] assets 큐브맵과 머티리얼을 불러올 에셋 서브시스템
+	 * @param[in,out] sequence 밤하늘 전환을 제어할 타이틀 연출 시퀀스
 	 */
 	void CreateTitleSkyboxes(World& world, AssetSubsystem* assets, TitleAnimationSequence* sequence)
 	{
@@ -135,7 +135,7 @@ namespace
 
 	/**
 	 * @brief 타이틀 화면의 방향광을 생성합니다.
-	 * @param world 방향광을 배치할 월드
+	 * @param[in,out] world 방향광을 배치할 월드
 	 */
 	void CreateTitleLight(World& world)
 	{
@@ -152,8 +152,8 @@ namespace
 
 	/**
 	 * @brief 타이틀 로고와 부제목 텍스트를 생성하고 페이드 애니메이션을 연결합니다.
-	 * @param world UI를 배치할 월드
-	 * @param assets 폰트와 머티리얼을 불러올 에셋 서브시스템
+	 * @param[in,out] world UI를 배치할 월드
+	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
 	 */
 	void CreateTitleLogo(World& world, AssetSubsystem* assets)
 	{
@@ -196,9 +196,9 @@ namespace
 
 	/**
 	 * @brief 타이틀 화면의 메뉴 버튼 3종을 생성하고 페이드 및 클릭 동작을 연결합니다.
-	 * @param world UI를 배치할 월드
-	 * @param assets 폰트와 머티리얼을 불러올 에셋 서브시스템
-	 * @param worlds 스테이지 전환과 종료를 처리할 월드 서브시스템
+	 * @param[in,out] world UI를 배치할 월드
+	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
+	 * @param[in,out] worlds 스테이지 전환과 종료를 처리할 월드 서브시스템
 	 */
 	void CreateTitleButtons(World& world, AssetSubsystem* assets, WorldSubsystem* worlds)
 	{
@@ -312,8 +312,8 @@ namespace
 
 	/**
 	 * @brief 타이틀 화면 하단의 학번과 이름 안내 텍스트를 생성합니다.
-	 * @param world UI를 배치할 월드
-	 * @param assets 폰트와 머티리얼을 불러올 에셋 서브시스템
+	 * @param[in,out] world UI를 배치할 월드
+	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
 	 */
 	void CreateStudentInfo(World& world, AssetSubsystem* assets)
 	{

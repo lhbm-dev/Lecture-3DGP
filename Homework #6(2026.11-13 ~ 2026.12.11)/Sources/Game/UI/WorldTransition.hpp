@@ -9,25 +9,25 @@
 
 /**
  * @class WorldTransition
- * @brief 월드 전환 화면에 페이드 애니메이션을 표시합니다.
+ * @brief 월드 전환 화면의 페이드 애니메이션 표시 기능을 제공합니다.
  */
 class WorldTransition : public Transition
 {
 public:
 	/**
 	 * @brief 월드 렌더링 뒤 활성 렌더 타깃 전체에 페이드를 그립니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void Render(TUK::SystemContext& systemContext) const;
 
 	/**
-	 * @brief 활성 상태에 해당하는지 확인합니다.
+	 * @brief 화면 전환 페이드가 현재 진행 중인지 확인합니다.
 	 * @return 해당 전환의 진행 여부
 	 */
 	[[nodiscard]] bool IsActive() const noexcept;
 
 	/**
-	 * @brief 페이드 색상을 반환합니다.
+	 * @brief 월드 전환 중 화면을 가리는 페이드 색상을 반환합니다.
 	 * @return 페이드 색상 참조
 	 */
 	[[nodiscard]] const TUK::ColorRGBA<TUK::F32>& GetFadeColor() const noexcept;
@@ -40,7 +40,7 @@ public:
 
 private:
 	/**
-	 * @brief 머터리얼 경로.
+	 * @brief 화면 전환 페이드 렌더링에 사용할 머티리얼 파일 경로.
 	 */
 	std::filesystem::path materialPath = "Content/Materials/WorldTransition.tukmat";
 

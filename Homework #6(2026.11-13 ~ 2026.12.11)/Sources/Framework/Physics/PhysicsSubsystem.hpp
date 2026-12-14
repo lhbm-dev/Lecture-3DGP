@@ -33,13 +33,13 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 콜라이더를 물리 검사 목록에 추가합니다.
-		 * @param collider 추가할 콜라이더 포인터
+		 * @param[in] collider 추가할 콜라이더 포인터
 		 */
 		void AddCollider(Collider* collider);
 
 		/**
 		 * @brief 지정한 콜라이더를 물리 검사 목록과 활성 접촉 쌍에서 제거합니다.
-		 * @param collider 제거할 콜라이더 포인터
+		 * @param[in] collider 제거할 콜라이더 포인터
 		 */
 		void RemoveCollider(Collider* collider) noexcept;
 
@@ -51,29 +51,29 @@ namespace TUK
 
 		/**
 		 * @brief 두 물리 레이어 사이의 충돌 검사 활성화 여부를 설정합니다.
-		 * @param layerA 첫 번째 레이어 번호(0~31)
-		 * @param layerB 두 번째 레이어 번호(0~31)
-		 * @param enabled 충돌을 허용하려면 참, 무시하려면 거짓
+		 * @param[in] layerA 첫 번째 레이어 번호(0~31)
+		 * @param[in] layerB 두 번째 레이어 번호(0~31)
+		 * @param[in] enabled 충돌을 허용하려면 참, 무시하려면 거짓
 		 */
 		void SetLayerCollision(U8 layerA, U8 layerB, bool enabled) noexcept;
 
 		/**
 		 * @brief 두 물리 레이어가 서로 충돌 검사 대상인지 확인합니다.
-		 * @param layerA 첫 번째 레이어 번호(0~31)
-		 * @param layerB 두 번째 레이어 번호(0~31)
+		 * @param[in] layerA 첫 번째 레이어 번호(0~31)
+		 * @param[in] layerB 두 번째 레이어 번호(0~31)
 		 * @return 충돌 허용 여부
 		 */
 		[[nodiscard]] bool CanLayersCollide(U8 layerA, U8 layerB) const noexcept;
 
 		/**
 		 * @brief 지정한 광선과 가장 먼저 교차하는 콜라이더를 찾습니다.
-		 * @param accept 검사 전에 적용할 선택적 콜라이더 필터
-		 * @note 필터는 질의 중 콜라이더 등록 상태를 변경하지 않아야 합니다.
 		 * @param[in] ray 검사할 광선
 		 * @param[out] outHit 가장 가까운 교차 결과
-		 * @param maxDistance 검사할 최대 거리
-		 * @param layerMask 검사에 포함할 레이어 마스크
-		 * @return 교차한 콜라이더가 있으면 참
+		 * @param[in] maxDistance 검사할 최대 거리
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] accept 검사 전에 적용할 선택적 콜라이더 필터
+		 * @return 교차한 콜라이더가 있으면 참, 없으면 거짓
+		 * @note 필터는 질의 중 콜라이더 등록 상태를 변경하지 않아야 합니다.
 		 */
 		[[nodiscard]] bool Raycast(
 			const Ray&                        ray,
@@ -87,9 +87,9 @@ namespace TUK
 		 * @param[in] origin 광선 시작 위치
 		 * @param[in] direction 광선 진행 방향
 		 * @param[out] outHit 가장 가까운 교차 결과
-		 * @param maxDistance 검사할 최대 거리
-		 * @param layerMask 검사에 포함할 레이어 마스크
-		 * @return 교차한 콜라이더가 있으면 참
+		 * @param[in] maxDistance 검사할 최대 거리
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
+		 * @return 교차한 콜라이더가 있으면 참, 없으면 거짓
 		 */
 		[[nodiscard]] bool Raycast(
 			const Vector3D<F32>& origin,
@@ -101,8 +101,8 @@ namespace TUK
 		/**
 		 * @brief 지정한 광선과 교차하는 모든 콜라이더를 거리 오름차순으로 반환합니다.
 		 * @param[in] ray 검사할 광선
-		 * @param maxDistance 검사할 최대 거리
-		 * @param layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] maxDistance 검사할 최대 거리
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
 		 * @return 거리순으로 정렬된 교차 결과 목록
 		 */
 		[[nodiscard]] std::vector<RaycastHit> RaycastAll(
@@ -113,8 +113,8 @@ namespace TUK
 		/**
 		 * @brief 지정한 구 영역과 겹치는 모든 콜라이더를 찾습니다.
 		 * @param[in] center 구의 월드 중심 좌표
-		 * @param radius 구의 반지름
-		 * @param layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] radius 구의 반지름
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
 		 * @return 겹치는 콜라이더 포인터 목록
 		 */
 		[[nodiscard]] std::vector<Collider*> OverlapSphere(
@@ -127,7 +127,7 @@ namespace TUK
 		 * @param[in] center 상자의 월드 중심 좌표
 		 * @param[in] halfExtents 각 축의 반크기
 		 * @param[in] rotation 상자의 월드 회전
-		 * @param layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
 		 * @return 겹치는 콜라이더 포인터 목록
 		 */
 		[[nodiscard]] std::vector<Collider*> OverlapBox(
@@ -139,8 +139,8 @@ namespace TUK
 		/**
 		 * @brief 지정한 구 영역과 겹치는 콜라이더가 하나 이상 있는지 확인합니다.
 		 * @param[in] center 구의 월드 중심 좌표
-		 * @param radius 구의 반지름
-		 * @param layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] radius 구의 반지름
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
 		 * @return 겹치는 콜라이더 존재 여부
 		 */
 		[[nodiscard]] bool CheckSphere(
@@ -153,7 +153,7 @@ namespace TUK
 		 * @param[in] center 상자의 월드 중심 좌표
 		 * @param[in] halfExtents 각 축의 반크기
 		 * @param[in] rotation 상자의 월드 회전
-		 * @param layerMask 검사에 포함할 레이어 마스크
+		 * @param[in] layerMask 검사에 포함할 레이어 마스크
 		 * @return 겹치는 콜라이더 존재 여부
 		 */
 		[[nodiscard]] bool CheckBox(
@@ -164,41 +164,41 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
 		SystemStatus OnStartup(SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnShutdown(SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
 		SystemStatus OnEarlyUpdate(SystemContext& systemContext) override;
 
 		/**
 		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
 		SystemStatus OnFixedUpdate(SystemContext& systemContext) override;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
 		SystemStatus OnUpdate(SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 실행 상태
 		 */
 		SystemStatus OnLateUpdate(SystemContext& systemContext) override;
@@ -250,26 +250,26 @@ namespace TUK
 
 		/**
 		 * @brief 두 콜라이더 포인터의 주소를 기준으로 정규화된 쌍을 만듭니다.
-		 * @param a 첫 번째 콜라이더
-		 * @param b 두 번째 콜라이더
+		 * @param[in] a 첫 번째 콜라이더
+		 * @param[in] b 두 번째 콜라이더
 		 * @return 정규화된 콜라이더 쌍
 		 */
 		[[nodiscard]] static ColliderPair MakePair(Collider* a, Collider* b) noexcept;
 
 		/**
 		 * @brief 접촉 쌍의 양쪽 엔티티 컴포넌트에 트리거 또는 충돌 콜백을 전달합니다.
-		 * @param pair 대상 콜라이더 쌍
-		 * @param isTrigger 트리거 이벤트로 전달하려면 참
-		 * @param phase 진입·유지·이탈 단계
+		 * @param[in] pair 대상 콜라이더 쌍
+		 * @param[in] isTrigger 트리거 이벤트로 전달하려면 참
+		 * @param[in] phase 진입·유지·이탈 단계
 		 */
 		void DispatchContactEvent(const ColliderPair& pair, bool isTrigger, EContactPhase phase);
 
 		/**
 		 * @brief 한쪽 엔티티의 활성 컴포넌트들에 트리거 또는 충돌 콜백을 전달합니다.
-		 * @param selfCollider 이벤트가 발생한 자신의 콜라이더
-		 * @param otherCollider 접촉한 상대 콜라이더
-		 * @param isTrigger 트리거 이벤트로 전달하려면 참
-		 * @param phase 진입·유지·이탈 단계
+		 * @param[in] selfCollider 이벤트가 발생한 자신의 콜라이더
+		 * @param[in] otherCollider 접촉한 상대 콜라이더
+		 * @param[in] isTrigger 트리거 이벤트로 전달하려면 참
+		 * @param[in] phase 진입·유지·이탈 단계
 		 */
 		void NotifyEntity(Collider* selfCollider, Collider* otherCollider, bool isTrigger, EContactPhase phase);
 

@@ -51,7 +51,7 @@ namespace TUK
 
 	/**
 	 * @struct FloatTrack
-	 * @brief 스칼라 키 범위를 보간해 재생 위치에 해당하는 값을 제공합니다.
+	 * @brief 스칼라 키 범위와 보간 방식을 정의합니다.
 	 */
 	struct FloatTrack final
 	{
@@ -73,7 +73,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 위치에서 키를 보간해 값을 반환합니다.
-		 * @param time 트랙을 샘플링할 위치
+		 * @param[in] time 트랙을 샘플링할 위치
 		 * @return 보간된 값, 키가 없으면 0
 		 */
 		[[nodiscard]] F32 Sample(F32 time) const noexcept;

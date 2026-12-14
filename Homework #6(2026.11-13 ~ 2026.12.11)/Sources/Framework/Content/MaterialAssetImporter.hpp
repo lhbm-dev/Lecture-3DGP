@@ -14,11 +14,16 @@ namespace TUK
 
 	/**
 	 * @class MaterialAssetImporter
-	 * @brief 머티리얼의 셰이더와 텍스처 참조를 해석하고 그래픽 파이프라인을 준비합니다.
+	 * @brief 머티리얼의 셰이더와 텍스처 참조를 해석하고 그래픽 파이프라인을 구성하는 기능을 제공합니다.
 	 */
 	class MaterialAssetImporter final : public AssetImporter<MaterialAsset>
 	{
 	public:
+		/**
+		 * @brief 지정한 에셋 서브시스템과 GPU 장치에 연결된 머티리얼 임포터를 생성합니다.
+		 * @param[in] owner 해당 임포터를 관리하는 에셋 서브시스템
+		 * @param[in] gpuDevice 그래픽 파이프라인을 생성할 GPU 장치
+		 */
 		explicit MaterialAssetImporter(AssetSubsystem* owner, const GPUDevice& gpuDevice) noexcept;
 
 		/**

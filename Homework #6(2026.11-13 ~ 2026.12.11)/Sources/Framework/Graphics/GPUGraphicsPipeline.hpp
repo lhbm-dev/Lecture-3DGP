@@ -9,11 +9,15 @@ namespace TUK
 {
 	/**
 	 * @class GPUGraphicsPipeline
-	 * @brief 그래픽 파이프라인의 다이렉트3디 12 파이프라인 상태 객체 소유권을 관리합니다.
+	 * @brief 그래픽 파이프라인의 Direct3D 12 파이프라인 상태 객체 소유 및 조회 기능을 제공합니다.
 	 */
 	class GPUGraphicsPipeline
 	{
 	public:
+		/**
+		 * @brief 지정한 Direct3D 12 파이프라인 상태로 해당 그래픽 파이프라인을 생성합니다.
+		 * @param[in] pipelineState 소유할 Direct3D 12 파이프라인 상태 객체
+		 */
 		explicit GPUGraphicsPipeline(Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState) noexcept;
 
 		GPUGraphicsPipeline(const GPUGraphicsPipeline&) = delete;
@@ -23,14 +27,14 @@ namespace TUK
 		GPUGraphicsPipeline& operator=(GPUGraphicsPipeline&&) noexcept = default;
 
 		/**
-		 * @brief 다이렉트3디 파이프라인 상태를 반환합니다.
-		 * @return 다이렉트3디 파이프라인 상태 참조
+		 * @brief 소유 중인 Direct3D 12 파이프라인 상태 객체를 반환합니다.
+		 * @return Direct3D 12 파이프라인 상태 객체 참조
 		 */
 		[[nodiscard]] ID3D12PipelineState& GetD3DPipelineState() const noexcept;
 
 	private:
 		/**
-		 * @brief 다이렉트3디 파이프라인 상태.
+		 * @brief 그래픽 파이프라인의 Direct3D 12 파이프라인 상태 객체.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> d3dPipelineState;
 	};

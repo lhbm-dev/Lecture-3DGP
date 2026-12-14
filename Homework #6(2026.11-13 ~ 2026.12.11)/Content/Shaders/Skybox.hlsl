@@ -34,12 +34,12 @@ SamplerState        linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 전체 화면 삼각형 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
 	/**
-	 * @brief 방향.
+	 * @brief 큐브맵 샘플링에 사용할 월드 공간 시선 방향 벡터.
 	 */
 	float3 direction : TEXCOORD0;
 };

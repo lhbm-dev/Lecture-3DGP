@@ -46,7 +46,7 @@ SamplerState      linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 중심 월드.
+	 * @brief 월드 공간에서의 빌보드 중심 위치.
 	 */
 	float3 centerWorld : POSITION;
 };
@@ -58,7 +58,7 @@ struct VSOutput
 struct GSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
@@ -68,7 +68,7 @@ struct GSOutput
 	float2 uv : TEXCOORD0;
 
 	/**
-	 * @brief 색상.
+	 * @brief 빌보드에 곱할 정점 색상.
 	 */
 	float4 color : COLOR0;
 };

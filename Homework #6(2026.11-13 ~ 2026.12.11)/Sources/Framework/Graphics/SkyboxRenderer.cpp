@@ -17,6 +17,9 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 스카이박스 그리기에 바인딩할 GPU 텍스처 슬롯 배열.
+		 */
 		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 	}
 

@@ -13,41 +13,41 @@ namespace TUK
 	struct GPUMeshCreateInfo final
 	{
 		/**
-		 * @brief 정점 버퍼.
+		 * @brief 정점 데이터를 보관하는 GPU 버퍼.
 		 */
 		GPUBuffer vertexBuffer;
 
 		/**
-		 * @brief 정점 버퍼 뷰.
+		 * @brief 정점 버퍼의 주소와 간격을 나타내는 Direct3D 12 뷰.
 		 */
 		D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
 
 		/**
-		 * @brief 인덱스 버퍼.
+		 * @brief 인덱스 데이터를 보관하는 GPU 버퍼.
 		 */
 		GPUBuffer indexBuffer;
 
 		/**
-		 * @brief 인덱스 버퍼 뷰.
+		 * @brief 인덱스 버퍼의 주소와 형식을 나타내는 Direct3D 12 뷰.
 		 */
 		D3D12_INDEX_BUFFER_VIEW indexBufferView{};
 
 		/**
-		 * @brief 프리미티브.
+		 * @brief 정점을 연결해 도형을 구성하는 프리미티브 토폴로지.
 		 */
 		D3D12_PRIMITIVE_TOPOLOGY primitive = D3D_PRIMITIVE_TOPOLOGY_UNDEFINED;
 	};
 
 	/**
 	 * @class GPUMesh
-	 * @brief 그리기에서 재사용하는 정점·인덱스 버퍼와 토폴로지를 보관합니다.
+	 * @brief 메시 그리기에 사용하는 정점·인덱스 버퍼와 토폴로지 보관 및 조회 기능을 제공합니다.
 	 */
 	class GPUMesh
 	{
 	public:
 		/**
-		 * @brief 지정한 생성 정보로 렌더링에 사용할 정점과 인덱스 버퍼을 구성합니다.
-		 * @param createInfo 렌더링에 사용할 정점과 인덱스 버퍼을 정할 생성 정보
+		 * @brief 지정한 생성 정보로 렌더링에 사용할 정점과 인덱스 버퍼를 구성합니다.
+		 * @param[in] createInfo 렌더링에 사용할 정점과 인덱스 버퍼를 정할 생성 정보
 		 */
 		explicit GPUMesh(GPUMeshCreateInfo&& createInfo) noexcept;
 
@@ -58,8 +58,8 @@ namespace TUK
 		GPUMesh& operator=(GPUMesh&&) noexcept = default;
 
 		/**
-		 * @brief 정점 버퍼를 반환합니다.
-		 * @return 정점 버퍼 참조
+		 * @brief 메시의 정점 데이터를 보관하는 GPU 버퍼를 반환합니다.
+		 * @return 정점 데이터가 저장된 GPU 버퍼 참조
 		 */
 		[[nodiscard]] const GPUBuffer& GetGPUVertexBuffer() const noexcept;
 
@@ -70,14 +70,14 @@ namespace TUK
 		[[nodiscard]] U32 GetVertexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 정점 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 정점 버퍼 뷰
+		 * @brief 입력 어셈블러에 바인딩할 Direct3D 12 정점 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 정점 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_VERTEX_BUFFER_VIEW GetD3DVertexBufferView() const noexcept;
 
 		/**
-		 * @brief 인덱스 버퍼를 반환합니다.
-		 * @return 인덱스 버퍼 참조
+		 * @brief 메시의 인덱스 데이터를 보관하는 GPU 버퍼를 반환합니다.
+		 * @return 인덱스 데이터가 저장된 GPU 버퍼 참조
 		 */
 		[[nodiscard]] const GPUBuffer& GetGPUIndexBuffer() const noexcept;
 
@@ -88,40 +88,40 @@ namespace TUK
 		[[nodiscard]] U32 GetIndexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 인덱스 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 인덱스 버퍼 뷰
+		 * @brief 입력 어셈블러에 바인딩할 Direct3D 12 인덱스 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 인덱스 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_INDEX_BUFFER_VIEW GetD3DIndexBufferView() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 토폴로지를 반환합니다.
-		 * @return 다이렉트3디 토폴로지
+		 * @brief 메시 그리기에 사용할 Direct3D 12 프리미티브 토폴로지를 반환합니다.
+		 * @return Direct3D 12 프리미티브 토폴로지
 		 */
 		[[nodiscard]] D3D12_PRIMITIVE_TOPOLOGY GetD3DTopology() const noexcept;
 
 	private:
 		/**
-		 * @brief 정점 버퍼.
+		 * @brief 정점 데이터를 보관하는 GPU 버퍼.
 		 */
 		GPUBuffer vertexBuffer;
 
 		/**
-		 * @brief 정점 버퍼 뷰.
+		 * @brief 정점 버퍼의 주소와 간격을 나타내는 Direct3D 12 뷰.
 		 */
 		D3D12_VERTEX_BUFFER_VIEW vertexBufferView;
 
 		/**
-		 * @brief 인덱스 버퍼.
+		 * @brief 인덱스 데이터를 보관하는 GPU 버퍼.
 		 */
 		GPUBuffer indexBuffer;
 
 		/**
-		 * @brief 인덱스 버퍼 뷰.
+		 * @brief 인덱스 버퍼의 주소와 형식을 나타내는 Direct3D 12 뷰.
 		 */
 		D3D12_INDEX_BUFFER_VIEW indexBufferView;
 
 		/**
-		 * @brief 프리미티브.
+		 * @brief 정점을 연결해 도형을 구성하는 프리미티브 토폴로지.
 		 */
 		D3D12_PRIMITIVE_TOPOLOGY primitive;
 	};

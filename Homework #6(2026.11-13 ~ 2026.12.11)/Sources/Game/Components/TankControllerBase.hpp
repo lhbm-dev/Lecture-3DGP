@@ -19,12 +19,12 @@ protected:
 
 	/**
 	 * @brief 차체 모델의 좌우 궤도와 조준 부품을 연결합니다.
-	 * @param[in] hull 전차 차체의 변환
+	 * @param[in,out] hull 전차 차체의 변환
 	 */
 	void BindTankModel(TUK::Transform& hull);
 
 	/**
-	 * @brief 차체 이동과 선회에 맞춰 Animator의 좌우 궤도 트랙을 진행합니다.
+	 * @brief 차체 이동과 선회에 맞춰 애니메이터의 좌우 궤도 트랙을 진행합니다.
 	 * @param[in] displacement 차체가 이동한 변위
 	 * @param[in] previousRotation 이동 전 차체 회전
 	 * @param[in] currentRotation 이동 후 차체 회전
@@ -36,7 +36,8 @@ protected:
 
 	/**
 	 * @brief 연결된 포신 변환을 반환합니다.
-	 * @return 포신 변환, 조준 부품이 연결되지 않았으면 널 값
+	 * @return 포신 변환 포인터
+	 * @retval nullptr 조준 부품이 연결되지 않은 경우
 	 */
 	[[nodiscard]] const TUK::Transform* GetBarrel() const noexcept;
 
@@ -50,17 +51,17 @@ protected:
 
 	/**
 	 * @brief 포탑과 포방패에 입력 각도만큼의 회전을 적용합니다.
-	 * @param yawDelta 포탑에 더할 수평 각도
-	 * @param pitchDelta 포방패에 더할 상하 각도
+	 * @param[in] yawDelta 포탑에 더할 수평 각도
+	 * @param[in] pitchDelta 포방패에 더할 상하 각도
 	 */
 	void RotateAimBy(TUK::F32 yawDelta, TUK::F32 pitchDelta) noexcept;
 
 	/**
 	 * @brief 제한된 각도 변화로 조준점을 향하거나 중립 자세로 돌아갑니다.
 	 * @param[in] point 조준점의 월드 좌표, 널 값이면 중립 자세
-	 * @param yawStep 한 프레임에 적용할 최대 수평 각도
-	 * @param pitchStep 한 프레임에 적용할 최대 상하 각도
-	 * @param maxDepression 포신을 아래로 내릴 수 있는 최대 각도
+	 * @param[in] yawStep 한 프레임에 적용할 최대 수평 각도
+	 * @param[in] pitchStep 한 프레임에 적용할 최대 상하 각도
+	 * @param[in] maxDepression 포신을 아래로 내릴 수 있는 최대 각도
 	 */
 	void AimTowards(
 		const TUK::Vector3D<TUK::F32>* point,
@@ -78,8 +79,8 @@ protected:
 
 	/**
 	 * @brief 지형 법선을 보간할 가중치를 계산합니다.
-	 * @param alignSpeed 차체 기울기 반응 속도
-	 * @param deltaTime 프레임 경과 시간
+	 * @param[in] alignSpeed 차체 기울기 반응 속도
+	 * @param[in] deltaTime 프레임 경과 시간
 	 * @return 0부터 1까지의 보간 가중치
 	 */
 	[[nodiscard]] static TUK::F32 ComputeTiltBlendFactor(TUK::F32 alignSpeed, TUK::F32 deltaTime) noexcept;
@@ -88,7 +89,7 @@ protected:
 	 * @brief 차체 높이를 지표면에 맞추고 지형을 따라 기울어진 회전을 구합니다.
 	 * @param[in,out] worldPosition 높이를 조정할 차체 월드 위치
 	 * @param[in] forwardDirection 차체가 진행할 방향
-	 * @param blendFactor 지형 법선 보간 가중치
+	 * @param[in] blendFactor 지형 법선 보간 가중치
 	 * @return 지형에 맞춘 차체 회전
 	 */
 	[[nodiscard]] TUK::Quaternion<TUK::F32> AlignToTerrain(
@@ -98,20 +99,20 @@ protected:
 
 private:
 	/**
-	 * @brief 모델의 각 궤도 메시를 차체 Animator의 UV 트랙에 연결합니다.
+	 * @brief 모델의 각 궤도 메시를 차체 애니메이터의 UV 트랙에 연결합니다.
 	 * @param[in] hull 궤도 메시가 붙어 있는 차체 변환
 	 */
 	void BindTreads(const TUK::Transform& hull);
 
 	/**
 	 * @brief 중립 자세를 기준으로 포탑의 수평 각도를 적용합니다.
-	 * @param angle 적용할 각도
+	 * @param[in] angle 적용할 수평 각도
 	 */
 	void SetTurretYaw(TUK::F32 angle) noexcept;
 
 	/**
 	 * @brief 중립 자세를 기준으로 포방패의 상하 각도를 적용합니다.
-	 * @param angle 적용할 각도
+	 * @param[in] angle 적용할 상하 각도
 	 */
 	void SetGunPitch(TUK::F32 angle) noexcept;
 
@@ -167,7 +168,7 @@ private:
 
 	/**
 	 * @struct TankTreadBinding
-	 * @brief Animator의 궤도 트랙 번호와 차체 이동을 재생 위치로 환산할 값을 정의합니다.
+	 * @brief 애니메이터의 궤도 트랙 번호와 차체 이동을 재생 위치로 환산할 값을 정의합니다.
 	 */
 	struct TankTreadBinding
 	{

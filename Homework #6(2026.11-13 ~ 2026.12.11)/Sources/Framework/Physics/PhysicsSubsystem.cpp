@@ -20,8 +20,8 @@ namespace TUK
 	{
 		/**
 		 * @brief 지정한 콜라이더가 레이어 마스크를 통과하고 충돌 질의에 참여할 수 있는지 확인합니다.
-		 * @param collider 검사할 콜라이더
-		 * @param layerMask 허용할 레이어 마스크
+		 * @param[in] collider 검사할 콜라이더
+		 * @param[in] layerMask 허용할 레이어 마스크
 		 * @return 질의 대상 포함 여부
 		 */
 		[[nodiscard]] bool MatchesLayerQuery(const Collider* collider, LayerMask layerMask) noexcept

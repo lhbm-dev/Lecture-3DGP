@@ -16,7 +16,7 @@ namespace TUK
 	{
 		/**
 		 * @brief 지정한 로그 수준의 표시 이름을 반환합니다.
-		 * @param level 표시 이름을 조회할 로그 수준
+		 * @param[in] level 표시 이름을 조회할 로그 수준
 		 * @return 로그 줄의 접두사에 표시할 수준 이름
 		 */
 		[[nodiscard]] constexpr std::string_view GetCategoryName(Logger::Category level) noexcept
@@ -35,9 +35,9 @@ namespace TUK
 		}
 
 		/**
-		 * @brief 지정한 UTF-8 문자열을 윈도우의 넓은 문자 문자열로 변환합니다.
-		 * @param utf8 변환할 UTF-8 문자열
-		 * @return 변환한 문자열. 입력이 비어 있거나 변환에 실패하면 빈 문자열
+		 * @brief 지정한 UTF-8 문자열을 Windows 넓은 문자 문자열로 변환합니다.
+		 * @param[in] utf8 변환할 UTF-8 문자열
+		 * @return 변환한 문자열, 입력이 비어 있거나 변환에 실패하면 빈 문자열
 		 */
 		[[nodiscard]] std::wstring AsciiToWide(std::string_view utf8)
 		{
@@ -60,8 +60,8 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 넓은 문자 문자열을 UTF-8 문자열로 변환합니다.
-		 * @param wide 변환할 윈도우 넓은 문자 문자열
-		 * @return 변환한 UTF-8 문자열. 입력이 비어 있거나 변환에 실패하면 빈 문자열
+		 * @param[in] wide 변환할 Windows 넓은 문자 문자열
+		 * @return 변환한 UTF-8 문자열, 입력이 비어 있거나 변환에 실패하면 빈 문자열
 		 */
 		[[nodiscard]] std::string WideToAscii(std::wstring_view wide)
 		{

@@ -6,11 +6,15 @@ namespace TUK
 {
 	/**
 	 * @class Asset
-	 * @brief 로드된 에셋의 원본 경로와 이름을 보관합니다.
+	 * @brief 로드된 에셋의 원본 경로와 이름 보관 및 조회 기능을 제공합니다.
 	 */
 	class Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 원본 파일 경로로 해당 에셋을 생성합니다.
+		 * @param[in] sourcePath 에셋의 원본 파일 경로
+		 */
 		explicit Asset(std::filesystem::path sourcePath) noexcept;
 		virtual ~Asset() noexcept = default;
 

@@ -33,7 +33,7 @@ namespace TUK
 
 	/**
 	 * @enum PlaneIntersectionType
-	 * @brief 경계 볼륨이 평면의 어느 쪽에 있는지 또는 평면과 교차하는지 구분합니다.
+	 * @brief 경계 볼륨과 평면 사이의 앞·뒤 위치 및 교차 상태를 정의합니다.
 	 */
 	enum class PlaneIntersectionType : U8
 	{
@@ -55,18 +55,60 @@ namespace TUK
 
 	namespace Detail
 	{
+		/**
+		 * @brief 지정한 평면 방정식 계수를 정규화해 SIMD 벡터로 반환합니다.
+		 * @param[in] plane 법선과 원점 거리를 담은 평면 계수 벡터
+		 * @return 정규화된 평면 계수 SIMD 벡터
+		 */
 		[[nodiscard]] DirectX::XMVECTOR NormalizePlane(const Vector4D<F32>& plane) noexcept;
+
+		/**
+		 * @brief 지정한 방향 벡터를 정규화해 SIMD 벡터로 반환합니다.
+		 * @param[in] direction 정규화할 3차원 방향 벡터
+		 * @return 길이가 1로 정규화된 방향 SIMD 벡터
+		 */
 		[[nodiscard]] DirectX::XMVECTOR NormalizeDirection(const Vector3D<F32>& direction) noexcept;
+
+		/**
+		 * @brief 지정한 회전 쿼터니언의 유효성을 검사하고 정규화해 반환합니다.
+		 * @param[in] rotation 정규화할 회전 쿼터니언
+		 * @return 크기가 1로 정규화된 회전 쿼터니언
+		 */
 		[[nodiscard]] Quaternion<F32> NormalizeRotation(const Quaternion<F32>& rotation) noexcept;
+
+		/**
+		 * @brief 지정한 세 정점이 넓이가 0인 퇴화 삼각형이 아닌지 검사합니다.
+		 * @param[in] v0 삼각형의 첫 번째 정점
+		 * @param[in] v1 삼각형의 두 번째 정점
+		 * @param[in] v2 삼각형의 세 번째 정점
+		 */
 		void AssertNonDegenerateTriangle(
 			const Vector3D<F32>& v0,
 			const Vector3D<F32>& v1,
 			const Vector3D<F32>& v2) noexcept;
+
+		/**
+		 * @brief 연속된 3차원 벡터 목록을 DirectXMath 정점 포인터로 해석해 반환합니다.
+		 * @param[in] points 비어 있지 않은 3차원 정점 목록
+		 * @return 첫 번째 정점을 가리키는 DirectX::XMFLOAT3 포인터
+		 */
 		[[nodiscard]] const DirectX::XMFLOAT3* AsXMFloat3Pointer(std::span<const Vector3D<F32>> points) noexcept;
 
+		/**
+		 * @brief 지정한 DirectX 경계 상자의 여덟 꼭짓점 좌표를 추출해 반환합니다.
+		 * @tparam TDirectXBox 꼭짓점을 조회할 DirectX 경계 상자 타입
+		 * @param[in] box 꼭짓점을 추출할 DirectX 경계 상자
+		 * @return 경계 상자의 여덟 꼭짓점 좌표 배열
+		 */
 		template <class TDirectXBox>
 		[[nodiscard]] std::array<Vector3D<F32>, 8> ExtractCorners(const TDirectXBox& box) noexcept;
 
+		/**
+		 * @brief 지정한 DirectX 경계 상자의 여덟 꼭짓점 좌표를 출력 버퍼에 기록합니다.
+		 * @tparam TDirectXBox 꼭짓점을 조회할 DirectX 경계 상자 타입
+		 * @param[in] box 꼭짓점을 추출할 DirectX 경계 상자
+		 * @param[out] corners 추출한 여덟 꼭짓점 좌표를 저장할 출력 버퍼
+		 */
 		template <class TDirectXBox>
 		void ExtractCorners(const TDirectXBox& box, std::span<Vector3D<F32>, 8> corners) noexcept;
 

@@ -33,16 +33,19 @@ public:
 protected:
 	/**
 	 * @brief 해당 스테이지에 들어갈 때 호출됩니다.
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnEnter(TUK::SystemContext& systemContext) final;
 
 	/**
 	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnLateUpdate(TUK::SystemContext& systemContext) final;
 
 	/**
 	 * @brief 해당 스테이지를 벗어날 때 호출됩니다.
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnExit(TUK::SystemContext& systemContext) final;
 
@@ -76,7 +79,7 @@ protected:
 	/**
 	 * @brief 플레이어 추적 카메라를 배치하고 커서 이동 범위를 설정합니다.
 	 * @param[in,out] systemContext 입력 및 디스플레이에 접근할 시스템 컨텍스트
-	 * @param height 카메라의 시작 높이
+	 * @param[in] height 카메라의 시작 높이
 	 * @return 생성한 카메라 컨트롤러
 	 */
 	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::SystemContext& systemContext, TUK::F32 height);
@@ -84,17 +87,17 @@ protected:
 	/**
 	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
 	 * @param[in,out] assets 에셋을 불러올 서브시스템
-	 * @param name 스카이박스 엔티티 이름
+	 * @param[in] name 스카이박스 엔티티 이름
 	 * @param[in] cubemapPath 큐브맵 에셋 경로
 	 */
 	void CreateSkybox(TUK::AssetSubsystem* assets, std::string_view name, const std::filesystem::path& cubemapPath);
 
 	/**
 	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
-	 * @param height 방향광 엔티티의 높이
+	 * @param[in] height 방향광 엔티티의 높이
 	 * @param[in] angles 방향광의 오일러 각도
 	 * @param[in] color 직접광 색상
-	 * @param intensity 직접광 세기
+	 * @param[in] intensity 직접광 세기
 	 * @param[in] ambientColor 주변광 색상
 	 */
 	void CreateDirectionalLight(
@@ -107,9 +110,9 @@ protected:
 	/**
 	 * @brief 적의 배치 칸을 기준으로 지형 위의 시작 위치를 구합니다.
 	 * @param[in] terrain 높이와 배치 범위를 조회할 지형
-	 * @param index 적의 배치 순서
-	 * @param spawnCount 배치할 적의 총수
-	 * @param altitude 지표면에서 띄울 높이
+	 * @param[in] index 적의 배치 순서
+	 * @param[in] spawnCount 배치할 적의 총수
+	 * @param[in] altitude 지표면에서 띄울 높이
 	 * @return 적의 시작 위치
 	 * @pre 배치 순서는 0 이상이며 총수보다 작아야 합니다.
 	 */
@@ -123,10 +126,11 @@ protected:
 	 * @brief 지정한 HUD 행에 텍스트를 표시합니다.
 	 * @param[in] systemContext 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
-	 * @param row 위에서부터 0으로 시작하는 행 번호
-	 * @param name 텍스트 엔티티 이름
-	 * @param text 처음 표시할 문자열
-	 * @return 생성한 텍스트 뷰, 디스플레이가 없으면 널 값
+	 * @param[in] row 위에서부터 0으로 시작하는 행 번호
+	 * @param[in] name 텍스트 엔티티 이름
+	 * @param[in] text 처음 표시할 문자열
+	 * @return 생성한 텍스트 뷰
+	 * @retval nullptr 디스플레이가 없어 생성할 수 없는 경우
 	 */
 	[[nodiscard]] TUK::TextView* CreateHudTextView(
 		const TUK::SystemContext& systemContext,
@@ -169,7 +173,7 @@ private:
 	TUK::USize totalEnemyCount = 0;
 
 	/**
-	 * @brief 해당 스테이지에서 플레이어가 사망했는지 나타냅니다.
+	 * @brief 해당 스테이지에서 플레이어가 사망했는지 여부.
 	 */
 	bool hasPlayerDied = false;
 

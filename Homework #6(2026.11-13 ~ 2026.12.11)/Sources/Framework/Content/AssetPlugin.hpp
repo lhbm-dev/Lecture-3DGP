@@ -9,21 +9,21 @@ namespace TUK
 
 	/**
 	 * @class AssetPlugin
-	 * @brief 에셋 서브시스템과 표준 임포터를 등록하고 월드 진입·퇴장 이벤트를 연결합니다.
+	 * @brief 에셋 서브시스템과 표준 임포터 등록 및 월드 생명주기 이벤트 연결 기능을 제공합니다.
 	 */
 	class AssetPlugin final : public PluginBase
 	{
 	public:
 		/**
-		 * @brief 에셋 서브시스템과 임포터를 등록하고, 렌더·월드 서브시스템이 있으면 GPU 임포터와 생명주기 이벤트를 연결합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 플러그인이 엔진에 설치될 때 호출됩니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 에셋 서브시스템 등록에 성공했으면 계속 진행, 실패하면 실패
 		 */
 		SystemStatus OnInstall(SystemContext& systemContext) override;
 
 		/**
-		 * @brief 설치 시 등록한 월드 진입·퇴장 리스너를 해제합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 플러그인이 엔진에서 해제될 때 호출됩니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnUninstall(SystemContext& systemContext) override;
 

@@ -12,11 +12,16 @@ namespace TUK
 
 	/**
 	 * @class TerrainAssetImporter
-	 * @brief 높이 샘플과 설정을 읽어 지형 에셋 및 렌더링 메시를 생성합니다.
+	 * @brief 높이 표본과 설정을 읽어 지형 에셋과 렌더링 메시를 생성하는 기능을 제공합니다.
 	 */
 	class TerrainAssetImporter final : public AssetImporter<TerrainAsset>
 	{
 	public:
+		/**
+		 * @brief 지정한 에셋 서브시스템과 GPU 장치에 연결된 지형 임포터를 생성합니다.
+		 * @param[in] owner 해당 임포터를 관리하는 에셋 서브시스템
+		 * @param[in] gpuDevice 지형 GPU 메시를 생성할 GPU 장치
+		 */
 		explicit TerrainAssetImporter(AssetSubsystem* owner, const GPUDevice& gpuDevice) noexcept;
 
 		/**

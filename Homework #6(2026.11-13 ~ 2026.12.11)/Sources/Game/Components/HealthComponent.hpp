@@ -16,13 +16,14 @@ public:
 	using Component::Component;
 
 	/**
-	 * @brief 해당 컴포넌트를 제거할 때 등록된 체력 이벤트를 모두 해제합니다.
+	 * @brief 해당 컴포넌트가 제거될 때 호출됩니다.
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnDestroy([[maybe_unused]] TUK::SystemContext& systemContext) override;
 
 	/**
 	 * @brief 현재 체력과 최대 체력을 한 번에 초기화합니다.
-	 * @param initialMaxHealth 양수인 초기 최대 체력
+	 * @param[in] initialMaxHealth 양수인 초기 최대 체력
 	 * @note 초기화가 끝난 뒤의 재호출은 무시합니다.
 	 */
 	void InitializeHealth(TUK::I32 initialMaxHealth) noexcept;
@@ -35,7 +36,7 @@ public:
 
 	/**
 	 * @brief 현재 체력을 설정하고 값이 바뀌면 변경 및 사망 이벤트를 통지합니다.
-	 * @param value 적용할 체력
+	 * @param[in] value 적용할 체력
 	 */
 	void SetHealth(TUK::I32 value) noexcept;
 
@@ -47,7 +48,7 @@ public:
 
 	/**
 	 * @brief 최대 체력을 설정하고 현재 체력이 최대치를 넘지 않도록 보정합니다.
-	 * @param value 적용할 최대 체력
+	 * @param[in] value 적용할 최대 체력
 	 */
 	void SetMaxHealth(TUK::I32 value) noexcept;
 
@@ -59,7 +60,7 @@ public:
 
 	/**
 	 * @brief 지정한 피해량을 현재 체력에서 뺍니다.
-	 * @param amount 차감할 피해량
+	 * @param[in] amount 차감할 피해량
 	 */
 	void TakeDamage(TUK::I32 amount = 1) noexcept;
 
@@ -83,8 +84,8 @@ public:
 private:
 	/**
 	 * @brief 체력을 유효한 범위로 보정해 저장하고 변경과 사망을 통지합니다.
-	 * @param nextHealth 적용할 현재 체력
-	 * @param nextMaxHealth 적용할 최대 체력
+	 * @param[in] nextHealth 적용할 현재 체력
+	 * @param[in] nextMaxHealth 적용할 최대 체력
 	 */
 	void ApplyHealth(TUK::I32 nextHealth, TUK::I32 nextMaxHealth) noexcept;
 
@@ -99,12 +100,12 @@ private:
 	TUK::I32 maxHealth = 0;
 
 	/**
-	 * @brief 최초 체력 설정을 마쳤는지 나타냅니다.
+	 * @brief 최초 체력 설정 완료 여부.
 	 */
 	bool isInitialized = false;
 
 	/**
-	 * @brief 체력 변경 또는 사망 이벤트를 통지 중인지 나타냅니다.
+	 * @brief 체력 변경 또는 사망 이벤트 통지 진행 여부.
 	 */
 	bool isNotifying = false;
 

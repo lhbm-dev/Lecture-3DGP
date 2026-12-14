@@ -14,7 +14,7 @@ namespace TUK
 {
 	/**
 	 * @class EventSubsystem
-	 * @brief 플랫폼 메시지와 지연 이벤트를 타입별 리스너에 전달합니다.
+	 * @brief 플랫폼 메시지와 지연 이벤트의 큐잉 및 타입별 리스너 전달 기능을 제공합니다.
 	 */
 	class EventSubsystem : public EngineSubsystem
 	{
@@ -28,35 +28,35 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
 		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 프레임의 엔진 처리 시작 시 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 종료 메시지를 받으면 정상 종료, 아니면 계속 진행
 		 */
 		SystemStatus OnPreTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신에 앞서 엔진의 일반 처리 단계에서 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
 		SystemStatus OnTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 끝난 뒤 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 계속 진행 상태
 		 */
 		SystemStatus OnPostTick([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
 
@@ -72,7 +72,7 @@ namespace TUK
 		 * @brief 지정한 인자로 이벤트를 생성해 나중에 처리하도록 대기열에 넣습니다.
 		 * @tparam TEvent 대기열에 넣을 이벤트의 타입
 		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 대기열에 넣을 이벤트의 생성 인자
+		 * @param[in] args 대기열에 넣을 이벤트의 생성 인자
 		 */
 		template <EventType TEvent, class... TArgs>
 		requires std::constructible_from<TEvent, TArgs...> void PushEvent(TArgs&&... args);
@@ -89,7 +89,7 @@ namespace TUK
 		 * @brief 지정한 인자로 이벤트를 생성해 등록된 리스너에 즉시 전달합니다.
 		 * @tparam TEvent 즉시 전달할 이벤트의 타입
 		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 즉시 전달할 이벤트의 생성 인자
+		 * @param[in] args 즉시 전달할 이벤트의 생성 인자
 		 */
 		template <EventType TEvent, class... TArgs>
 		requires std::constructible_from<TEvent, TArgs...> void DispatchEvent(TArgs&&... args);
@@ -107,8 +107,8 @@ namespace TUK
 		 * @brief 지정한 객체의 멤버 함수를 이벤트 리스너로 등록합니다.
 		 * @tparam TEvent 구독할 이벤트 타입
 		 * @tparam TObject 멤버 함수를 호출할 객체의 타입
-		 * @param object 이벤트를 받으면 멤버 함수를 호출할 객체
-		 * @param method 해당 이벤트를 받을 멤버 함수
+		 * @param[in] object 이벤트를 받으면 멤버 함수를 호출할 객체
+		 * @param[in] method 해당 이벤트를 받을 멤버 함수
 		 * @return 등록한 리스너를 식별하는 값
 		 */
 		template <EventType TEvent, class TObject>

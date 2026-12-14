@@ -6,7 +6,7 @@
 
 /**
  * @class PlayerCameraController
- * @brief 플레이어 시점과 조준 사용자 인터페이스를 입력에 따라 갱신합니다.
+ * @brief 플레이어 시점 추적과 조준 사용자 인터페이스 표시 기능을 제공합니다.
  */
 class PlayerCameraController final : public TUK::Component
 {
@@ -30,12 +30,13 @@ public:
 
 	/**
 	 * @brief 플레이어 카메라가 추적하는 대상의 변환을 반환합니다.
-	 * @return 카메라가 추적할 대상의 변환, 대상이 설정되지 않았으면 널 값
+	 * @return 카메라가 추적할 대상의 변환
+	 * @retval nullptr 추적 대상이 설정되지 않은 경우
 	 */
 	[[nodiscard]] const TUK::Transform* GetTarget() const noexcept;
 
 	/**
-	 * @brief 지정한 Transform을 플레이어 카메라의 추적 기준으로 설정합니다.
+	 * @brief 지정한 변환을 플레이어 카메라의 추적 기준으로 설정합니다.
 	 * @param[in] value 플레이어 카메라의 위치와 방향을 결정할 추적 대상의 변환
 	 */
 	void SetTarget(const TUK::Transform* value) noexcept;
@@ -48,55 +49,55 @@ public:
 	void SetFirstPersonTarget(const TUK::Transform* value, const TUK::Vector3D<TUK::F32>& localOffset) noexcept;
 
 	/**
-	 * @brief 추적 거리를 반환합니다.
+	 * @brief 3인칭 카메라가 추적 대상 뒤로 유지하는 거리를 반환합니다.
 	 * @return 3인칭 카메라를 추적 대상 뒤에 둘 거리
 	 */
 	[[nodiscard]] TUK::F32 GetFollowDistance() const noexcept;
 
 	/**
 	 * @brief 지정한 값으로 추적 대상 뒤에 둘 3인칭 카메라 거리를 설정합니다.
-	 * @param value 3인칭 카메라를 추적 대상 뒤에 둘 거리
+	 * @param[in] value 3인칭 카메라를 추적 대상 뒤에 둘 거리
 	 */
 	void SetFollowDistance(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 추적 높이를 반환합니다.
+	 * @brief 3인칭 카메라가 추적 대상 위로 유지하는 높이를 반환합니다.
 	 * @return 3인칭 카메라를 추적 대상 위에 둘 높이
 	 */
 	[[nodiscard]] TUK::F32 GetFollowHeight() const noexcept;
 
 	/**
 	 * @brief 지정한 값으로 추적 대상 위에 둘 3인칭 카메라 높이를 설정합니다.
-	 * @param value 3인칭 카메라를 추적 대상 위에 둘 높이
+	 * @param[in] value 3인칭 카메라를 추적 대상 위에 둘 높이
 	 */
 	void SetFollowHeight(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 보간 속도를 반환합니다.
+	 * @brief 3인칭 카메라가 목표 위치와 방향을 따라가는 보간 속도를 반환합니다.
 	 * @return 3인칭 카메라가 목표 위치와 방향을 따라가는 속도
 	 */
 	[[nodiscard]] TUK::F32 GetSmoothSpeed() const noexcept;
 
 	/**
 	 * @brief 지정한 값으로 3인칭 카메라가 목표 위치와 방향을 따라가는 속도를 설정합니다.
-	 * @param value 3인칭 카메라가 목표 위치와 방향을 따라갈 속도
+	 * @param[in] value 3인칭 카메라가 목표 위치와 방향을 따라갈 속도
 	 */
 	void SetSmoothSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 현재 일인칭 시점인지 확인합니다.
-	 * @return 현재 일인칭 시점 사용 여부
+	 * @brief 현재 1인칭 시점인지 확인합니다.
+	 * @return 현재 1인칭 시점 사용 여부
 	 */
 	[[nodiscard]] bool IsFirstPerson() const noexcept;
 
 	/**
-	 * @brief 일인칭 또는 삼인칭 시점을 설정합니다.
-	 * @param value 1인칭 시점은 참, 3인칭 시점은 거짓
+	 * @brief 1인칭 또는 3인칭 시점을 설정합니다.
+	 * @param[in] value 1인칭 시점은 참, 3인칭 시점은 거짓
 	 */
 	void SetFirstPerson(bool value) noexcept;
 
 	/**
-	 * @brief 1인칭 오프셋을 반환합니다.
+	 * @brief 추적 대상 기준의 1인칭 카메라 로컬 오프셋을 반환합니다.
 	 * @return 추적 대상의 로컬 좌표계에서 본 1인칭 카메라 위치
 	 */
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetFirstPersonOffset() const noexcept;
@@ -109,12 +110,12 @@ public:
 
 private:
 	/**
-	 * @brief 삼인칭 카메라의 기본 추적 거리.
+	 * @brief 3인칭 카메라의 기본 추적 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_FOLLOW_DISTANCE = 10.0f;
 
 	/**
-	 * @brief 삼인칭 카메라의 기본 추적 높이.
+	 * @brief 3인칭 카메라의 기본 추적 높이.
 	 */
 	static constexpr TUK::F32 DEFAULT_FOLLOW_HEIGHT = 3.0f;
 
@@ -124,12 +125,12 @@ private:
 	static constexpr TUK::F32 DEFAULT_SMOOTH_SPEED = 10.0f;
 
 	/**
-	 * @brief 일인칭 카메라의 기본 높이 오프셋.
+	 * @brief 1인칭 카메라의 기본 높이 오프셋.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRST_PERSON_HEIGHT = 1.5f;
 
 	/**
-	 * @brief 일인칭 카메라의 기본 전방 오프셋.
+	 * @brief 1인칭 카메라의 기본 전방 오프셋.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRST_PERSON_FORWARD = 0.5f;
 
@@ -139,7 +140,7 @@ private:
 	static constexpr TUK::F32 CROSSHAIR_SIZE = 32.0f;
 
 	/**
-	 * @brief 카메라 위치와 방향을 계산할 때 기준으로 삼는 추적 대상의 Transform.
+	 * @brief 카메라 위치와 방향을 계산할 때 기준으로 삼는 추적 대상의 변환.
 	 */
 	const TUK::Transform* target = nullptr;
 
@@ -189,7 +190,7 @@ private:
 	const TUK::TextureAsset* crosshairTexture = nullptr;
 
 	/**
-	 * @brief 조준점 머터리얼.
+	 * @brief 조준점 렌더링에 사용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* crosshairMaterial = nullptr;
 };

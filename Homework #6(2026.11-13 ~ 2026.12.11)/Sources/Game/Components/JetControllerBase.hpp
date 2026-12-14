@@ -33,7 +33,7 @@ public:
 
 	/**
 	 * @brief 제트기의 기본 이동 속도를 설정합니다.
-	 * @param value 기본 이동 속도
+	 * @param[in] value 기본 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -45,31 +45,31 @@ public:
 
 	/**
 	 * @brief 제트기의 회전 속도를 설정합니다.
-	 * @param value 회전 속도
+	 * @param[in] value 회전 속도
 	 */
 	void SetRotationSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 속도를 반환합니다.
-	 * @return 발사체 속도
+	 * @brief 제트기가 발사하는 발사체의 비행 속도를 반환합니다.
+	 * @return 발사체 비행 속도
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileSpeed() const noexcept;
 
 	/**
-	 * @brief 발사체 속도를 설정합니다.
-	 * @param value 발사체 속도
+	 * @brief 제트기가 발사하는 발사체의 비행 속도를 설정합니다.
+	 * @param[in] value 발사체 비행 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 수명을 반환합니다.
-	 * @return 발사체 수명
+	 * @brief 제트기가 발사하는 발사체의 최대 수명을 반환합니다.
+	 * @return 발사체 최대 수명(초)
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileLifetime() const noexcept;
 
 	/**
-	 * @brief 발사체 수명을 설정합니다.
-	 * @param value 발사체 수명
+	 * @brief 제트기가 발사하는 발사체의 최대 수명을 설정합니다.
+	 * @param[in] value 발사체 최대 수명(초)
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
@@ -106,8 +106,8 @@ protected:
 	/**
 	 * @brief 제트기별 기본 속도와 총구 위치를 적용합니다.
 	 * @param[in] owner 제트기 엔티티
-	 * @param initialMoveSpeed 기본 이동 속도
-	 * @param initialRotationSpeed 기본 회전 속도
+	 * @param[in] initialMoveSpeed 기본 이동 속도
+	 * @param[in] initialRotationSpeed 기본 회전 속도
 	 * @param[in] initialMuzzleOffset 기체 로컬 좌표의 총구 오프셋
 	 */
 	JetControllerBase(
@@ -133,7 +133,7 @@ protected:
 	 * @brief 지정한 위치와 방향으로 소속에 맞는 발사체를 생성합니다.
 	 * @param[in] position 발사 위치
 	 * @param[in] aimRotation 발사 방향의 회전
-	 * @param side 발사체의 소속
+	 * @param[in] side 발사체의 소속
 	 */
 	void SpawnProjectile(
 		const TUK::Vector3D<TUK::F32>&   position,

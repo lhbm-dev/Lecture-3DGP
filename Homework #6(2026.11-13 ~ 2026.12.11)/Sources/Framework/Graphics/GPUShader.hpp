@@ -9,11 +9,15 @@ namespace TUK
 {
 	/**
 	 * @class GPUShader
-	 * @brief 파이프라인 생성에 필요한 컴파일된 다이렉트3디 12 셰이더 바이트코드를 보관합니다.
+	 * @brief 파이프라인 생성에 필요한 컴파일된 Direct3D 12 셰이더 바이트코드 보관 및 조회 기능을 제공합니다.
 	 */
 	class GPUShader
 	{
 	public:
+		/**
+		 * @brief 지정한 DXC 바이트코드 블롭으로 해당 셰이더 객체를 생성합니다.
+		 * @param[in] blob 컴파일된 셰이더 바이트코드를 담은 DXC 블롭
+		 */
 		explicit GPUShader(Microsoft::WRL::ComPtr<IDxcBlob> blob) noexcept;
 
 		GPUShader(const GPUShader&) = delete;
@@ -23,14 +27,14 @@ namespace TUK
 		GPUShader& operator=(GPUShader&&) noexcept = default;
 
 		/**
-		 * @brief DXC 바이너리 데이터를 반환합니다.
-		 * @return DXC 바이너리 데이터 참조
+		 * @brief 컴파일된 셰이더 바이트코드를 담은 DXC 블롭을 반환합니다.
+		 * @return 컴파일된 셰이더 DXC 블롭 참조
 		 */
 		[[nodiscard]] IDxcBlob& GetDXCBlob() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 바이트코드를 반환합니다.
-		 * @return D 3 D bytecode
+		 * @brief 파이프라인 상태 생성에 전달할 Direct3D 12 셰이더 바이트코드 구조체를 반환합니다.
+		 * @return Direct3D 12 셰이더 바이트코드 구조체
 		 */
 		[[nodiscard]] D3D12_SHADER_BYTECODE GetD3DBytecode() const noexcept;
 

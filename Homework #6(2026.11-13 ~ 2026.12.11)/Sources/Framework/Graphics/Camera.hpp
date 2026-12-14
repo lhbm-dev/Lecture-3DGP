@@ -12,7 +12,7 @@ namespace TUK
 {
 	/**
 	 * @enum CameraProjectionType
-	 * @brief 카메라에서 사용할 원근 투영 또는 직교 투영을 구분합니다.
+	 * @brief 카메라가 사용하는 원근 투영과 직교 투영 방식을 정의합니다.
 	 */
 	enum class CameraProjectionType : U8
 	{
@@ -66,7 +66,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 방식으로 카메라의 투영을 설정합니다.
-		 * @param value 카메라에 적용할 투영 방식
+		 * @param[in] value 카메라에 적용할 투영 방식
 		 */
 		void SetProjectionType(CameraProjectionType value) noexcept;
 
@@ -78,7 +78,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 각도로 원근 투영의 세로 시야각을 설정합니다.
-		 * @param value 원근 투영에 사용할 세로 시야각
+		 * @param[in] value 원근 투영에 사용할 세로 시야각
 		 */
 		void SetFieldOfView(F32 value) noexcept;
 
@@ -90,7 +90,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 거리로 카메라의 근거리 절단면을 설정합니다.
-		 * @param value 카메라에서 근거리 절단면까지의 거리
+		 * @param[in] value 카메라에서 근거리 절단면까지의 거리
 		 */
 		void SetNearPlane(F32 value) noexcept;
 
@@ -102,7 +102,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 거리로 카메라의 원거리 절단면을 설정합니다.
-		 * @param value 카메라에서 원거리 절단면까지의 거리
+		 * @param[in] value 카메라에서 원거리 절단면까지의 거리
 		 */
 		void SetFarPlane(F32 value) noexcept;
 
@@ -114,7 +114,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 높이로 직교 투영의 세로 범위를 설정합니다.
-		 * @param value 직교 투영에 표시할 세로 범위의 높이
+		 * @param[in] value 직교 투영에 표시할 세로 범위의 높이
 		 */
 		void SetOrthoSize(F32 value) noexcept;
 
@@ -131,41 +131,41 @@ namespace TUK
 		void SetViewport(const CD3DX12_VIEWPORT& value) noexcept;
 
 		/**
-		 * @brief 가위 영역 사각형을 반환합니다.
-		 * @return 렌더링을 허용하는 렌더 타깃 내 사각형
+		 * @brief 렌더링을 허용하는 시저 사각형을 반환합니다.
+		 * @return 렌더링을 허용하는 렌더 타깃 내 시저 사각형
 		 */
 		[[nodiscard]] const CD3DX12_RECT& GetScissorRect() const noexcept;
 
 		/**
-		 * @brief 지정한 사각형 내부에만 그리도록 렌더링 영역을 제한합니다.
-		 * @param[in] value 렌더링을 허용할 렌더 타깃 내 사각형
+		 * @brief 지정한 사각형 내부에만 그리도록 시저 사각형을 설정합니다.
+		 * @param[in] value 렌더링을 허용할 렌더 타깃 내 시저 사각형
 		 */
 		void SetScissorRect(const CD3DX12_RECT& value) noexcept;
 
 		/**
-		 * @brief 뷰 행렬을 반환합니다.
+		 * @brief 월드 좌표를 카메라 공간으로 변환하는 뷰 행렬을 반환합니다.
 		 * @return 월드 좌표를 카메라 공간으로 변환하는 행렬
 		 */
 		[[nodiscard]] Matrix4x4<F32> GetViewMatrix() const noexcept;
 
 		/**
-		 * @brief 투영 행렬을 반환합니다.
+		 * @brief 카메라 공간 좌표를 클립 공간으로 변환하는 투영 행렬을 반환합니다.
 		 * @return 카메라 공간 좌표를 클립 공간으로 변환하는 행렬
 		 */
 		[[nodiscard]] Matrix4x4<F32> GetProjectionMatrix() const noexcept;
 
 		/**
-		 * @brief 현재 카메라 설정으로 월드 공간 프러스텀을 계산합니다.
+		 * @brief 현재 카메라 설정으로 월드 공간 시야 절두체를 계산합니다.
 		 * @pre 뷰포트의 너비와 높이가 0보다 커야 합니다.
-		 * @return 현재 카메라의 월드 공간 프러스텀
+		 * @return 현재 카메라의 월드 공간 시야 절두체
 		 */
 		[[nodiscard]] BoundingFrustum GetFrustum() const noexcept;
 
 		/**
-		 * @brief 렌더링에 사용한 카메라 행렬로 월드 공간 프러스텀을 계산합니다.
-		 * @param view 월드 좌표를 뷰 좌표로 변환하는 행렬
-		 * @param projection 뷰 좌표를 Direct3D 클립 좌표로 변환하는 행렬
-		 * @return 지정한 카메라 행렬에 해당하는 월드 공간 프러스텀
+		 * @brief 렌더링에 사용한 카메라 행렬로 월드 공간 시야 절두체를 계산합니다.
+		 * @param[in] view 월드 좌표를 뷰 좌표로 변환하는 행렬
+		 * @param[in] projection 뷰 좌표를 Direct3D 클립 좌표로 변환하는 행렬
+		 * @return 지정한 카메라 행렬에 해당하는 월드 공간 시야 절두체
 		 */
 		[[nodiscard]] static BoundingFrustum CreateFrustum(
 			const Matrix4x4<F32>& view,

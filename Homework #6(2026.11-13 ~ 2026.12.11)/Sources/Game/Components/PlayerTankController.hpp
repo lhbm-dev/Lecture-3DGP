@@ -11,7 +11,7 @@ class PlayerCameraController;
 
 /**
  * @class PlayerTankController
- * @brief 입력 상태를 전차 이동, 조준 및 발사 동작으로 변환합니다.
+ * @brief 입력 상태를 전차 이동, 조준 및 발사 동작으로 변환하는 제어 기능을 제공합니다.
  */
 class PlayerTankController : public TankControllerBase
 {
@@ -47,7 +47,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 플레이어 전차의 이동 속도를 설정합니다.
-	 * @param value 플레이어 전차에게 적용할 이동 속도
+	 * @param[in] value 플레이어 전차에 적용할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -59,79 +59,79 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 가속 중 기본 이동 속도에 적용할 배율을 설정합니다.
-	 * @param value 가속 중 기본 이동 속도에 곱할 배율
+	 * @param[in] value 가속 중 기본 이동 속도에 곱할 배율
 	 */
 	void SetBoostMultiplier(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 회전 속도를 반환합니다.
-	 * @return 회전 속도
+	 * @brief 플레이어 전차의 초당 차체 회전 속도를 반환합니다.
+	 * @return 차체 회전 속도(초당 도)
 	 */
 	[[nodiscard]] TUK::F32 GetRotationSpeed() const noexcept;
 
 	/**
-	 * @brief 회전 속도를 지정합니다.
-	 * @param value 새로 설정할 회전 속도
+	 * @brief 플레이어 전차의 초당 차체 회전 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 차체 회전 속도(초당 도)
 	 */
 	void SetRotationSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 마우스 감도를 반환합니다.
-	 * @return 마우스 감도
+	 * @brief 포탑과 포신 조준에 적용하는 마우스 감도를 반환합니다.
+	 * @return 마우스 조준 감도
 	 */
 	[[nodiscard]] TUK::F32 GetMouseSensitivity() const noexcept;
 
 	/**
-	 * @brief 마우스 감도를 지정합니다.
-	 * @param value 새로 설정할 마우스 감도
+	 * @brief 포탑과 포신 조준에 적용할 마우스 감도를 설정합니다.
+	 * @param[in] value 새로 설정할 마우스 조준 감도
 	 */
 	void SetMouseSensitivity(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 기울기 정렬 속도를 반환합니다.
-	 * @return 기울기 정렬 속도
+	 * @brief 지형 법선에 맞춰 차체 기울기를 정렬하는 반응 속도를 반환합니다.
+	 * @return 차체 경사 정렬 속도
 	 */
 	[[nodiscard]] TUK::F32 GetTiltAlignSpeed() const noexcept;
 
 	/**
-	 * @brief 기울기 정렬 속도를 지정합니다.
-	 * @param value 새로 설정할 기울기 정렬 속도
+	 * @brief 지형 법선에 맞춰 차체 기울기를 정렬하는 반응 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 차체 경사 정렬 속도
 	 */
 	void SetTiltAlignSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 속도를 반환합니다.
-	 * @return 발사체 속도
+	 * @brief 플레이어 전차가 발사하는 발사체의 비행 속도를 반환합니다.
+	 * @return 발사체 비행 속도
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileSpeed() const noexcept;
 
 	/**
-	 * @brief 발사체 속도를 지정합니다.
-	 * @param value 새로 설정할 발사체 속도
+	 * @brief 플레이어 전차가 발사하는 발사체의 비행 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 비행 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 수명을 반환합니다.
-	 * @return 발사체 수명
+	 * @brief 플레이어 전차가 발사하는 발사체의 최대 수명을 반환합니다.
+	 * @return 발사체 최대 수명(초)
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileLifetime() const noexcept;
 
 	/**
-	 * @brief 발사체 수명을 지정합니다.
-	 * @param value 새로 설정할 발사체 수명
+	 * @brief 플레이어 전차가 발사하는 발사체의 최대 수명을 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 최대 수명(초)
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 총구 오프셋을 반환합니다.
-	 * @return 총구 오프셋 참조
+	 * @brief 중립 자세 차체 기준의 포구 로컬 오프셋을 반환합니다.
+	 * @return 포구 로컬 오프셋 참조
 	 */
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetMuzzleOffset() const noexcept;
 
 	/**
-	 * @brief 총구 오프셋을 지정합니다.
-	 * @param[in] value 새로 설정할 총구 오프셋
+	 * @brief 중립 자세 차체 기준의 포구 로컬 오프셋을 설정합니다.
+	 * @param[in] value 새로 설정할 포구 로컬 오프셋
 	 */
 	void SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
@@ -208,22 +208,22 @@ private:
 	TUK::F32 boostMultiplier = DEFAULT_BOOST_MULTIPLIER;
 
 	/**
-	 * @brief 회전 속도.
+	 * @brief 초당 차체 회전 속도.
 	 */
 	TUK::F32 rotationSpeed = DEFAULT_ROTATION_SPEED;
 
 	/**
-	 * @brief 마우스 감도.
+	 * @brief 포탑과 포신 조준에 적용할 마우스 감도.
 	 */
 	TUK::F32 mouseSensitivity = DEFAULT_MOUSE_SENSITIVITY;
 
 	/**
-	 * @brief 기울기 정렬 속도.
+	 * @brief 차체 경사 정렬 반응 속도.
 	 */
 	TUK::F32 tiltAlignSpeed = DEFAULT_TILT_ALIGN_SPEED;
 
 	/**
-	 * @brief 좌우 회전 회전.
+	 * @brief 차체의 현재 수평(요) 회전.
 	 */
 	TUK::Quaternion<TUK::F32> yawRotation = TUK::Quaternion<TUK::F32>::GetIdentity();
 
@@ -233,12 +233,12 @@ private:
 	PlayerCameraController* cameraController = nullptr;
 
 	/**
-	 * @brief 발사체 속도.
+	 * @brief 발사체 비행 속도.
 	 */
 	TUK::F32 projectileSpeed = DEFAULT_PROJECTILE_SPEED;
 
 	/**
-	 * @brief 플레이어 전차가 발사한 발사체가 유지될 최대 시간.
+	 * @brief 플레이어 전차가 발사한 발사체가 유지될 최대 시간(초).
 	 */
 	TUK::F32 projectileLifetime = DEFAULT_PROJECTILE_LIFETIME;
 
@@ -263,7 +263,7 @@ private:
 	const TUK::MeshAsset* projectileMesh = nullptr;
 
 	/**
-	 * @brief 플레이어 전차가 생성한 발사체에 적용할 머터리얼.
+	 * @brief 플레이어 전차가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
 };

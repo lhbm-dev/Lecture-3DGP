@@ -28,15 +28,18 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 한 번의 메시 그리기에 바인딩할 GPU 텍스처 슬롯 배열.
+		 */
 		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 
 		/**
 		 * @brief 머티리얼과 월드 변환을 적용해 지정한 메시를 그립니다.
-		 * @param commandBuffer 메시 그리기 명령을 기록할 버퍼
-		 * @param gpuMesh 그릴 메시의 정점과 인덱스 데이터
-		 * @param material 그리기에 사용할 파이프라인, 상수와 텍스처
-		 * @param color 머티리얼의 기본색에 곱할 색
-		 * @param objectConstants 월드 행렬과 텍스처 스크롤 설정
+		 * @param[in,out] commandBuffer 메시 그리기 명령을 기록할 버퍼
+		 * @param[in] gpuMesh 그릴 메시의 정점과 인덱스 데이터
+		 * @param[in] material 그리기에 사용할 파이프라인, 상수와 텍스처
+		 * @param[in] color 머티리얼의 기본색에 곱할 색
+		 * @param[in] objectConstants 월드 행렬과 텍스처 스크롤 설정
 		 */
 		void DrawMesh(
 			GPUCommandBuffer&      commandBuffer,

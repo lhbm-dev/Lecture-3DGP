@@ -52,10 +52,10 @@ namespace
 
 	/**
 	 * @brief 지정한 위치에 폭발 그림을 생성하고 재생이 끝나면 제거하도록 설정합니다.
-	 * @param systemContext 폭발 그림에 필요한 리소스를 조회할 시스템 컨텍스트
-	 * @param world 폭발 그림을 배치할 월드
-	 * @param position 폭발 그림의 월드 위치
-	 * @param size 폭발 그림의 표시 크기
+	 * @param[in,out] systemContext 폭발 그림에 필요한 리소스를 조회할 시스템 컨텍스트
+	 * @param[in,out] world 폭발 그림을 배치할 월드
+	 * @param[in] position 폭발 그림의 월드 위치
+	 * @param[in] size 폭발 그림의 표시 크기
 	 */
 	void SpawnExplosionBillboard(SystemContext& systemContext, World* world, const Vector3D<F32>& position, F32 size)
 	{

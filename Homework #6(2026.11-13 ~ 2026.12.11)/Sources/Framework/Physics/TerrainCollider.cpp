@@ -23,10 +23,10 @@ namespace TUK
 		/**
 		 * @brief 지정한 월드 영역과 겹칠 수 있는 지형 격자의 삼각형을 방문합니다.
 		 * @tparam TCallback 월드 좌표의 정점 세 개를 받아 탐색 중단 여부를 반환하는 호출 가능 형식
-		 * @param asset 높이와 격자 간격을 읽을 지형 에셋
-		 * @param world 지형의 로컬 좌표를 월드 좌표로 변환할 행렬
-		 * @param worldRegion 방문할 격자 범위를 고르는 월드 경계 상자
-		 * @param callback 삼각형마다 호출하며 참을 반환하면 탐색 종료
+		 * @param[in] asset 높이와 격자 간격을 읽을 지형 에셋
+		 * @param[in] world 지형의 로컬 좌표를 월드 좌표로 변환할 행렬
+		 * @param[in] worldRegion 방문할 격자 범위를 고르는 월드 경계 상자
+		 * @param[in] callback 삼각형마다 호출하며 참을 반환하면 탐색 종료
 		 * @return 삼각형을 방문하는 중 콜백 요청으로 탐색을 끝냈는지 여부
 		 */
 		template <class TCallback>

@@ -35,14 +35,14 @@ namespace TUK
 		void OnPostRender(SystemContext&) override;
 
 		/**
-		 * @brief 디버그 머터리얼을 반환합니다.
-		 * @return 디버그 머터리얼 포인터
+		 * @brief 버튼 영역 디버그 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 디버그 렌더링용 머티리얼 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const MaterialAsset* GetDebugMaterial() const noexcept;
 
 		/**
-		 * @brief 디버그 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 디버그 머터리얼
+		 * @brief 버튼 영역 디버그 렌더링에 사용할 머티리얼을 설정합니다.
+		 * @param[in] value 새로 설정할 디버그 렌더링용 머티리얼
 		 */
 		void SetDebugMaterial(const MaterialAsset* value) noexcept;
 #endif
@@ -66,8 +66,8 @@ namespace TUK
 		[[nodiscard]] Delegate<>& OnEnter() noexcept;
 
 		/**
-		 * @brief 장면을 벗어나는 시점에서 호출되는 동작을 처리합니다.
-		 * @return 마우스가 버튼 영역을 벗어났을 때 알리는 이벤트
+		 * @brief 마우스 포인터가 버튼 영역을 벗어날 때의 이벤트를 반환합니다.
+		 * @return 포인터가 버튼 영역을 벗어나는 동작을 구독할 이벤트
 		 */
 		[[nodiscard]] Delegate<>& OnExit() noexcept;
 
@@ -126,7 +126,7 @@ namespace TUK
 		bool isPressed = false;
 #ifdef _DEBUG
 		/**
-		 * @brief 디버그 머터리얼.
+		 * @brief 버튼 영역 디버그 렌더링에 사용하는 머티리얼.
 		 */
 		const MaterialAsset* debugMaterial = nullptr;
 #endif

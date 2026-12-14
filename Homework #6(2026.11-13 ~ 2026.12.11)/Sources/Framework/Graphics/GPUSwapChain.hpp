@@ -17,7 +17,7 @@ namespace TUK
 	struct GPUSwapChainCreateInfo final
 	{
 		/**
-		 * @brief 디엑스지아이 스왑 체인.
+		 * @brief 출력 창과 연결된 DXGI 스왑 체인.
 		 */
 		Microsoft::WRL::ComPtr<IDXGISwapChain4> dxgiSwapChain;
 
@@ -42,21 +42,21 @@ namespace TUK
 		std::vector<GPUTexture2D> backBuffers;
 
 		/**
-		 * @brief 렌더 타깃 뷰 디스크립터 크기.
+		 * @brief 렌더 타깃 뷰 디스크립터 한 항목의 바이트 크기.
 		 */
 		U32 rtvDescriptorSize = 0;
 	};
 
 	/**
 	 * @class GPUSwapChain
-	 * @brief 출력 창의 백 버퍼 및 깊이 버퍼를 관리하고 프레임 표시를 제공합니다.
+	 * @brief 출력 창의 백 버퍼 및 깊이 버퍼 관리와 프레임 표시 기능을 제공합니다.
 	 */
 	class GPUSwapChain
 	{
 	public:
 		/**
-		 * @brief 지정한 생성 정보로 프레임을 출력할 창과 색상·깊이 버퍼을 구성합니다.
-		 * @param createInfo 프레임을 출력할 창과 색상·깊이 버퍼을 정할 생성 정보
+		 * @brief 지정한 생성 정보로 프레임을 출력할 창과 색상·깊이 버퍼를 구성합니다.
+		 * @param[in] createInfo 프레임을 출력할 창과 색상·깊이 버퍼를 정할 생성 정보
 		 */
 		explicit GPUSwapChain(GPUSwapChainCreateInfo&& createInfo) noexcept;
 
@@ -78,14 +78,14 @@ namespace TUK
 		[[nodiscard]] GPUTarget GetGPUCurrentTarget() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 스왑 체인을 반환합니다.
-		 * @return 디엑스지아이 스왑 체인 참조
+		 * @brief 출력 창에 연결된 DXGI 스왑 체인을 반환합니다.
+		 * @return DXGI 스왑 체인 참조
 		 */
 		[[nodiscard]] IDXGISwapChain4& GetDXGISwapChain() const noexcept;
 
 	private:
 		/**
-		 * @brief 디엑스지아이 스왑 체인.
+		 * @brief 출력 창과 연결된 DXGI 스왑 체인.
 		 */
 		Microsoft::WRL::ComPtr<IDXGISwapChain4> dxgiSwapChain;
 
@@ -95,7 +95,7 @@ namespace TUK
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvHeap;
 
 		/**
-		 * @brief 렌더 타깃 뷰 디스크립터 크기.
+		 * @brief 렌더 타깃 뷰 디스크립터 한 항목의 바이트 크기.
 		 */
 		UINT rtvDescriptorSize;
 

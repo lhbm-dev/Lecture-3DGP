@@ -23,9 +23,9 @@ namespace TUK
 	{
 		/**
 		 * @brief 지정한 바이트 위치에서 UTF-8 코드 포인트 하나를 읽고 위치를 갱신합니다.
-		 * @param text 읽을 UTF-8 문자열
-		 * @param[in,out] index 입력 문자열 범위 안의 시작 위치. 읽은 바이트 수만큼 전진
-		 * @return 해석한 코드 포인트. 처리할 수 없는 시작 바이트면 해당 바이트 값
+		 * @param[in] text 읽을 UTF-8 문자열
+		 * @param[in,out] index 입력 문자열 범위 안의 시작 위치, 읽은 바이트 수만큼 전진
+		 * @return 해석한 코드 포인트, 처리할 수 없는 시작 바이트면 해당 바이트 값
 		 */
 		[[nodiscard]] U32 DecodeUTF8(std::string_view text, USize& index) noexcept
 		{

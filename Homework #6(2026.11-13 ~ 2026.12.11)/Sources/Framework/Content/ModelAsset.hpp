@@ -24,7 +24,7 @@ namespace TUK
 		I32 parentIndex = -1;
 
 		/**
-		 * @brief 해당 모델 에셋의 이름.
+		 * @brief 모델 계층 내 해당 하위 모델 노드의 이름.
 		 */
 		std::string name;
 
@@ -49,7 +49,7 @@ namespace TUK
 		const MeshAsset* mesh = nullptr;
 
 		/**
-		 * @brief 해당 하위 모델의 표면을 표현할 머터리얼.
+		 * @brief 해당 하위 모델의 표면을 표현할 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};
@@ -61,6 +61,11 @@ namespace TUK
 	class ModelAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 원본 파일 경로와 하위 모델 목록으로 해당 모델 에셋을 생성합니다.
+		 * @param[in] path 모델 에셋의 원본 파일 경로
+		 * @param[in] parts 모델 계층을 구성하는 하위 모델 목록
+		 */
 		explicit ModelAsset(std::filesystem::path path, std::vector<Submodel>&& parts) noexcept;
 
 		/**

@@ -61,7 +61,7 @@ namespace TUK
 		MASK,
 
 		/**
-		 * @brief 머터리얼에 연결할 수 있는 텍스처 슬롯의 수를 의미합니다.
+		 * @brief 머티리얼에 연결할 수 있는 텍스처 슬롯의 수를 의미합니다.
 		 */
 		COUNT
 	};
@@ -78,6 +78,13 @@ namespace TUK
 	class MaterialAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 경로, 셰이더와 그래픽 파이프라인으로 해당 머티리얼 에셋을 생성합니다.
+		 * @param[in] path 머티리얼 에셋의 원본 파일 경로
+		 * @param[in] vertexShader 머티리얼에 연결할 정점 셰이더 에셋
+		 * @param[in] pixelShader 머티리얼에 연결할 픽셀 셰이더 에셋
+		 * @param[in] graphicsPipeline 머티리얼이 소유할 GPU 그래픽 파이프라인
+		 */
 		explicit MaterialAsset(
 			std::filesystem::path path,
 			const ShaderAsset*    vertexShader,
@@ -85,86 +92,86 @@ namespace TUK
 			GPUGraphicsPipeline&& graphicsPipeline) noexcept;
 
 		/**
-		 * @brief 컬링 모드를 반환합니다.
-		 * @return 컬링 모드
+		 * @brief 래스터라이저의 삼각형 면 컬링 모드를 반환합니다.
+		 * @return Direct3D 12 면 컬링 모드
 		 */
 		[[nodiscard]] D3D12_CULL_MODE GetCullMode() const noexcept;
 
 		/**
-		 * @brief 컬링 모드를 지정합니다.
-		 * @param value 새로 설정할 컬링 모드
+		 * @brief 래스터라이저의 삼각형 면 컬링 모드를 설정합니다.
+		 * @param[in] value 새로 적용할 Direct3D 12 면 컬링 모드
 		 */
 		void SetCullMode(D3D12_CULL_MODE value) noexcept;
 
 		/**
-		 * @brief 채우기 모드를 반환합니다.
-		 * @return 채우기 모드
+		 * @brief 래스터라이저의 폴리곤 채우기 모드를 반환합니다.
+		 * @return Direct3D 12 폴리곤 채우기 모드
 		 */
 		[[nodiscard]] D3D12_FILL_MODE GetFillMode() const noexcept;
 
 		/**
-		 * @brief 채우기 모드를 지정합니다.
-		 * @param value 새로 설정할 채우기 모드
+		 * @brief 래스터라이저의 폴리곤 채우기 모드를 설정합니다.
+		 * @param[in] value 새로 적용할 Direct3D 12 폴리곤 채우기 모드
 		 */
 		void SetFillMode(D3D12_FILL_MODE value) noexcept;
 
 		/**
-		 * @brief 기본 색상을 반환합니다.
-		 * @return 기본 색상 참조
+		 * @brief 조명을 적용하기 전 표면의 기본 색상을 반환합니다.
+		 * @return 표면의 기본 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetBaseColor() const noexcept;
 
 		/**
-		 * @brief 기본 색상을 지정합니다.
-		 * @param[in] value 새로 설정할 기본 색상
+		 * @brief 조명을 적용하기 전 표면의 기본 색상을 설정합니다.
+		 * @param[in] value 새로 적용할 표면 기본 색상
 		 */
 		void SetBaseColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 발광 색상을 반환합니다.
-		 * @return 발광 색상 참조
+		 * @brief 표면 자체가 방출하는 발광 색상을 반환합니다.
+		 * @return 표면의 자체 발광 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetEmissiveColor() const noexcept;
 
 		/**
-		 * @brief 발광 색상을 지정합니다.
-		 * @param[in] value 새로 설정할 발광 색상
+		 * @brief 표면 자체가 방출하는 발광 색상을 설정합니다.
+		 * @param[in] value 새로 적용할 자체 발광 색상
 		 */
 		void SetEmissiveColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 정반사 색상을 반환합니다.
-		 * @return 정반사 색상 참조
+		 * @brief 표면의 정반사 색상을 반환합니다.
+		 * @return 표면의 정반사 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetSpecularColor() const noexcept;
 
 		/**
-		 * @brief 정반사 색상을 지정합니다.
-		 * @param[in] value 새로 설정할 정반사 색상
+		 * @brief 표면의 정반사 색상을 설정합니다.
+		 * @param[in] value 새로 적용할 정반사 색상
 		 */
 		void SetSpecularColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 금속성을 반환합니다.
-		 * @return 금속성
+		 * @brief 표면의 금속성 계수를 반환합니다.
+		 * @return 표면의 금속성 값
 		 */
 		[[nodiscard]] F32 GetMetallic() const noexcept;
 
 		/**
-		 * @brief 금속성을 지정합니다.
-		 * @param value 새로 설정할 금속성
+		 * @brief 표면의 금속성 계수를 설정합니다.
+		 * @param[in] value 새로 적용할 금속성 값
 		 */
 		void SetMetallic(F32 value) noexcept;
 
 		/**
-		 * @brief 거칠기를 반환합니다.
-		 * @return 거칠기
+		 * @brief 표면 반사광이 퍼지는 거칠기 계수를 반환합니다.
+		 * @return 표면의 거칠기 값
 		 */
 		[[nodiscard]] F32 GetRoughness() const noexcept;
 
 		/**
-		 * @brief 거칠기를 지정합니다.
-		 * @param value 새로 설정할 거칠기
+		 * @brief 표면 반사광이 퍼지는 거칠기 계수를 설정합니다.
+		 * @param[in] value 새로 적용할 거칠기 값
 		 */
 		void SetRoughness(F32 value) noexcept;
 
@@ -176,72 +183,72 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 매끄러움에 대응하도록 표면 거칠기를 설정합니다.
-		 * @param value 해당 표면에 적용할 매끄러움
+		 * @param[in] value 해당 표면에 적용할 매끄러움
 		 */
 		void SetSmoothness(F32 value) noexcept;
 
 		/**
-		 * @brief 머터리얼 표면 속성에 연결된 텍스처들을 반환합니다.
-		 * @return 표면 속성별로 연결된 텍스처의 모음
+		 * @brief 머티리얼 표면 속성에 연결된 텍스처 배열을 반환합니다.
+		 * @return 표면 속성별로 연결된 텍스처 배열 참조
 		 */
 		[[nodiscard]] const MaterialTextures& GetTextures() const noexcept;
 
 		/**
-		 * @brief 지정한 텍스처 조합을 해당 머터리얼의 표면 속성에 연결합니다.
-		 * @param[in] value 각 표면 속성에 연결할 텍스처의 모음
+		 * @brief 지정한 텍스처 조합을 해당 머티리얼의 표면 속성에 연결합니다.
+		 * @param[in] value 각 표면 속성에 연결할 텍스처 배열
 		 */
 		void SetTextures(const MaterialTextures& value) noexcept;
 
 		/**
-		 * @brief 프리미티브를 반환합니다.
-		 * @return 프리미티브
+		 * @brief 해당 머티리얼로 그릴 때 사용하는 프리미티브 토폴로지를 반환합니다.
+		 * @return Direct3D 12 프리미티브 토폴로지
 		 */
 		[[nodiscard]] D3D_PRIMITIVE_TOPOLOGY GetPrimitive() const noexcept;
 
 		/**
-		 * @brief 프리미티브를 지정합니다.
-		 * @param value 새로 설정할 프리미티브
+		 * @brief 해당 머티리얼로 그릴 때 사용할 프리미티브 토폴로지를 설정합니다.
+		 * @param[in] value 새로 적용할 프리미티브 토폴로지
 		 */
 		void SetPrimitive(D3D_PRIMITIVE_TOPOLOGY value) noexcept;
 
 		/**
-		 * @brief 정점 셰이더를 반환합니다.
-		 * @return 정점 셰이더 포인터
+		 * @brief 해당 머티리얼에 연결된 정점 셰이더 에셋을 반환합니다.
+		 * @return 연결된 정점 셰이더 에셋 포인터
 		 */
 		[[nodiscard]] const ShaderAsset* GetVertexShader() const noexcept;
 
 		/**
-		 * @brief 픽셀 셰이더를 반환합니다.
-		 * @return 픽셀 셰이더 포인터
+		 * @brief 해당 머티리얼에 연결된 픽셀 셰이더 에셋을 반환합니다.
+		 * @return 연결된 픽셀 셰이더 에셋 포인터
 		 */
 		[[nodiscard]] const ShaderAsset* GetPixelShader() const noexcept;
 
 		/**
-		 * @brief 그래픽 파이프라인을 반환합니다.
-		 * @return 그래픽 파이프라인 참조
+		 * @brief 해당 머티리얼로 구성된 GPU 그래픽 파이프라인을 반환합니다.
+		 * @return GPU 그래픽 파이프라인 참조
 		 */
 		[[nodiscard]] const GPUGraphicsPipeline& GetGPUGraphicsPipeline() const noexcept;
 
 		/**
-		 * @brief 대상 형식을 반환합니다.
-		 * @return 대상 형식
+		 * @brief 파이프라인 생성에 사용된 렌더 타깃 픽셀 형식을 반환합니다.
+		 * @return 렌더 타깃의 DXGI 픽셀 형식
 		 */
 		[[nodiscard]] DXGI_FORMAT GetTargetFormat() const noexcept;
 
 		/**
-		 * @brief 대상 형식을 지정합니다.
-		 * @param value 새로 설정할 대상 형식
+		 * @brief 파이프라인이 대상으로 삼는 렌더 타깃 픽셀 형식을 설정합니다.
+		 * @param[in] value 새로 적용할 렌더 타깃 DXGI 픽셀 형식
 		 */
 		void SetTargetFormat(DXGI_FORMAT value) noexcept;
 
 	private:
 		/**
-		 * @brief 컬링 모드.
+		 * @brief 래스터라이저의 삼각형 면 컬링 모드.
 		 */
 		D3D12_CULL_MODE cullMode = D3D12_CULL_MODE_BACK;
 
 		/**
-		 * @brief 채우기 모드.
+		 * @brief 래스터라이저의 폴리곤 채우기 모드.
 		 */
 		D3D12_FILL_MODE fillMode = D3D12_FILL_MODE_SOLID;
 
@@ -256,37 +263,37 @@ namespace TUK
 		ColorRGBA<F32> emissiveColor{ 0.0f, 0.0f, 0.0f, 1.0f };
 
 		/**
-		 * @brief 정반사 색상.
+		 * @brief 표면의 정반사 색상.
 		 */
 		ColorRGBA<F32> specularColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 머터리얼 표면의 금속성.
+		 * @brief 머티리얼 표면의 금속성 계수.
 		 */
 		F32 metallic = 0.0f;
 
 		/**
-		 * @brief 반사광이 퍼지는 정도.
+		 * @brief 반사광이 퍼지는 거칠기 계수.
 		 */
 		F32 roughness = 0.5f;
 
 		/**
-		 * @brief 머터리얼 표면 속성별로 연결된 텍스처의 모음.
+		 * @brief 머티리얼 표면 속성별로 연결된 텍스처 배열.
 		 */
 		MaterialTextures textures{};
 
 		/**
-		 * @brief 정점 셰이더.
+		 * @brief 해당 머티리얼에 연결된 정점 셰이더 에셋.
 		 */
 		const ShaderAsset* vertexShader = nullptr;
 
 		/**
-		 * @brief 픽셀 셰이더.
+		 * @brief 해당 머티리얼에 연결된 픽셀 셰이더 에셋.
 		 */
 		const ShaderAsset* pixelShader = nullptr;
 
 		/**
-		 * @brief 파이프라인.
+		 * @brief 해당 머티리얼이 소유하는 GPU 그래픽 파이프라인.
 		 */
 		GPUGraphicsPipeline pipeline;
 
@@ -296,7 +303,7 @@ namespace TUK
 		DXGI_FORMAT targetFormat = DXGI_FORMAT_UNKNOWN;
 
 		/**
-		 * @brief 프리미티브.
+		 * @brief 그리기 시 사용할 프리미티브 토폴로지.
 		 */
 		D3D_PRIMITIVE_TOPOLOGY primitive = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	};

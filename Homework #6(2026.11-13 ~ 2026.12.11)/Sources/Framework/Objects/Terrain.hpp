@@ -16,7 +16,7 @@ namespace TUK
 
 	/**
 	 * @class Terrain
-	 * @brief 지형 에셋과 월드 좌표를 연결해 표면 높이 및 법선을 조회할 수 있게 합니다.
+	 * @brief 지형 에셋과 월드 좌표를 연결해 표면 높이와 법선 조회 기능을 제공합니다.
 	 */
 	class Terrain final : public Component
 	{
@@ -24,74 +24,74 @@ namespace TUK
 		using Component::Component;
 
 		/**
-		 * @brief 지형을 반환합니다.
-		 * @return 지형 포인터
+		 * @brief 해당 컴포넌트가 참조하는 지형 에셋을 반환합니다.
+		 * @return 연결된 지형 에셋 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const TerrainAsset* GetTerrain() const noexcept;
 
 		/**
-		 * @brief 지형을 지정합니다.
-		 * @param[in] value 새로 설정할 지형
+		 * @brief 해당 컴포넌트가 참조할 지형 에셋을 설정합니다.
+		 * @param[in] value 새로 연결할 지형 에셋 포인터
 		 */
 		void SetTerrain(const TerrainAsset* value) noexcept;
 
 		/**
-		 * @brief 셀 크기를 반환합니다.
-		 * @return 셀 크기
+		 * @brief 지형 격자 한 칸의 로컬 간격을 반환합니다.
+		 * @return 격자 셀 한 변의 로컬 크기
 		 */
 		[[nodiscard]] F32 GetCellSize() const noexcept;
 
 		/**
-		 * @brief 높이 스케일을 반환합니다.
-		 * @return 높이 스케일
+		 * @brief 지형 높이맵 표본에 적용하는 수직 스케일 배율을 반환합니다.
+		 * @return 높이 표본에 곱하는 수직 스케일 값
 		 */
 		[[nodiscard]] F32 GetHeightScale() const noexcept;
 
 		/**
-		 * @brief 텍스처 좌표 반복 배율을 반환합니다.
+		 * @brief 지형 표면에 적용할 텍스처 좌표 반복 배율을 반환합니다.
 		 * @return 텍스처 좌표 반복 배율 참조
 		 */
 		[[nodiscard]] const Vector2D<F32>& GetUVTiling() const noexcept;
 
 		/**
-		 * @brief 유효 상태에 해당하는지 확인합니다.
+		 * @brief 해당 지형이 유효한 지형 에셋을 참조하고 있는지 확인합니다.
 		 * @return 해당 지형의 사용 가능 여부
 		 */
 		[[nodiscard]] bool IsValid() const noexcept;
 
 		/**
-		 * @brief 로컬 너비를 반환합니다.
-		 * @return 로컬 너비
+		 * @brief 지형 로컬 공간 기준 가로 전체 너비를 반환합니다.
+		 * @return 지형 로컬 공간의 X 축 전체 길이
 		 */
 		[[nodiscard]] F32 GetLocalWidth() const noexcept;
 
 		/**
-		 * @brief 로컬 깊이를 반환합니다.
-		 * @return 로컬 깊이
+		 * @brief 지형 로컬 공간 기준 세로 전체 깊이를 반환합니다.
+		 * @return 지형 로컬 공간의 Z 축 전체 길이
 		 */
 		[[nodiscard]] F32 GetLocalDepth() const noexcept;
 
 		/**
 		 * @brief 지정한 로컬 위치가 지형의 수평 범위 안에 있는지 확인합니다.
-		 * @param localX 지형 기준의 가로 좌표
-		 * @param localZ 지형 기준의 깊이 좌표
+		 * @param[in] localX 지형 기준의 가로 좌표
+		 * @param[in] localZ 지형 기준의 깊이 좌표
 		 * @return 지정한 수평 위치의 지형 범위 포함 여부
 		 */
 		[[nodiscard]] bool ContainsLocalPosition(F32 localX, F32 localZ) const noexcept;
 
 		/**
 		 * @brief 지정한 로컬 위치의 지형 높이를 주변 표본에서 보간합니다.
-		 * @param localX 높이를 구할 지형 로컬 가로 좌표
-		 * @param localZ 높이를 구할 지형 로컬 깊이 좌표
+		 * @param[in] localX 높이를 구할 지형 로컬 가로 좌표
+		 * @param[in] localZ 높이를 구할 지형 로컬 깊이 좌표
 		 * @return 지정한 수평 위치에서 보간한 지형 높이
 		 */
 		[[nodiscard]] F32 SampleHeightAtLocalPosition(F32 localX, F32 localZ) const noexcept;
 
 		/**
-		 * @brief 해당 로컬 위치의 법선을 표본에서 구합니다.
-		 * @param localX 로컬 X
-		 * @param localZ 로컬 Z
-		 * @return 지정한 로컬 위치의 지형 법선
+		 * @brief 지정한 로컬 위치의 지형 표면 법선을 표본에서 계산합니다.
+		 * @param[in] localX 법선을 구할 지형 로컬 가로 좌표
+		 * @param[in] localZ 법선을 구할 지형 로컬 깊이 좌표
+		 * @return 지정한 로컬 위치의 지형 표면 법선
 		 */
 		[[nodiscard]] Vector3D<F32> SampleNormalAtLocalPosition(F32 localX, F32 localZ) const noexcept;
 
@@ -110,9 +110,9 @@ namespace TUK
 		[[nodiscard]] F32 SampleHeightAtWorldPosition(const Vector3D<F32>& worldPosition) const noexcept;
 
 		/**
-		 * @brief 해당 월드 위치의 법선을 표본에서 구합니다.
+		 * @brief 지정한 월드 위치의 지형 표면 법선을 표본에서 계산합니다.
 		 * @param[in] worldPosition 월드 공간의 위치
-		 * @return 지정한 월드 위치에서의 지형 법선
+		 * @return 지정한 월드 위치에서의 지형 표면 법선
 		 */
 		[[nodiscard]] Vector3D<F32> SampleNormalAtWorldPosition(const Vector3D<F32>& worldPosition) const noexcept;
 
@@ -127,7 +127,7 @@ namespace TUK
 			const noexcept;
 
 		/**
-		 * @brief 에셋.
+		 * @brief 해당 지형이 참조하는 지형 에셋.
 		 */
 		const TerrainAsset* asset = nullptr;
 	};

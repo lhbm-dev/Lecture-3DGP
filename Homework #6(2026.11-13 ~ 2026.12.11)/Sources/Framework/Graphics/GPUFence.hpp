@@ -11,11 +11,15 @@ namespace TUK
 
 	/**
 	 * @class GPUFence
-	 * @brief 그래픽 장치 제출 완료를 기다리는 데 필요한 다이렉트3디 12 펜스 상태를 관리합니다.
+	 * @brief GPU 명령 실행 완료 동기화를 위한 Direct3D 12 펜스 제어 기능을 제공합니다.
 	 */
 	class GPUFence
 	{
 	public:
+		/**
+		 * @brief 지정한 Direct3D 12 펜스 객체로 동기화 인스턴스를 초기화합니다.
+		 * @param[in] fence 소유권을 이전할 Direct3D 12 펜스 객체
+		 */
 		explicit GPUFence(Microsoft::WRL::ComPtr<ID3D12Fence> fence) noexcept;
 
 		GPUFence(const GPUFence&) = delete;
@@ -43,7 +47,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 다이렉트3디 펜스.
+		 * @brief CPU·GPU 동기화에 사용하는 Direct3D 12 펜스 객체.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Fence> d3dFence;
 

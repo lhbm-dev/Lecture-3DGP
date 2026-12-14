@@ -14,15 +14,15 @@ namespace TUK
 
 	/**
 	 * @class AssetImporter<Asset>
-	 * @brief 임포터가 자신의 에셋 서브시스템에 접근할 수 있게 합니다.
+	 * @brief 임포터가 소유 에셋 서브시스템에 접근할 수 있는 공통 기반 기능을 제공합니다.
 	 */
 	template <>
 	class AssetImporter<Asset>
 	{
 	public:
 		/**
-		 * @brief 지정한 에셋 서브시스템과 연결된 임포터를 초기화합니다.
-		 * @param subsystem 에셋을 가져오는 작업을 관리할 서브시스템
+		 * @brief 지정한 에셋 서브시스템과 연결된 임포터를 생성합니다.
+		 * @param[in] subsystem 에셋을 가져오는 작업을 관리할 서브시스템
 		 */
 		explicit AssetImporter(AssetSubsystem* subsystem) noexcept;
 		virtual ~AssetImporter() noexcept = default;

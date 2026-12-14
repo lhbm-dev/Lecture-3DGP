@@ -30,10 +30,10 @@ namespace
 
 	/**
 	 * @brief 플레이어 전차와 체력·충돌·카메라 추적을 구성합니다.
-	 * @param world 전차를 배치할 월드
-	 * @param assets 모델을 불러올 에셋 서브시스템
+	 * @param[in,out] world 전차를 배치할 월드
+	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPosition 전차 시작 위치
-	 * @param cameraController 플레이어를 추적할 카메라 컨트롤러
+	 * @param[in,out] cameraController 플레이어를 추적할 카메라 컨트롤러
 	 * @return 생성한 플레이어 전차의 제어 컴포넌트
 	 */
 	[[nodiscard]] PlayerTankController* SpawnPlayerTank(
@@ -68,8 +68,8 @@ namespace
 
 	/**
 	 * @brief 적 전차 편대를 지형 위에 분산 배치합니다.
-	 * @param world 적 전차를 배치할 월드
-	 * @param assets 모델을 불러올 에셋 서브시스템
+	 * @param[in,out] world 적 전차를 배치할 월드
+	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPositions 각 적 전차의 시작 위치 목록
 	 */
 	void SpawnEnemyTanks(World& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)

@@ -13,7 +13,7 @@ namespace TUK
 	struct FontAtlasData final
 	{
 		/**
-		 * @brief 인덱스.
+		 * @brief 글꼴 아틀라스 페이지 인덱스.
 		 */
 		I32 index = 0;
 
@@ -23,12 +23,12 @@ namespace TUK
 		std::string texture;
 
 		/**
-		 * @brief 글리프 영역의 너비.
+		 * @brief 아틀라스 텍스처의 픽셀 너비.
 		 */
 		I32 width = 0;
 
 		/**
-		 * @brief 글리프 영역의 높이.
+		 * @brief 아틀라스 텍스처의 픽셀 높이.
 		 */
 		I32 height = 0;
 	};
@@ -45,42 +45,42 @@ namespace TUK
 		U32 unicode = 0;
 
 		/**
-		 * @brief 글리프 인덱스.
+		 * @brief 글꼴 파일 내 글리프 인덱스.
 		 */
 		U32 glyphIndex = 0;
 
 		/**
-		 * @brief 아틀라스 인덱스.
+		 * @brief 해당 글리프가 포함된 아틀라스 페이지 인덱스.
 		 */
 		I32 atlasIndex = 0;
 
 		/**
-		 * @brief 문자 스케일.
+		 * @brief 문자 단위 배치 배율.
 		 */
 		F32 characterScale = 0.0f;
 
 		/**
-		 * @brief 글리프 스케일.
+		 * @brief 글리프 원본 크기 배율.
 		 */
 		F32 glyphScale = 0.0f;
 
 		/**
-		 * @brief 글리프 사각형 목록.
+		 * @brief 아틀라스 내 글리프 원본 사각형 영역(x, y, 너비, 높이).
 		 */
 		std::array<F32, 4> glyphRect{};
 
 		/**
-		 * @brief 샘플 사각형 목록.
+		 * @brief 패딩을 포함한 텍스처 샘플링 사각형 영역(x, y, 너비, 높이).
 		 */
 		std::array<F32, 4> sampleRect{};
 
 		/**
-		 * @brief 텍스처 좌표의 최솟값 목록.
+		 * @brief 아틀라스에서 해당 글리프를 샘플링할 최소 UV 좌표(u, v).
 		 */
 		std::array<F32, 2> uvMin{};
 
 		/**
-		 * @brief 텍스처 좌표의 최댓값 목록.
+		 * @brief 아틀라스에서 해당 글리프를 샘플링할 최대 UV 좌표(u, v).
 		 */
 		std::array<F32, 2> uvMax{};
 
@@ -117,29 +117,33 @@ namespace TUK
 	class BitmapFontAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 원본 파일 경로로 해당 비트맵 글꼴 에셋을 생성합니다.
+		 * @param[in] path 비트맵 글꼴 에셋의 원본 파일 경로
+		 */
 		explicit BitmapFontAsset(std::filesystem::path path) noexcept;
 
 		/**
-		 * @brief 해당 비트맵 글꼴 에셋의 이름을 반환합니다.
-		 * @return 해당 비트맵 글꼴 에셋의 이름에 대한 참조
+		 * @brief 글꼴 메타데이터에 기록된 글꼴 이름을 반환합니다.
+		 * @return 글꼴 이름 문자열 참조
 		 */
 		[[nodiscard]] const std::string& GetName() const noexcept;
 
 		/**
-		 * @brief 지정한 값으로 비트맵 글꼴의 이름을 설정합니다.
-		 * @param value 새로 설정할 이름
+		 * @brief 지정한 문자열로 글꼴 이름을 설정합니다.
+		 * @param[in] value 새로 설정할 글꼴 이름
 		 */
 		void SetName(std::string&& value) noexcept;
 
 		/**
-		 * @brief 렌더링 모드를 반환합니다.
-		 * @return 렌더링 모드 참조
+		 * @brief 아틀라스 생성 시 사용된 글꼴 렌더링 모드 이름을 반환합니다.
+		 * @return 글꼴 렌더링 모드 문자열 참조
 		 */
 		[[nodiscard]] const std::string& GetRenderMode() const noexcept;
 
 		/**
-		 * @brief 렌더링 모드를 지정합니다.
-		 * @param value 새로 설정할 렌더링 모드
+		 * @brief 지정한 문자열로 글꼴 렌더링 모드를 설정합니다.
+		 * @param[in] value 새로 설정할 글꼴 렌더링 모드 이름
 		 */
 		void SetRenderMode(std::string&& value) noexcept;
 
@@ -150,80 +154,80 @@ namespace TUK
 		[[nodiscard]] bool IsDistanceField() const noexcept;
 
 		/**
-		 * @brief 거리 필드를 지정합니다.
-		 * @param value 새로 설정할 거리 필드
+		 * @brief 해당 글꼴의 거리장 렌더링 사용 여부를 설정합니다.
+		 * @param[in] value 거리장 렌더링 형식이면 참
 		 */
 		void SetDistanceField(bool value) noexcept;
 
 		/**
-		 * @brief 점 크기를 반환합니다.
-		 * @return 점 크기
+		 * @brief 글꼴 아틀라스의 기준 포인트 크기를 반환합니다.
+		 * @return 글꼴 기준 포인트 크기
 		 */
 		[[nodiscard]] F32 GetPointSize() const noexcept;
 
 		/**
-		 * @brief 점 크기를 지정합니다.
-		 * @param value 새로 설정할 점 크기
+		 * @brief 글꼴 아틀라스의 기준 포인트 크기를 설정합니다.
+		 * @param[in] value 새로 설정할 글꼴 기준 포인트 크기
 		 */
 		void SetPointSize(F32 value) noexcept;
 
 		/**
-		 * @brief 면 스케일을 반환합니다.
-		 * @return 면 스케일
+		 * @brief 글꼴 페이스 메트릭에 적용하는 스케일을 반환합니다.
+		 * @return 글꼴 페이스 스케일
 		 */
 		[[nodiscard]] F32 GetFaceScale() const noexcept;
 
 		/**
-		 * @brief 면 스케일을 지정합니다.
-		 * @param value 새로 설정할 면 스케일
+		 * @brief 글꼴 페이스 메트릭에 적용할 스케일을 설정합니다.
+		 * @param[in] value 새로 설정할 글꼴 페이스 스케일
 		 */
 		void SetFaceScale(F32 value) noexcept;
 
 		/**
-		 * @brief 선 높이를 반환합니다.
-		 * @return 선 높이
+		 * @brief 텍스트 한 줄의 기준 높이를 반환합니다.
+		 * @return 한 줄 높이
 		 */
 		[[nodiscard]] F32 GetLineHeight() const noexcept;
 
 		/**
-		 * @brief 선 높이를 지정합니다.
-		 * @param value 새로 설정할 선 높이
+		 * @brief 텍스트 한 줄의 기준 높이를 설정합니다.
+		 * @param[in] value 새로 설정할 한 줄 높이
 		 */
 		void SetLineHeight(F32 value) noexcept;
 
 		/**
-		 * @brief 기준선 위 높이 선을 반환합니다.
-		 * @return 기준선 위 높이 선
+		 * @brief 기준선 위쪽 어센트 높이를 반환합니다.
+		 * @return 기준선 위쪽 어센트 높이
 		 */
 		[[nodiscard]] F32 GetAscentLine() const noexcept;
 
 		/**
-		 * @brief 기준선 위 높이 선을 지정합니다.
-		 * @param value 새로 설정할 기준선 위 높이 선
+		 * @brief 기준선 위쪽 어센트 높이를 설정합니다.
+		 * @param[in] value 새로 설정할 어센트 높이
 		 */
 		void SetAscentLine(F32 value) noexcept;
 
 		/**
-		 * @brief 기준선 아래 깊이 선을 반환합니다.
-		 * @return 기준선 아래 깊이 선
+		 * @brief 기준선 아래쪽 디센트 깊이를 반환합니다.
+		 * @return 기준선 아래쪽 디센트 깊이
 		 */
 		[[nodiscard]] F32 GetDescentLine() const noexcept;
 
 		/**
-		 * @brief 기준선 아래 깊이 선을 지정합니다.
-		 * @param value 새로 설정할 기준선 아래 깊이 선
+		 * @brief 기준선 아래쪽 디센트 깊이를 설정합니다.
+		 * @param[in] value 새로 설정할 디센트 깊이
 		 */
 		void SetDescentLine(F32 value) noexcept;
 
 		/**
-		 * @brief 아틀라스 패딩을 반환합니다.
-		 * @return 아틀라스 패딩
+		 * @brief 글리프 주변에 적용된 아틀라스 패딩(픽셀)을 반환합니다.
+		 * @return 아틀라스 패딩 픽셀 수
 		 */
 		[[nodiscard]] I32 GetAtlasPadding() const noexcept;
 
 		/**
-		 * @brief 아틀라스 패딩을 지정합니다.
-		 * @param value 새로 설정할 아틀라스 패딩
+		 * @brief 글리프 주변에 적용된 아틀라스 패딩(픽셀)을 설정합니다.
+		 * @param[in] value 새로 설정할 아틀라스 패딩 픽셀 수
 		 */
 		void SetAtlasPadding(I32 value) noexcept;
 
@@ -234,8 +238,8 @@ namespace TUK
 		[[nodiscard]] std::span<const FontAtlasData> GetAtlasData() const noexcept;
 
 		/**
-		 * @brief 아틀라스 데이터를 지정합니다.
-		 * @param value 새로 설정할 아틀라스 데이터
+		 * @brief 지정한 목록으로 해당 글꼴의 아틀라스 정보를 교체합니다.
+		 * @param[in] value 새로 설정할 아틀라스 정보 목록
 		 */
 		void SetAtlasData(std::vector<FontAtlasData>&& value) noexcept;
 
@@ -247,58 +251,58 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 목록으로 글꼴에서 사용할 문자 정보를 교체합니다.
-		 * @param value 해당 글꼴에 등록할 문자 코드와 글리프 정보 목록
+		 * @param[in] value 해당 글꼴에 등록할 문자 코드와 글리프 정보 목록
 		 */
 		void SetCharacters(std::vector<FontCharacterData>&& value) noexcept;
 
 	private:
 		/**
-		 * @brief 해당 비트맵 글꼴 에셋의 이름.
+		 * @brief 글꼴 메타데이터에 기록된 글꼴 이름.
 		 */
 		std::string name;
 
 		/**
-		 * @brief 렌더링 모드.
+		 * @brief 아틀라스 생성 시 사용된 글꼴 렌더링 모드 이름.
 		 */
 		std::string renderMode;
 
 		/**
-		 * @brief 거리 필드 여부.
+		 * @brief 거리장 렌더링 형식 여부.
 		 */
 		bool isDistanceField = false;
 
 		/**
-		 * @brief 점 크기.
+		 * @brief 글꼴 아틀라스의 기준 포인트 크기.
 		 */
 		F32 pointSize = 0.0f;
 
 		/**
-		 * @brief 면 스케일.
+		 * @brief 글꼴 페이스 메트릭에 적용하는 스케일.
 		 */
 		F32 faceScale = 0.0f;
 
 		/**
-		 * @brief 선 높이.
+		 * @brief 텍스트 한 줄의 기준 높이.
 		 */
 		F32 lineHeight = 0.0f;
 
 		/**
-		 * @brief 기준선 위 높이 선.
+		 * @brief 기준선 위쪽 어센트 높이.
 		 */
 		F32 ascentLine = 0.0f;
 
 		/**
-		 * @brief 기준선 아래 깊이 선.
+		 * @brief 기준선 아래쪽 디센트 깊이.
 		 */
 		F32 descentLine = 0.0f;
 
 		/**
-		 * @brief 아틀라스 패딩.
+		 * @brief 글리프 주변에 적용된 아틀라스 패딩 픽셀 수.
 		 */
 		I32 atlasPadding = 0;
 
 		/**
-		 * @brief 아틀라스 데이터 목록.
+		 * @brief 해당 글꼴의 아틀라스 페이지 정보 목록.
 		 */
 		std::vector<FontAtlasData> atlasData;
 

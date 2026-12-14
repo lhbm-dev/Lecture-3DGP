@@ -11,8 +11,8 @@ namespace TUK
 	namespace
 	{
 		/**
-		 * @brief 지정한 문자가 공백 문자인지 확인합니다.
-		 * @param ch 확인할 문자
+		 * @brief 지정한 문자가 아스키 공백 문자인지 확인합니다.
+		 * @param[in] ch 확인할 문자
 		 * @return 지정한 문자의 아스키 공백 여부
 		 */
 		constexpr bool IsAsciiWhitespace(char ch) noexcept
@@ -20,6 +20,11 @@ namespace TUK
 			return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 		}
 
+		/**
+		 * @brief 문자열 앞뒤의 UTF-8 BOM과 아스키 공백 문자를 제거합니다.
+		 * @param[in] text 공백을 제거할 원본 문자열 뷰
+		 * @return 앞뒤 공백과 BOM이 제거된 문자열 뷰
+		 */
 		std::string_view Trim(std::string_view text) noexcept
 		{
 			constexpr std::string_view UTF8_BOM = "\xEF\xBB\xBF";
@@ -38,6 +43,15 @@ namespace TUK
 			return text;
 		}
 
+		/**
+		 * @brief 키-값 표에서 지정한 이름에 대응하는 값을 찾아 출력 변수에 기록합니다.
+		 * @tparam TValue 매핑할 대상 값 타입
+		 * @tparam N 표에 포함된 항목 수
+		 * @param[in] name 검색할 설정 값 이름
+		 * @param[in] table 이름과 값의 대응 표
+		 * @param[out] out 일치하는 항목이 있을 때 기록할 출력 값
+		 * @return 표에서 일치하는 이름을 찾았는지 여부
+		 */
 		template <class TValue, USize N>
 		bool TryMapValue(
 			std::string_view                                          name,
@@ -55,6 +69,10 @@ namespace TUK
 			return false;
 		}
 
+		/**
+		 * @brief 첫 번째 렌더 타깃에 표준 알파 블렌딩 설정을 적용합니다.
+		 * @param[in,out] blendState 알파 블렌딩을 활성화할 블렌드 상태 구조체
+		 */
 		void ApplyAlphaBlend(D3D12_BLEND_DESC& blendState) noexcept
 		{
 			D3D12_RENDER_TARGET_BLEND_DESC& blendTarget = blendState.RenderTarget[0];
@@ -68,6 +86,15 @@ namespace TUK
 			blendTarget.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 		}
 
+		/**
+		 * @brief 셰이더 메타데이터의 단일 키-값 항목을 파이프라인 렌더링 상태에 반영합니다.
+		 * @param[in] key 메타데이터 항목 이름
+		 * @param[in] value 메타데이터 항목 값
+		 * @param[in,out] rasterizerState 갱신할 래스터라이저 상태
+		 * @param[in,out] blendState 갱신할 블렌드 상태
+		 * @param[in,out] depthStencilState 갱신할 깊이·스텐실 상태
+		 * @param[in,out] primitive 갱신할 프리미티브 토폴로지
+		 */
 		void ApplyMetadataEntry(
 			std::string_view          key,
 			std::string_view          value,
@@ -154,6 +181,11 @@ namespace TUK
 			}
 		}
 
+		/**
+		 * @brief 컴파일된 셰이더 옆의 `.meta` 파일을 읽어 렌더링 상태 메타데이터를 적용합니다.
+		 * @param[in] csoPath 컴파일된 `.cso` 셰이더 파일 경로
+		 * @param[in,out] asset 렌더링 상태를 적용할 셰이더 에셋
+		 */
 		void ApplyShaderMetadata(const std::filesystem::path& csoPath, ShaderAsset& asset) noexcept
 		{
 			D3D12_RASTERIZER_DESC rasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);

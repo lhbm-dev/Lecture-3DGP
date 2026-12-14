@@ -19,11 +19,15 @@ namespace TUK
 
 	/**
 	 * @class Component
-	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링 콜백을 정의합니다.
+	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링·충돌 콜백 인터페이스를 제공합니다.
 	 */
 	class Component
 	{
 	public:
+		/**
+		 * @brief 지정한 소유 엔티티에 연결된 컴포넌트를 초기화합니다.
+		 * @param[in] entity 해당 컴포넌트를 소유할 엔티티
+		 */
 		explicit Component(Entity* entity) noexcept;
 		virtual ~Component() noexcept = default;
 
@@ -96,19 +100,19 @@ namespace TUK
 
 		/**
 		 * @brief 트리거 콜라이더와의 겹침이 시작될 때 호출됩니다.
-		 * @param other 접촉한 상대 콜라이더
+		 * @param[in] other 접촉한 상대 콜라이더
 		 */
 		virtual void OnTriggerEnter(Collider* other);
 
 		/**
 		 * @brief 트리거 콜라이더와의 겹침이 유지되는 고정 스텝마다 호출됩니다.
-		 * @param other 접촉 중인 상대 콜라이더
+		 * @param[in] other 접촉 중인 상대 콜라이더
 		 */
 		virtual void OnTriggerStay(Collider* other);
 
 		/**
 		 * @brief 트리거 콜라이더와의 겹침이 끝날 때 호출됩니다.
-		 * @param other 접촉이 끝난 상대 콜라이더
+		 * @param[in] other 접촉이 끝난 상대 콜라이더
 		 */
 		virtual void OnTriggerExit(Collider* other);
 
@@ -131,14 +135,14 @@ namespace TUK
 		virtual void OnCollisionExit(const Collision& collision);
 
 		/**
-		 * @brief 소유자를 반환합니다.
-		 * @return 소유자 포인터
+		 * @brief 해당 컴포넌트를 소유하는 엔티티를 반환합니다.
+		 * @return 해당 컴포넌트를 소유하는 엔티티 포인터
 		 */
 		[[nodiscard]] const Entity* GetOwner() const noexcept;
 
 		/**
-		 * @brief 소유자를 반환합니다.
-		 * @return 소유자 포인터
+		 * @brief 해당 컴포넌트를 소유하는 엔티티를 반환합니다.
+		 * @return 해당 컴포넌트를 소유하는 엔티티 포인터
 		 */
 		[[nodiscard]] Entity* GetOwner() noexcept;
 
@@ -168,7 +172,7 @@ namespace TUK
 
 		/**
 		 * @brief 소유 엔티티의 태그가 지정한 문자열과 일치하는지 확인합니다.
-		 * @param value 비교할 태그 문자열
+		 * @param[in] value 비교할 태그 문자열
 		 * @return 태그 일치 여부
 		 */
 		[[nodiscard]] bool CompareTag(std::string_view value) const noexcept;
@@ -232,8 +236,8 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInChildren(bool includeInactive = false) noexcept;
@@ -241,8 +245,8 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInChildren(bool includeInactive = false) const noexcept;
@@ -250,7 +254,7 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -259,7 +263,7 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -268,8 +272,8 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInParent(bool includeInactive = false) noexcept;
@@ -277,21 +281,21 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInParent(bool includeInactive = false) const noexcept;
 
 		/**
-		 * @brief 시작됨 상태에 해당하는지 확인합니다.
-		 * @return 해당 컴포넌트의 시작 처리 호출 여부
+		 * @brief 해당 컴포넌트의 시작 콜백이 이미 호출되었는지 확인합니다.
+		 * @return 시작 처리 호출 완료 여부
 		 */
 		[[nodiscard]] bool IsStarted() const noexcept;
 
 		/**
-		 * @brief 시작됨을 지정합니다.
-		 * @param value 새로 설정할 시작됨
+		 * @brief 해당 컴포넌트의 시작 콜백 호출 완료 상태를 설정합니다.
+		 * @param[in] value 시작 처리 완료로 표시하려면 참, 미완료로 표시하려면 거짓
 		 */
 		void SetStarted(bool value) noexcept;
 
@@ -302,14 +306,14 @@ namespace TUK
 		[[nodiscard]] bool IsEnabled() const noexcept;
 
 		/**
-		 * @brief 지정한 값으로 컴포넌트의 활성 상태를 변경하고 해당 콜백을 호출합니다.
-		 * @param value 컴포넌트를 활성화하려면 true, 비활성화하려면 false
+		 * @brief 지정한 값으로 해당 컴포넌트의 활성 상태를 변경하고 대응 콜백을 호출합니다.
+		 * @param[in] value 컴포넌트를 활성화하려면 참, 비활성화하려면 거짓
 		 */
 		void SetEnabled(bool value) noexcept;
 
 		/**
-		 * @brief 이 객체에 제거가 요청되었는지 확인합니다.
-		 * @return 해당 컴포넌트의 파괴 여부
+		 * @brief 해당 컴포넌트에 제거가 요청되었는지 확인합니다.
+		 * @return 해당 컴포넌트의 파괴 요청 여부
 		 */
 		[[nodiscard]] bool IsDestroyed() const noexcept;
 
@@ -321,14 +325,14 @@ namespace TUK
 
 	protected:
 		/**
-		 * @brief system 실행 컨텍스트를 반환합니다.
-		 * @return system 실행 컨텍스트 참조
+		 * @brief 소속 월드의 시스템 실행 컨텍스트를 반환합니다.
+		 * @return 소속 월드의 시스템 실행 컨텍스트 참조
 		 */
 		[[nodiscard]] SystemContext& GetSystemContext() const noexcept;
 
 	private:
 		/**
-		 * @brief 해당 컴포넌트를 소유하는 객체를 가리키는 포인터.
+		 * @brief 해당 컴포넌트를 소유하는 엔티티.
 		 */
 		Entity* owner = nullptr;
 
@@ -338,12 +342,12 @@ namespace TUK
 		bool isStarted = false;
 
 		/**
-		 * @brief 활성화 여부.
+		 * @brief 해당 컴포넌트의 활성화 여부.
 		 */
 		bool isEnabled = true;
 
 		/**
-		 * @brief 객체에 제거 요청이 들어왔는지 여부.
+		 * @brief 해당 컴포넌트에 제거 요청이 들어왔는지 여부.
 		 */
 		bool isDestroyed = false;
 	};

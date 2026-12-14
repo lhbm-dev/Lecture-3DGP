@@ -64,9 +64,10 @@ namespace
 
 	/**
 	 * @brief 부모 바로 아래에서 메시 이름의 접미사로 부품을 찾습니다.
-	 * @param[in] parent 부품의 부모 변환
-	 * @param suffix 찾을 메시 이름의 접미사
-	 * @return 일치하는 부품의 변환, 없으면 널 값
+	 * @param[in,out] parent 부품의 부모 변환
+	 * @param[in] suffix 찾을 메시 이름의 접미사
+	 * @return 일치하는 부품의 변환 포인터
+	 * @retval nullptr 일치하는 부품이 없는 경우
 	 */
 	[[nodiscard]] Transform* FindChildByMeshSuffix(Transform& parent, std::string_view suffix) noexcept
 	{

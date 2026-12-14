@@ -14,7 +14,7 @@ namespace TUK
 {
 	/**
 	 * @class WorldPlugin
-	 * @brief 월드 서브시스템을 등록하고 렌더링 서브시스템의 프레임 렌더 콜백과 연결합니다.
+	 * @brief 월드 서브시스템 등록과 렌더 서브시스템의 프레임 렌더 콜백 연결 기능을 제공합니다.
 	 * @tparam TWorldSubsystem 설치할 월드 서브시스템 타입
 	 */
 	template <std::derived_from<WorldSubsystem> TWorldSubsystem = WorldSubsystem>
@@ -22,15 +22,15 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief 월드 서브시스템을 앱에 등록하고 렌더 서브시스템이 있으면 렌더링 콜백을 연결합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 해당 플러그인이 설치될 때 호출되어 월드 서브시스템을 등록하고 렌더 콜백을 연결합니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 월드 서브시스템 등록에 성공했으면 계속 진행, 실패하면 실패
 		 */
 		SystemStatus OnInstall(SystemContext& systemContext) override;
 
 		/**
-		 * @brief 설치 시 등록한 월드 렌더링 리스너를 해제합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 해당 플러그인이 해제될 때 호출되어 등록한 월드 렌더링 리스너를 정리합니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnUninstall(SystemContext& systemContext) override;
 

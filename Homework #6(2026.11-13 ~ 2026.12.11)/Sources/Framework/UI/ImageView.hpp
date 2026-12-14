@@ -15,7 +15,7 @@ namespace TUK
 
 	/**
 	 * @class ImageView
-	 * @brief 사용자 인터페이스 이미지의 텍스처와 색상을 화면에 그립니다.
+	 * @brief 사용자 인터페이스 이미지의 텍스처와 색상을 화면에 렌더링하는 기능을 제공합니다.
 	 */
 	class ImageView final : public Component
 	{
@@ -29,7 +29,7 @@ namespace TUK
 
 		/**
 		 * @brief 해당 화면 요소에 표시할 이미지 텍스처를 반환합니다.
-		 * @return 해당 화면 요소에 설정된 이미지 텍스처
+		 * @return 해당 화면 요소에 설정된 이미지 텍스처, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const TextureAsset* GetImage() const noexcept;
 
@@ -40,20 +40,20 @@ namespace TUK
 		void SetImage(const TextureAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 이미지 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 이미지 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 이미지 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 이미지 렌더링에 사용하는 머티리얼 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 지정한 머터리얼로 화면에 이미지를 그리는 방식을 설정합니다.
-		 * @param[in] value 이미지 렌더링에 사용할 머터리얼
+		 * @brief 지정한 머티리얼로 화면에 이미지를 그리는 방식을 설정합니다.
+		 * @param[in] value 이미지 렌더링에 사용할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
 		/**
-		 * @brief 색상을 반환합니다.
-		 * @return 색상 참조
+		 * @brief 이미지 렌더링 시 곱해 적용할 색상을 반환합니다.
+		 * @return 이미지에 적용할 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetColor() const noexcept;
 
@@ -75,7 +75,7 @@ namespace TUK
 		const TextureAsset* texture = nullptr;
 
 		/**
-		 * @brief 해당 이미지를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 이미지를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};

@@ -69,7 +69,7 @@ namespace TUK
 
 		/**
 		 * @brief 프레임워크 공용 루트 시그니처를 직렬화하고 생성합니다.
-		 * @param d3dDevice 루트 시그니처를 생성할 D3D12 장치
+		 * @param[in,out] d3dDevice 루트 시그니처를 생성할 Direct3D 12 장치
 		 * @return 생성된 루트 시그니처, 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<Microsoft::WRL::ComPtr<ID3D12RootSignature>, std::string> CreateSharedRootSignature(

@@ -39,7 +39,7 @@ namespace TUK
 
 		/**
 		 * @struct PendingChildren
-		 * @brief 모델을 읽는 동안 부모 노드의 인덱스와 아직 처리하지 않은 자식의 개수를 기록합니다.
+		 * @brief 모델 계층 복원 중 부모 노드 인덱스와 남은 자식 노드 수를 정의합니다.
 		 */
 		struct PendingChildren final
 		{
@@ -49,7 +49,7 @@ namespace TUK
 			I32 parentIndex;
 
 			/**
-			 * @brief 개수.
+			 * @brief 아직 처리하지 않은 자식 노드의 수.
 			 */
 			I32 count;
 		};

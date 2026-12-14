@@ -13,7 +13,7 @@ namespace TUK
 
 	/**
 	 * @class SkyboxRenderer
-	 * @brief 카메라를 둘러싼 배경에 큐브맵을 샘플링해 그립니다.
+	 * @brief 카메라를 둘러싼 하늘 배경의 큐브맵 렌더링 기능을 제공합니다.
 	 */
 	class SkyboxRenderer final : public Component
 	{
@@ -38,20 +38,20 @@ namespace TUK
 		void SetCubemap(const CubemapAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 스카이박스 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 스카이박스 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 스카이박스 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 스카이박스 렌더링에 사용하는 머티리얼을 가리키는 포인터
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 지정한 머터리얼로 하늘 배경을 그리는 방식을 설정합니다.
-		 * @param[in] value 하늘 배경 렌더링에 사용할 머터리얼
+		 * @brief 지정한 머티리얼로 하늘 배경을 그리는 방식을 설정합니다.
+		 * @param[in] value 하늘 배경 렌더링에 사용할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
 		/**
-		 * @brief 색상을 반환합니다.
-		 * @return 색상 참조
+		 * @brief 하늘 배경을 그릴 때 적용하는 색상을 반환합니다.
+		 * @return 하늘 배경에 적용할 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetColor() const noexcept;
 
@@ -73,7 +73,7 @@ namespace TUK
 		const CubemapAsset* cubemap = nullptr;
 
 		/**
-		 * @brief 해당 스카이박스를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 스카이박스를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};

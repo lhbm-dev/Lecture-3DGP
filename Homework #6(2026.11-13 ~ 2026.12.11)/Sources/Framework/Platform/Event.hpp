@@ -25,6 +25,10 @@ namespace TUK
 		DisplayResizeEvent,
 		InputActivationEvent>;
 
+	/**
+	 * @brief 공용 이벤트 타입에 포함되는 유효한 이벤트 구조체 여부를 판정하는 콘셉트를 정의합니다.
+	 * @tparam TEvent 이벤트 타입 여부를 검사할 형식
+	 */
 	template <class TEvent>
 	concept EventType = []<class... TEvents>(const std::variant<TEvents...>*)
 	{

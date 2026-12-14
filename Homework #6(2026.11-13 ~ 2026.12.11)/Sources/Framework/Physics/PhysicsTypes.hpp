@@ -18,7 +18,7 @@ namespace TUK
 	{
 		/**
 		 * @brief 광선 위에서 시작점으로부터 지정한 거리만큼 떨어진 좌표를 반환합니다.
-		 * @param distance 시작점으로부터의 거리
+		 * @param[in] distance 시작점으로부터의 거리
 		 * @return 광선 위의 월드 좌표
 		 */
 		[[nodiscard]] Vector3D<F32> GetPoint(F32 distance) const noexcept;
@@ -56,18 +56,23 @@ namespace TUK
 		static constexpr U32 ALL = 0xFFFFFFFFu;
 
 		constexpr LayerMask() noexcept = default;
+
+		/**
+		 * @brief 지정한 32비트 마스크 값으로 레이어 필터를 초기화합니다.
+		 * @param[in] bitmask 포함할 레이어 비트가 설정된 32비트 마스크 값
+		 */
 		constexpr explicit LayerMask(U32 bitmask) noexcept;
 
 		/**
 		 * @brief 지정한 단일 레이어만 포함하는 마스크를 생성합니다.
-		 * @param layer 포함할 레이어 번호(0~31)
+		 * @param[in] layer 포함할 레이어 번호(0~31)
 		 * @return 해당 레이어 비트가 설정된 마스크
 		 */
 		[[nodiscard]] static constexpr LayerMask FromLayer(U8 layer) noexcept;
 
 		/**
 		 * @brief 지정한 레이어가 마스크에 포함되어 있는지 확인합니다.
-		 * @param layer 확인할 레이어 번호(0~31)
+		 * @param[in] layer 확인할 레이어 번호(0~31)
 		 * @return 포함 여부
 		 */
 		[[nodiscard]] constexpr bool Contains(U8 layer) const noexcept;

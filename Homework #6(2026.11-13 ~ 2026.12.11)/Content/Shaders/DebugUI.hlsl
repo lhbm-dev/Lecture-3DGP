@@ -33,7 +33,7 @@ cbuffer ImageUIConstants : register(b2)
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 UI 경계 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 };

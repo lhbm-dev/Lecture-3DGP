@@ -6,11 +6,15 @@
 
 /**
  * @class PlayerJetController
- * @brief 입력 상태를 비행체 회전, 이동과 발사 동작으로 변환합니다.
+ * @brief 입력 상태를 비행체 회전, 이동과 발사 동작으로 변환하는 제어 기능을 제공합니다.
  */
 class PlayerJetController final : public JetControllerBase
 {
 public:
+	/**
+	 * @brief 지정한 엔티티에 연결된 플레이어 전투기 제어 컴포넌트를 생성합니다.
+	 * @param[in] owner 해당 컴포넌트를 소유할 엔티티
+	 */
 	explicit PlayerJetController(TUK::Entity* owner) noexcept;
 
 	/**
@@ -37,7 +41,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 가속 중 기본 이동 속도에 적용할 배율을 설정합니다.
-	 * @param value 가속 중 기본 이동 속도에 곱할 배율
+	 * @param[in] value 가속 중 기본 이동 속도에 곱할 배율
 	 */
 	void SetBoostMultiplier(TUK::F32 value) noexcept;
 

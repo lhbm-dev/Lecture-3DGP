@@ -32,7 +32,7 @@ namespace TUK
 
 	/**
 	 * @class Transform
-	 * @brief 부모·자식 계층을 따라 로컬 위치, 회전과 크기를 월드 변환으로 합성합니다.
+	 * @brief 부모·자식 계층 기반의 로컬·월드 변환 합성 및 공간 변환 기능을 제공합니다.
 	 */
 	class Transform : public Component
 	{
@@ -40,98 +40,98 @@ namespace TUK
 		using Component::Component;
 
 		/**
-		 * @brief 로컬 위치를 반환합니다.
-		 * @return 로컬 위치 참조
+		 * @brief 부모 기준 로컬 공간의 위치 좌표를 반환합니다.
+		 * @return 부모 기준 로컬 위치 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetLocalPosition() const noexcept;
 
 		/**
-		 * @brief 로컬 위치를 지정합니다.
+		 * @brief 지정한 좌표로 부모 기준 로컬 위치를 설정합니다.
 		 * @param[in] position 부모 기준 로컬 위치
 		 */
 		void SetLocalPosition(const Vector3D<F32>& position) noexcept;
 
 		/**
-		 * @brief 로컬 회전을 반환합니다.
-		 * @return 로컬 회전 참조
+		 * @brief 부모 기준 로컬 공간의 회전을 반환합니다.
+		 * @return 부모 기준 로컬 회전 참조
 		 */
 		[[nodiscard]] const Quaternion<F32>& GetLocalRotation() const noexcept;
 
 		/**
-		 * @brief 로컬 회전을 지정합니다.
+		 * @brief 지정한 회전으로 부모 기준 로컬 회전을 설정합니다.
 		 * @param[in] rotation 부모 기준 로컬 회전
 		 */
 		void SetLocalRotation(const Quaternion<F32>& rotation) noexcept;
 
 		/**
-		 * @brief 로컬 스케일을 반환합니다.
-		 * @return 로컬 스케일 참조
+		 * @brief 부모 기준 로컬 공간의 축별 스케일을 반환합니다.
+		 * @return 부모 기준 로컬 스케일 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetLocalScale() const noexcept;
 
 		/**
-		 * @brief 로컬 스케일을 지정합니다.
+		 * @brief 지정한 배율로 부모 기준 로컬 스케일을 설정합니다.
 		 * @param[in] scale 부모 기준 로컬 스케일
 		 */
 		void SetLocalScale(const Vector3D<F32>& scale) noexcept;
 
 		/**
-		 * @brief 월드 위치를 반환합니다.
-		 * @return 월드 위치
+		 * @brief 월드 공간에서의 위치 좌표를 반환합니다.
+		 * @return 월드 공간 위치 좌표
 		 */
 		[[nodiscard]] Vector3D<F32> GetWorldPosition() const noexcept;
 
 		/**
-		 * @brief 월드 위치를 지정합니다.
+		 * @brief 지정한 좌표로 월드 공간의 위치를 설정합니다.
 		 * @param[in] position 월드 공간의 위치
 		 */
 		void SetWorldPosition(const Vector3D<F32>& position) noexcept;
 
 		/**
-		 * @brief 월드 회전을 반환합니다.
-		 * @return 월드 회전
+		 * @brief 월드 공간에서의 회전을 반환합니다.
+		 * @return 월드 공간 회전 쿼터니언
 		 */
 		[[nodiscard]] Quaternion<F32> GetWorldRotation() const noexcept;
 
 		/**
-		 * @brief 월드 회전을 지정합니다.
+		 * @brief 지정한 회전으로 월드 공간의 회전을 설정합니다.
 		 * @param[in] rotation 월드 공간의 회전
 		 */
 		void SetWorldRotation(const Quaternion<F32>& rotation) noexcept;
 
 		/**
-		 * @brief 월드 스케일을 반환합니다.
-		 * @return 월드 스케일
+		 * @brief 월드 공간에서의 축별 스케일을 반환합니다.
+		 * @return 월드 공간 축별 스케일
 		 */
 		[[nodiscard]] Vector3D<F32> GetWorldScale() const noexcept;
 
 		/**
-		 * @brief 월드 스케일을 지정합니다.
-		 * @param[in] scale 월드 스케일
+		 * @brief 지정한 배율로 월드 공간의 축별 스케일을 설정합니다.
+		 * @param[in] scale 월드 공간의 축별 스케일
 		 */
 		void SetWorldScale(const Vector3D<F32>& scale) noexcept;
 
 		/**
-		 * @brief 로컬 행렬을 반환합니다.
-		 * @return 로컬 행렬
+		 * @brief 부모 기준 로컬 변환 행렬을 계산해 반환합니다.
+		 * @return 부모 기준 로컬 변환 행렬
 		 */
 		[[nodiscard]] Matrix4x4<F32> GetLocalMatrix() const noexcept;
 
 		/**
-		 * @brief 로컬 행렬을 지정합니다.
-		 * @param[in] matrix 행렬
+		 * @brief 지정한 행렬을 분해해 부모 기준 로컬 변환을 설정합니다.
+		 * @param[in] matrix 적용할 로컬 변환 행렬
 		 */
 		void SetLocalMatrix(const Matrix4x4<F32>& matrix) noexcept;
 
 		/**
-		 * @brief 월드 행렬을 반환합니다.
-		 * @return 월드 행렬 참조
+		 * @brief 계층 변환이 합성된 월드 변환 행렬을 반환합니다.
+		 * @return 캐시된 월드 변환 행렬 참조
 		 */
 		[[nodiscard]] const Matrix4x4<F32>& GetWorldMatrix() const noexcept;
 
 		/**
-		 * @brief 월드 행렬을 지정합니다.
-		 * @param[in] matrix 행렬
+		 * @brief 지정한 월드 변환 행렬에 맞춰 로컬 변환을 갱신합니다.
+		 * @param[in] matrix 적용할 월드 변환 행렬
 		 */
 		void SetWorldMatrix(const Matrix4x4<F32>& matrix) noexcept;
 
@@ -184,21 +184,21 @@ namespace TUK
 		/**
 		 * @brief 지정한 기준 공간에서 위치 이동량을 적용합니다.
 		 * @param[in] translation 이동할 변위 벡터
-		 * @param relativeTo 이동 기준 공간
+		 * @param[in] relativeTo 이동 기준 공간
 		 */
 		void Translate(const Vector3D<F32>& translation, ETransformSpace relativeTo = ETransformSpace::LOCAL) noexcept;
 
 		/**
 		 * @brief 지정한 기준 공간에서 쿼터니언 회전을 추가로 적용합니다.
 		 * @param[in] rotation 추가로 적용할 회전
-		 * @param relativeTo 회전 기준 공간
+		 * @param[in] relativeTo 회전 기준 공간
 		 */
 		void Rotate(const Quaternion<F32>& rotation, ETransformSpace relativeTo = ETransformSpace::LOCAL) noexcept;
 
 		/**
 		 * @brief 지정한 기준 공간에서 오일러 각도(도) 회전을 추가로 적용합니다.
 		 * @param[in] eulerAngles 각 축의 회전량(도)
-		 * @param relativeTo 회전 기준 공간
+		 * @param[in] relativeTo 회전 기준 공간
 		 */
 		void Rotate(const Vector3D<F32>& eulerAngles, ETransformSpace relativeTo = ETransformSpace::LOCAL) noexcept;
 
@@ -211,35 +211,35 @@ namespace TUK
 
 		/**
 		 * @brief 슬래시 구분 경로로 하위 자식 변환을 찾습니다.
-		 * @param path 자식 이름 또는 슬래시로 구분한 상대 경로
-		 * @return 찾은 자식 변환 포인터, 없으면 널 포인터
+		 * @param[in] path 자식 이름 또는 슬래시로 구분한 상대 경로
+		 * @return 찾은 자식 변환 포인터, 없으면 널 값
 		 */
 		[[nodiscard]] Transform* Find(std::string_view path) noexcept;
 
 		/**
 		 * @brief 슬래시 구분 경로로 하위 자식 변환을 찾습니다.
-		 * @param path 자식 이름 또는 슬래시로 구분한 상대 경로
-		 * @return 찾은 자식 변환 포인터, 없으면 널 포인터
+		 * @param[in] path 자식 이름 또는 슬래시로 구분한 상대 경로
+		 * @return 찾은 자식 변환 포인터, 없으면 널 값
 		 */
 		[[nodiscard]] const Transform* Find(std::string_view path) const noexcept;
 
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
 		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] Transform* GetParent() noexcept;
 
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
-		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @return 부모 변환을 가리키는 읽기 전용 포인터
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] const Transform* GetParent() const noexcept;
 
 		/**
-		 * @brief 기존 부모와의 연결을 끊고 새 부모의 자식 목록에 등록합니다. 부모가 `nullptr`이면 루트로 분리합니다.
-		 * @param parent 새 부모 변환, 루트로 분리할 때는 널 포인터
+		 * @brief 기존 부모와의 연결을 끊고 새 부모의 자식 목록에 등록합니다. 부모가 널 값이면 루트로 분리합니다.
+		 * @param[in] parent 새 부모 변환, 루트로 분리할 때는 널 값
 		 */
 		void SetParent(Transform* parent) noexcept;
 

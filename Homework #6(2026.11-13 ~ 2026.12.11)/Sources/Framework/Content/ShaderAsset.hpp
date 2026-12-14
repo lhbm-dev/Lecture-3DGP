@@ -16,110 +16,115 @@ namespace TUK
 	class ShaderAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 파일 경로와 컴파일된 GPU 셰이더로 해당 셰이더 에셋을 생성합니다.
+		 * @param[in] path 셰이더 에셋의 원본 파일 경로
+		 * @param[in] compiledShader 소유할 컴파일된 GPU 셰이더
+		 */
 		explicit ShaderAsset(std::filesystem::path path, GPUShader&& compiledShader) noexcept;
 
 		/**
-		 * @brief 셰이더를 반환합니다.
-		 * @return 셰이더 참조
+		 * @brief 컴파일된 GPU 셰이더를 반환합니다.
+		 * @return 컴파일된 GPU 셰이더 참조
 		 */
 		[[nodiscard]] const GPUShader& GetGPUShader() const noexcept;
 
 		/**
-		 * @brief 입력 요소를 반환합니다.
+		 * @brief 셰이더가 요구하는 정점 입력 레이아웃 요소 목록을 반환합니다.
 		 * @return 셰이더의 정점 입력 요소 목록
 		 */
 		[[nodiscard]] std::span<const D3D12_INPUT_ELEMENT_DESC> GetInputElements() const noexcept;
 
 		/**
-		 * @brief 입력 요소를 지정합니다.
-		 * @param value 새로 설정할 입력 요소
+		 * @brief 셰이더가 요구하는 정점 입력 레이아웃 요소 목록을 설정합니다.
+		 * @param[in] value 새로 설정할 정점 입력 레이아웃 요소 목록
 		 */
 		void SetInputElements(std::vector<D3D12_INPUT_ELEMENT_DESC>&& value) noexcept;
 
 		/**
-		 * @brief 래스터라이저 상태를 반환합니다.
-		 * @return 래스터라이저 상태 참조
+		 * @brief 해당 셰이더의 기본 래스터라이저 상태를 반환합니다.
+		 * @return Direct3D 12 래스터라이저 상태 참조
 		 */
 		[[nodiscard]] const D3D12_RASTERIZER_DESC& GetRasterizerState() const noexcept;
 
 		/**
-		 * @brief 래스터라이저 상태를 지정합니다.
-		 * @param[in] value 새로 설정할 래스터라이저 상태
+		 * @brief 해당 셰이더의 기본 래스터라이저 상태를 설정합니다.
+		 * @param[in] value 새로 설정할 Direct3D 12 래스터라이저 상태
 		 */
 		void SetRasterizerState(const D3D12_RASTERIZER_DESC& value) noexcept;
 
 		/**
-		 * @brief 혼합 상태를 반환합니다.
-		 * @return 혼합 상태 참조
+		 * @brief 해당 셰이더의 기본 블렌드 상태를 반환합니다.
+		 * @return Direct3D 12 블렌드 상태 참조
 		 */
 		[[nodiscard]] const D3D12_BLEND_DESC& GetBlendState() const noexcept;
 
 		/**
-		 * @brief 혼합 상태를 지정합니다.
-		 * @param[in] value 새로 설정할 혼합 상태
+		 * @brief 해당 셰이더의 기본 블렌드 상태를 설정합니다.
+		 * @param[in] value 새로 설정할 Direct3D 12 블렌드 상태
 		 */
 		void SetBlendState(const D3D12_BLEND_DESC& value) noexcept;
 
 		/**
-		 * @brief 깊이·스텐실 상태를 반환합니다.
-		 * @return 깊이·스텐실 상태 참조
+		 * @brief 해당 셰이더의 기본 깊이·스텐실 상태를 반환합니다.
+		 * @return Direct3D 12 깊이·스텐실 상태 참조
 		 */
 		[[nodiscard]] const D3D12_DEPTH_STENCIL_DESC& GetDepthStencilState() const noexcept;
 
 		/**
-		 * @brief 깊이·스텐실 상태를 지정합니다.
-		 * @param[in] value 새로 설정할 깊이·스텐실 상태
+		 * @brief 해당 셰이더의 기본 깊이·스텐실 상태를 설정합니다.
+		 * @param[in] value 새로 설정할 Direct3D 12 깊이·스텐실 상태
 		 */
 		void SetDepthStencilState(const D3D12_DEPTH_STENCIL_DESC& value) noexcept;
 
 		/**
-		 * @brief 프리미티브를 반환합니다.
-		 * @return 프리미티브
+		 * @brief 해당 셰이더가 기대하는 기본 프리미티브 토폴로지를 반환합니다.
+		 * @return Direct3D 12 프리미티브 토폴로지
 		 */
 		[[nodiscard]] D3D_PRIMITIVE_TOPOLOGY GetPrimitive() const noexcept;
 
 		/**
-		 * @brief 프리미티브를 지정합니다.
-		 * @param value 새로 설정할 프리미티브
+		 * @brief 해당 셰이더가 기대하는 기본 프리미티브 토폴로지를 설정합니다.
+		 * @param[in] value 새로 설정할 프리미티브 토폴로지
 		 */
 		void SetPrimitive(D3D_PRIMITIVE_TOPOLOGY value) noexcept;
 
 		/**
-		 * @brief 파이프라인 설명을 생성합니다.
-		 * @param targetFormat 렌더 타깃 픽셀의 저장 형식
-		 * @return 그래픽 파이프라인을 생성할 때 사용할 설정
+		 * @brief 해당 셰이더의 렌더링 상태 메타데이터를 반영한 그래픽 파이프라인 설명을 생성합니다.
+		 * @param[in] targetFormat 렌더 타깃 픽셀의 저장 형식
+		 * @return 그래픽 파이프라인 생성에 사용할 설정 구조체
 		 */
 		[[nodiscard]] D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePipelineDescription(
 			DXGI_FORMAT targetFormat = DXGI_FORMAT_R8G8B8A8_UNORM) const noexcept;
 
 	private:
 		/**
-		 * @brief 셰이더.
+		 * @brief 컴파일된 셰이더 바이트코드를 보유하는 GPU 셰이더.
 		 */
 		GPUShader shader;
 
 		/**
-		 * @brief 입력 요소 목록.
+		 * @brief 정점 입력 레이아웃 요소 목록.
 		 */
 		std::vector<D3D12_INPUT_ELEMENT_DESC> inputElements;
 
 		/**
-		 * @brief 래스터라이저 상태.
+		 * @brief 기본 Direct3D 12 래스터라이저 상태.
 		 */
 		D3D12_RASTERIZER_DESC rasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 
 		/**
-		 * @brief 혼합 상태.
+		 * @brief 기본 Direct3D 12 블렌드 상태.
 		 */
 		D3D12_BLEND_DESC blendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 
 		/**
-		 * @brief 깊이·스텐실 상태.
+		 * @brief 기본 Direct3D 12 깊이·스텐실 상태.
 		 */
 		D3D12_DEPTH_STENCIL_DESC depthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
 
 		/**
-		 * @brief 프리미티브.
+		 * @brief 기본 프리미티브 토폴로지.
 		 */
 		D3D_PRIMITIVE_TOPOLOGY primitive = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	};

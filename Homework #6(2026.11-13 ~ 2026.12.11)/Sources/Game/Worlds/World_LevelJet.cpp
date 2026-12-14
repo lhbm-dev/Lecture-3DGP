@@ -29,10 +29,10 @@ namespace
 
 	/**
 	 * @brief 플레이어 제트기와 체력·충돌·카메라 추적을 구성합니다.
-	 * @param world 제트기를 배치할 월드
-	 * @param assets 모델을 불러올 에셋 서브시스템
+	 * @param[in,out] world 제트기를 배치할 월드
+	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPosition 제트기 시작 위치
-	 * @param cameraController 플레이어를 추적할 카메라 컨트롤러
+	 * @param[in,out] cameraController 플레이어를 추적할 카메라 컨트롤러
 	 */
 	void SpawnPlayerJet(
 		World&                  world,
@@ -62,8 +62,8 @@ namespace
 
 	/**
 	 * @brief 적 제트기 편대를 상공에 분산 배치합니다.
-	 * @param world 적 제트기를 배치할 월드
-	 * @param assets 모델을 불러올 에셋 서브시스템
+	 * @param[in,out] world 적 제트기를 배치할 월드
+	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPositions 각 적 제트기의 시작 위치 목록
 	 */
 	void SpawnEnemyJets(World& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)

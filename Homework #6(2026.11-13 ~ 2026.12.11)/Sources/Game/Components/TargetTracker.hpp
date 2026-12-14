@@ -10,7 +10,7 @@
 
 /**
  * @class TargetTracker
- * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 엔티티를 유지하고 갱신합니다.
+ * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 엔티티를 유지·갱신하는 기능을 제공합니다.
  */
 class TargetTracker final : public TUK::Component
 {
@@ -18,20 +18,21 @@ public:
 	using Component::Component;
 
 	/**
-	 * @brief 매 프레임의 일반 갱신 단계에서 표적과의 거리를 검사해 추적 대상을 갱신합니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void OnUpdate([[maybe_unused]] TUK::SystemContext& systemContext) override;
 
 	/**
 	 * @brief 현재 추적 중인 표적이 월드에서 유효하면 반환합니다.
-	 * @return 유효한 표적 엔티티, 없거나 비활성이면 널 포인터
+	 * @return 유효한 표적 엔티티 포인터
+	 * @retval nullptr 추적 중인 표적이 없거나 비활성 상태인 경우
 	 */
 	[[nodiscard]] TUK::Entity* GetTarget() const noexcept;
 
 	/**
 	 * @brief 추적 대상을 직접 지정합니다.
-	 * @param value 새로 설정할 표적 엔티티
+	 * @param[in] value 새로 설정할 표적 엔티티
 	 */
 	void SetTarget(TUK::Entity* value) noexcept;
 
@@ -43,7 +44,7 @@ public:
 
 	/**
 	 * @brief 표적 탐지 거리를 설정합니다.
-	 * @param value 새로 설정할 표적 탐지 거리
+	 * @param[in] value 새로 설정할 표적 탐지 거리
 	 */
 	void SetDetectionRange(TUK::F32 value) noexcept;
 
@@ -55,7 +56,7 @@ public:
 
 	/**
 	 * @brief 표적 추적 해제 거리를 설정합니다.
-	 * @param value 새로 설정할 표적 추적 해제 거리
+	 * @param[in] value 새로 설정할 표적 추적 해제 거리
 	 */
 	void SetReleaseRange(TUK::F32 value) noexcept;
 
@@ -67,7 +68,7 @@ public:
 
 	/**
 	 * @brief 추적할 표적 엔티티의 태그를 설정합니다.
-	 * @param value 새로 설정할 추적 대상 태그
+	 * @param[in] value 새로 설정할 추적 대상 태그
 	 */
 	void SetTargetTag(std::string value) noexcept;
 

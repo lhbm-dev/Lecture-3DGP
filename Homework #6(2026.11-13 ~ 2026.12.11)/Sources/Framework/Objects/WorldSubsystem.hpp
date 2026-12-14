@@ -9,7 +9,7 @@ namespace TUK
 {
 	/**
 	 * @class WorldSubsystem
-	 * @brief 월드 등록과 전환을 관리하고 현재 월드의 프레임을 진행합니다.
+	 * @brief 월드 등록·전환 관리와 현재 월드의 프레임 진행 기능을 제공합니다.
 	 */
 	class WorldSubsystem : public AppSubsystem
 	{
@@ -25,7 +25,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 월드를 해당 서브시스템에 등록합니다.
-		 * @param world 해당 서브시스템에 등록할 월드
+		 * @param[in] world 해당 서브시스템에 등록할 월드
 		 * @return 등록한 월드
 		 */
 		World* AddWorld(std::unique_ptr<World> world);
@@ -76,81 +76,81 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		virtual void PreRender(SystemContext& systemContext);
 
 		/**
 		 * @brief 현재 월드의 렌더링을 실행합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		virtual void Render(SystemContext& systemContext);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		virtual void PostRender(SystemContext& systemContext);
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 시작 월드를 선택했으면 계속 진행, 등록된 월드가 없으면 실패
 		 */
 		SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 앱의 프레임 갱신이 시작될 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
 		SystemStatus OnEarlyUpdate([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 고정 시간 간격의 갱신 단계마다 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
 		SystemStatus OnFixedUpdate([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
 		SystemStatus OnUpdate([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
 		 */
 		SystemStatus OnLateUpdate([[maybe_unused]] SystemContext& systemContext) override;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnShutdown([[maybe_unused]] SystemContext& systemContext) override;
 
 	protected:
 		/**
 		 * @brief 대상이 등록된 월드이며 현재 월드와 다른지 확인합니다.
-		 * @param targetWorld 교체할 대상 월드
-		 * @return 대상으로 지정할 수 있으면 참
+		 * @param[in] targetWorld 교체할 대상 월드
+		 * @return 대상으로 지정할 수 있으면 참, 그렇지 않으면 거짓
 		 */
 		[[nodiscard]] bool CanRequestWorldChange(const World* targetWorld) const noexcept;
 
 	private:
 		/**
 		 * @brief 현재 실행 중인 월드의 퇴장 처리를 수행합니다.
-		 * @param hasPersistentEntities 다음 월드로 넘길 엔티티가 있으면 참
+		 * @param[in] hasPersistentEntities 다음 월드로 넘길 엔티티가 있으면 참
 		 */
 		void ExitCurrentWorld(bool hasPersistentEntities = false);
 
 		/**
-		 * @brief 월드에서 나갔을 때 관련 리스너에 알립니다.
-		 * @param world 월드
+		 * @brief 지정한 월드가 퇴장한 경우 관련 리스너에 알립니다.
+		 * @param[in] world 퇴장 알림을 확인할 대상 월드
 		 */
 		void NotifyIfWorldExited(World* world);
 
@@ -165,7 +165,7 @@ namespace TUK
 		World* currentWorld = nullptr;
 
 		/**
-		 * @brief 퇴장 이벤트 시 다음 월드로 넘길 엔티티가 있는지 나타냅니다.
+		 * @brief 퇴장 이벤트 시 다음 월드로 넘길 지속 엔티티의 존재 여부.
 		 */
 		bool isTransferringPersistentEntities = false;
 

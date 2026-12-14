@@ -14,7 +14,7 @@ namespace TUK
 
 	/**
 	 * @class BillboardRenderer
-	 * @brief 카메라 정면을 향하는 사각형에 텍스처 또는 지정한 스프라이트 시트 프레임을 그립니다.
+	 * @brief 카메라 정면을 향하는 사각형에 텍스처 또는 스프라이트 시트 프레임을 렌더링하는 기능을 제공합니다.
 	 */
 	class BillboardRenderer final : public Component
 	{
@@ -27,62 +27,62 @@ namespace TUK
 		void OnRender(SystemContext&) override;
 
 		/**
-		 * @brief 텍스처를 반환합니다.
-		 * @return 텍스처 포인터
+		 * @brief 빌보드 표면에 표시할 텍스처 에셋을 반환합니다.
+		 * @return 연결된 텍스처 에셋 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const TextureAsset* GetTexture() const noexcept;
 
 		/**
-		 * @brief 텍스처를 지정합니다.
-		 * @param[in] value 새로 설정할 텍스처
+		 * @brief 빌보드 표면에 표시할 텍스처 에셋을 설정합니다.
+		 * @param[in] value 새로 연결할 텍스처 에셋 포인터
 		 */
 		void SetTexture(const TextureAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 빌보드 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 빌보드 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 빌보드 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 연결된 머티리얼 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 머터리얼
+		 * @brief 해당 빌보드 렌더링에 사용할 머티리얼을 설정합니다.
+		 * @param[in] value 새로 연결할 머티리얼 포인터
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
 		/**
-		 * @brief 색상을 반환합니다.
-		 * @return 색상 참조
+		 * @brief 빌보드 텍스처에 곱해 적용할 색상을 반환합니다.
+		 * @return 빌보드에 적용할 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetColor() const noexcept;
 
 		/**
-		 * @brief 색상을 지정합니다.
-		 * @param[in] value 새로 설정할 색상
+		 * @brief 지정한 값으로 빌보드 텍스처에 곱할 색상을 설정합니다.
+		 * @param[in] value 새로 적용할 빌보드 색상
 		 */
 		void SetColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 크기를 반환합니다.
-		 * @return 크기 참조
+		 * @brief 월드 공간 기준 빌보드의 가로·세로 크기를 반환합니다.
+		 * @return 빌보드의 가로·세로 크기 참조
 		 */
 		[[nodiscard]] const Vector2D<F32>& GetSize() const noexcept;
 
 		/**
-		 * @brief 크기를 지정합니다.
-		 * @param[in] value 새로 설정할 크기
+		 * @brief 지정한 값으로 빌보드의 가로·세로 크기를 설정합니다.
+		 * @param[in] value 새로 적용할 빌보드의 가로·세로 크기
 		 */
 		void SetSize(const Vector2D<F32>& value) noexcept;
 
 		/**
-		 * @brief 해당 빌보드가 표시하는 프레임의 인덱스를 반환합니다.
-		 * @return 해당 빌보드가 표시하는 프레임의 인덱스
+		 * @brief 해당 빌보드가 표시하는 스프라이트 시트 프레임 인덱스를 반환합니다.
+		 * @return 표시 중인 스프라이트 프레임의 0 기반 인덱스
 		 */
 		[[nodiscard]] U32 GetFrameIndex() const noexcept;
 
 		/**
-		 * @brief 프레임 인덱스를 지정합니다.
-		 * @param value 새로 설정할 프레임 인덱스
+		 * @brief 지정한 인덱스로 빌보드가 표시할 스프라이트 시트 프레임을 설정합니다.
+		 * @param[in] value 표시할 스프라이트 프레임의 0 기반 인덱스
 		 */
 		void SetFrameIndex(U32 value) noexcept;
 
@@ -94,7 +94,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 텍스처의 가로 프레임 칸 수를 설정합니다.
-		 * @param value 텍스처 한 행에 배치한 프레임 개수
+		 * @param[in] value 텍스처 한 행에 배치한 프레임 개수
 		 */
 		void SetColumns(U32 value) noexcept;
 
@@ -106,7 +106,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 텍스처의 세로 프레임 칸 수를 설정합니다.
-		 * @param value 텍스처 한 열에 배치한 프레임 개수
+		 * @param[in] value 텍스처 한 열에 배치한 프레임 개수
 		 */
 		void SetRows(U32 value) noexcept;
 
@@ -142,7 +142,7 @@ namespace TUK
 		const TextureAsset* texture = nullptr;
 
 		/**
-		 * @brief 해당 빌보드를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 빌보드를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};

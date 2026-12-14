@@ -11,7 +11,7 @@ namespace TUK
 
 	/**
 	 * @class ShaderAssetImporter
-	 * @brief 컴파일된 셰이더를 읽고 입력 레이아웃 및 렌더링 상태 메타데이터를 복원합니다.
+	 * @brief 컴파일된 셰이더 파일 로드와 입력 레이아웃·렌더링 상태 메타데이터 복원 기능을 제공합니다.
 	 */
 	class ShaderAssetImporter final : public AssetImporter<ShaderAsset>
 	{

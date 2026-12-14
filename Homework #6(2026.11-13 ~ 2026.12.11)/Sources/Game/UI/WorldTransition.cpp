@@ -26,7 +26,7 @@ void WorldTransition::Render(SystemContext& systemContext) const
 	AssetSubsystem* assets = systemContext.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-	// 월드 퇴장 시 에셋 캐시가 비워지므로 현재 프레임에서 사용할 머터리얼만 조회합니다.
+	// 월드 퇴장 시 에셋 캐시가 비워지므로 현재 프레임에서 사용할 머티리얼만 조회합니다.
 	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>(materialPath);
 	if (!material)
 	{

@@ -8,7 +8,7 @@
 
 /**
  * @class EnemyTankController
- * @brief 적 전차의 지형 이동, 조준 및 발사 타이밍을 제어합니다.
+ * @brief 적 전차의 지형 이동, 조준 및 발사 제어 기능을 제공합니다.
  */
 class EnemyTankController : public TankControllerBase
 {
@@ -38,19 +38,19 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전차의 이동 속도를 설정합니다.
-	 * @param value 적 전차에게 적용할 이동 속도
+	 * @param[in] value 적 전차에 적용할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 기울기 정렬 속도를 반환합니다.
-	 * @return 기울기 정렬 속도
+	 * @brief 지형 법선에 맞춰 차체 기울기를 정렬하는 반응 속도를 반환합니다.
+	 * @return 차체 경사 정렬 속도
 	 */
 	[[nodiscard]] TUK::F32 GetTiltAlignSpeed() const noexcept;
 
 	/**
-	 * @brief 기울기 정렬 속도를 지정합니다.
-	 * @param value 새로 설정할 기울기 정렬 속도
+	 * @brief 지형 법선에 맞춰 차체 기울기를 정렬하는 반응 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 차체 경사 정렬 속도
 	 */
 	void SetTiltAlignSpeed(TUK::F32 value) noexcept;
 
@@ -62,67 +62,67 @@ public:
 
 	/**
 	 * @brief 배회 방향을 변경하는 주기를 설정합니다.
-	 * @param value 새로 설정할 배회 방향 변경 주기(초)
+	 * @param[in] value 새로 설정할 배회 방향 변경 주기(초)
 	 */
 	void SetWanderInterval(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 공격 범위를 반환합니다.
-	 * @return 공격 범위
+	 * @brief 표적을 공격할 수 있는 최대 사거리를 반환합니다.
+	 * @return 공격 사거리
 	 */
 	[[nodiscard]] TUK::F32 GetAttackRange() const noexcept;
 
 	/**
-	 * @brief 공격 범위를 지정합니다.
-	 * @param value 새로 설정할 공격 범위
+	 * @brief 표적을 공격할 수 있는 최대 사거리를 설정합니다.
+	 * @param[in] value 새로 설정할 공격 사거리
 	 */
 	void SetAttackRange(TUK::F32 value) noexcept;
 
 	/**
 	 * @brief 적 전차의 발사 사이에 필요한 최소 시간 간격을 반환합니다.
-	 * @return 다음 발사까지 기다리는 최소 시간 간격
+	 * @return 다음 발사까지 기다리는 최소 시간 간격(초)
 	 */
 	[[nodiscard]] TUK::F32 GetFireInterval() const noexcept;
 
 	/**
 	 * @brief 지정한 값으로 적 전차의 연속 발사 간격을 설정합니다.
-	 * @param value 다음 발사까지 기다릴 최소 시간 간격
+	 * @param[in] value 다음 발사까지 기다릴 최소 시간 간격(초)
 	 */
 	void SetFireInterval(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 속도를 반환합니다.
-	 * @return 발사체 속도
+	 * @brief 적 전차가 발사하는 발사체의 비행 속도를 반환합니다.
+	 * @return 발사체 비행 속도
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileSpeed() const noexcept;
 
 	/**
-	 * @brief 발사체 속도를 지정합니다.
-	 * @param value 새로 설정할 발사체 속도
+	 * @brief 적 전차가 발사하는 발사체의 비행 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 비행 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 발사체 수명을 반환합니다.
-	 * @return 발사체 수명
+	 * @brief 적 전차가 발사하는 발사체의 최대 수명을 반환합니다.
+	 * @return 발사체 최대 수명(초)
 	 */
 	[[nodiscard]] TUK::F32 GetProjectileLifetime() const noexcept;
 
 	/**
-	 * @brief 발사체 수명을 지정합니다.
-	 * @param value 새로 설정할 발사체 수명
+	 * @brief 적 전차가 발사하는 발사체의 최대 수명을 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 최대 수명(초)
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 연속 사격 각도를 반환합니다.
-	 * @return 연속 사격 각도
+	 * @brief 탄막 발사 시 좌우로 퍼지는 확산 각도를 반환합니다.
+	 * @return 탄막 확산 각도(도)
 	 */
 	[[nodiscard]] TUK::F32 GetBarrageAngle() const noexcept;
 
 	/**
-	 * @brief 연속 사격 각도를 지정합니다.
-	 * @param value 새로 설정할 연속 사격 각도
+	 * @brief 탄막 발사 시 좌우로 퍼지는 확산 각도를 설정합니다.
+	 * @param[in] value 새로 설정할 탄막 확산 각도(도)
 	 */
 	void SetBarrageAngle(TUK::F32 value) noexcept;
 
@@ -133,20 +133,20 @@ public:
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetMuzzleOffset() const noexcept;
 
 	/**
-	 * @brief 중립 자세의 차체 로컬 좌표에서 포구 위치를 지정합니다.
+	 * @brief 중립 자세의 차체 로컬 좌표에서 포구 위치를 설정합니다.
 	 * @param[in] value 차체 로컬 포구 위치
 	 */
 	void SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
 	/**
-	 * @brief 조준 오프셋을 반환합니다.
-	 * @return 조준 오프셋 참조
+	 * @brief 표적 중심에서 조준할 지점까지의 오프셋을 반환합니다.
+	 * @return 표적 조준 오프셋 참조
 	 */
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetAimOffset() const noexcept;
 
 	/**
-	 * @brief 조준 오프셋을 지정합니다.
-	 * @param[in] value 새로 설정할 조준 오프셋
+	 * @brief 표적 중심에서 조준할 지점까지의 오프셋을 설정합니다.
+	 * @param[in] value 새로 설정할 표적 조준 오프셋
 	 */
 	void SetAimOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
@@ -249,7 +249,7 @@ private:
 	TUK::F32 moveSpeed = DEFAULT_MOVE_SPEED;
 
 	/**
-	 * @brief 기울기 정렬 속도.
+	 * @brief 차체 경사 정렬 반응 속도.
 	 */
 	TUK::F32 tiltAlignSpeed = DEFAULT_TILT_ALIGN_SPEED;
 
@@ -259,7 +259,7 @@ private:
 	TUK::F32 wanderInterval = DEFAULT_WANDER_INTERVAL;
 
 	/**
-	 * @brief 공격 범위.
+	 * @brief 표적을 공격할 수 있는 최대 사거리.
 	 */
 	TUK::F32 attackRange = DEFAULT_ATTACK_RANGE;
 
@@ -269,17 +269,17 @@ private:
 	TUK::F32 fireInterval = DEFAULT_FIRE_INTERVAL;
 
 	/**
-	 * @brief 연속 사격 각도.
+	 * @brief 탄막 발사 확산 각도(도).
 	 */
 	TUK::F32 barrageAngle = DEFAULT_BARRAGE_ANGLE;
 
 	/**
-	 * @brief 발사체 속도.
+	 * @brief 발사체 비행 속도.
 	 */
 	TUK::F32 projectileSpeed = DEFAULT_PROJECTILE_SPEED;
 
 	/**
-	 * @brief 적 전차가 발사한 발사체가 유지될 최대 시간.
+	 * @brief 적 전차가 발사한 발사체가 유지될 최대 시간(초).
 	 */
 	TUK::F32 projectileLifetime = DEFAULT_PROJECTILE_LIFETIME;
 
@@ -289,22 +289,22 @@ private:
 	TUK::Vector3D<TUK::F32> muzzleOffset = DEFAULT_MUZZLE_OFFSET;
 
 	/**
-	 * @brief 조준 오프셋.
+	 * @brief 표적 중심 기준 조준점 오프셋.
 	 */
 	TUK::Vector3D<TUK::F32> aimOffset = DEFAULT_AIM_OFFSET;
 
 	/**
-	 * @brief 배회 시간의 남은 값.
+	 * @brief 다음 배회 방향 전환까지 남은 시간(초).
 	 */
 	TUK::F32 wanderTimeRemaining = 0.0f;
 
 	/**
-	 * @brief 발사까지 남은 시간.
+	 * @brief 다음 발사까지 남은 시간(초).
 	 */
 	TUK::F32 fireTimeRemaining = 0.0f;
 
 	/**
-	 * @brief 배회 방향.
+	 * @brief 현재 배회 이동 방향 벡터.
 	 */
 	TUK::Vector3D<TUK::F32> wanderDirection = TUK::Vector3D<TUK::F32>::GetForward();
 
@@ -314,7 +314,7 @@ private:
 	const TUK::MeshAsset* projectileMesh = nullptr;
 
 	/**
-	 * @brief 적 전차가 생성한 발사체에 적용할 머터리얼.
+	 * @brief 적 전차가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
 };

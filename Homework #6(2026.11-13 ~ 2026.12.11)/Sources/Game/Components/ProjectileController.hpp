@@ -8,7 +8,7 @@
 
 /**
  * @class ProjectileController
- * @brief 발사체 이동과 명중 판정을 처리하고 피격 효과와 대상 파괴를 연결합니다.
+ * @brief 발사체 이동, 명중 판정과 피격 대상 처리 기능을 제공합니다.
  */
 class ProjectileController final : public TUK::Component
 {
@@ -40,8 +40,8 @@ public:
 	[[nodiscard]] static TUK::Vector3D<TUK::F32> SampleVisualScale();
 
 	/**
-	 * @brief 발사 위치를 반환합니다.
-	 * @return 발사 위치 참조
+	 * @brief 발사체가 출발하는 월드 위치를 반환합니다.
+	 * @return 발사 출발 위치 참조
 	 */
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetLaunchPosition() const noexcept;
 
@@ -52,8 +52,8 @@ public:
 	void SetLaunchPosition(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
 	/**
-	 * @brief 발사 방향을 반환합니다.
-	 * @return 발사 방향 참조
+	 * @brief 발사체가 진행하는 단위 방향 벡터를 반환합니다.
+	 * @return 발사 진행 방향 참조
 	 */
 	[[nodiscard]] const TUK::Vector3D<TUK::F32>& GetLaunchDirection() const noexcept;
 
@@ -64,26 +64,26 @@ public:
 	void SetLaunchDirection(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
 	/**
-	 * @brief 이동 속도를 반환합니다.
-	 * @return 이동 속도
+	 * @brief 발사체의 초당 비행 속도를 반환합니다.
+	 * @return 발사체 비행 속도
 	 */
 	[[nodiscard]] TUK::F32 GetMoveSpeed() const noexcept;
 
 	/**
-	 * @brief 이동 속도를 지정합니다.
-	 * @param value 새로 설정할 이동 속도
+	 * @brief 발사체의 초당 비행 속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 비행 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief 수명을 반환합니다.
-	 * @return 수명
+	 * @brief 발사체가 생성된 뒤 유지되는 최대 수명을 반환합니다.
+	 * @return 발사체 최대 수명(초)
 	 */
 	[[nodiscard]] TUK::F32 GetLifetime() const noexcept;
 
 	/**
 	 * @brief 지정한 시간으로 발사체가 유지될 최대 시간을 설정합니다.
-	 * @param value 발사체가 생성된 뒤 유지될 최대 시간
+	 * @param[in] value 발사체가 생성된 뒤 유지될 최대 시간(초)
 	 */
 	void SetLifetime(TUK::F32 value) noexcept;
 
@@ -95,19 +95,19 @@ public:
 
 	/**
 	 * @brief 지정한 태그로 충돌 시 처리할 대상을 제한합니다.
-	 * @param value 충돌 처리 대상으로 인정할 태그
+	 * @param[in] value 충돌 처리 대상으로 인정할 태그
 	 */
 	void SetTargetTag(std::string_view value) noexcept;
 
 	/**
 	 * @brief 발사체가 생성된 뒤 경과한 시간을 반환합니다.
-	 * @return 발사체 생성 후 누적된 경과 시간
+	 * @return 발사체 생성 후 누적된 경과 시간(초)
 	 */
 	[[nodiscard]] TUK::F32 GetElapsedTime() const noexcept;
 
 	/**
-	 * @brief 경과 시간을 지정합니다.
-	 * @param value 새로 설정할 경과 시간
+	 * @brief 발사체 생성 후 누적된 경과 시간을 설정합니다.
+	 * @param[in] value 새로 설정할 경과 시간(초)
 	 */
 	void SetElapsedTime(TUK::F32 value) noexcept;
 

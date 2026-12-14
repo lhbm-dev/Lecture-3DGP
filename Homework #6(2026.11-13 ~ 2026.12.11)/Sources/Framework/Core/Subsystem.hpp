@@ -14,6 +14,10 @@ namespace TUK
 	class Subsystem
 	{
 	public:
+		/**
+		 * @brief 지정한 갱신 우선순위로 해당 서브시스템을 초기화합니다.
+		 * @param[in] updatePriority 값이 작을수록 먼저 갱신되는 우선순위
+		 */
 		explicit Subsystem(U8 updatePriority) noexcept;
 		virtual ~Subsystem() noexcept = default;
 
@@ -25,14 +29,14 @@ namespace TUK
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 시스템의 시작을 계속할 수 있는지 나타내는 상태
 		 */
 		virtual SystemStatus OnStartup([[maybe_unused]] SystemContext& systemContext) = 0;
 
 		/**
 		 * @brief 해당 서브시스템을 종료할 때 호출됩니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		virtual void OnShutdown([[maybe_unused]] SystemContext& systemContext) = 0;
 

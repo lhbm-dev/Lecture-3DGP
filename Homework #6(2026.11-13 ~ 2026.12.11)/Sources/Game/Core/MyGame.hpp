@@ -4,14 +4,14 @@
 
 /**
  * @class MyGame
- * @brief 게임 실행에 필요한 플러그인과 입력 액션, 월드 및 디스플레이를 구성합니다.
+ * @brief 게임 실행에 필요한 플러그인, 입력 액션, 월드 및 디스플레이 구성 기능을 제공합니다.
  */
 class MyGame : public TUK::App
 {
 public:
 	/**
 	 * @brief 해당 게임을 초기화합니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 * @return 게임 실행에 필요한 구성을 마쳤는지 나타내는 시작 상태
 	 */
 	TUK::SystemStatus Startup(TUK::SystemContext& systemContext) override;

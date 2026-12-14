@@ -8,21 +8,21 @@ namespace TUK
 {
 	/**
 	 * @class RenderPlugin
-	 * @brief 렌더링 서브시스템을 등록하고 디스플레이 생성·닫힘 이벤트를 연결합니다.
+	 * @brief 렌더링 서브시스템 등록과 디스플레이 이벤트 연결 기능을 제공합니다.
 	 */
 	class RenderPlugin final : public PluginBase
 	{
 	public:
 		/**
-		 * @brief 렌더링 서브시스템을 엔진에 등록하고 이벤트 서브시스템과 연결합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 플러그인이 엔진에 설치될 때 호출됩니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 설치를 마쳤으면 계속 진행, 이벤트 서브시스템이 없거나 등록에 실패하면 실패
 		 */
 		SystemStatus OnInstall(SystemContext& systemContext) override;
 
 		/**
-		 * @brief 설치 시 등록한 디스플레이 이벤트 리스너를 해제합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 플러그인이 엔진에서 해제될 때 호출됩니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		void OnUninstall(SystemContext& systemContext) override;
 

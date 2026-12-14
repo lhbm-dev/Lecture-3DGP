@@ -34,7 +34,7 @@ namespace TUK
 
 	/**
 	 * @class Delegate
-	 * @brief 리스너 식별자를 이용해 콜백을 등록하고 호출 도중의 해제를 안전하게 반영합니다.
+	 * @brief 리스너 식별자 기반의 콜백 등록과 안전한 브로드캐스트 기능을 제공합니다.
 	 */
 	template <class... TArgs>
 	class Delegate
@@ -62,21 +62,22 @@ namespace TUK
 		Delegate& operator+=(Listener callback) noexcept;
 
 		/**
-		 * @brief 리스너를 추가합니다.
-		 * @param callback 콜백
-		 * @return 추가한 리스너를 해제할 때 사용할 식별자
+		 * @brief 지정한 콜백을 해당 델리게이트의 리스너로 등록합니다.
+		 * @param[in] callback 브로드캐스트 시 호출할 리스너 콜백
+		 * @return 등록한 리스너를 해제할 때 사용할 식별자
 		 */
 		ListenerId AddListener(Listener callback);
 
 		/**
-		 * @brief 리스너를 제거합니다.
-		 * @param id 식별자
+		 * @brief 지정한 식별자에 해당하는 리스너의 등록을 해제합니다.
+		 * @param[in] id 등록을 해제할 리스너 식별자
 		 */
 		void RemoveListener(ListenerId id) noexcept;
 
 		/**
-		 * @brief 현재 등록된 리스너 목록을 복사해 호출 중 추가 및 해제가 진행 중인 순회를 무효화하지 않도록 합니다.
-		 * @param[in] args 리스너에 전달할 인자
+		 * @brief 등록된 모든 활성 리스너에 지정한 인자를 전달해 호출합니다.
+		 * @param[in] args 리스너에 전달할 인자 목록
+		 * @note 호출 도중 리스너가 추가되거나 해제되어도 현재 순회는 안전하게 유지됩니다.
 		 */
 		void Broadcast(TArgs... args) const;
 
@@ -88,7 +89,7 @@ namespace TUK
 	private:
 		/**
 		 * @struct Subscription
-		 * @brief 리스너 식별자, 콜백과 연결 상태를 함께 보관합니다.
+		 * @brief 등록된 리스너의 식별자, 콜백, 연결 상태를 담는 구독 정보를 정의합니다.
 		 */
 		struct Subscription final
 		{
@@ -98,7 +99,7 @@ namespace TUK
 			ListenerId id;
 
 			/**
-			 * @brief 델리게이트가 브로드캐스트할 때 호출할 리스너 함수.
+			 * @brief 브로드캐스트 시 호출할 리스너 콜백.
 			 */
 			Listener callback;
 
@@ -114,7 +115,7 @@ namespace TUK
 		std::vector<std::shared_ptr<Subscription>> subscriptions;
 
 		/**
-		 * @brief 다음 리스너 식별자.
+		 * @brief 새로 등록할 리스너에 부여할 다음 식별자 값.
 		 */
 		ListenerId nextListenerId = 1;
 	};

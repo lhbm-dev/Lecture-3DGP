@@ -20,14 +20,14 @@ namespace TUK
 {
 	/**
 	 * @class OptionParams
-	 * @brief 문자열 키로 옵션과 저장 타입을 관리합니다.
+	 * @brief 문자열 키 기반의 옵션 값 저장과 조회 기능을 제공합니다.
 	 */
 	class OptionParams final
 	{
 	public:
 		/**
 		 * @class Value
-		 * @brief 지원되는 옵션 값 중 하나를 소유하고 타입이 맞는 경우에만 조회를 허용합니다.
+		 * @brief 지원되는 옵션 값 중 하나를 보관하고 타입 일치 시 안전하게 조회하는 기능을 제공합니다.
 		 */
 		class Value final
 		{
@@ -61,6 +61,7 @@ namespace TUK
 
 			/**
 			 * @brief 저장소에서 직접 보관할 수 있는 값 타입인지 여부.
+			 * @tparam T 보관 가능 여부를 판정할 타입
 			 */
 			template <class T>
 			static constexpr bool IS_STORED_TYPE = []<class... TValues>(std::variant<std::monostate, TValues...>*)
@@ -69,14 +70,16 @@ namespace TUK
 			}(static_cast<Storage*>(nullptr));
 
 			/**
-			 * @brief 멀티바이트 문자열 입력 타입인지 여부.
+			 * @brief 좁은 문자열 입력 타입인지 여부.
+			 * @tparam T 좁은 문자열 여부를 판정할 타입
 			 */
 			template <class T>
 			static constexpr bool IS_NARROW_TEXT =
 				std::is_same_v<T, char*> || std::is_same_v<T, const char*> || std::is_same_v<T, std::string_view>;
 
 			/**
-			 * @brief 유니코드 와이드 문자열 입력 타입인지 여부.
+			 * @brief 넓은 문자열 입력 타입인지 여부.
+			 * @tparam T 넓은 문자열 여부를 판정할 타입
 			 */
 			template <class T>
 			static constexpr bool IS_WIDE_TEXT = std::is_same_v<T, wchar_t*> || std::is_same_v<T, const wchar_t*> ||
@@ -84,6 +87,7 @@ namespace TUK
 
 			/**
 			 * @brief 해당 옵션 값에 대입 가능한 타입인지 여부.
+			 * @tparam T 대입 가능 여부를 판정할 타입
 			 */
 			template <class T>
 			static constexpr bool CAN_STORE =
@@ -94,17 +98,17 @@ namespace TUK
 			Value& operator=(T&& input) noexcept requires CAN_STORE<T>;
 
 			/**
-			 * @brief 현재 저장된 타입과 요청 타입이 같을 때만 값에 접근합니다.
+			 * @brief 현재 저장된 타입과 요청 타입이 같을 때만 값의 포인터를 반환합니다.
 			 * @tparam T 조회할 저장 타입
-			 * @return 옵션이 보관 중인 값의 읽기 전용 포인터
-			 * @retval 널 포인터 값이 없거나 저장 타입이 다른 경우
+			 * @return 보관 중인 값의 읽기 전용 포인터
+			 * @retval nullptr 값이 없거나 저장 타입이 다른 경우
 			 */
 			template <class T>
 			[[nodiscard]] const T* GetIf() const noexcept requires IS_STORED_TYPE<T>;
 
 		private:
 			/**
-			 * @brief 데이터.
+			 * @brief 현재 옵션 항목에 저장된 값의 변형체 데이터.
 			 */
 			Storage data;
 		};
@@ -113,10 +117,10 @@ namespace TUK
 		[[nodiscard]] const Value& operator[](std::string_view key) const noexcept;
 
 		/**
-		 * @brief 누락된 키를 추가하지 않고 등록 여부를 확인합니다.
+		 * @brief 새 항목을 추가하지 않고 지정한 키에 등록된 옵션 값을 찾습니다.
 		 * @param[in] key 조회할 옵션 키
-		 * @return 옵션 맵에 보관된 값의 읽기 전용 포인터
-		 * @retval 널 포인터 키가 등록되지 않은 경우
+		 * @return 등록된 옵션 값의 읽기 전용 포인터
+		 * @retval nullptr 지정한 키가 등록되지 않은 경우
 		 */
 		[[nodiscard]] const Value* FindValueByKey(std::string_view key) const noexcept;
 

@@ -23,8 +23,8 @@ namespace TUK
 	{
 		/**
 		 * @brief 시각 전후의 키를 보간하여 해당 시각의 로컬 변환을 구합니다.
-		 * @param keys 시간순 키 범위
-		 * @param time 클립 안에서 샘플링할 시각(초)
+		 * @param[in] keys 시간순 키 범위
+		 * @param[in] time 클립 안에서 샘플링할 시각(초)
 		 * @return 보간한 로컬 변환
 		 * @pre 키 범위에 키가 하나 이상 있어야 합니다.
 		 */

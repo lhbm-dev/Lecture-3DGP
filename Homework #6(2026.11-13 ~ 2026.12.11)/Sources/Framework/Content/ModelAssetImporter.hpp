@@ -9,7 +9,7 @@ namespace TUK
 {
 	/**
 	 * @class ModelAssetImporter
-	 * @brief 모델 계층을 복원하고 각 노드의 메시 및 머티리얼 경로를 해석합니다.
+	 * @brief 모델 계층 복원과 각 노드의 메시·머티리얼 경로 해석 기능을 제공합니다.
 	 */
 	class ModelAssetImporter final : public AssetImporter<ModelAsset>
 	{

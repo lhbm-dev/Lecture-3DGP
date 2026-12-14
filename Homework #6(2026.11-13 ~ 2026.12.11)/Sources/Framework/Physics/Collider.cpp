@@ -84,12 +84,12 @@ namespace TUK
 	{
 		/**
 		 * @struct DebugLineConstants
-		 * @brief 충돌 디버그 렌더링에서 사용하는 선 색상 데이터를 정의합니다.
+		 * @brief 충돌 디버그 렌더링에서 사용하는 선 색상과 정점 위치 상수 데이터를 정의합니다.
 		 */
 		struct alignas(16) DebugLineConstants final
 		{
 			/**
-			 * @brief 색상.
+			 * @brief 디버그 선분 렌더링에 적용할 색상.
 			 */
 			ColorRGBA<F32> color{};
 

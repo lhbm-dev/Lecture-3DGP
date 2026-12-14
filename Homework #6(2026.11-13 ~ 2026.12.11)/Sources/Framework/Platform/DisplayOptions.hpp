@@ -32,12 +32,12 @@ namespace TUK
 		Vector2D<I32> size;
 
 		/**
-		 * @brief 스타일.
+		 * @brief 창에 적용할 Win32 스타일 플래그.
 		 */
 		DWORD style;
 
 		/**
-		 * @brief 확장 스타일.
+		 * @brief 창에 적용할 Win32 확장 스타일 플래그.
 		 */
 		DWORD styleEx;
 

@@ -61,8 +61,8 @@ namespace TUK
 		[[nodiscard]] BoundingOrientedBox GetWorldBox() const noexcept;
 
 		/**
-		 * @brief 월드 경계를 반환합니다.
-		 * @return 월드 경계
+		 * @brief 해당 상자 충돌체를 감싸는 월드 공간 축 정렬 경계 상자를 반환합니다.
+		 * @return 월드 공간 축 정렬 경계 상자
 		 */
 		[[nodiscard]] BoundingBox GetWorldBounds() const noexcept override;
 
@@ -75,7 +75,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] box 교차 여부를 검사할 방향이 있는 경계 상자
+		 * @param[in] box 교차 여부를 검사할 방향성 경계 상자
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool Intersects(const BoundingOrientedBox& box) const noexcept override;
@@ -83,9 +83,9 @@ namespace TUK
 		/**
 		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
 		 * @param[in] origin 광선의 시작 위치
-		 * @param[in] direction 방향
-		 * @param distance 교차 지점까지 거리
-		 * @param maxDistance 검사할 최대 거리
+		 * @param[in] direction 광선의 진행 방향
+		 * @param[out] distance 교차 시 시작점에서 교차 지점까지의 거리
+		 * @param[in] maxDistance 검사할 최대 거리
 		 * @return 광선과 해당 충돌 영역의 교차 여부
 		 */
 		[[nodiscard]] bool Raycast(

@@ -24,15 +24,15 @@ namespace TUK
 		PluginBase& operator=(PluginBase&&) = delete;
 
 		/**
-		 * @brief 담당하는 서브시스템을 등록하고 필요한 상호 이벤트 연결을 구성합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 해당 플러그인이 시스템에 설치될 때 호출되어 서브시스템 등록과 이벤트 연결을 수행합니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 * @return 설치를 마쳤으면 계속 진행, 선행 서브시스템 누락 등으로 실패하면 실패
 		 */
 		virtual SystemStatus OnInstall(SystemContext& systemContext) = 0;
 
 		/**
-		 * @brief 설치 과정에서 등록한 리스너와 연결 상태를 해제합니다.
-		 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @brief 해당 플러그인이 시스템에서 해제될 때 호출되어 등록한 리스너와 연결 상태를 정리합니다.
+		 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 		 */
 		virtual void OnUninstall(SystemContext& systemContext) = 0;
 	};

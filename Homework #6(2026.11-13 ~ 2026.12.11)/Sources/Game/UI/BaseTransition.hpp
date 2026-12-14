@@ -4,7 +4,7 @@
 
 /**
  * @enum TransitionState
- * @brief 화면 전환의 열기와 닫기 진행 상태를 구분합니다.
+ * @brief 화면 전환의 열기와 닫기 진행 상태를 정의합니다.
  */
 enum class TransitionState : TUK::U8
 {
@@ -52,13 +52,13 @@ public:
 
 	/**
 	 * @brief 재생 중일 때 전환 진행률을 갱신합니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	void Update(TUK::SystemContext& systemContext);
 
 	/**
 	 * @brief 화면 전환이 재생 중인 프레임의 갱신 단계에서 호출됩니다.
-	 * @param systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in,out] systemContext 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
 	virtual void OnPlayingUpdate(TUK::SystemContext& systemContext);
 
@@ -68,7 +68,7 @@ public:
 	virtual void Reset() noexcept;
 
 	/**
-	 * @brief 열기를 시작합니다.
+	 * @brief 전환을 열기 상태로 바꾸고 재생을 시작합니다.
 	 */
 	virtual void Open();
 
@@ -110,7 +110,7 @@ public:
 
 	/**
 	 * @brief 열기 완료 시 닫기를 자동으로 시작할지 설정합니다.
-	 * @param value 열기 완료 후 자동으로 닫을지 여부
+	 * @param[in] value 열기 완료 후 자동으로 닫을지 여부
 	 */
 	void SetCloseAfterOpen(bool value) noexcept;
 
@@ -134,14 +134,14 @@ public:
 
 	/**
 	 * @brief 열림 정도를 나타내는 진행률을 0에서 1 사이로 제한해 저장합니다.
-	 * @param value 해당 전환에 적용할 진행률
+	 * @param[in] value 해당 전환에 적용할 진행률
 	 */
 	virtual void SetProgress(TUK::F32 value) noexcept;
 
 protected:
 	/**
 	 * @brief 해당 전환의 단계만 설정하며 재생 여부와 진행률은 변경하지 않습니다.
-	 * @param value 해당 전환에 적용할 단계
+	 * @param[in] value 해당 전환에 적용할 단계
 	 */
 	void SetState(TransitionState value) noexcept;
 

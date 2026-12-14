@@ -38,7 +38,7 @@ cbuffer DebugColorConstants : register(b2)
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 로컬 공간의 지형 충돌 정점 위치.
 	 */
 	float3 position : POSITION;
 };
@@ -50,7 +50,7 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 };

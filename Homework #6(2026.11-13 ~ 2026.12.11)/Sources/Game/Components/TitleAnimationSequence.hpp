@@ -8,7 +8,7 @@
 
 /**
  * @class TitleAnimationSequence
- * @brief 타이틀 화면의 카메라와 배경 연출을 시간에 따라 진행합니다.
+ * @brief 타이틀 화면의 카메라 궤도와 배경 낮밤 전환 연출 기능을 제공합니다.
  */
 class TitleAnimationSequence final : public TUK::Component
 {
@@ -22,13 +22,13 @@ public:
 
 	/**
 	 * @brief 타이틀 화면 카메라의 위치 기준이 되는 엔티티를 반환합니다.
-	 * @return 대상 포인터
+	 * @return 카메라 위치 기준 엔티티 포인터
 	 */
 	[[nodiscard]] const TUK::Entity* GetTarget() const noexcept;
 
 	/**
 	 * @brief 지정한 엔티티를 타이틀 화면 카메라의 위치 기준으로 설정합니다.
-	 * @param[in] value 새로 설정할 대상
+	 * @param[in] value 카메라 위치 기준으로 삼을 대상 엔티티
 	 */
 	void SetTarget(const TUK::Entity* value) noexcept;
 
@@ -40,7 +40,7 @@ public:
 
 	/**
 	 * @brief 밤하늘 스카이박스 렌더러를 설정합니다.
-	 * @param value 새로 설정할 밤하늘 스카이박스 렌더러
+	 * @param[in] value 새로 설정할 밤하늘 스카이박스 렌더러
 	 */
 	void SetNightSkybox(TUK::SkyboxRenderer* value) noexcept;
 
@@ -51,7 +51,7 @@ private:
 	static constexpr TUK::F32 ORBIT_RADIUS = 10.0f;
 
 	/**
-	 * @brief 타이틀 카메라가 대상을 한 바퀴 도는 데 걸리는 시간.
+	 * @brief 타이틀 카메라가 대상을 한 바퀴 도는 데 걸리는 시간(초).
 	 */
 	static constexpr TUK::F32 ORBIT_DURATION = 90.0f;
 

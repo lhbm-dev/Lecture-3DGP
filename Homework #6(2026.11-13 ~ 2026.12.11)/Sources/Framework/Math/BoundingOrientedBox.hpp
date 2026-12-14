@@ -26,12 +26,24 @@ namespace TUK
 		static constexpr USize CORNER_COUNT = DirectX::BoundingOrientedBox::CORNER_COUNT;
 
 		BoundingOrientedBox() noexcept;
+
+		/**
+		 * @brief 지정한 중심 좌표, 축별 반길이 및 회전으로 방향성 경계 상자를 초기화합니다.
+		 * @param[in] center 경계 상자의 중심 좌표
+		 * @param[in] extents 중심에서 각 면까지의 로컬 축별 반길이
+		 * @param[in] orientation 경계 상자의 로컬 축 방향을 정하는 회전
+		 */
 		BoundingOrientedBox(
 			const Vector3D<F32>&   center,
 			const Vector3D<F32>&   extents,
 			const Quaternion<F32>& orientation) noexcept;
 
 		BoundingOrientedBox(const BoundingOrientedBox& other) noexcept = default;
+
+		/**
+		 * @brief DirectXMath 방향성 경계 상자로부터 인스턴스를 초기화합니다.
+		 * @param[in] source 복사할 DirectXMath 방향성 경계 상자
+		 */
 		explicit BoundingOrientedBox(const DirectX::BoundingOrientedBox& source) noexcept;
 		BoundingOrientedBox& operator=(const BoundingOrientedBox& other) noexcept = default;
 
@@ -46,44 +58,44 @@ namespace TUK
 		[[nodiscard]] std::partial_ordering operator<=>(const BoundingOrientedBox& other) const noexcept;
 
 		/**
-		 * @brief 중심을 반환합니다.
-		 * @return 중심
+		 * @brief 해당 경계 상자의 중심 좌표를 반환합니다.
+		 * @return 경계 상자의 중심 좌표
 		 */
 		[[nodiscard]] Vector3D<F32> GetCenter() const noexcept;
 
 		/**
-		 * @brief 중심을 지정합니다.
-		 * @param[in] center 중심
+		 * @brief 지정한 좌표로 해당 경계 상자의 중심을 설정합니다.
+		 * @param[in] center 설정할 경계 상자의 중심 좌표
 		 */
 		void SetCenter(const Vector3D<F32>& center) noexcept;
 
 		/**
 		 * @brief 해당 경계 상자의 축별 반길이를 반환합니다.
-		 * @return 상자 중심에서 각 면까지 축별 거리
+		 * @return 상자 중심에서 각 면까지의 축별 거리
 		 */
 		[[nodiscard]] Vector3D<F32> GetExtents() const noexcept;
 
 		/**
-		 * @brief 지정한 거리로 경계 상자의 축별 반길이를 설정합니다.
+		 * @brief 지정한 거리로 해당 경계 상자의 축별 반길이를 설정합니다.
 		 * @param[in] extents 상자 중심에서 각 면까지의 축별 거리
 		 */
 		void SetExtents(const Vector3D<F32>& extents) noexcept;
 
 		/**
-		 * @brief 경계 상자의 축 방향을 정하는 회전을 반환합니다.
+		 * @brief 해당 경계 상자의 로컬 축 방향을 정하는 회전을 반환합니다.
 		 * @return 해당 상자의 축 방향을 정하는 회전 사원수
 		 */
 		[[nodiscard]] Quaternion<F32> GetOrientation() const noexcept;
 
 		/**
-		 * @brief 지정한 회전으로 경계 상자의 축 방향을 설정합니다.
+		 * @brief 지정한 회전으로 해당 경계 상자의 로컬 축 방향을 설정합니다.
 		 * @param[in] orientation 경계 상자의 축 방향을 정할 회전
 		 */
 		void SetOrientation(const Quaternion<F32>& orientation) noexcept;
 
 		/**
-		 * @brief 지정한 값으로 방향성 경계 상자의 형상을 설정합니다.
-		 * @param[in] center 충돌 영역의 중심 좌표
+		 * @brief 지정한 값으로 해당 경계 상자의 중심, 반길이 및 회전을 설정합니다.
+		 * @param[in] center 경계 상자의 중심 좌표
 		 * @param[in] extents 상자 중심에서 각 면까지의 축별 거리
 		 * @param[in] orientation 상자의 축 방향을 정할 회전
 		 */
@@ -93,8 +105,8 @@ namespace TUK
 			const Quaternion<F32>& orientation) noexcept;
 
 		/**
-		 * @brief 크기를 반환합니다.
-		 * @return 크기
+		 * @brief 해당 경계 상자의 각 로컬 축 전체 길이를 반환합니다.
+		 * @return 반길이의 두 배에 해당하는 축별 전체 크기
 		 */
 		[[nodiscard]] Vector3D<F32> GetSize() const noexcept;
 
@@ -117,30 +129,30 @@ namespace TUK
 		[[nodiscard]] std::array<Vector3D<F32>, CORNER_COUNT> GetCorners() const noexcept;
 
 		/**
-		 * @brief 해당 경계 상자의 꼭짓점을 지정한 저장소에 기록합니다.
-		 * @param corners 경계 상자의 꼭짓점 좌표를 저장할 공간
+		 * @brief 해당 경계 상자의 여덟 꼭짓점을 지정한 버퍼에 기록합니다.
+		 * @param[out] corners 꼭짓점 좌표를 저장할 출력 버퍼
 		 */
 		void GetCorners(std::span<Vector3D<F32>, CORNER_COUNT> corners) const noexcept;
 
 		/**
-		 * @brief 해당 경계 상자의 꼭짓점을 지정한 저장소에 기록합니다.
-		 * @param corners 경계 상자의 꼭짓점 좌표를 저장할 공간
+		 * @brief 해당 경계 상자의 여덟 꼭짓점을 지정한 배열에 기록합니다.
+		 * @param[out] corners 꼭짓점 좌표를 저장할 출력 배열 포인터
 		 */
 		void GetCorners(DirectX::XMFLOAT3* corners) const noexcept;
 
 		/**
-		 * @brief 지정한 변환을 해당 충돌 영역에 적용한 결과를 반환합니다.
-		 * @param[in] matrix 충돌 영역에 적용할 변환 행렬
-		 * @return 지정한 변환이 적용된 충돌 영역
+		 * @brief 지정한 변환 행렬을 해당 경계 상자에 적용한 새 경계 상자를 반환합니다.
+		 * @param[in] matrix 적용할 변환 행렬
+		 * @return 변환이 적용된 방향성 경계 상자
 		 */
 		[[nodiscard]] BoundingOrientedBox GetTransformed(const Matrix4x4<F32>& matrix) const noexcept;
 
 		/**
-		 * @brief 지정한 변환을 해당 충돌 영역에 적용한 결과를 반환합니다.
-		 * @param scale 충돌 영역에 적용할 크기 배율
-		 * @param[in] rotation 충돌 영역에 적용할 회전
-		 * @param[in] translation 충돌 영역에 적용할 평행이동
-		 * @return 지정한 변환이 적용된 충돌 영역
+		 * @brief 지정한 균일 크기·회전·이동을 해당 경계 상자에 적용한 새 경계 상자를 반환합니다.
+		 * @param[in] scale 적용할 균일 크기 배율
+		 * @param[in] rotation 적용할 회전
+		 * @param[in] translation 적용할 평행이동
+		 * @return 변환이 적용된 방향성 경계 상자
 		 */
 		[[nodiscard]] BoundingOrientedBox GetTransformed(
 			F32                    scale,
@@ -148,32 +160,32 @@ namespace TUK
 			const Vector3D<F32>&   translation) const noexcept;
 
 		/**
-		 * @brief 지정한 변환을 충돌 영역에 적용하고 결과를 출력 인자에 저장합니다.
-		 * @param[in] matrix 충돌 영역에 적용할 변환 행렬
+		 * @brief 지정한 변환 행렬을 해당 경계 상자에 직접 적용합니다.
+		 * @param[in] matrix 적용할 변환 행렬
 		 */
 		void Transform(const Matrix4x4<F32>& matrix) noexcept;
 
 		/**
-		 * @brief 지정한 변환을 충돌 영역에 적용하고 결과를 출력 인자에 저장합니다.
-		 * @param scale 충돌 영역에 적용할 크기 배율
-		 * @param[in] rotation 충돌 영역에 적용할 회전
-		 * @param[in] translation 충돌 영역에 적용할 평행이동
+		 * @brief 지정한 균일 크기·회전·이동을 해당 경계 상자에 직접 적용합니다.
+		 * @param[in] scale 적용할 균일 크기 배율
+		 * @param[in] rotation 적용할 회전
+		 * @param[in] translation 적용할 평행이동
 		 */
 		void Transform(F32 scale, const Quaternion<F32>& rotation, const Vector3D<F32>& translation) noexcept;
 
 		/**
-		 * @brief 지정한 변환을 충돌 영역에 적용하고 결과를 출력 인자에 저장합니다.
-		 * @param out 변환된 충돌 영역을 저장할 변수
-		 * @param[in] matrix 충돌 영역에 적용할 변환 행렬
+		 * @brief 지정한 변환 행렬을 해당 경계 상자에 적용하고 결과를 출력 변수에 저장합니다.
+		 * @param[out] out 변환된 경계 상자를 저장할 변수
+		 * @param[in] matrix 적용할 변환 행렬
 		 */
 		void Transform(BoundingOrientedBox& out, const Matrix4x4<F32>& matrix) const noexcept;
 
 		/**
-		 * @brief 지정한 변환을 충돌 영역에 적용하고 결과를 출력 인자에 저장합니다.
-		 * @param out 변환된 충돌 영역을 저장할 변수
-		 * @param scale 충돌 영역에 적용할 크기 배율
-		 * @param[in] rotation 충돌 영역에 적용할 회전
-		 * @param[in] translation 충돌 영역에 적용할 평행이동
+		 * @brief 지정한 균일 크기·회전·이동을 해당 경계 상자에 적용하고 결과를 출력 변수에 저장합니다.
+		 * @param[out] out 변환된 경계 상자를 저장할 변수
+		 * @param[in] scale 적용할 균일 크기 배율
+		 * @param[in] rotation 적용할 회전
+		 * @param[in] translation 적용할 평행이동
 		 */
 		void Transform(
 			BoundingOrientedBox&   out,
@@ -267,31 +279,31 @@ namespace TUK
 			const noexcept;
 
 		/**
-		 * @brief 두 경계가 서로 겹치는지 검사합니다.
-		 * @param[in] plane 평면
-		 * @return 경계 볼륨이 평면의 앞쪽이나 뒤쪽에 있는지, 또는 평면과 교차하는지 나타내는 상태
+		 * @brief 해당 경계 상자와 지정한 평면의 위치 및 교차 관계를 판정합니다.
+		 * @param[in] plane 법선과 원점 거리를 담은 평면 방정식 계수
+		 * @return 평면 앞쪽·뒤쪽·교차 중 해당하는 상태
 		 */
 		[[nodiscard]] PlaneIntersectionType Intersects(const Vector4D<F32>& plane) const noexcept;
 
 		/**
-		 * @brief 지정한 광선이 해당 경계과 교차하는지 검사합니다.
-		 * @param[in] origin 원점
-		 * @param[in] direction 방향
-		 * @param distance 교차 지점까지 거리
-		 * @return 광선과 해당 경계의 교차 여부
+		 * @brief 지정한 광선이 해당 경계 상자와 교차하는지 검사합니다.
+		 * @param[in] origin 광선의 시작 좌표
+		 * @param[in] direction 광선의 진행 방향 벡터
+		 * @param[out] distance 교차 시 시작점에서 교차 지점까지의 거리
+		 * @return 광선과 해당 경계 상자의 교차 여부
 		 */
 		[[nodiscard]] bool Intersects(const Vector3D<F32>& origin, const Vector3D<F32>& direction, F32& distance)
 			const noexcept;
 
 		/**
-		 * @brief 지정한 여섯 평면이 둘러싼 공간에 대한 포함 상태를 판정합니다.
-		 * @param[in] plane0 평면 0
-		 * @param[in] plane1 평면 1
-		 * @param[in] plane2 평면 2
-		 * @param[in] plane3 평면 3
-		 * @param[in] plane4 평면 4
-		 * @param[in] plane5 평면 5
-		 * @return 지정한 평면들이 둘러싼 공간에 대한 경계 볼륨의 포함 상태
+		 * @brief 지정한 여섯 평면이 둘러싼 공간에 대한 해당 경계 상자의 포함 상태를 판정합니다.
+		 * @param[in] plane0 공간을 둘러싸는 첫 번째 평면
+		 * @param[in] plane1 공간을 둘러싸는 두 번째 평면
+		 * @param[in] plane2 공간을 둘러싸는 세 번째 평면
+		 * @param[in] plane3 공간을 둘러싸는 네 번째 평면
+		 * @param[in] plane4 공간을 둘러싸는 다섯 번째 평면
+		 * @param[in] plane5 공간을 둘러싸는 여섯 번째 평면
+		 * @return 지정한 평면들이 둘러싼 공간에 대한 포함 상태
 		 */
 		[[nodiscard]] ContainmentType ContainedBy(
 			const Vector4D<F32>& plane0,
@@ -302,11 +314,11 @@ namespace TUK
 			const Vector4D<F32>& plane5) const noexcept;
 
 		/**
-		 * @brief 허용 오차 안에서 비교 대상이 같은지 확인합니다.
-		 * @param[in] lhs 왼쪽 피연산자
-		 * @param[in] rhs 오른쪽 피연산자
-		 * @param epsilon 비교 시 허용할 오차
-		 * @return 두 경계 볼륨의 대응 성분이 허용 오차 내에서 일치하는지 여부
+		 * @brief 허용 오차 안에서 두 방향성 경계 상자의 중심·반길이·회전이 같은지 확인합니다.
+		 * @param[in] lhs 비교할 첫 번째 경계 상자
+		 * @param[in] rhs 비교할 두 번째 경계 상자
+		 * @param[in] epsilon 성분 비교 시 허용할 오차
+		 * @return 대응 성분이 모두 허용 오차 내에서 일치하는지 여부
 		 */
 		[[nodiscard]] static bool IsApproximately(
 			const BoundingOrientedBox& lhs,
@@ -314,25 +326,25 @@ namespace TUK
 			F32                        epsilon = std::numeric_limits<F32>::epsilon()) noexcept;
 
 		/**
-		 * @brief 지정한 축 정렬 경계 상자로부터 방향이 있는 경계 상자를 생성합니다.
-		 * @param[in] box 교차 여부를 검사할 경계 상자
-		 * @return 지정한 경계 상자를 포함하는 방향이 있는 경계 상자
+		 * @brief 지정한 축 정렬 경계 상자로부터 방향성 경계 상자를 생성합니다.
+		 * @param[in] box 변환할 원본 축 정렬 경계 상자
+		 * @return 지정한 축 정렬 경계 상자와 동일한 범위의 방향성 경계 상자
 		 */
 		[[nodiscard]] static BoundingOrientedBox CreateFromBoundingBox(const BoundingBox& box) noexcept;
 
 		/**
-		 * @brief 지정한 정점 목록을 모두 포함하는 방향이 있는 경계 상자를 생성합니다.
+		 * @brief 지정한 정점 목록을 모두 포함하는 방향성 경계 상자를 생성합니다.
 		 * @param[in] points 경계 상자를 계산할 정점 목록
-		 * @return 지정한 점들을 모두 포함하는 방향이 있는 경계 상자
+		 * @return 지정한 정점들을 모두 포함하는 방향성 경계 상자
 		 */
 		[[nodiscard]] static BoundingOrientedBox CreateFromPoints(std::span<const Vector3D<F32>> points) noexcept;
 
 		/**
-		 * @brief 지정한 정점 목록을 모두 포함하는 방향이 있는 경계 상자를 생성합니다.
-		 * @param count 개수
-		 * @param[in] points 경계 상자를 계산할 정점 목록
-		 * @param stride 간격
-		 * @return 지정한 점들을 모두 포함하는 방향이 있는 경계 상자
+		 * @brief 지정한 원시 정점 버퍼의 모든 점을 포함하는 방향성 경계 상자를 생성합니다.
+		 * @param[in] count 정점 버퍼에 담긴 점의 개수
+		 * @param[in] points 첫 번째 정점 좌표를 가리키는 포인터
+		 * @param[in] stride 연속한 정점 사이의 바이트 간격
+		 * @return 지정한 정점들을 모두 포함하는 방향성 경계 상자
 		 */
 		[[nodiscard]] static BoundingOrientedBox CreateFromPoints(
 			USize                    count,

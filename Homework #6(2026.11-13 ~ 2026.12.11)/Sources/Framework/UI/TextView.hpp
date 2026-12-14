@@ -37,7 +37,7 @@ namespace TUK
 
 	/**
 	 * @class TextView
-	 * @brief 비트맵 글꼴 아틀라스를 사용해 글리프를 배치하고 그립니다.
+	 * @brief 비트맵 글꼴 아틀라스를 사용해 글리프를 배치하고 화면에 렌더링하는 기능을 제공합니다.
 	 */
 	class TextView final : public Component
 	{
@@ -50,135 +50,135 @@ namespace TUK
 		void OnPostRender(SystemContext&) override;
 
 		/**
-		 * @brief 텍스처를 반환합니다.
-		 * @return 텍스처 포인터
+		 * @brief 글리프 렌더링에 사용하는 비트맵 글꼴 아틀라스 텍스처를 반환합니다.
+		 * @return 연결된 비트맵 글꼴 아틀라스 텍스처 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const TextureAsset* GetTexture() const noexcept;
 
 		/**
-		 * @brief 텍스처를 지정합니다.
-		 * @param[in] value 새로 설정할 텍스처
+		 * @brief 글리프 렌더링에 사용할 비트맵 글꼴 아틀라스 텍스처를 설정합니다.
+		 * @param[in] value 새로 연결할 비트맵 글꼴 아틀라스 텍스처
 		 */
 		void SetTexture(const TextureAsset* value) noexcept;
 
 		/**
-		 * @brief 글꼴을 반환합니다.
-		 * @return 글꼴 포인터
+		 * @brief 글자 메트릭과 글리프 배치에 사용하는 비트맵 글꼴 에셋을 반환합니다.
+		 * @return 연결된 비트맵 글꼴 에셋 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const BitmapFontAsset* GetFont() const noexcept;
 
 		/**
-		 * @brief 글꼴을 지정합니다.
-		 * @param[in] value 새로 설정할 글꼴
+		 * @brief 글자 메트릭과 글리프 배치에 사용할 비트맵 글꼴 에셋을 설정하고 문자 색인을 갱신합니다.
+		 * @param[in] value 새로 연결할 비트맵 글꼴 에셋
 		 */
 		void SetFont(const BitmapFontAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 텍스트 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 텍스트 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 텍스트 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 텍스트 렌더링에 사용하는 머티리얼 포인터, 설정되지 않았으면 널 값
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 머터리얼
+		 * @brief 해당 텍스트 렌더링에 사용할 머티리얼을 설정합니다.
+		 * @param[in] value 텍스트 렌더링에 사용할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
 		/**
-		 * @brief 텍스트를 반환합니다.
-		 * @return 텍스트 참조
+		 * @brief 화면에 표시할 UTF-8 문자열을 반환합니다.
+		 * @return 표시 대상 UTF-8 문자열 참조
 		 */
 		[[nodiscard]] const std::string& GetText() const noexcept;
 
 		/**
 		 * @brief 지정한 문자열로 화면에 표시할 텍스트를 설정합니다.
-		 * @param value 새로 설정할 텍스트
+		 * @param[in] value 새로 설정할 UTF-8 문자열
 		 */
 		void SetText(std::string value) noexcept;
 
 		/**
-		 * @brief 글꼴 크기를 반환합니다.
-		 * @return 글꼴 크기
+		 * @brief 화면에 출력할 글꼴의 표시 크기를 반환합니다.
+		 * @return 텍스트 렌더링에 적용하는 글꼴 크기
 		 */
 		[[nodiscard]] F32 GetFontSize() const noexcept;
 
 		/**
-		 * @brief 글꼴 크기를 지정합니다.
-		 * @param value 새로 설정할 글꼴 크기
+		 * @brief 지정한 값으로 화면에 출력할 글꼴의 표시 크기를 설정합니다.
+		 * @param[in] value 새로 적용할 글꼴 크기
 		 */
 		void SetFontSize(F32 value) noexcept;
 
 		/**
-		 * @brief 색상을 반환합니다.
-		 * @return 색상 참조
+		 * @brief 텍스트 렌더링 시 적용할 색상을 반환합니다.
+		 * @return 텍스트에 적용할 색상 참조
 		 */
 		[[nodiscard]] const ColorRGBA<F32>& GetColor() const noexcept;
 
 		/**
-		 * @brief 색상을 지정합니다.
-		 * @param[in] value 새로 설정할 색상
+		 * @brief 지정한 값으로 텍스트 렌더링에 사용할 색상을 설정합니다.
+		 * @param[in] value 텍스트에 적용할 색상
 		 */
 		void SetColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 수평 정렬을 반환합니다.
-		 * @return 수평 정렬
+		 * @brief 텍스트 줄 배치에 적용할 가로 정렬 방식을 반환합니다.
+		 * @return 현재 설정된 가로 정렬 방식
 		 */
 		[[nodiscard]] TextHorizontalAlignment GetHorizontalAlignment() const noexcept;
 
 		/**
-		 * @brief 수평 정렬을 지정합니다.
-		 * @param value 새로 설정할 수평 정렬
+		 * @brief 지정한 방식으로 텍스트 줄의 가로 정렬을 설정합니다.
+		 * @param[in] value 새로 적용할 가로 정렬 방식
 		 */
 		void SetHorizontalAlignment(TextHorizontalAlignment value) noexcept;
 
 	private:
 		/**
 		 * @brief 지정한 유니코드 코드 포인트에 대응하는 글리프 정보를 찾습니다.
-		 * @param unicode 조회할 문자의 유니코드 코드 포인트
-		 * @return 문자 포인터
-		 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+		 * @param[in] unicode 조회할 문자의 유니코드 코드 포인트
+		 * @return 대응하는 글리프 정보 포인터
+		 * @retval nullptr 글꼴에 해당 코드 포인트의 글리프가 없는 경우
 		 */
 		[[nodiscard]] const FontCharacterData* GetCharacter(U32 unicode) const noexcept;
 
 		/**
-		 * @brief 글자를 그릴 때 사용할 비트맵 글꼴 텍스처.
+		 * @brief 글자를 그릴 때 사용할 비트맵 글꼴 아틀라스 텍스처.
 		 */
 		const TextureAsset* texture = nullptr;
 
 		/**
-		 * @brief 글꼴.
+		 * @brief 글리프 메트릭과 배치 정보를 제공하는 비트맵 글꼴 에셋.
 		 */
 		const BitmapFontAsset* font = nullptr;
 
 		/**
-		 * @brief 해당 텍스트를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 텍스트를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 
 		/**
-		 * @brief 텍스트 뷰가 화면에 그릴 문자열.
+		 * @brief 화면에 그릴 UTF-8 문자열.
 		 */
 		std::string text = "New Text!";
 
 		/**
-		 * @brief 글꼴 크기.
+		 * @brief 텍스트 출력에 적용하는 글꼴 크기.
 		 */
 		F32 fontSize = 32.0f;
 
 		/**
-		 * @brief 수평 정렬.
+		 * @brief 텍스트 줄 배치에 적용하는 가로 정렬 방식.
 		 */
 		TextHorizontalAlignment horizontalAlignment = TextHorizontalAlignment::LEFT;
 
 		/**
-		 * @brief 색상.
+		 * @brief 텍스트 출력에 적용하는 색상.
 		 */
 		ColorRGBA<F32> color = ColorRGBA<F32>::GetWhite();
 
 		/**
-		 * @brief 문자 map를 찾기 위한 연관 자료구조.
+		 * @brief 유니코드 코드 포인트로 글리프 정보를 빠르게 조회하는 색인 테이블.
 		 */
 		std::unordered_map<U32, const FontCharacterData*> characterMap;
 	};

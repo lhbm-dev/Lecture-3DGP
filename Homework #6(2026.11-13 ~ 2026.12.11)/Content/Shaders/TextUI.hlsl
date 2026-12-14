@@ -38,7 +38,7 @@ SamplerState      linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간의 글리프 사각형 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 

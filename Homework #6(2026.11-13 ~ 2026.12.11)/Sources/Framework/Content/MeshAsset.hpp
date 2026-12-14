@@ -15,34 +15,39 @@ namespace TUK
 {
 	/**
 	 * @class MeshAsset
-	 * @brief 그리기에 사용하는 그래픽 장치 메시를 에셋의 수명에 맞춰 보관합니다.
+	 * @brief 메시의 정점·인덱스 데이터, 경계 상자와 GPU 메시 보관 및 조회 기능을 제공합니다.
 	 */
 	class MeshAsset final : public Asset
 	{
 	public:
+		/**
+		 * @brief 지정한 파일 경로와 GPU 메시로 해당 메시 에셋을 생성합니다.
+		 * @param[in] path 메시 에셋의 원본 파일 경로
+		 * @param[in] mesh 소유할 GPU 메시
+		 */
 		explicit MeshAsset(std::filesystem::path path, GPUMesh&& mesh) noexcept;
 
 		/**
-		 * @brief 경계 중심을 반환합니다.
-		 * @return 메시를 감싸는 경계 상자의 중심
+		 * @brief 메시를 감싸는 로컬 경계 상자의 중심 좌표를 반환합니다.
+		 * @return 메시 경계 상자의 중심 좌표 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetBoundsCenter() const noexcept;
 
 		/**
-		 * @brief 경계 중심을 지정합니다.
-		 * @param[in] value 새로 설정할 경계 중심
+		 * @brief 메시를 감싸는 로컬 경계 상자의 중심 좌표를 설정합니다.
+		 * @param[in] value 새로 설정할 경계 상자 중심 좌표
 		 */
 		void SetBoundsCenter(const Vector3D<F32>& value) noexcept;
 
 		/**
-		 * @brief 경계 반폭을 반환합니다.
-		 * @return 메시 경계 상자의 축별 반길이
+		 * @brief 메시 경계 상자의 각 축별 반길이를 반환합니다.
+		 * @return 메시 경계 상자의 축별 반길이 참조
 		 */
 		[[nodiscard]] const Vector3D<F32>& GetBoundsExtents() const noexcept;
 
 		/**
-		 * @brief 경계 반폭을 지정합니다.
-		 * @param[in] value 새로 설정할 경계 반폭
+		 * @brief 메시 경계 상자의 각 축별 반길이를 설정합니다.
+		 * @param[in] value 새로 설정할 경계 상자 축별 반길이
 		 */
 		void SetBoundsExtents(const Vector3D<F32>& value) noexcept;
 
@@ -54,7 +59,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 위치 목록으로 메시 정점의 위치 데이터를 교체합니다.
-		 * @param value 메시에 적용할 정점별 위치 목록
+		 * @param[in] value 메시에 적용할 정점별 위치 목록
 		 */
 		void SetPositions(std::vector<Vector3D<F32>>&& value) noexcept;
 
@@ -66,7 +71,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 색상 목록으로 메시 정점의 색상 데이터를 교체합니다.
-		 * @param value 메시에 적용할 정점별 색상 목록
+		 * @param[in] value 메시에 적용할 정점별 색상 목록
 		 */
 		void SetColors(std::vector<ColorRGBA<F32>>&& value) noexcept;
 
@@ -78,49 +83,49 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 법선 목록으로 메시 정점의 법선 데이터를 교체합니다.
-		 * @param value 메시에 적용할 정점별 법선 목록
+		 * @param[in] value 메시에 적용할 정점별 법선 목록
 		 */
 		void SetNormals(std::vector<Vector3D<F32>>&& value) noexcept;
 
 		/**
-		 * @brief 텍스처 좌표를 반환합니다.
+		 * @brief 메시 정점에 대응하는 텍스처 좌표 목록을 반환합니다.
 		 * @return 메시 정점에 대응하는 텍스처 좌표 목록
 		 */
 		[[nodiscard]] std::span<const Vector2D<F32>> GetTextureCoords() const noexcept;
 
 		/**
 		 * @brief 지정한 좌표 목록으로 메시 정점의 텍스처 좌표 데이터를 교체합니다.
-		 * @param value 메시 정점에 대응시킬 텍스처 좌표 목록
+		 * @param[in] value 메시 정점에 대응시킬 텍스처 좌표 목록
 		 */
 		void SetTextureCoords(std::vector<Vector2D<F32>>&& value) noexcept;
 
 		/**
-		 * @brief 정점 목록을 반환합니다.
+		 * @brief 메시를 구성하는 인터리브 정점 목록을 반환합니다.
 		 * @return 메시를 구성하는 정점 목록
 		 */
 		[[nodiscard]] std::span<const MeshVertex> GetVertices() const noexcept;
 
 		/**
-		 * @brief 정점 목록을 지정합니다.
-		 * @param value 새로 설정할 정점 목록
+		 * @brief 지정한 목록으로 메시의 인터리브 정점 데이터를 교체합니다.
+		 * @param[in] value 새로 설정할 정점 목록
 		 */
 		void SetVertices(std::vector<MeshVertex>&& value) noexcept;
 
 		/**
-		 * @brief 인덱스 목록을 반환합니다.
+		 * @brief 메시의 삼각형을 구성하는 정점 인덱스 목록을 반환합니다.
 		 * @return 메시의 정점을 연결하는 인덱스 목록
 		 */
 		[[nodiscard]] std::span<const U32> GetIndices() const noexcept;
 
 		/**
-		 * @brief 인덱스 목록을 지정합니다.
-		 * @param value 새로 설정할 인덱스 목록
+		 * @brief 지정한 목록으로 메시의 정점 인덱스 데이터를 교체합니다.
+		 * @param[in] value 새로 설정할 인덱스 목록
 		 */
 		void SetIndices(std::vector<U32>&& value) noexcept;
 
 		/**
-		 * @brief 그래픽 장치 메쉬를 반환합니다.
-		 * @return 해당 메시를 렌더링하는 데 사용할 그래픽 장치 메시
+		 * @brief 렌더링에 사용할 GPU 메시를 반환합니다.
+		 * @return 해당 메시를 렌더링하는 데 사용할 GPU 메시 참조
 		 */
 		[[nodiscard]] const GPUMesh& GetGPUMesh() const noexcept;
 
@@ -156,7 +161,7 @@ namespace TUK
 		std::vector<Vector2D<F32>> textureCoords;
 
 		/**
-		 * @brief 정점 목록.
+		 * @brief 메시를 구성하는 인터리브 정점 목록.
 		 */
 		std::vector<MeshVertex> vertices;
 
@@ -166,7 +171,7 @@ namespace TUK
 		std::vector<U32> indices;
 
 		/**
-		 * @brief 그래픽 장치 메쉬.
+		 * @brief 렌더링에 사용할 GPU 메시.
 		 */
 		GPUMesh gpuMesh;
 	};

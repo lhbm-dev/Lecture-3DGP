@@ -10,11 +10,16 @@ namespace TUK
 
 	/**
 	 * @class CubemapAssetImporter
-	 * @brief 큐브맵 이미지를 읽고 각 면과 밉 레벨을 그래픽 장치로 올립니다.
+	 * @brief 큐브맵 이미지를 읽어 각 면과 밉 레벨을 GPU 텍스처로 올리는 기능을 제공합니다.
 	 */
 	class CubemapAssetImporter final : public AssetImporter<CubemapAsset>
 	{
 	public:
+		/**
+		 * @brief 지정한 에셋 서브시스템과 GPU 장치에 연결된 큐브맵 임포터를 생성합니다.
+		 * @param[in] owner 해당 임포터를 관리하는 에셋 서브시스템
+		 * @param[in] gpuDevice 큐브맵 텍스처 리소스를 생성할 GPU 장치
+		 */
 		explicit CubemapAssetImporter(AssetSubsystem* owner, const GPUDevice& gpuDevice) noexcept;
 
 		/**

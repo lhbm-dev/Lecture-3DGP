@@ -26,22 +26,22 @@ namespace TUK
 
 	/**
 	 * @class AnimationPlayback
-	 * @brief 외부에서 제공한 시간 또는 변위로 트랙의 재생 위치를 계산합니다.
+	 * @brief 외부에서 전달한 시간 또는 변위로 트랙의 재생 위치를 계산하는 기능을 제공합니다.
 	 */
 	class AnimationPlayback final
 	{
 	public:
 		/**
 		 * @brief 재생 위치를 지정한 값으로 되돌립니다.
-		 * @param newPosition 새 재생 위치
+		 * @param[in] newPosition 새 재생 위치
 		 */
 		void Reset(F32 newPosition = 0.0f) noexcept;
 
 		/**
 		 * @brief 재생 위치를 이동하고 반복 또는 구간 끝 처리를 적용합니다.
-		 * @param delta 재생 위치의 변화량, 음수이면 역방향
-		 * @param duration 재생 구간의 길이
-		 * @param mode 반복 재생 방식
+		 * @param[in] delta 재생 위치의 변화량, 음수이면 역방향
+		 * @param[in] duration 재생 구간의 길이
+		 * @param[in] mode 반복 재생 방식
 		 * @return 단발 재생이 진행 방향의 구간 끝에 도달했는지 여부
 		 */
 		bool Advance(F64 delta, F32 duration, EAnimationLoopMode mode) noexcept;

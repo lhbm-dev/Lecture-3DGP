@@ -8,7 +8,7 @@ namespace TUK
 {
 	/**
 	 * @class BinaryReader
-	 * @brief 바이너리 파일의 남은 범위를 추적하며 문자열과 요소 수를 읽습니다.
+	 * @brief 바이너리 파일의 남은 범위와 할당 한도를 추적하며 기본 값과 문자열을 안전하게 읽는 기능을 제공합니다.
 	 */
 	class BinaryReader final
 	{
@@ -28,6 +28,10 @@ namespace TUK
 		 */
 		static constexpr U32 MAX_DEPTH = 128;
 
+		/**
+		 * @brief 지정한 입력 파일 스트림을 대상으로 크기와 읽기 범위를 초기화합니다.
+		 * @param[in,out] inputStream 바이너리 데이터를 읽을 입력 파일 스트림
+		 */
 		explicit BinaryReader(std::ifstream& inputStream) noexcept;
 		~BinaryReader() noexcept = default;
 
@@ -99,15 +103,15 @@ namespace TUK
 	private:
 		/**
 		 * @brief 지정한 크기만큼 읽어 지정한 버퍼에 저장합니다.
-		 * @param destination 지정한 바이트 수를 저장할 수 있는 출력 버퍼
-		 * @param size 입력 파일에서 읽을 바이트 수
+		 * @param[out] destination 지정한 바이트 수를 저장할 출력 버퍼
+		 * @param[in] size 입력 파일에서 읽을 바이트 수
 		 * @return 지정한 바이트 수의 읽기 성공 여부
 		 */
 		[[nodiscard]] bool ReadBytes(char* destination, USize size);
 
 		/**
 		 * @brief 지정한 문자열에 널 문자가 없고 UTF-8 인코딩이 올바른지 확인합니다.
-		 * @param text 널 문자 포함 여부와 UTF-8 인코딩을 검사할 문자열
+		 * @param[in] text 널 문자 포함 여부와 UTF-8 인코딩을 검사할 문자열
 		 * @return 널 문자가 없는 유효한 UTF-8 바이트열인지 여부
 		 */
 		[[nodiscard]] static bool IsValidText(std::string_view text) noexcept;

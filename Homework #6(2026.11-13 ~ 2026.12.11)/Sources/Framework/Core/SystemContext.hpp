@@ -7,12 +7,18 @@ namespace TUK
 {
 	/**
 	 * @class SystemContext
-	 * @brief 한 번의 실행에 속한 엔진과 앱의 서브시스템에 접근할 수 있게 합니다.
+	 * @brief 현재 실행 중인 엔진과 앱 및 각 서브시스템에 접근하는 기능을 제공합니다.
 	 */
 	class SystemContext final
 	{
 	public:
 		SystemContext() = delete;
+
+		/**
+		 * @brief 지정한 엔진과 앱을 참조하는 실행 컨텍스트를 초기화합니다.
+		 * @param[in] engine 현재 실행을 구동하는 엔진
+		 * @param[in] app 현재 엔진이 구동하는 앱
+		 */
 		SystemContext(Engine& engine, App& app) noexcept;
 		~SystemContext() noexcept = default;
 
@@ -35,17 +41,17 @@ namespace TUK
 		[[nodiscard]] App& GetApp() const noexcept;
 
 		/**
-		 * @brief 엔진 서브시스템을 반환합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 엔진 서브시스템 포인터
+		 * @brief 지정한 타입으로 등록된 엔진 서브시스템을 조회합니다.
+		 * @tparam TSubsystem 조회할 엔진 서브시스템 타입
+		 * @return 지정한 타입으로 등록된 엔진 서브시스템, 등록되어 있지 않으면 널 값
 		 */
 		template <std::derived_from<EngineSubsystem> TSubsystem>
 		[[nodiscard]] TSubsystem* GetEngineSubsystem() const noexcept;
 
 		/**
-		 * @brief 앱 서브시스템을 반환합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 앱 서브시스템 포인터
+		 * @brief 지정한 타입으로 등록된 앱 서브시스템을 조회합니다.
+		 * @tparam TSubsystem 조회할 앱 서브시스템 타입
+		 * @return 지정한 타입으로 등록된 앱 서브시스템, 등록되어 있지 않으면 널 값
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		[[nodiscard]] TSubsystem* GetAppSubsystem() const noexcept;
