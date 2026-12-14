@@ -36,7 +36,7 @@ SamplerState      linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 UI 사각형 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
@@ -46,6 +46,11 @@ struct VSOutput
 	float2 uv : TEXCOORD0;
 };
 
+/**
+ * @brief UI 이미지 사각형의 정점 좌표와 UV를 계산합니다.
+ * @param[in] vertexID 사각형 스트립의 정점 인덱스
+ * @return 다음 셰이더 단계로 전달할 정점 출력
+ */
 VSOutput VSMain(uint vertexID : SV_VertexID)
 {
 	VSOutput output;
@@ -59,6 +64,11 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 	return output;
 }
 
+/**
+ * @brief UI 텍스처 샘플에 상수 색상을 곱해 반환합니다.
+ * @param[in] input 정점 셰이더에서 보간된 UI 픽셀 입력
+ * @return 렌더 타깃에 출력할 최종 색상
+ */
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {

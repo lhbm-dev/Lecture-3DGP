@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정점·인덱스 버퍼와 토폴로지를 보관하는 그래픽 장치 메시 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -46,8 +51,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief 지정한 생성 정보로 렌더링에 사용할 정점과 인덱스 버퍼을 구성합니다.
-		 * @param createInfo 렌더링에 사용할 정점과 인덱스 버퍼을 정할 생성 정보
+		 * @brief 지정한 생성 정보로 렌더링에 사용할 정점과 인덱스 버퍼를 구성합니다.
+		 * @param[in,out] createInfo 렌더링에 사용할 정점과 인덱스 버퍼를 정할 생성 정보
 		 */
 		explicit GPUMesh(GPUMeshCreateInfo&& createInfo) noexcept;
 
@@ -70,8 +75,8 @@ namespace TUK
 		[[nodiscard]] U32 GetVertexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 정점 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 정점 버퍼 뷰
+		 * @brief Direct3D 12 정점 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 정점 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_VERTEX_BUFFER_VIEW GetD3DVertexBufferView() const noexcept;
 
@@ -88,14 +93,14 @@ namespace TUK
 		[[nodiscard]] U32 GetIndexCount() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 인덱스 버퍼 뷰를 반환합니다.
-		 * @return 다이렉트3디 인덱스 버퍼 뷰
+		 * @brief Direct3D 12 인덱스 버퍼 뷰를 반환합니다.
+		 * @return Direct3D 12 인덱스 버퍼 뷰
 		 */
 		[[nodiscard]] D3D12_INDEX_BUFFER_VIEW GetD3DIndexBufferView() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 토폴로지를 반환합니다.
-		 * @return 다이렉트3디 토폴로지
+		 * @brief Direct3D 12 토폴로지를 반환합니다.
+		 * @return Direct3D 12 토폴로지
 		 */
 		[[nodiscard]] D3D12_PRIMITIVE_TOPOLOGY GetD3DTopology() const noexcept;
 

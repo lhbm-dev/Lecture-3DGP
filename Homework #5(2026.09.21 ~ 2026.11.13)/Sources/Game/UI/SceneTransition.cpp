@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 전환 페이드 오버레이 렌더링과 장면 교체 요청 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SceneTransition.hpp"
 
 #include "../Core/Assets.hpp"

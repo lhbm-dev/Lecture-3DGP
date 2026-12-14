@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 과제 게임의 입력·장면·에셋 서브시스템 구성과 프레임 루프 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyGame.hpp"
 
 #include "../Scenes/Scene_LevelClear.hpp"

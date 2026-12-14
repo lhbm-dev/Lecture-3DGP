@@ -33,11 +33,16 @@ cbuffer DebugLineConstants : register(b2)
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 디버그 선분 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 };
 
+/**
+ * @brief 상수 버퍼에 담긴 선분 정점을 클립 공간으로 변환합니다.
+ * @param[in] vertexID 선분 정점 배열을 조회할 정점 인덱스
+ * @return 클립 공간 정점 위치
+ */
 VSOutput VSMain(uint vertexID : SV_VertexID)
 {
 	VSOutput output;
@@ -45,6 +50,10 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 	return output;
 }
 
+/**
+ * @brief 충돌 범위 디버그 선분의 단색 색상을 반환합니다.
+ * @return 디버그 선분에 적용할 색상
+ */
 float4 PSMain()
 	: SV_TARGET
 {

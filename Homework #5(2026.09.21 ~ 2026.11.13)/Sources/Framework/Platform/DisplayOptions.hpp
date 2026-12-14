@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 디스플레이 창 생성에 사용하는 초기 옵션 구조체를 선언합니다.
+ */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 	#define WIN32_LEAN_AND_MEAN
@@ -17,32 +22,32 @@ namespace TUK
 	struct DisplayOptions final
 	{
 		/**
-		 * @brief `caption`.
+		 * @brief 생성할 창의 제목 표시줄 문자열.
 		 */
 		LPCTSTR caption;
 
 		/**
-		 * @brief 위치.
+		 * @brief 생성할 창의 화면 좌표 위치(픽셀).
 		 */
 		Vector2D<I32> position;
 
 		/**
-		 * @brief 크기.
+		 * @brief 생성할 창의 클라이언트 영역 크기(픽셀).
 		 */
 		Vector2D<I32> size;
 
 		/**
-		 * @brief 스타일.
+		 * @brief Win32 기본 창 스타일 플래그.
 		 */
 		DWORD style;
 
 		/**
-		 * @brief 확장 스타일.
+		 * @brief Win32 확장 창 스타일 플래그.
 		 */
 		DWORD styleEx;
 
 		/**
-		 * @brief `show`.
+		 * @brief 생성 직후 창을 표시하는 방식(`ShowWindow` 명령 값).
 		 */
 		I32 show;
 	};

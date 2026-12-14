@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 상자형 충돌체의 경계 변환, 교차 판정과 디버그 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoxCollider.hpp"
 
 namespace TUK

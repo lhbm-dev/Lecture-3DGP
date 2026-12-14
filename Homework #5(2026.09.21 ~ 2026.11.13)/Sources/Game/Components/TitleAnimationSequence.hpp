@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 카메라 공전과 낮·밤 스카이박스 연출 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Graphics.hpp"
 #include "Framework/Objects.hpp"
@@ -20,6 +25,7 @@ public:
 	/**
 	 * @brief 대상을 반환합니다.
 	 * @return 대상 포인터
+	 * @retval nullptr 공전 대상이 설정되지 않은 경우
 	 */
 	[[nodiscard]] const TUK::GameObject* GetTarget() const noexcept;
 
@@ -30,30 +36,31 @@ public:
 	void SetTarget(const TUK::GameObject* value) noexcept;
 
 	/**
-	 * @brief `NightSkybox`를 반환합니다.
-	 * @return `NightSkybox` 포인터
+	 * @brief 밤 하늘 스카이박스 렌더러를 반환합니다.
+	 * @return 밤 하늘 스카이박스 렌더러 포인터
+	 * @retval nullptr 밤 하늘 스카이박스 렌더러가 설정되지 않은 경우
 	 */
 	[[nodiscard]] const TUK::SkyboxRenderer* GetNightSkybox() const noexcept;
 
 	/**
-	 * @brief `NightSkybox`를 지정합니다.
-	 * @param value 새로 설정할 `NightSkybox`
+	 * @brief 밤 하늘 스카이박스 렌더러를 지정합니다.
+	 * @param[in,out] value 투명도를 조절할 밤 하늘 스카이박스 렌더러
 	 */
 	void SetNightSkybox(TUK::SkyboxRenderer* value) noexcept;
 
 private:
 	/**
-	 * @brief `ORBIT_RADIUS`.
+	 * @brief 타이틀 카메라의 공전 반경.
 	 */
 	static constexpr TUK::F32 ORBIT_RADIUS = 10.0f;
 
 	/**
-	 * @brief `ORBIT_DURATION`.
+	 * @brief 카메라가 대상을 한 바퀴 도는 데 걸리는 시간(초).
 	 */
 	static constexpr TUK::F32 ORBIT_DURATION = 90.0f;
 
 	/**
-	 * @brief `SKYBOX_CYCLE_DURATION`.
+	 * @brief 낮과 밤 스카이박스 전환 한 주기의 길이(초).
 	 */
 	static constexpr TUK::F32 SKYBOX_CYCLE_DURATION = 30.0f;
 
@@ -63,17 +70,17 @@ private:
 	const TUK::GameObject* target = nullptr;
 
 	/**
-	 * @brief `nightSkybox`.
+	 * @brief 밤 하늘 투명도를 조절할 스카이박스 렌더러.
 	 */
 	TUK::SkyboxRenderer* nightSkybox = nullptr;
 
 	/**
-	 * @brief orbit 시간.
+	 * @brief 공전 애니메이션 누적 경과 시간.
 	 */
 	TUK::F32 orbitTime = 0.0f;
 
 	/**
-	 * @brief skybox 주기 시간.
+	 * @brief 스카이박스 낮밤 전환 주기 누적 경과 시간.
 	 */
 	TUK::F32 skyboxCycleTime = 0.0f;
 };

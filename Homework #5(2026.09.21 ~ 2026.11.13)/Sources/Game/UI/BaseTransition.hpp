@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 화면 전환의 열기·닫기 상태와 진행률 제어 기반 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"
@@ -107,7 +112,7 @@ public:
 
 	/**
 	 * @brief 열기 완료 시 닫기를 자동으로 시작할지 설정합니다.
-	 * @param value 열기 완료 후 자동으로 닫을지 여부
+	 * @param[in] value 열기 완료 후 자동으로 닫을지 여부
 	 */
 	void SetCloseAfterOpen(bool value) noexcept;
 
@@ -131,14 +136,14 @@ public:
 
 	/**
 	 * @brief 열림 정도를 나타내는 진행률을 0에서 1 사이로 제한해 저장합니다.
-	 * @param value 해당 전환에 적용할 진행률
+	 * @param[in] value 해당 전환에 적용할 진행률
 	 */
 	virtual void SetProgress(TUK::F32 value) noexcept;
 
 protected:
 	/**
 	 * @brief 해당 전환의 단계만 설정하며 재생 여부와 진행률은 변경하지 않습니다.
-	 * @param value 해당 전환에 적용할 단계
+	 * @param[in] value 해당 전환에 적용할 단계
 	 */
 	void SetState(TransitionState value) noexcept;
 

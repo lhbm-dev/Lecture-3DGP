@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스왑 체인의 현재 뒷면 버퍼 타깃 조회와 화면 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUSwapChain.hpp"
 
 #include "../Core/Common.hpp"

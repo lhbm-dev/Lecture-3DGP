@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 프레임 전후에 실행되는 엔진 서브시스템의 콜백 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Common.hpp"
 #include "Subsystem.hpp"

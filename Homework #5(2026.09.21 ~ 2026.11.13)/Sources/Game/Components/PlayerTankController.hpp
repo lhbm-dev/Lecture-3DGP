@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플레이어 입력에 따라 전차 이동, 조준과 발사를 제어하는 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"
@@ -37,7 +42,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 플레이어 전차의 이동 속도를 설정합니다.
-	 * @param value 플레이어 전차에게 적용할 이동 속도
+	 * @param[in] value 플레이어 전차에게 적용할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -49,7 +54,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 가속 중 기본 이동 속도에 적용할 배율을 설정합니다.
-	 * @param value 가속 중 기본 이동 속도에 곱할 배율
+	 * @param[in] value 가속 중 기본 이동 속도에 곱할 배율
 	 */
 	void SetBoostMultiplier(TUK::F32 value) noexcept;
 
@@ -61,7 +66,7 @@ public:
 
 	/**
 	 * @brief 회전 속도를 지정합니다.
-	 * @param value 새로 설정할 회전 속도
+	 * @param[in] value 새로 설정할 회전 속도
 	 */
 	void SetRotationSpeed(TUK::F32 value) noexcept;
 
@@ -73,7 +78,7 @@ public:
 
 	/**
 	 * @brief 마우스 감도를 지정합니다.
-	 * @param value 새로 설정할 마우스 감도
+	 * @param[in] value 새로 설정할 마우스 감도
 	 */
 	void SetMouseSensitivity(TUK::F32 value) noexcept;
 
@@ -85,7 +90,7 @@ public:
 
 	/**
 	 * @brief 기울기 정렬 속도를 지정합니다.
-	 * @param value 새로 설정할 기울기 정렬 속도
+	 * @param[in] value 새로 설정할 기울기 정렬 속도
 	 */
 	void SetTiltAlignSpeed(TUK::F32 value) noexcept;
 
@@ -97,7 +102,7 @@ public:
 
 	/**
 	 * @brief 발사체 속도를 지정합니다.
-	 * @param value 새로 설정할 발사체 속도
+	 * @param[in] value 새로 설정할 발사체 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
@@ -109,7 +114,7 @@ public:
 
 	/**
 	 * @brief 발사체 수명을 지정합니다.
-	 * @param value 새로 설정할 발사체 수명
+	 * @param[in] value 새로 설정할 발사체 수명
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
@@ -133,7 +138,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 플레이어 전차의 체력을 설정합니다.
-	 * @param value 플레이어 전차에게 설정할 체력
+	 * @param[in] value 플레이어 전차에게 설정할 체력
 	 */
 	void SetHealth(TUK::I32 value) noexcept;
 
@@ -145,15 +150,15 @@ public:
 
 	/**
 	 * @brief 지정한 피해량만큼 플레이어 전차의 체력을 줄입니다.
-	 * @param amount 현재 체력에서 뺄 피해량
+	 * @param[in] amount 현재 체력에서 뺄 피해량
 	 * @return 피해 적용 후 남은 체력의 소진 여부
 	 */
 	bool TakeDamage(TUK::I32 amount = 1) noexcept;
 
 private:
 	/**
-	 * @brief `Fire`를 처리합니다.
-	 * @param[in] direction 방향
+	 * @brief 지정한 방향으로 플레이어 전차 포탄을 생성해 발사합니다.
+	 * @param[in] direction 발사체를 쏠 월드 방향 벡터
 	 */
 	void Fire(const TUK::Vector3D<TUK::F32>& direction);
 
@@ -163,42 +168,42 @@ private:
 	static constexpr TUK::I32 DEFAULT_HEALTH = 10;
 
 	/**
-	 * @brief `MOVE_SPEED`의 기본값.
+	 * @brief 기본 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 12.0f;
 
 	/**
-	 * @brief `BOOST_MULTIPLIER`의 기본값.
+	 * @brief 기본 가속 배율.
 	 */
 	static constexpr TUK::F32 DEFAULT_BOOST_MULTIPLIER = 2.0f;
 
 	/**
-	 * @brief `ROTATION_SPEED`의 기본값.
+	 * @brief 초당 기본 차체 회전 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 90.0f;
 
 	/**
-	 * @brief `MOUSE_SENSITIVITY`의 기본값.
+	 * @brief 기본 마우스 시선 감도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOUSE_SENSITIVITY = 0.1f;
 
 	/**
-	 * @brief `TILT_ALIGN_SPEED`의 기본값.
+	 * @brief 지형 법선 정렬 보간 속도 기본값.
 	 */
 	static constexpr TUK::F32 DEFAULT_TILT_ALIGN_SPEED = 10.0f;
 
 	/**
-	 * @brief `PROJECTILE_SPEED`의 기본값.
+	 * @brief 기본 포탄 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_SPEED = 120.0f;
 
 	/**
-	 * @brief `PROJECTILE_LIFETIME`의 기본값.
+	 * @brief 기본 포탄 수명.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
 
 	/**
-	 * @brief `MUZZLE_OFFSET`의 기본값.
+	 * @brief 기본 포구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 2.33f, 6.43f };
 
@@ -233,12 +238,12 @@ private:
 	TUK::F32 tiltAlignSpeed = DEFAULT_TILT_ALIGN_SPEED;
 
 	/**
-	 * @brief 좌우 회전 회전.
+	 * @brief 지면 경사와 별도로 유지하는 수평 요 회전.
 	 */
 	TUK::Quaternion<TUK::F32> yawRotation = TUK::Quaternion<TUK::F32>::GetIdentity();
 
 	/**
-	 * @brief smoothed 위쪽.
+	 * @brief 지형 경사에 맞춰 부드럽게 보간된 상향 법선 벡터.
 	 */
 	TUK::Vector3D<TUK::F32> smoothedUp = TUK::Vector3D<TUK::F32>::GetUp();
 
@@ -263,7 +268,7 @@ private:
 	const TUK::MeshAsset* projectileMesh = nullptr;
 
 	/**
-	 * @brief 플레이어 전차가 생성한 발사체에 적용할 머터리얼.
+	 * @brief 플레이어 전차가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
 };

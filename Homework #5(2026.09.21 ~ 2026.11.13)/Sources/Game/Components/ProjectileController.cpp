@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 발사체 궤적 이동, 광선 명중 판정과 폭발 빌보드 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ProjectileController.hpp"
 
 #include "../Core/Assets.hpp"
@@ -31,6 +36,12 @@ namespace
 	 */
 	constexpr F32 EXPLOSION_DURATION = 0.8f;
 
+	/**
+	 * @brief 명중 위치에 일회성 폭발 빌보드 애니메이션 객체를 생성합니다.
+	 * @param[in,out] scene 폭발 빌보드 객체를 배치할 장면
+	 * @param[in] position 폭발 효과를 생성할 월드 좌표
+	 * @param[in] size 빌보드 가로·세로 크기
+	 */
 	void SpawnExplosionBillboard(Scene* scene, const Vector3D<F32>& position, F32 size) noexcept
 	{
 		if (!scene)

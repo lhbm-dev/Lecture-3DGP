@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 바이너리 메시 파일 파싱과 GPU 정점·인덱스 버퍼 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

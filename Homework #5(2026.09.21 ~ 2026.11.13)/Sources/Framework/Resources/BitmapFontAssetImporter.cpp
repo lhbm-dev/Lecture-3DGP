@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 파일의 메트릭과 문자 정보 파싱 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BitmapFontAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

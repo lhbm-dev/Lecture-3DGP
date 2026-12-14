@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플랫폼 입력 수집과 포커스·액션·커서 제어 서브시스템을 선언합니다.
+ */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 	#define WIN32_LEAN_AND_MEAN
@@ -18,7 +23,7 @@ namespace TUK
 
 	/**
 	 * @class InputSubsystem
-	 * @brief 플랫폼 입력을 수집하고 포커스, 입력 액션 및 커서 상태를 관리합니다.
+	 * @brief 플랫폼 입력 수집과 포커스·입력 액션·커서 상태 관리 기능을 제공합니다.
 	 */
 	class InputSubsystem : public AppSubsystem
 	{
@@ -68,83 +73,87 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 입력 처리를 켜거나 끕니다.
-		 * @param value 입력을 처리하려면 참, 차단하려면 거짓
+		 * @param[in] value 입력을 처리하려면 참, 차단하려면 거짓
 		 */
 		void SetInputEnabled(bool value) noexcept;
 
 		/**
 		 * @brief 지정한 이름으로 입력 동작을 등록합니다.
-		 * @param name 입력 동작을 등록하고 조회할 이름
+		 * @param[in] name 입력 동작을 등록하고 조회할 이름
 		 * @return 등록한 입력 동작, 같은 이름이 이미 등록되어 있으면 기존 입력 동작
 		 */
 		InputAction* AddAction(std::string_view name);
 
 		/**
 		 * @brief 지정한 이름으로 등록된 입력 동작을 제거합니다.
-		 * @param name 제거할 입력 동작의 등록 이름
+		 * @param[in] name 제거할 입력 동작의 등록 이름
 		 */
 		void RemoveAction(std::string_view name) noexcept;
 
 		/**
 		 * @brief 지정한 이름으로 등록된 입력 동작을 조회합니다.
-		 * @param name 조회할 입력 동작의 등록 이름
-		 * @return 이름이 일치하는 입력 동작, 등록되어 있지 않으면 널 값
+		 * @param[in] name 조회할 입력 동작의 등록 이름
+		 * @return 이름이 일치하는 입력 동작 포인터
+		 * @retval nullptr 지정한 이름의 입력 동작이 등록되지 않은 경우
 		 */
 		[[nodiscard]] InputAction* GetAction(std::string_view name) noexcept;
 
 		/**
 		 * @brief 지정한 이름으로 등록된 입력 동작을 조회합니다.
-		 * @param name 조회할 입력 동작의 등록 이름
-		 * @return 이름이 일치하는 입력 동작, 등록되어 있지 않으면 널 값
+		 * @param[in] name 조회할 입력 동작의 등록 이름
+		 * @return 이름이 일치하는 입력 동작 포인터
+		 * @retval nullptr 지정한 이름의 입력 동작이 등록되지 않은 경우
 		 */
 		[[nodiscard]] const InputAction* GetAction(std::string_view name) const noexcept;
 
 		/**
 		 * @brief 디스플레이 생성을 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @param[in] event 디스플레이 생성 이벤트 정보
 		 */
 		void OnDisplayCreate(const DisplayCreateEvent& event);
 
 		/**
 		 * @brief 디스플레이 닫기를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @param[in] event 디스플레이 닫힘 이벤트 정보
 		 */
 		void OnDisplayClose(const DisplayCloseEvent& event);
 
 		/**
-		 * @brief 디스플레이 focus를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 디스플레이의 입력 포커스 변경 이벤트에 대응합니다.
+		 * @param[in] event 디스플레이 포커스 이벤트 정보
 		 */
 		void OnDisplayFocus(const DisplayFocusEvent& event);
 
 		/**
-		 * @brief 입력 activation를 알리는 이벤트에 대응합니다.
-		 * @param[in] event 이벤트
+		 * @brief 창의 입력 활성화 상태 변경 이벤트에 대응합니다.
+		 * @param[in] event 입력 활성화 이벤트 정보
 		 */
 		void OnInputActivation(const InputActivationEvent& event);
 
 		/**
 		 * @brief 현재 입력의 대상이 되는 디스플레이를 반환합니다.
-		 * @return 현재 입력을 받을 디스플레이
+		 * @return 현재 입력을 받을 디스플레이 포인터
+		 * @retval nullptr 활성 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] const Display* GetActiveDisplay() const noexcept;
 
 		/**
 		 * @brief 현재 입력 상태를 확인할 수 있는 공급자를 반환합니다.
-		 * @return 현재 키와 마우스 상태를 제공하는 입력 공급자
+		 * @return 현재 키와 마우스 상태를 제공하는 입력 공급자 포인터
+		 * @retval nullptr 활성 디스플레이가 없는 경우
 		 */
 		[[nodiscard]] const InputProvider* GetProvider() const noexcept;
 
 	private:
 		/**
-		 * @brief `Keyboard`에 대해 상태를 확인합니다.
-		 * @param targetProvider 대상 provider
+		 * @brief GameInput으로부터 키보드 입력 상태를 읽어 공급자에 기록합니다.
+		 * @param[in,out] targetProvider 읽은 키보드 상태를 기록할 입력 공급자
 		 */
 		void PollKeyboard(InputProvider& targetProvider) noexcept;
 
 		/**
-		 * @brief 마우스에 대해 상태를 확인합니다.
-		 * @param targetProvider 대상 provider
+		 * @brief GameInput으로부터 마우스 입력 상태를 읽어 공급자에 기록합니다.
+		 * @param[in,out] targetProvider 읽은 마우스 상태를 기록할 입력 공급자
 		 */
 		void PollMouse(InputProvider& targetProvider) noexcept;
 
@@ -154,7 +163,7 @@ namespace TUK
 		void ResetInputState() noexcept;
 
 		/**
-		 * @brief 게임 입력.
+		 * @brief GameInput 입력 인터페이스 객체.
 		 */
 		Microsoft::WRL::ComPtr<GameInput::v3::IGameInput> gameInput;
 
@@ -179,22 +188,22 @@ namespace TUK
 		bool isInputEnabled = true;
 
 		/**
-		 * @brief 입력 동기화 여부.
+		 * @brief 포커스 전환 직후 입력 이력 동기화 필요 여부.
 		 */
 		bool needsInputSync = false;
 
 		/**
-		 * @brief 마우스 기록 여부.
+		 * @brief 직전 프레임의 마우스 누적 상태 보유 여부.
 		 */
 		bool hasMouseHistory = false;
 
 		/**
-		 * @brief 직전 마우스 위치.
+		 * @brief 직전 갱신에서 기록된 마우스 누적 좌표.
 		 */
 		Vector2D<I32> lastMousePosition{};
 
 		/**
-		 * @brief last 마우스 휠.
+		 * @brief 직전 갱신에서 기록된 마우스 휠 누적 값.
 		 */
 		Vector2D<I32> lastMouseWheel{};
 	};

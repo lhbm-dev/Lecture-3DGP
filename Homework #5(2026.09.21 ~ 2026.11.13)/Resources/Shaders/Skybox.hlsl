@@ -34,16 +34,21 @@ SamplerState        linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 전체 화면 삼각형 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
 	/**
-	 * @brief 방향.
+	 * @brief 큐브맵을 샘플링할 월드 공간 시선 방향.
 	 */
 	float3 direction : TEXCOORD0;
 };
 
+/**
+ * @brief 전체 화면 삼각형 정점을 생성하고 픽셀별 큐브맵 샘플링 방향을 계산합니다.
+ * @param[in] vertexID 전체 화면 삼각형을 이루는 정점 인덱스
+ * @return 다음 셰이더 단계로 전달할 정점 출력
+ */
 VSOutput VSMain(uint vertexID : SV_VertexID)
 {
 	const float2 ndc = float2((vertexID == 1u) ? 3.0f : -1.0f, (vertexID == 2u) ? -3.0f : 1.0f);
@@ -59,6 +64,11 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 	return output;
 }
 
+/**
+ * @brief 시선 방향에 대응하는 큐브맵 색상을 샘플링해 스카이박스 색상을 곱합니다.
+ * @param[in] input 정점 셰이더에서 보간된 시선 방향 입력
+ * @return 렌더 타깃에 출력할 최종 하늘 색상
+ */
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {

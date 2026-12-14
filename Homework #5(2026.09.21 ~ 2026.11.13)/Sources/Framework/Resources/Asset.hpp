@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 모든 에셋의 공통 기반 클래스와 경로·이름 접근 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -12,8 +17,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `Asset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
+		 * @brief 지정한 파일 경로를 바탕으로 에셋 기본 정보를 생성합니다.
+		 * @param[in] path 에셋의 원본 파일 경로
 		 */
 		explicit Asset(std::filesystem::path path) noexcept;
 		virtual ~Asset() noexcept = default;

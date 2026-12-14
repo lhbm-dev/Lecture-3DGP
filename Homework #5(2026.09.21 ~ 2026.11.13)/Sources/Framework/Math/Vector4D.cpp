@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 4차원 벡터의 내적, 정규화와 보간 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector4D.hpp"
 
 #include "../Core/Common.hpp"

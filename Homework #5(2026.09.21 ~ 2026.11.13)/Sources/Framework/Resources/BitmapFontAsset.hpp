@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 아틀라스와 글리프 메트릭을 보관하는 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -118,8 +123,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `BitmapFontAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
+		 * @brief 지정한 경로의 비트맵 글꼴 에셋을 생성합니다.
+		 * @param[in] path 비트맵 글꼴 에셋의 원본 파일 경로
 		 */
 		explicit BitmapFontAsset(std::filesystem::path path) noexcept;
 
@@ -131,7 +136,7 @@ namespace TUK
 
 		/**
 		 * @brief 이름을 지정합니다.
-		 * @param value 새로 설정할 이름
+		 * @param[in,out] value 이동할 새 이름 문자열
 		 */
 		void SetName(std::string&& value) noexcept;
 
@@ -143,7 +148,7 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링 모드를 지정합니다.
-		 * @param value 새로 설정할 렌더링 모드
+		 * @param[in,out] value 이동할 새 렌더링 모드 문자열
 		 */
 		void SetRenderMode(std::string&& value) noexcept;
 
@@ -154,68 +159,68 @@ namespace TUK
 		[[nodiscard]] bool IsDistanceField() const noexcept;
 
 		/**
-		 * @brief 거리 필드를 지정합니다.
-		 * @param value 새로 설정할 거리 필드
+		 * @brief 거리장 사용 여부를 지정합니다.
+		 * @param[in] value 거리장 렌더링 방식을 사용하면 참
 		 */
 		void SetDistanceField(bool value) noexcept;
 
 		/**
-		 * @brief 점 크기를 반환합니다.
-		 * @return 점 크기
+		 * @brief 글꼴 포인트 크기를 반환합니다.
+		 * @return 글꼴 포인트 크기
 		 */
 		[[nodiscard]] F32 GetPointSize() const noexcept;
 
 		/**
-		 * @brief 점 크기를 지정합니다.
-		 * @param value 새로 설정할 점 크기
+		 * @brief 글꼴 포인트 크기를 지정합니다.
+		 * @param[in] value 새로 설정할 글꼴 포인트 크기
 		 */
 		void SetPointSize(F32 value) noexcept;
 
 		/**
-		 * @brief 면 스케일을 반환합니다.
-		 * @return 면 스케일
+		 * @brief 글꼴 면 배율을 반환합니다.
+		 * @return 글꼴 면 배율
 		 */
 		[[nodiscard]] F32 GetFaceScale() const noexcept;
 
 		/**
-		 * @brief 면 스케일을 지정합니다.
-		 * @param value 새로 설정할 면 스케일
+		 * @brief 글꼴 면 배율을 지정합니다.
+		 * @param[in] value 새로 설정할 글꼴 면 배율
 		 */
 		void SetFaceScale(F32 value) noexcept;
 
 		/**
-		 * @brief 선 높이를 반환합니다.
-		 * @return 선 높이
+		 * @brief 줄 높이를 반환합니다.
+		 * @return 줄 높이
 		 */
 		[[nodiscard]] F32 GetLineHeight() const noexcept;
 
 		/**
-		 * @brief 선 높이를 지정합니다.
-		 * @param value 새로 설정할 선 높이
+		 * @brief 줄 높이를 지정합니다.
+		 * @param[in] value 새로 설정할 줄 높이
 		 */
 		void SetLineHeight(F32 value) noexcept;
 
 		/**
-		 * @brief 기준선 위 높이 선을 반환합니다.
-		 * @return 기준선 위 높이 선
+		 * @brief 기준선 위 상승 높이를 반환합니다.
+		 * @return 기준선 위 상승 높이
 		 */
 		[[nodiscard]] F32 GetAscentLine() const noexcept;
 
 		/**
-		 * @brief 기준선 위 높이 선을 지정합니다.
-		 * @param value 새로 설정할 기준선 위 높이 선
+		 * @brief 기준선 위 상승 높이를 지정합니다.
+		 * @param[in] value 새로 설정할 기준선 위 상승 높이
 		 */
 		void SetAscentLine(F32 value) noexcept;
 
 		/**
-		 * @brief 기준선 아래 깊이 선을 반환합니다.
-		 * @return 기준선 아래 깊이 선
+		 * @brief 기준선 아래 하강 깊이를 반환합니다.
+		 * @return 기준선 아래 하강 깊이
 		 */
 		[[nodiscard]] F32 GetDescentLine() const noexcept;
 
 		/**
-		 * @brief 기준선 아래 깊이 선을 지정합니다.
-		 * @param value 새로 설정할 기준선 아래 깊이 선
+		 * @brief 기준선 아래 하강 깊이를 지정합니다.
+		 * @param[in] value 새로 설정할 기준선 아래 하강 깊이
 		 */
 		void SetDescentLine(F32 value) noexcept;
 
@@ -227,7 +232,7 @@ namespace TUK
 
 		/**
 		 * @brief 아틀라스 패딩을 지정합니다.
-		 * @param value 새로 설정할 아틀라스 패딩
+		 * @param[in] value 새로 설정할 아틀라스 패딩
 		 */
 		void SetAtlasPadding(I32 value) noexcept;
 
@@ -239,7 +244,7 @@ namespace TUK
 
 		/**
 		 * @brief 아틀라스 데이터를 지정합니다.
-		 * @param value 새로 설정할 아틀라스 데이터
+		 * @param[in,out] value 이동할 새 아틀라스 데이터 목록
 		 */
 		void SetAtlasData(std::vector<FontAtlasData>&& value) noexcept;
 
@@ -251,7 +256,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 목록으로 글꼴에서 사용할 문자 정보를 교체합니다.
-		 * @param value 해당 글꼴에 등록할 문자 코드와 글리프 정보 목록
+		 * @param[in,out] value 이동할 새 문자 코드와 글리프 정보 목록
 		 */
 		void SetCharacters(std::vector<FontCharacterData>&& value) noexcept;
 
@@ -267,32 +272,32 @@ namespace TUK
 		std::string renderMode;
 
 		/**
-		 * @brief 거리 필드 여부.
+		 * @brief 거리장 렌더링 방식 사용 여부.
 		 */
 		bool isDistanceField = false;
 
 		/**
-		 * @brief 점 크기.
+		 * @brief 글꼴 포인트 크기.
 		 */
 		F32 pointSize = 0.0f;
 
 		/**
-		 * @brief 면 스케일.
+		 * @brief 글꼴 면 배율.
 		 */
 		F32 faceScale = 0.0f;
 
 		/**
-		 * @brief 선 높이.
+		 * @brief 줄 높이.
 		 */
 		F32 lineHeight = 0.0f;
 
 		/**
-		 * @brief 기준선 위 높이 선.
+		 * @brief 기준선 위 상승 높이.
 		 */
 		F32 ascentLine = 0.0f;
 
 		/**
-		 * @brief 기준선 아래 깊이 선.
+		 * @brief 기준선 아래 하강 깊이.
 		 */
 		F32 descentLine = 0.0f;
 

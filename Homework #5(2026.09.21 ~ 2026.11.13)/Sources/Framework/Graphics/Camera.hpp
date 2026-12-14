@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라 투영 방식과 뷰·투영 행렬 계산 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -65,7 +70,7 @@ namespace TUK
 
 		/**
 		 * @brief 투영 유형을 지정합니다.
-		 * @param value 새로 설정할 투영 유형
+		 * @param[in] value 새로 설정할 투영 유형
 		 */
 		void SetProjectionType(CameraProjectionType value) noexcept;
 
@@ -77,7 +82,7 @@ namespace TUK
 
 		/**
 		 * @brief 시야각을 지정합니다.
-		 * @param value 새로 설정할 시야각
+		 * @param[in] value 새로 설정할 시야각
 		 */
 		void SetFieldOfView(F32 value) noexcept;
 
@@ -89,7 +94,7 @@ namespace TUK
 
 		/**
 		 * @brief 근거리 평면을 지정합니다.
-		 * @param value 새로 설정할 근거리 평면
+		 * @param[in] value 새로 설정할 근거리 평면
 		 */
 		void SetNearPlane(F32 value) noexcept;
 
@@ -101,7 +106,7 @@ namespace TUK
 
 		/**
 		 * @brief 원거리 평면을 지정합니다.
-		 * @param value 새로 설정할 원거리 평면
+		 * @param[in] value 새로 설정할 원거리 평면
 		 */
 		void SetFarPlane(F32 value) noexcept;
 
@@ -113,7 +118,7 @@ namespace TUK
 
 		/**
 		 * @brief 직교 투영 크기를 지정합니다.
-		 * @param value 새로 설정할 직교 투영 크기
+		 * @param[in] value 새로 설정할 직교 투영 크기
 		 */
 		void SetOrthoSize(F32 value) noexcept;
 

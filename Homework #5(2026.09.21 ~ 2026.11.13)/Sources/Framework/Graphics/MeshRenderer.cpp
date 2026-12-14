@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 메시와 지형 메시의 그리기 명령 기록 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshRenderer.hpp"
 
 #include "../Core/Common.hpp"
@@ -20,6 +25,14 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 머티리얼 상수·텍스처와 월드 행렬을 바인딩해 메시를 그립니다.
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in] gpuMesh 정점·인덱스 버퍼를 보유한 GPU 메시
+		 * @param[in] material 표면 속성과 파이프라인 상태를 제공하는 머티리얼 에셋
+		 * @param[in] color 머티리얼 기본 색상에 곱할 렌더러 색상
+		 * @param[in] worldMatrix 객체의 월드 변환 행렬
+		 */
 		void DrawMesh(
 			GPUCommandBuffer&     commandBuffer,
 			const GPUMesh&        gpuMesh,

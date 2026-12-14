@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 구형 충돌체의 월드 구 계산, 교차 판정과 디버그 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SphereCollider.hpp"
 
 namespace TUK

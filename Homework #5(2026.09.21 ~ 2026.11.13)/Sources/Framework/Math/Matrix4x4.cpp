@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 4행 4열 행렬의 곱셈, 역행렬, 투영과 변환 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Matrix4x4.hpp"
 
 #include "../Core/Common.hpp"

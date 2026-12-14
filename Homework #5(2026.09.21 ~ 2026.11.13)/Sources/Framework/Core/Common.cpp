@@ -1,10 +1,20 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 로그 시각 및 심각도 출력 보조 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Common.hpp"
 
 namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 로그 심각도 등급에 대응하는 영문 표시 문자열을 반환합니다.
+		 * @param[in] level 변환할 로그 심각도 등급
+		 * @return 로그 출력에 사용할 영문 등급 문자열
+		 */
 		[[nodiscard]] constexpr std::string_view GetCategoryName(Logger::Category level) noexcept
 		{
 			switch (level)
@@ -20,6 +30,11 @@ namespace TUK
 			std::unreachable();
 		}
 
+		/**
+		 * @brief UTF-8 문자열을 Win32 디버그 출력용 와이드 문자열로 변환합니다.
+		 * @param[in] utf8 변환할 UTF-8 문자열 뷰
+		 * @return 변환된 와이드 문자열, 비어 있거나 변환할 수 없으면 빈 문자열
+		 */
 		[[nodiscard]] std::wstring AsciiToWide(std::string_view utf8)
 		{
 			if (utf8.empty())
@@ -39,6 +54,11 @@ namespace TUK
 			return wide;
 		}
 
+		/**
+		 * @brief 와이드 문자열을 콘솔 로그 출력용 UTF-8 문자열로 변환합니다.
+		 * @param[in] wide 변환할 와이드 문자열 뷰
+		 * @return 변환된 UTF-8 문자열, 비어 있거나 변환할 수 없으면 빈 문자열
+		 */
 		[[nodiscard]] std::string WideToAscii(std::wstring_view wide)
 		{
 			if (wide.empty())
@@ -72,6 +92,9 @@ namespace TUK
 	{
 		namespace
 		{
+			/**
+			 * @brief 전역 난수 함수들이 공유하는 메르센 트위스터 난수 엔진.
+			 */
 			std::mt19937 generator{ std::random_device{}() };
 		}
 

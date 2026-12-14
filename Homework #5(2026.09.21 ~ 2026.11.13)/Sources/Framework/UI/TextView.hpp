@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 아틀라스를 사용해 문자열을 배치하고 그리는 UI 텍스트 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -46,13 +51,14 @@ namespace TUK
 
 		/**
 		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void OnPostRender(GPUCommandBuffer& commandBuffer) override;
 
 		/**
 		 * @brief 텍스처를 반환합니다.
 		 * @return 텍스처 포인터
+		 * @retval nullptr 텍스처가 설정되지 않은 경우
 		 */
 		[[nodiscard]] const TextureAsset* GetTexture() const noexcept;
 
@@ -65,6 +71,7 @@ namespace TUK
 		/**
 		 * @brief 글꼴을 반환합니다.
 		 * @return 글꼴 포인터
+		 * @retval nullptr 글꼴이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const BitmapFontAsset* GetFont() const noexcept;
 
@@ -75,14 +82,15 @@ namespace TUK
 		void SetFont(const BitmapFontAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 텍스트 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 텍스트 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 텍스트 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 텍스트 렌더링에 사용하는 머티리얼을 가리키는 포인터
+		 * @retval nullptr 머티리얼이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 머터리얼
+		 * @brief 머티리얼을 지정합니다.
+		 * @param[in] value 새로 설정할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
@@ -94,7 +102,7 @@ namespace TUK
 
 		/**
 		 * @brief 텍스트를 지정합니다.
-		 * @param value 새로 설정할 텍스트
+		 * @param[in] value 새로 설정할 텍스트
 		 */
 		void SetText(std::string value) noexcept;
 
@@ -106,7 +114,7 @@ namespace TUK
 
 		/**
 		 * @brief 글꼴 크기를 지정합니다.
-		 * @param value 새로 설정할 글꼴 크기
+		 * @param[in] value 새로 설정할 글꼴 크기
 		 */
 		void SetFontSize(F32 value) noexcept;
 
@@ -130,16 +138,16 @@ namespace TUK
 
 		/**
 		 * @brief 수평 정렬을 지정합니다.
-		 * @param value 새로 설정할 수평 정렬
+		 * @param[in] value 새로 설정할 수평 정렬
 		 */
 		void SetHorizontalAlignment(TextHorizontalAlignment value) noexcept;
 
 	private:
 		/**
-		 * @brief 문자를 반환합니다.
-		 * @param unicode `unicode`
-		 * @return 문자 포인터
-		 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+		 * @brief 유니코드 코드 포인트에 해당하는 글꼴 문자 데이터를 조회합니다.
+		 * @param[in] unicode 조회할 문자의 유니코드 코드 포인트
+		 * @return 문자 데이터 포인터
+		 * @retval nullptr 해당 글꼴에 일치하는 문자 데이터가 없는 경우
 		 */
 		[[nodiscard]] const FontCharacterData* GetCharacter(U32 unicode) const noexcept;
 
@@ -154,7 +162,7 @@ namespace TUK
 		const BitmapFontAsset* font = nullptr;
 
 		/**
-		 * @brief 해당 텍스트를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 텍스트를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 
@@ -179,7 +187,7 @@ namespace TUK
 		ColorRGBA<F32> color = ColorRGBA<F32>::GetWhite();
 
 		/**
-		 * @brief 문자 map를 찾기 위한 연관 자료구조.
+		 * @brief 유니코드 코드 포인트별 글꼴 문자 데이터 조회 테이블.
 		 */
 		std::unordered_map<U32, const FontCharacterData*> characterMap;
 	};

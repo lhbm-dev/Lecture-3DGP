@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플랫폼 메시지 수집과 타입별 이벤트 구독·전달 서브시스템을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 #include "../Core/EngineSubsystem.hpp"
@@ -9,7 +14,7 @@ namespace TUK
 {
 	/**
 	 * @class EventSubsystem
-	 * @brief 플랫폼 메시지와 지연 이벤트를 타입별 리스너에 전달합니다.
+	 * @brief 플랫폼 메시지 수집과 타입별 이벤트 구독·전달 기능을 제공합니다.
 	 */
 	class EventSubsystem : public EngineSubsystem
 	{
@@ -46,9 +51,9 @@ namespace TUK
 		void OnShutdown() override;
 
 		/**
-		 * @brief 이벤트를 추가합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param[in] event 이벤트
+		 * @brief 지정한 이벤트를 다음 프레임 처리 대기열에 추가합니다.
+		 * @tparam TEvent 대기열에 추가할 이벤트 타입
+		 * @param[in] event 복사해 대기열에 보관할 이벤트 객체
 		 */
 		template <std::derived_from<Event> TEvent>
 		void PushEvent(const TEvent& event);
@@ -57,15 +62,15 @@ namespace TUK
 		 * @brief 지정한 인자로 이벤트를 생성해 나중에 처리하도록 대기열에 넣습니다.
 		 * @tparam TEvent 대기열에 넣을 이벤트의 타입
 		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 대기열에 넣을 이벤트의 생성 인자
+		 * @param[in] args 대기열에 넣을 이벤트의 생성 인자
 		 */
 		template <std::derived_from<Event> TEvent, class... TArgs>
 		void PushEvent(TArgs&&... args);
 
 		/**
-		 * @brief 이벤트를 처리를 요청합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param[in] event 이벤트
+		 * @brief 지정한 이벤트를 등록된 리스너에 즉시 전달합니다.
+		 * @tparam TEvent 즉시 전달할 이벤트 타입
+		 * @param[in] event 리스너에 전달할 이벤트 객체
 		 */
 		template <std::derived_from<Event> TEvent>
 		void DispatchEvent(const TEvent& event);
@@ -74,35 +79,35 @@ namespace TUK
 		 * @brief 지정한 인자로 이벤트를 생성해 등록된 리스너에 즉시 전달합니다.
 		 * @tparam TEvent 즉시 전달할 이벤트의 타입
 		 * @tparam TArgs 이벤트 생성에 전달할 인자의 타입 목록
-		 * @param args 즉시 전달할 이벤트의 생성 인자
+		 * @param[in] args 즉시 전달할 이벤트의 생성 인자
 		 */
 		template <std::derived_from<Event> TEvent, class... TArgs>
 		void DispatchEvent(TArgs&&... args);
 
 		/**
-		 * @brief `Subscribe`를 처리합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param[in] callback 콜백
-		 * @return 결과에 접근할 참조
+		 * @brief 지정한 타입의 이벤트를 구독할 콜백 리스너를 등록합니다.
+		 * @tparam TEvent 구독할 이벤트 타입
+		 * @param[in] callback 이벤트 발생 시 호출할 콜백
+		 * @return 구독 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<Event> TEvent>
 		Delegate<const Event&>::ListenerId Subscribe(Action<const TEvent&> callback);
 
 		/**
-		 * @brief `Subscribe`를 처리합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @tparam TObject 객체에 사용할 타입
-		 * @param object 객체
-		 * @param method `method`
-		 * @return 결과에 접근할 참조
+		 * @brief 지정한 타입의 이벤트를 구독할 멤버 함수 리스너를 등록합니다.
+		 * @tparam TEvent 구독할 이벤트 타입
+		 * @tparam TObject 멤버 함수를 호출할 대상 객체 타입
+		 * @param[in] object 멤버 함수를 호출할 대상 객체
+		 * @param[in] method 이벤트 발생 시 호출할 멤버 함수 포인터
+		 * @return 구독 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<Event> TEvent, class TObject>
 		Delegate<const Event&>::ListenerId Subscribe(TObject* object, void (TObject::*method)(const TEvent&));
 
 		/**
-		 * @brief `Unsubscribe`를 처리합니다.
-		 * @tparam TEvent 전달하거나 구독할 이벤트 타입
-		 * @param[in] id 식별자
+		 * @brief 지정한 식별자의 이벤트 구독을 해제합니다.
+		 * @tparam TEvent 구독을 해제할 이벤트 타입
+		 * @param[in] id 등록 시 반환받은 리스너 식별자
 		 */
 		template <std::derived_from<Event> TEvent>
 		void Unsubscribe(Delegate<const Event&>::ListenerId id) noexcept;

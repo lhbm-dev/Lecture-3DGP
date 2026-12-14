@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 프레임 시간, 시간 배율과 고정 스텝 누적 시간을 관리하는 서브시스템을 선언합니다.
+ */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 	#define WIN32_LEAN_AND_MEAN
@@ -35,7 +40,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 프레임 경과 시간에 적용할 배율을 설정합니다.
-		 * @param value 프레임 경과 시간에 적용할 배율
+		 * @param[in] value 프레임 경과 시간에 적용할 배율
 		 */
 		void SetTimeScale(F32 value) noexcept;
 
@@ -47,7 +52,7 @@ namespace TUK
 
 		/**
 		 * @brief 한 프레임에서 실행할 고정 갱신 횟수의 상한을 지정한 값으로 설정합니다.
-		 * @param value 프레임당 고정 갱신 최대 횟수
+		 * @param[in] value 프레임당 고정 갱신 최대 횟수
 		 */
 		void SetFixedStep(U32 value) noexcept;
 
@@ -58,8 +63,8 @@ namespace TUK
 		[[nodiscard]] F32 GetDeltaTime() const noexcept;
 
 		/**
-		 * @brief 시간 배율을 적용하지 않은 변화량 시간을 반환합니다.
-		 * @return 시간 배율을 적용하지 않은 변화량 시간
+		 * @brief 시간 배율을 적용하지 않은 실제 프레임 경과 시간을 반환합니다.
+		 * @return 시간 배율을 적용하지 않은 프레임 경과 시간(초)
 		 */
 		[[nodiscard]] F32 GetUnscaledDeltaTime() const noexcept;
 
@@ -70,14 +75,14 @@ namespace TUK
 		[[nodiscard]] F32 GetFixedDeltaTime() const noexcept;
 
 		/**
-		 * @brief 시간 배율을 적용하지 않은 고정 간격 변화량 시간을 반환합니다.
-		 * @return 시간 배율을 적용하지 않은 고정 간격 변화량 시간
+		 * @brief 시간 배율을 적용하지 않은 고정 갱신 단계의 시간 간격을 반환합니다.
+		 * @return 시간 배율을 적용하지 않은 고정 간격 시간(초)
 		 */
 		[[nodiscard]] F32 GetUnscaledFixedDeltaTime() const noexcept;
 
 		/**
-		 * @brief 프레임 개수를 반환합니다.
-		 * @return 프레임 개수
+		 * @brief 시간 서브시스템이 시작한 이후 처리된 누적 프레임 수를 반환합니다.
+		 * @return 누적 렌더링 프레임 수
 		 */
 		[[nodiscard]] U32 GetFrameCount() const noexcept;
 
@@ -118,17 +123,17 @@ namespace TUK
 		[[nodiscard]] bool ShouldFixedStep() noexcept;
 
 		/**
-		 * @brief 시작 시간.
+		 * @brief 시간 서브시스템 초기화 시점의 고해상도 타이머 카운트.
 		 */
 		LARGE_INTEGER startTime{};
 
 		/**
-		 * @brief 이전 시간.
+		 * @brief 직전 프레임 갱신 시점의 고해상도 타이머 카운트.
 		 */
 		LARGE_INTEGER previousTime{};
 
 		/**
-		 * @brief 총 시간.
+		 * @brief 시작 시점부터 누적된 시간(초).
 		 */
 		F64 totalTime = 0.0;
 
@@ -138,12 +143,12 @@ namespace TUK
 		F64 secondsPerCount = 0.0;
 
 		/**
-		 * @brief 이전 갱신 이후 경과 시간.
+		 * @brief 이전 갱신 이후 경과 시간(초).
 		 */
 		F64 deltaTime = 0.0;
 
 		/**
-		 * @brief 시간 스케일.
+		 * @brief 프레임 경과 시간에 곱할 시간 배율.
 		 */
 		F32 timeScale = 1.0f;
 
@@ -163,12 +168,12 @@ namespace TUK
 		U32 maxFixedStepsPerFrame = 5;
 
 		/**
-		 * @brief 고정 간격 단계 수.
+		 * @brief 이번 프레임에서 남은 고정 갱신 실행 횟수.
 		 */
 		U32 fixedSteps = 0;
 
 		/**
-		 * @brief 프레임 개수.
+		 * @brief 시작 이후 누적된 프레임 수.
 		 */
 		U32 frameCount = 0;
 	};

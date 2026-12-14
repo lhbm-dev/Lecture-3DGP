@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 코드용 프레임 시간 및 배율 조회 래퍼 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Time.hpp"
 
 using namespace TUK;

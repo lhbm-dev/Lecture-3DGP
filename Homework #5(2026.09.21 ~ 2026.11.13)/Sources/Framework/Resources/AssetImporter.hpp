@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 에셋 타입별 파일 읽기 계약과 기반 임포터 템플릿을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -21,7 +26,7 @@ namespace TUK
 	public:
 		/**
 		 * @brief 지정한 에셋 서브시스템과 연결된 임포터를 초기화합니다.
-		 * @param owner 소유자
+		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
 		 */
 		explicit AssetImporter(AssetSubsystem* owner) noexcept;
 		virtual ~AssetImporter() noexcept = default;
@@ -56,9 +61,9 @@ namespace TUK
 		using AssetImporter<>::AssetImporter;
 
 		/**
-		 * @brief `AssetImporter`를 가져옵니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 경로의 파일을 읽어 에셋을 생성합니다.
+		 * @param[in] path 읽어올 에셋 파일 경로
+		 * @return 생성된 에셋, 실패 시 오류 문자열
 		 */
 		[[nodiscard]] virtual std::expected<std::unique_ptr<TAsset>, std::string> Import(
 			const std::filesystem::path& path) const = 0;

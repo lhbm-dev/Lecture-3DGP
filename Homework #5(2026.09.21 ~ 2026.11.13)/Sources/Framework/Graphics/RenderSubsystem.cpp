@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 그래픽 장치 초기화, 디스플레이별 스왑 체인 관리와 프레임 렌더링 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "RenderSubsystem.hpp"
 
 #include "../Core/Common.hpp"

@@ -38,7 +38,7 @@ cbuffer DebugColorConstants : register(b2)
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 지형 충돌 메시 정점의 로컬 위치.
 	 */
 	float3 position : POSITION;
 };
@@ -50,11 +50,16 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 디버그 와이어프레임 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 };
 
+/**
+ * @brief 지형 충돌 메시의 정점을 클립 공간으로 변환합니다.
+ * @param[in] input 로컬 정점 위치를 담은 입력
+ * @return 클립 공간 정점 출력
+ */
 VSOutput VSMain(VSInput input)
 {
 	VSOutput output;
@@ -62,6 +67,10 @@ VSOutput VSMain(VSInput input)
 	return output;
 }
 
+/**
+ * @brief 지형 충돌 와이어프레임의 단색 색상을 반환합니다.
+ * @return 디버그 와이어프레임에 적용할 색상
+ */
 float4 PSMain()
 	: SV_TARGET
 {

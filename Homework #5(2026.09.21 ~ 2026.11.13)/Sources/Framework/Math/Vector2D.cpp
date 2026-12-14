@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 2차원 벡터의 산술, 내적, 정규화와 보간 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector2D.hpp"
 
 #include "../Core/Common.hpp"

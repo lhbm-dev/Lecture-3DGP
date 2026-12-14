@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 고해상도 타이머 측정과 프레임·고정 스텝 시간 갱신 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TimeSubsystem.hpp"
 
 namespace TUK

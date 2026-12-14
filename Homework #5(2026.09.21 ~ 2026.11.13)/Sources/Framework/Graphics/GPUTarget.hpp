@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 명령 버퍼에 바인딩할 렌더 타깃과 깊이 뷰 래퍼를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -41,12 +46,12 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `DEPTH_FORMAT`.
+		 * @brief 깊이·스텐실 버퍼에 사용하는 기본 픽셀 형식.
 		 */
 		static constexpr DXGI_FORMAT DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
 
 		/**
-		 * @brief `DEPTH_CLEAR_VALUE`.
+		 * @brief 깊이 버퍼 초기화 시 사용하는 기본 깊이 값.
 		 */
 		static constexpr F32 DEPTH_CLEAR_VALUE = 1.0f;
 
@@ -69,20 +74,20 @@ namespace TUK
 		[[nodiscard]] const GPUTexture2D& GetTexture() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 렌더 타깃 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 렌더 타깃 뷰 핸들
+		 * @brief Direct3D 12 렌더 타깃 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 렌더 타깃 뷰 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DRTVHandle() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 깊이·스텐실 뷰 핸들을 반환합니다.
-		 * @return 다이렉트3디 깊이·스텐실 뷰 핸들
+		 * @brief Direct3D 12 깊이·스텐실 뷰 핸들을 반환합니다.
+		 * @return Direct3D 12 깊이·스텐실 뷰 핸들
 		 */
 		[[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE GetD3DDSVHandle() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 형식을 반환합니다.
-		 * @return 디엑스지아이 형식
+		 * @brief DXGI 형식을 반환합니다.
+		 * @return DXGI 형식
 		 */
 		[[nodiscard]] DXGI_FORMAT GetDXGIFormat() const noexcept;
 

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 배경 모델·카메라·스카이박스 및 버튼 UI 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Scene_Title.hpp"
 
 #include "../Components/TitleAnimationSequence.hpp"

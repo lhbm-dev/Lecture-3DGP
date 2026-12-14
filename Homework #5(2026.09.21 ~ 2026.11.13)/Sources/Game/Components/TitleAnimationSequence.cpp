@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면 카메라 공전과 스카이박스 투명도 주기 갱신 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TitleAnimationSequence.hpp"
 
 #include "../Core/Time.hpp"

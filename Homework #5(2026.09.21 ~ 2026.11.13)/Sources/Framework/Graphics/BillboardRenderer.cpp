@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 카메라를 향하는 빌보드 스프라이트 렌더링 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BillboardRenderer.hpp"
 
 #include "../Core/Common.hpp"

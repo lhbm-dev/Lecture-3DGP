@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창별 스왑 체인 관리와 프레임 렌더링 제어 서브시스템을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 #include "../Core/EngineSubsystem.hpp"
@@ -54,8 +59,8 @@ namespace TUK
 		void OnShutdown() override;
 
 		/**
-		 * @brief 렌더링 단계에서 호출되는 동작을 처리합니다.
-		 * @return 결과에 접근할 참조
+		 * @brief 프레임의 그리기 단계에서 호출되는 델리게이트를 반환합니다.
+		 * @return 그리기 명령을 기록할 커맨드 버퍼를 전달받는 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<GPUCommandBuffer&>& OnRender() noexcept;
 
@@ -111,7 +116,7 @@ namespace TUK
 		std::optional<GPUFence> fence;
 
 		/**
-		 * @brief on 렌더링.
+		 * @brief 그리기 단계에서 등록된 리스너에게 명령 버퍼를 전달하는 델리게이트.
 		 */
 		Delegate<GPUCommandBuffer&> onRender;
 	};

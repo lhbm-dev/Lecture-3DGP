@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더 파일을 읽어오는 임포터 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -19,9 +24,9 @@ namespace TUK
 		using AssetImporter<ShaderAsset>::AssetImporter;
 
 		/**
-		 * @brief `ShaderAssetImporter`를 가져옵니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 경로의 컴파일된 셰이더 파일을 읽어 에셋을 생성합니다.
+		 * @param[in] path 읽어올 셰이더 파일 경로
+		 * @return 생성된 셰이더 에셋, 실패 시 오류 문자열
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<ShaderAsset>, std::string> Import(
 			const std::filesystem::path& path) const override;

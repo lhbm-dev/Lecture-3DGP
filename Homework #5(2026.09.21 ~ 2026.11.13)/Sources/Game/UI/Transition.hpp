@@ -1,10 +1,15 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 경과 시간 기반 전환 진행률 계산과 구간별 이벤트를 제공하는 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "BaseTransition.hpp"
 
 /**
  * @class Transition
- * @brief 경과 시간으로 화면 전환 진행률을 계산하고 구간별 이벤트를 보냅니다.
+ * @brief 경과 시간으로 화면 전환 진행률을 계산하고 구간별 이벤트를 제공합니다.
  */
 class Transition : public BaseTransition
 {
@@ -58,7 +63,7 @@ public:
 
 	/**
 	 * @brief 진행률을 0에서 1 사이로 제한해 저장하고 실제 값이 바뀌었을 때만 리스너에 알립니다.
-	 * @param value 해당 전환에 적용할 진행률
+	 * @param[in] value 해당 전환에 적용할 진행률
 	 */
 	void SetProgress(TUK::F32 value) noexcept override;
 
@@ -70,7 +75,7 @@ public:
 
 	/**
 	 * @brief 열기 전환의 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @param[in] duration 지속 시간
 	 */
 	void SetOpenDuration(TUK::F32 duration) noexcept;
 
@@ -82,13 +87,13 @@ public:
 
 	/**
 	 * @brief 닫기 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @param[in] duration 지속 시간
 	 */
 	void SetCloseDuration(TUK::F32 duration) noexcept;
 
 	/**
 	 * @brief 지속 시간을 지정합니다.
-	 * @param duration 지속 시간
+	 * @param[in] duration 지속 시간
 	 */
 	void SetDuration(TUK::F32 duration) noexcept;
 
@@ -142,7 +147,7 @@ public:
 
 private:
 	/**
-	 * @brief `DELTA_TIME`의 상한.
+	 * @brief 전환 진행률 계산 시 한 프레임에 허용할 최대 델타 시간.
 	 */
 	static constexpr TUK::F32 MAX_DELTA_TIME = 1.0f / 30.0f;
 
@@ -177,17 +182,17 @@ private:
 	TUK::Delegate<> onCloseComplete;
 
 	/**
-	 * @brief `onPlay`.
+	 * @brief 전환 재생을 시작하거나 재개할 때 알리는 이벤트.
 	 */
 	TUK::Delegate<> onPlay;
 
 	/**
-	 * @brief `onPause`.
+	 * @brief 전환 재생을 일시 정지할 때 알리는 이벤트.
 	 */
 	TUK::Delegate<> onPause;
 
 	/**
-	 * @brief `onStop`.
+	 * @brief 전환을 중지할 때 알리는 이벤트.
 	 */
 	TUK::Delegate<> onStop;
 

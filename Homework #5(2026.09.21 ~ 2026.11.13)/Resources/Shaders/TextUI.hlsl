@@ -38,7 +38,7 @@ SamplerState      linearClamp : register(s1);
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 글리프 사각형 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
@@ -48,6 +48,11 @@ struct VSOutput
 	float2 uv : TEXCOORD0;
 };
 
+/**
+ * @brief 글리프 사각형의 화면 위치와 폰트 아틀라스 UV 좌표를 계산합니다.
+ * @param[in] vertexID 글리프 사각형 스트립의 정점 인덱스
+ * @return 다음 셰이더 단계로 전달할 정점 출력
+ */
 VSOutput VSMain(uint vertexID : SV_VertexID)
 {
 	VSOutput     output;
@@ -62,6 +67,11 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 	return output;
 }
 
+/**
+ * @brief 폰트 아틀라스에서 글리프를 샘플링해 텍스트 색상을 곱해 반환합니다.
+ * @param[in] input 정점 셰이더에서 보간된 글리프 픽셀 입력
+ * @return 렌더 타깃에 출력할 최종 텍스트 색상
+ */
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {

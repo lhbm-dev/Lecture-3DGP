@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 방향광의 활성 등록과 회전 기반 조명 방향 계산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "DirectionalLight.hpp"
 
 #include "../Core/Common.hpp"

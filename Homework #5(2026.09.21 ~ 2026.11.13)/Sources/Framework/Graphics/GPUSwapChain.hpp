@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 출력 창의 뒷면 버퍼와 깊이 버퍼를 관리하는 스왑 체인 래퍼를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -16,7 +21,7 @@ namespace TUK
 	struct GPUSwapChainCreateInfo final
 	{
 		/**
-		 * @brief 디엑스지아이 스왑 체인.
+		 * @brief DXGI 스왑 체인.
 		 */
 		Microsoft::WRL::ComPtr<IDXGISwapChain4> dxgiSwapChain;
 
@@ -54,8 +59,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief 지정한 생성 정보로 프레임을 출력할 창과 색상·깊이 버퍼을 구성합니다.
-		 * @param createInfo 프레임을 출력할 창과 색상·깊이 버퍼을 정할 생성 정보
+		 * @brief 지정한 생성 정보로 프레임을 출력할 창과 색상·깊이 버퍼를 구성합니다.
+		 * @param[in,out] createInfo 프레임을 출력할 창과 색상·깊이 버퍼를 정할 생성 정보
 		 */
 		explicit GPUSwapChain(GPUSwapChainCreateInfo&& createInfo) noexcept;
 
@@ -77,14 +82,14 @@ namespace TUK
 		[[nodiscard]] GPUTarget GetCurrentBackBufferTarget() const noexcept;
 
 		/**
-		 * @brief 디엑스지아이 스왑 체인을 반환합니다.
-		 * @return 디엑스지아이 스왑 체인 참조
+		 * @brief DXGI 스왑 체인을 반환합니다.
+		 * @return DXGI 스왑 체인 참조
 		 */
 		[[nodiscard]] IDXGISwapChain4& GetDXGISwapChain() const noexcept;
 
 	private:
 		/**
-		 * @brief 디엑스지아이 스왑 체인.
+		 * @brief DXGI 스왑 체인.
 		 */
 		Microsoft::WRL::ComPtr<IDXGISwapChain4> dxgiSwapChain;
 

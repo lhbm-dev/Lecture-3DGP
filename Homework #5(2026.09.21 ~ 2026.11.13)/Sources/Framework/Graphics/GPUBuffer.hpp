@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 버퍼 리소스와 CPU 읽기·쓰기 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -8,12 +13,12 @@ namespace TUK
 {
 	/**
 	 * @struct GPUBufferCreateInfo
-	 * @brief 버퍼 래퍼가 인수할 다이렉트3디 12 리소스와 힙 종류를 정의합니다.
+	 * @brief 버퍼 래퍼가 인수할 Direct3D 12 리소스와 힙 종류를 정의합니다.
 	 */
 	struct GPUBufferCreateInfo final
 	{
 		/**
-		 * @brief 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스.
+		 * @brief 그래픽 장치 메모리 자원을 나타내는 Direct3D 12 리소스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Resource> d3dResource;
 
@@ -32,7 +37,7 @@ namespace TUK
 	public:
 		/**
 		 * @brief 지정한 생성 정보로 버퍼의 크기와 저장 방식을 구성합니다.
-		 * @param createInfo 버퍼의 크기와 저장 방식을 정할 생성 정보
+		 * @param[in,out] createInfo 버퍼의 크기와 저장 방식을 정할 생성 정보
 		 */
 		explicit GPUBuffer(GPUBufferCreateInfo&& createInfo) noexcept;
 
@@ -43,17 +48,17 @@ namespace TUK
 		GPUBuffer& operator=(GPUBuffer&&) noexcept = default;
 
 		/**
-		 * @brief `GPUBuffer`를 기록합니다.
-		 * @param[in] data 데이터
-		 * @param offset 오프셋
+		 * @brief 중앙 처리 장치 데이터를 그래픽 장치 버퍼의 지정한 오프셋에 기록합니다.
+		 * @param[in] data 버퍼에 기록할 바이트 데이터
+		 * @param[in] offset 버퍼에서 쓰기를 시작할 바이트 오프셋
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		[[nodiscard]] std::expected<void, std::string> Write(std::span<const U8> data, U64 offset = 0);
 
 		/**
-		 * @brief `GPUBuffer`를 읽습니다.
-		 * @param data 데이터
-		 * @param offset 오프셋
+		 * @brief 그래픽 장치 버퍼의 지정한 오프셋에서 데이터를 읽어옵니다.
+		 * @param[out] data 읽어온 데이터를 저장할 대상 버퍼
+		 * @param[in] offset 버퍼에서 읽기를 시작할 바이트 오프셋
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		[[nodiscard]] std::expected<void, std::string> Read(std::span<U8> data, U64 offset = 0) const;
@@ -65,8 +70,8 @@ namespace TUK
 		[[nodiscard]] U64 GetSizeInBytes() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 힙 유형을 반환합니다.
-		 * @return 다이렉트3디 힙 유형
+		 * @brief Direct3D 12 힙 유형을 반환합니다.
+		 * @return Direct3D 12 힙 유형
 		 */
 		[[nodiscard]] D3D12_HEAP_TYPE GetD3DHeapType() const noexcept;
 
@@ -77,14 +82,14 @@ namespace TUK
 		[[nodiscard]] D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 리소스를 반환합니다.
-		 * @return 다이렉트3디 리소스 참조
+		 * @brief Direct3D 12 리소스를 반환합니다.
+		 * @return Direct3D 12 리소스 참조
 		 */
 		[[nodiscard]] ID3D12Resource& GetD3DResource() const noexcept;
 
 	private:
 		/**
-		 * @brief 그래픽 장치 메모리 자원을 나타내는 다이렉트3디 리소스.
+		 * @brief 그래픽 장치 메모리 자원을 나타내는 Direct3D 12 리소스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Resource> d3dResource;
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 2차원 그래픽 장치 텍스처를 보관하는 텍스처 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Graphics/GPUTexture2D.hpp"
 
@@ -14,9 +19,9 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `TextureAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param texture 텍스처
+		 * @brief 지정한 경로와 2차원 그래픽 장치 텍스처로 텍스처 에셋을 생성합니다.
+		 * @param[in] path 텍스처 에셋의 원본 파일 경로
+		 * @param[in,out] texture 소유권을 이전할 2차원 그래픽 장치 텍스처
 		 */
 		explicit TextureAsset(std::filesystem::path path, GPUTexture2D&& texture) noexcept;
 

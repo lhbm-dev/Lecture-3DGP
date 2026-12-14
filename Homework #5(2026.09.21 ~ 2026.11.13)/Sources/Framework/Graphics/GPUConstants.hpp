@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 셰이더에 전달하는 카메라, 객체, 머티리얼과 UI 상수 구조체를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -91,7 +96,7 @@ namespace TUK
 		ColorRGBA<F32> emissiveColor{};
 
 		/**
-		 * @brief 머터리얼 표면의 금속성.
+		 * @brief 머티리얼 표면의 금속성.
 		 */
 		F32 metallic = 0.0f;
 
@@ -187,7 +192,7 @@ namespace TUK
 		Vector4D<F32> glyphRect{};
 
 		/**
-		 * @brief 글리프 UV.
+		 * @brief 글리프 텍스처 아틀라스 좌표 범위.
 		 */
 		Vector4D<F32> glyphUV{};
 
@@ -263,12 +268,12 @@ namespace TUK
 		U32 frameIndex = 0;
 
 		/**
-		 * @brief `columns`.
+		 * @brief 스프라이트 시트의 가로 프레임 칸 수.
 		 */
 		U32 columns = 1;
 
 		/**
-		 * @brief `rows`.
+		 * @brief 스프라이트 시트의 세로 프레임 칸 수.
 		 */
 		U32 rows = 1;
 

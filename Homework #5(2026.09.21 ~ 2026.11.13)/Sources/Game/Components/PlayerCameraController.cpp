@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 추적 카메라 보간, 시점 전환과 조준점 그리기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerCameraController.hpp"
 
 #include "../Core/Assets.hpp"

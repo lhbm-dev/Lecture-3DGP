@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 적 전투기의 이동, 표적 추적과 발사 동작을 제어하는 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 #include "Framework/Resources.hpp"
@@ -35,7 +40,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전투기의 이동 속도를 설정합니다.
-	 * @param value 적 전투기에게 적용할 이동 속도
+	 * @param[in] value 적 전투기에게 적용할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -47,7 +52,7 @@ public:
 
 	/**
 	 * @brief 회전 속도를 지정합니다.
-	 * @param value 새로 설정할 회전 속도
+	 * @param[in] value 새로 설정할 회전 속도
 	 */
 	void SetRotationSpeed(TUK::F32 value) noexcept;
 
@@ -59,7 +64,7 @@ public:
 
 	/**
 	 * @brief 방향 전환 간격을 지정합니다.
-	 * @param value 새로 설정할 방향 전환 간격
+	 * @param[in] value 새로 설정할 방향 전환 간격
 	 */
 	void SetDirectionChangeInterval(TUK::F32 value) noexcept;
 
@@ -71,7 +76,7 @@ public:
 
 	/**
 	 * @brief 감지 범위를 지정합니다.
-	 * @param value 새로 설정할 감지 범위
+	 * @param[in] value 새로 설정할 감지 범위
 	 */
 	void SetDetectionRange(TUK::F32 value) noexcept;
 
@@ -83,7 +88,7 @@ public:
 
 	/**
 	 * @brief 해제 범위를 지정합니다.
-	 * @param value 새로 설정할 해제 범위
+	 * @param[in] value 새로 설정할 해제 범위
 	 */
 	void SetReleaseRange(TUK::F32 value) noexcept;
 
@@ -95,7 +100,7 @@ public:
 
 	/**
 	 * @brief 공격 범위를 지정합니다.
-	 * @param value 새로 설정할 공격 범위
+	 * @param[in] value 새로 설정할 공격 범위
 	 */
 	void SetAttackRange(TUK::F32 value) noexcept;
 
@@ -107,7 +112,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전투기의 연속 발사 간격을 설정합니다.
-	 * @param value 다음 발사까지 기다릴 최소 시간 간격
+	 * @param[in] value 다음 발사까지 기다릴 최소 시간 간격
 	 */
 	void SetFireInterval(TUK::F32 value) noexcept;
 
@@ -119,7 +124,7 @@ public:
 
 	/**
 	 * @brief 발사체 속도를 지정합니다.
-	 * @param value 새로 설정할 발사체 속도
+	 * @param[in] value 새로 설정할 발사체 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
@@ -131,7 +136,7 @@ public:
 
 	/**
 	 * @brief 발사체 수명을 지정합니다.
-	 * @param value 새로 설정할 발사체 수명
+	 * @param[in] value 새로 설정할 발사체 수명
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
@@ -143,7 +148,7 @@ public:
 
 	/**
 	 * @brief 연속 사격 각도를 지정합니다.
-	 * @param value 새로 설정할 연속 사격 각도
+	 * @param[in] value 새로 설정할 연속 사격 각도
 	 */
 	void SetBarrageAngle(TUK::F32 value) noexcept;
 
@@ -162,25 +167,25 @@ public:
 	/**
 	 * @brief 대상을 반환합니다.
 	 * @return 대상 포인터
-	 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+	 * @retval nullptr 설정된 추적 대상이 없는 경우
 	 */
 	[[nodiscard]] TUK::GameObject* GetTarget() const noexcept;
 
 	/**
 	 * @brief 대상을 지정합니다.
-	 * @param value 새로 설정할 대상
+	 * @param[in,out] value 새로 설정할 추적 대상 게임 객체
 	 */
 	void SetTarget(TUK::GameObject* value) noexcept;
 
 	/**
-	 * @brief 최솟값 고도를 반환합니다.
-	 * @return 최솟값 고도
+	 * @brief 최소 비행 고도를 반환합니다.
+	 * @return 최소 비행 고도
 	 */
 	[[nodiscard]] TUK::F32 GetMinAltitude() const noexcept;
 
 	/**
-	 * @brief 최솟값 고도를 지정합니다.
-	 * @param value 새로 설정할 최솟값 고도
+	 * @brief 최소 비행 고도를 지정합니다.
+	 * @param[in] value 새로 설정할 최소 비행 고도
 	 */
 	void SetMinAltitude(TUK::F32 value) noexcept;
 
@@ -192,7 +197,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전투기의 체력을 설정합니다.
-	 * @param value 적 전투기에게 설정할 체력
+	 * @param[in] value 적 전투기에게 설정할 체력
 	 */
 	void SetHealth(TUK::I32 value) noexcept;
 
@@ -204,7 +209,7 @@ public:
 
 	/**
 	 * @brief 지정한 피해량만큼 적 전투기의 체력을 줄입니다.
-	 * @param amount 현재 체력에서 뺄 피해량
+	 * @param[in] amount 현재 체력에서 뺄 피해량
 	 * @return 피해 적용 후 남은 체력의 소진 여부
 	 */
 	bool TakeDamage(TUK::I32 amount = 1) noexcept;
@@ -221,8 +226,8 @@ private:
 	void UpdateTarget();
 
 	/**
-	 * @brief `Fire`를 처리합니다.
-	 * @param[in] direction 방향
+	 * @brief 지정한 방향으로 적 전투기 발사체를 생성해 발사합니다.
+	 * @param[in] direction 발사체를 쏠 월드 방향 벡터
 	 */
 	void Fire(const TUK::Vector3D<TUK::F32>& direction);
 
@@ -232,62 +237,62 @@ private:
 	static constexpr TUK::I32 DEFAULT_HEALTH = 5;
 
 	/**
-	 * @brief `MOVE_SPEED`의 기본값.
+	 * @brief 기본 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 14.0f;
 
 	/**
-	 * @brief `ROTATION_SPEED`의 기본값.
+	 * @brief 초당 기본 회전 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 90.0f;
 
 	/**
-	 * @brief `DIRECTION_CHANGE_INTERVAL`의 기본값.
+	 * @brief 기본 비행 방향 전환 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_DIRECTION_CHANGE_INTERVAL = 3.0f;
 
 	/**
-	 * @brief `MIN_ALTITUDE`의 기본값.
+	 * @brief 기본 최소 비행 고도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MIN_ALTITUDE = 25.0f;
 
 	/**
-	 * @brief `DETECTION_RANGE`의 기본값.
+	 * @brief 기본 표적 감지 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_DETECTION_RANGE = 50.0f;
 
 	/**
-	 * @brief `RELEASE_RANGE`의 기본값.
+	 * @brief 기본 표적 추적 해제 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_RELEASE_RANGE = 70.0f;
 
 	/**
-	 * @brief `ATTACK_RANGE`의 기본값.
+	 * @brief 기본 사격 개시 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 35.0f;
 
 	/**
-	 * @brief `FIRE_INTERVAL`의 기본값.
+	 * @brief 기본 발사 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 1.0f;
 
 	/**
-	 * @brief `BARRAGE_ANGLE`의 기본값.
+	 * @brief 일제 사격 시 좌우 발사 각도 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_BARRAGE_ANGLE = 8.0f;
 
 	/**
-	 * @brief `PROJECTILE_SPEED`의 기본값.
+	 * @brief 기본 발사체 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_SPEED = 160.0f;
 
 	/**
-	 * @brief `PROJECTILE_LIFETIME`의 기본값.
+	 * @brief 기본 발사체 수명.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
 
 	/**
-	 * @brief `MUZZLE_OFFSET`의 기본값.
+	 * @brief 기본 총구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 0.0f, 5.2f };
 
@@ -312,7 +317,7 @@ private:
 	TUK::F32 directionChangeInterval = DEFAULT_DIRECTION_CHANGE_INTERVAL;
 
 	/**
-	 * @brief 최솟값 고도.
+	 * @brief 최소 비행 고도.
 	 */
 	TUK::F32 minAltitude = DEFAULT_MIN_ALTITUDE;
 
@@ -332,7 +337,7 @@ private:
 	TUK::F32 attackRange = DEFAULT_ATTACK_RANGE;
 
 	/**
-	 * @brief `fireInterval`.
+	 * @brief 연속 발사 사이의 최소 시간 간격.
 	 */
 	TUK::F32 fireInterval = DEFAULT_FIRE_INTERVAL;
 
@@ -382,7 +387,7 @@ private:
 	const TUK::MeshAsset* projectileMesh = nullptr;
 
 	/**
-	 * @brief 적 전투기가 생성한 발사체에 적용할 머터리얼.
+	 * @brief 적 전투기가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
 };

@@ -33,11 +33,16 @@ cbuffer ImageUIConstants : register(b2)
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 디버그 테두리 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 };
 
+/**
+ * @brief UI 요소의 사각형 모서리 정점을 화면 픽셀 기준 클립 공간으로 변환합니다.
+ * @param[in] vertexID 테두리 선 스트립의 정점 인덱스
+ * @return 클립 공간 정점 출력
+ */
 VSOutput VSMain(uint vertexID : SV_VertexID)
 {
 	static const float2 CORNERS[5] = { float2(-0.5f, -0.5f),
@@ -54,6 +59,10 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 	return output;
 }
 
+/**
+ * @brief 디버그 UI 테두리의 단색 색상을 반환합니다.
+ * @return 디버그 테두리에 적용할 색상
+ */
 float4 PSMain()
 	: SV_TARGET
 {

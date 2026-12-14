@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴포넌트 소유와 갱신·렌더링 생명주기를 관리하는 게임 객체 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -16,21 +21,21 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `GameObject` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param scene 장면
+		 * @brief 지정한 장면 소속으로 게임 객체를 생성합니다.
+		 * @param[in,out] scene 해당 객체가 소속될 장면
 		 */
 		explicit GameObject(Scene* scene) noexcept;
 		/**
-		 * @brief 해당 객체가 소속된 장면.
-		 * @param scene 장면
-		 * @param name 이름
+		 * @brief 지정한 장면 소속과 이름으로 게임 객체를 생성합니다.
+		 * @param[in,out] scene 해당 객체가 소속될 장면
+		 * @param[in] name 해당 객체에 붙일 이름
 		 */
 		explicit GameObject(Scene* scene, std::string_view name) noexcept;
 		/**
-		 * @brief 해당 객체가 소속된 장면.
-		 * @param scene 장면
-		 * @param name 이름
-		 * @param tag 태그
+		 * @brief 지정한 장면 소속, 이름, 태그로 게임 객체를 생성합니다.
+		 * @param[in,out] scene 해당 객체가 소속될 장면
+		 * @param[in] name 해당 객체에 붙일 이름
+		 * @param[in] tag 해당 객체에 붙일 태그
 		 */
 		explicit GameObject(Scene* scene, std::string_view name, std::string_view tag) noexcept;
 		virtual ~GameObject() noexcept;
@@ -47,7 +52,7 @@ namespace TUK
 		void FixedUpdate();
 
 		/**
-		 * @brief `GameObject`를 갱신합니다.
+		 * @brief 매 프레임 해당 게임 객체와 활성 컴포넌트를 갱신합니다.
 		 */
 		void Update();
 
@@ -58,25 +63,25 @@ namespace TUK
 
 		/**
 		 * @brief 렌더링에 앞서 필요한 상태를 준비합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void PreRender(GPUCommandBuffer& commandBuffer);
 
 		/**
-		 * @brief `GameObject`를 렌더링합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @brief 해당 게임 객체와 활성 컴포넌트를 렌더링합니다.
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void Render(GPUCommandBuffer& commandBuffer);
 
 		/**
 		 * @brief 렌더링을 마친 뒤 필요한 후처리를 수행합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void PostRender(GPUCommandBuffer& commandBuffer);
 #ifdef _DEBUG
 		/**
 		 * @brief 디버깅에 사용하는 기즈모의 렌더링 명령을 기록합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void DrawGizmos(GPUCommandBuffer& commandBuffer);
 #endif
@@ -89,7 +94,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 해당 객체의 이름을 설정합니다.
-		 * @param value 해당 객체에 붙일 새 이름
+		 * @param[in] value 해당 객체에 붙일 새 이름
 		 */
 		void SetName(std::string_view value) noexcept;
 
@@ -101,13 +106,13 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 해당 객체의 태그를 설정합니다.
-		 * @param value 해당 객체에 붙일 새 태그
+		 * @param[in] value 해당 객체에 붙일 새 태그
 		 */
 		void SetTag(std::string_view value) noexcept;
 
 		/**
 		 * @brief 지정한 값이 해당 객체의 태그와 일치하는지 확인합니다.
-		 * @param value 현재 태그와 비교할 값
+		 * @param[in] value 현재 태그와 비교할 값
 		 * @return 현재 태그와 입력값의 일치 여부
 		 */
 		[[nodiscard]] bool CompareTag(std::string_view value) const noexcept;
@@ -131,8 +136,8 @@ namespace TUK
 		[[nodiscard]] bool IsEnabled() const noexcept;
 
 		/**
-		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
-		 * @param value 새로 설정할 활성
+		 * @brief 해당 게임 객체의 활성화 여부를 설정합니다.
+		 * @param[in] value 설정할 활성화 여부
 		 */
 		void SetEnabled(bool value) noexcept;
 
@@ -144,7 +149,7 @@ namespace TUK
 
 		/**
 		 * @brief 장면이 바뀔 때 이 객체를 유지할지 지정합니다.
-		 * @param value 장면 전환 후에도 유지할지 여부
+		 * @param[in] value 장면 전환 후에도 유지할지 여부
 		 */
 		void SetDontDestroyOnLoad(bool value) noexcept;
 
@@ -171,7 +176,7 @@ namespace TUK
 		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
 		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
 		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponent() noexcept;
@@ -180,7 +185,7 @@ namespace TUK
 		 * @brief 요청한 타입으로 등록되어 있고 제거되지 않은 컴포넌트를 찾습니다.
 		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
 		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponent() const noexcept;
@@ -228,24 +233,24 @@ namespace TUK
 
 		/**
 		 * @brief 컴포넌트 목록을 갱신합니다.
-		 * @param callback 콜백
+		 * @param[in] callback 각 활성 컴포넌트에 호출할 생명주기 멤버 함수 포인터
 		 */
 		void UpdateComponents(ComponentCallback callback);
 
 		/**
 		 * @brief 컴포넌트 목록을 렌더링합니다.
-		 * @param callback 콜백
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in] callback 각 활성 컴포넌트에 호출할 렌더링 멤버 함수 포인터
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void RenderComponents(RenderCallback callback, GPUCommandBuffer& commandBuffer);
 
 		/**
-		 * @brief 컴포넌트 목록을 제거합니다.
+		 * @brief 제거가 요청된 컴포넌트를 정리합니다.
 		 */
 		void DestroyComponents();
 
 		/**
-		 * @brief all 컴포넌트 목록을 제거합니다.
+		 * @brief 부착된 모든 컴포넌트를 정리합니다.
 		 */
 		void DestroyAllComponents();
 
@@ -265,7 +270,7 @@ namespace TUK
 		std::vector<std::unique_ptr<Component>> components;
 
 		/**
-		 * @brief 컴포넌트 목록 by 유형를 찾기 위한 연관 자료구조.
+		 * @brief 컴포넌트 타입별 빠른 조회를 위한 매핑 테이블.
 		 */
 		std::unordered_map<std::type_index, Component*> componentsByType;
 
@@ -280,7 +285,7 @@ namespace TUK
 		bool isEnabled = true;
 
 		/**
-		 * @brief 월드 전환 시 유지 여부.
+		 * @brief 장면 전환 시 파괴하지 않고 유지할지 여부.
 		 */
 		bool dontDestroyOnLoad = false;
 

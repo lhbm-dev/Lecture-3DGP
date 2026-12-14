@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 지형 높이 표본과 렌더링 메시를 보관하는 지형 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -19,16 +24,16 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `TerrainAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param width 너비
-		 * @param height 높이
-		 * @param is16Bit `is16Bit`
-		 * @param cellSize 셀 크기
-		 * @param heightScale 높이 스케일
-		 * @param[in] uvTiling UV tiling
-		 * @param normalizedHeights 정규화된 높이
-		 * @param gpuMesh 그래픽 장치 메쉬
+		 * @brief 지정한 지형 정보와 높이 데이터, 그래픽 장치 메시로 지형 에셋을 생성합니다.
+		 * @param[in] path 지형 에셋의 원본 파일 경로
+		 * @param[in] width 지형 높이맵의 가로 표본 개수
+		 * @param[in] height 지형 높이맵의 세로 표본 개수
+		 * @param[in] is16Bit 높이 표본의 16비트 정수 사용 여부
+		 * @param[in] cellSize 인접 표본 사이의 월드 단위 간격
+		 * @param[in] heightScale 정규화된 높이에 곱할 월드 단위 높이 배율
+		 * @param[in] uvTiling 텍스처 좌표 반복 배율
+		 * @param[in,out] normalizedHeights 이동할 0~1 정규화 높이 배열
+		 * @param[in,out] gpuMesh 소유권을 이전할 그래픽 장치 메시
 		 */
 		explicit TerrainAsset(
 			std::filesystem::path path,
@@ -54,7 +59,7 @@ namespace TUK
 		[[nodiscard]] U32 GetHeight() const noexcept;
 
 		/**
-		 * @brief `Is16Bit`를 처리합니다.
+		 * @brief 높이맵 표본이 16비트 정수 형식인지 확인합니다.
 		 * @return 높이맵 표본의 16비트 저장 여부
 		 */
 		[[nodiscard]] bool Is16Bit() const noexcept;
@@ -97,37 +102,37 @@ namespace TUK
 
 		/**
 		 * @brief 정규화된 지정한 위치의 높이를 반환합니다.
-		 * @param x X
-		 * @param z Z
-		 * @return 정규화된 지정한 위치의 높이
+		 * @param[in] x 지형 격자의 가로 인덱스
+		 * @param[in] z 지형 격자의 세로 인덱스
+		 * @return 지정한 격자 정점의 정규화된 높이
 		 */
 		[[nodiscard]] F32 GetNormalizedHeightAt(U32 x, U32 z) const noexcept;
 
 		/**
-		 * @brief 샘플 정규화된 높이를 처리합니다.
-		 * @param gridX 격자 X
-		 * @param gridZ 격자 Z
+		 * @brief 지정한 격자 실수 좌표에서 정규화된 지형 높이를 이중선형 보간합니다.
+		 * @param[in] gridX 보간할 격자 가로 좌표
+		 * @param[in] gridZ 보간할 격자 세로 좌표
 		 * @return 지정한 격자 위치의 정규화된 높이
 		 */
 		[[nodiscard]] F32 SampleNormalizedHeight(F32 gridX, F32 gridZ) const noexcept;
 
 		/**
 		 * @brief 격자 법선을 계산합니다.
-		 * @param x X
-		 * @param z Z
+		 * @param[in] x 법선을 계산할 격자의 가로 인덱스
+		 * @param[in] z 법선을 계산할 격자의 세로 인덱스
 		 * @return 지정한 격자 위치에서 계산한 지형 법선
 		 */
 		[[nodiscard]] Vector3D<F32> CalculateGridNormal(U32 x, U32 z) const noexcept;
 
 		/**
 		 * @brief 격자 법선을 계산합니다.
-		 * @param[in] normalizedHeights 정규화된 높이
-		 * @param width 너비
-		 * @param height 높이
-		 * @param x X
-		 * @param z Z
-		 * @param cellSize 셀 크기
-		 * @param heightScale 높이 스케일
+		 * @param[in] normalizedHeights 정규화된 높이 배열
+		 * @param[in] width 지형 격자의 가로 표본 수
+		 * @param[in] height 지형 격자의 세로 표본 수
+		 * @param[in] x 법선을 계산할 격자의 가로 인덱스
+		 * @param[in] z 법선을 계산할 격자의 세로 인덱스
+		 * @param[in] cellSize 인접 표본 사이의 월드 단위 간격
+		 * @param[in] heightScale 정규화된 높이에 곱할 높이 배율
 		 * @return 지정한 격자 위치에서 계산한 지형 법선
 		 */
 		[[nodiscard]] static Vector3D<F32> CalculateGridNormal(
@@ -140,8 +145,8 @@ namespace TUK
 			F32                  heightScale) noexcept;
 
 		/**
-		 * @brief 그래픽 장치 메쉬를 반환합니다.
-		 * @return 그래픽 장치 메쉬 참조
+		 * @brief 그래픽 장치 메시를 반환합니다.
+		 * @return 그래픽 장치 메시 참조
 		 */
 		[[nodiscard]] const GPUMesh& GetGPUMesh() const noexcept;
 
@@ -157,7 +162,7 @@ namespace TUK
 		U32 height = 0;
 
 		/**
-		 * @brief `is16Bit` 여부.
+		 * @brief 16비트 높이 표본 사용 여부.
 		 */
 		bool is16Bit = false;
 
@@ -172,7 +177,7 @@ namespace TUK
 		F32 heightScale = 120.0f;
 
 		/**
-		 * @brief UV tiling.
+		 * @brief 텍스처 좌표 반복 배율.
 		 */
 		Vector2D<F32> uvTiling{ 1.0f, 1.0f };
 
@@ -182,7 +187,7 @@ namespace TUK
 		std::vector<F32> normalizedHeights;
 
 		/**
-		 * @brief 그래픽 장치 메쉬.
+		 * @brief 그래픽 장치 메시.
 		 */
 		GPUMesh gpuMesh;
 	};

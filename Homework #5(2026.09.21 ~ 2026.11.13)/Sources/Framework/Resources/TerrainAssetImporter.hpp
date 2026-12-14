@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 지형 높이맵 파일을 읽어오는 임포터 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -18,16 +23,16 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `TerrainAssetImporter` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param owner 소유자
-		 * @param[in] device 장치
+		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 지형 임포터를 생성합니다.
+		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
+		 * @param[in] device 지형 메시 버퍼를 생성할 그래픽 장치
 		 */
 		explicit TerrainAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**
-		 * @brief `TerrainAssetImporter`를 가져옵니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 경로의 지형 높이맵 파일을 읽어 에셋을 생성합니다.
+		 * @param[in] path 읽어올 지형 높이맵 파일 경로
+		 * @return 생성된 지형 에셋, 실패 시 오류 문자열
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<TerrainAsset>, std::string> Import(
 			const std::filesystem::path& path) const override;

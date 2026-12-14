@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 바이너리 애니메이션 파일의 역직렬화와 에셋 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "AnimationAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

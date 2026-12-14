@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 변환 계층의 부모 변경, 월드 행렬 합성과 역산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Transform.hpp"
 
 namespace TUK

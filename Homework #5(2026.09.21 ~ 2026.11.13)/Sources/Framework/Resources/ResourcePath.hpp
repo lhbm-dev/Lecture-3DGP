@@ -1,15 +1,28 @@
 ﻿/**
  * @file
- * @brief 리소스 요청 경로를 해석하기 위한 타입과 도우미를 제공합니다.
+ * @brief 리소스 요청 경로를 해석하기 위한 도우미 함수를 선언합니다.
  */
 
 #pragma once
 
 namespace TUK
 {
+	/**
+	 * @brief 리소스 파일 경로에서 지정한 분류 디렉터리 바로 위의 루트 디렉터리를 찾습니다.
+	 * @param[in] resourcePath 탐색을 시작할 리소스 파일 경로
+	 * @param[in] category 상위 루트를 구분할 분류 디렉터리 이름
+	 * @return 찾은 리소스 루트 디렉터리 경로, 찾지 못하면 오류 문자열
+	 */
 	[[nodiscard]] inline std::expected<std::filesystem::path, std::string> FindResourceRootByCategory(
 		const std::filesystem::path& resourcePath,
 		const std::filesystem::path& category);
+
+	/**
+	 * @brief 루트 디렉터리 기준의 상대 리소스 경로를 검증하고 정규화된 전체 경로로 결합합니다.
+	 * @param[in] root 리소스 기준 루트 디렉터리 경로
+	 * @param[in] relativePath 루트 기준 상대 경로 문자열
+	 * @return 정규화된 전체 리소스 경로, 루트를 벗어나거나 유효하지 않으면 오류 문자열
+	 */
 	[[nodiscard]] inline std::expected<std::filesystem::path, std::string> ResolveResourcePath(
 		const std::filesystem::path& root,
 		const std::string&           relativePath);

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스카이박스 렌더링에 사용하는 큐브맵 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Graphics/GPUTexture2D.hpp"
 
@@ -14,9 +19,9 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `CubemapAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param texture 텍스처
+		 * @brief 지정한 경로와 그래픽 장치 큐브맵 텍스처로 큐브맵 에셋을 생성합니다.
+		 * @param[in] path 큐브맵 에셋의 원본 파일 경로
+		 * @param[in,out] texture 소유권을 이전할 6면 큐브맵 그래픽 장치 텍스처
 		 */
 		explicit CubemapAsset(std::filesystem::path path, GPUTexture2D&& texture) noexcept;
 

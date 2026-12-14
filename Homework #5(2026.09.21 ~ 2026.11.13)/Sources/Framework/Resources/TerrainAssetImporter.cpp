@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 높이맵 파싱과 격자 정점·인덱스 버퍼 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"
@@ -28,7 +33,7 @@ namespace TUK
 			U32 height = 0;
 
 			/**
-			 * @brief bit 깊이.
+			 * @brief 표본당 비트 깊이.
 			 */
 			U32 bitDepth = 0;
 
@@ -43,17 +48,30 @@ namespace TUK
 			F32 heightScale = 120.0f;
 
 			/**
-			 * @brief UV tiling.
+			 * @brief 텍스처 좌표 반복 배율.
 			 */
 			Vector2D<F32> uvTiling{ 1.0f, 1.0f };
 		};
 
+		/**
+		 * @brief 파일 경로가 지형 높이맵 확장자를 가지는지 확인합니다.
+		 * @param[in] path 확인할 파일 경로
+		 * @return 지형 에셋 파일 확장자 일치 여부
+		 */
 		[[nodiscard]] bool HasTerrainExtension(const std::filesystem::path& path) noexcept
 		{
 			const std::string extension = path.extension().string();
 			return extension == ".tukterrain" || extension == ".TUKTERRAIN";
 		}
 
+		/**
+		 * @brief 파일 스트림에서 원시 높이 표본을 읽어 0~1 범위의 부동 소수점 배열로 정규화합니다.
+		 * @tparam TSample 높이맵 파일에 저장된 정수 표본 타입
+		 * @param[in,out] file 높이 표본을 읽을 바이너리 파일 스트림
+		 * @param[in] sampleCount 읽어올 전체 표본 개수
+		 * @param[in] path 오류 보고에 사용할 파일 경로
+		 * @return 정규화된 높이 배열, 읽기 실패 시 오류 문자열
+		 */
 		template <class TSample>
 		[[nodiscard]] std::expected<std::vector<F32>, std::string> ReadAndNormalizeSamples(
 			std::ifstream&               file,
@@ -78,6 +96,17 @@ namespace TUK
 			return normalizedHeights;
 		}
 
+		/**
+		 * @brief 정규화된 높이 배열에서 지형 격자 정점과 삼각형 인덱스 목록을 생성합니다.
+		 * @param[in] normalizedHeights 0~1 범위로 정규화된 높이 배열
+		 * @param[in] width 지형 격자의 가로 표본 수
+		 * @param[in] height 지형 격자의 세로 표본 수
+		 * @param[in] cellSize 인접 표본 사이의 월드 단위 간격
+		 * @param[in] heightScale 정규화된 높이에 곱할 월드 단위 높이 배율
+		 * @param[in] uvTiling 텍스처 좌표 반복 배율
+		 * @param[out] outVertices 생성된 정점 데이터를 저장할 출력 벡터
+		 * @param[out] outIndices 생성된 삼각형 인덱스를 저장할 출력 벡터
+		 */
 		void BuildTerrainMeshData(
 			std::span<const F32>     normalizedHeights,
 			U32                      width,

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 경계 구의 생성, 변환과 교차 판정 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoundingSphere.hpp"
 
 #include "../Core/Common.hpp"

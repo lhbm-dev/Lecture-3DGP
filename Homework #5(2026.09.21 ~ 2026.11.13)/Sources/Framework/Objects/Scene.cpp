@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면의 객체 생성, 탐색, 생명주기 실행과 전환 객체 추출 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Scene.hpp"
 
 #include "../Core/Common.hpp"

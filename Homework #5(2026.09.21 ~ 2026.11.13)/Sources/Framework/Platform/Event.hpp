@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 모든 플랫폼 이벤트가 공유하는 기반 이벤트 구조체를 선언합니다.
+ */
+
+#pragma once
 
 namespace TUK
 {
@@ -11,7 +16,7 @@ namespace TUK
 	struct Event
 	{
 		/**
-		 * @brief 디스플레이.
+		 * @brief 이벤트가 발생한 디스플레이 포인터.
 		 */
 		const Display* display = nullptr;
 	};

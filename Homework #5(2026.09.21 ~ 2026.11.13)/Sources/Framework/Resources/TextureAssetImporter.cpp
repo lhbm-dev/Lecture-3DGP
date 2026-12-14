@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 이미지 디코딩과 2차원 그래픽 장치 텍스처 업로드 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TextureAssetImporter.hpp"
 
 #include "../Core/Common.hpp"

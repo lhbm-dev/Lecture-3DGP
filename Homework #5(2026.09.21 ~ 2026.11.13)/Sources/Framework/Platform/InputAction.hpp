@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키·버튼 바인딩과 입력 액션 상태·콜백 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -11,7 +16,7 @@ namespace TUK
 {
 	/**
 	 * @enum InputPhase
-	 * @brief 입력 액션의 시작, 수행 및 해제 단계를 구분합니다.
+	 * @brief 입력 액션의 시작, 수행 및 해제 단계를 정의합니다.
 	 */
 	enum class InputPhase : U8
 	{
@@ -38,19 +43,19 @@ namespace TUK
 	struct InputActionContext final
 	{
 		/**
-		 * @brief `phase`.
+		 * @brief 이번 통지에 해당하는 입력 액션 진행 단계.
 		 */
 		InputPhase phase = InputPhase::STARTED;
 
 		/**
-		 * @brief 값.
+		 * @brief 현재 입력 바인딩으로부터 평가된 2차원 입력 값.
 		 */
 		Vector2D<F32> value{};
 	};
 
 	/**
 	 * @class InputAction
-	 * @brief 키와 버튼 바인딩을 평가해 게임이 소비하는 입력 상태와 콜백을 제공합니다.
+	 * @brief 키와 버튼 바인딩 평가 및 입력 상태·콜백 통지 기능을 제공합니다.
 	 */
 	class InputAction final
 	{
@@ -61,8 +66,8 @@ namespace TUK
 		using ActionCallback = Delegate<const InputActionContext&>;
 
 		/**
-		 * @brief `InputAction` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param name 이름
+		 * @brief 지정한 이름으로 입력 액션을 생성합니다.
+		 * @param[in] name 해당 입력 액션을 등록하고 조회할 이름
 		 */
 		explicit InputAction(std::string_view name) noexcept;
 		~InputAction() noexcept = default;
@@ -75,29 +80,29 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 키를 해당 입력 동작의 버튼으로 연결합니다.
-		 * @param key 입력 동작을 활성화할 키
+		 * @param[in] key 입력 동작을 활성화할 키
 		 */
 		void AddButtonBinding(KeyCode key);
 
 		/**
 		 * @brief 지정한 마우스 버튼을 해당 입력 동작에 연결합니다.
-		 * @param button 입력 동작을 활성화할 마우스 버튼
+		 * @param[in] button 입력 동작을 활성화할 마우스 버튼
 		 */
 		void AddMouseButtonBinding(ButtonCode button);
 
 		/**
 		 * @brief 지정한 두 키를 입력 축의 음의 방향과 양의 방향에 연결합니다.
-		 * @param negative 축에서 음의 방향을 입력할 키
-		 * @param positive 축에서 양의 방향을 입력할 키
+		 * @param[in] negative 축에서 음의 방향을 입력할 키
+		 * @param[in] positive 축에서 양의 방향을 입력할 키
 		 */
 		void AddAxis1DBinding(KeyCode negative, KeyCode positive);
 
 		/**
 		 * @brief 지정한 네 키를 입력 벡터의 상하좌우 방향에 연결합니다.
-		 * @param up 위쪽 방향을 입력할 키
-		 * @param down 아래쪽 방향을 입력할 키
-		 * @param left 왼쪽 방향을 입력할 키
-		 * @param right 오른쪽 방향을 입력할 키
+		 * @param[in] up 위쪽 방향을 입력할 키
+		 * @param[in] down 아래쪽 방향을 입력할 키
+		 * @param[in] left 왼쪽 방향을 입력할 키
+		 * @param[in] right 오른쪽 방향을 입력할 키
 		 */
 		void AddVector2DBinding(KeyCode up, KeyCode down, KeyCode left, KeyCode right);
 
@@ -113,7 +118,7 @@ namespace TUK
 		void Evaluate(const InputProvider& provider);
 
 		/**
-		 * @brief `InputAction`를 초기 상태로 되돌립니다.
+		 * @brief 활성 상태와 입력 값을 초기화하고 필요 시 취소 이벤트를 통지합니다.
 		 */
 		void Reset() noexcept;
 
@@ -156,7 +161,7 @@ namespace TUK
 	private:
 		/**
 		 * @enum BindingKind
-		 * @brief 입력 바인딩을 버튼 또는 축 입력 등으로 구분합니다.
+		 * @brief 입력 바인딩이 버튼 또는 축 입력 중 어떤 형식인지를 정의합니다.
 		 */
 		enum class BindingKind : U8
 		{
@@ -188,17 +193,17 @@ namespace TUK
 		struct Binding final
 		{
 			/**
-			 * @brief `kind`.
+			 * @brief 해당 바인딩이 해석할 입력 연결 형식.
 			 */
 			BindingKind kind = BindingKind::KEY_BUTTON;
 
 			/**
-			 * @brief primary 키.
+			 * @brief 버튼 키, 1차원 음의 키 또는 2차원 위쪽 키.
 			 */
 			KeyCode primaryKey = KeyCode::NONE;
 
 			/**
-			 * @brief secondary 키.
+			 * @brief 1차원 양의 키 또는 2차원 아래쪽 키.
 			 */
 			KeyCode secondaryKey = KeyCode::NONE;
 

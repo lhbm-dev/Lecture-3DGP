@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 4행 4열 변환 행렬 구조체와 행렬 연산 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -19,34 +24,37 @@ namespace TUK
 	{
 	public:
 		Matrix4x4() noexcept;
+
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 행렬의 모든 원소를 동일한 값으로 초기화합니다.
+		 * @param[in] value 16개 원소에 공통으로 저장할 스칼라 값
 		 */
 		explicit Matrix4x4(TScalar value) noexcept;
+
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] values `values`
+		 * @brief 행 우선 순서로 나열된 16개 원소 배열로 행렬을 생성합니다.
+		 * @param[in] values 행 우선 16개 원소 배열
 		 */
 		explicit Matrix4x4(const TScalar values[16]) noexcept;
+
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param m00 `m00`
-		 * @param m01 `m01`
-		 * @param m02 `m02`
-		 * @param m03 `m03`
-		 * @param m10 `m10`
-		 * @param m11 `m11`
-		 * @param m12 `m12`
-		 * @param m13 `m13`
-		 * @param m20 `m20`
-		 * @param m21 `m21`
-		 * @param m22 `m22`
-		 * @param m23 `m23`
-		 * @param m30 `m30`
-		 * @param m31 `m31`
-		 * @param m32 `m32`
-		 * @param m33 `m33`
+		 * @brief 16개의 원소 값을 직접 지정해 4x4 행렬을 생성합니다.
+		 * @param[in] m00 0행 0열 원소
+		 * @param[in] m01 0행 1열 원소
+		 * @param[in] m02 0행 2열 원소
+		 * @param[in] m03 0행 3열 원소
+		 * @param[in] m10 1행 0열 원소
+		 * @param[in] m11 1행 1열 원소
+		 * @param[in] m12 1행 2열 원소
+		 * @param[in] m13 1행 3열 원소
+		 * @param[in] m20 2행 0열 원소
+		 * @param[in] m21 2행 1열 원소
+		 * @param[in] m22 2행 2열 원소
+		 * @param[in] m23 2행 3열 원소
+		 * @param[in] m30 3행 0열 원소
+		 * @param[in] m31 3행 1열 원소
+		 * @param[in] m32 3행 2열 원소
+		 * @param[in] m33 3행 3열 원소
 		 */
 		explicit Matrix4x4(
 			TScalar m00,
@@ -65,14 +73,16 @@ namespace TUK
 			TScalar m31,
 			TScalar m32,
 			TScalar m33) noexcept;
+
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param matrix 행렬
+		 * @brief DirectXMath SIMD 행렬의 성분을 복사해 4x4 행렬을 생성합니다.
+		 * @param[in] matrix 복사할 원본 DirectXMath 행렬
 		 */
 		explicit Matrix4x4(DirectX::XMMATRIX matrix) noexcept requires std::same_as<TScalar, F32>;
+
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] source 연산에 사용할 원본 데이터
+		 * @brief `DirectX::XMFLOAT4X4` 구조체의 성분을 복사해 4x4 행렬을 생성합니다.
+		 * @param[in] source 복사할 원본 `XMFLOAT4X4` 데이터
 		 */
 		explicit Matrix4x4(const DirectX::XMFLOAT4X4& source) noexcept requires std::same_as<TScalar, F32>;
 
@@ -99,30 +109,30 @@ namespace TUK
 		[[nodiscard]] std::partial_ordering operator<=>(const Matrix4x4& other) const noexcept;
 
 		/**
-		 * @brief 행을 반환합니다.
-		 * @param index 인덱스
-		 * @return 행
+		 * @brief 지정한 인덱스의 행 벡터를 반환합니다.
+		 * @param[in] index 조회할 행 인덱스(0~3)
+		 * @return 지정한 행의 4차원 벡터
 		 */
 		[[nodiscard]] Vector4D<TScalar> GetRow(USize index) const noexcept;
 
 		/**
-		 * @brief 행을 지정합니다.
-		 * @param index 인덱스
-		 * @param[in] row 행
+		 * @brief 지정한 인덱스의 행에 4차원 벡터 값을 설정합니다.
+		 * @param[in] index 수정할 행 인덱스(0~3)
+		 * @param[in] row 행에 저장할 4차원 벡터
 		 */
 		void SetRow(USize index, const Vector4D<TScalar>& row) noexcept;
 
 		/**
-		 * @brief 열을 반환합니다.
-		 * @param index 인덱스
-		 * @return 열
+		 * @brief 지정한 인덱스의 열 벡터를 반환합니다.
+		 * @param[in] index 조회할 열 인덱스(0~3)
+		 * @return 지정한 열의 4차원 벡터
 		 */
 		[[nodiscard]] Vector4D<TScalar> GetColumn(USize index) const noexcept;
 
 		/**
-		 * @brief 열을 지정합니다.
-		 * @param index 인덱스
-		 * @param[in] column 열
+		 * @brief 지정한 인덱스의 열에 4차원 벡터 값을 설정합니다.
+		 * @param[in] index 수정할 열 인덱스(0~3)
+		 * @param[in] column 열에 저장할 4차원 벡터
 		 */
 		void SetColumn(USize index, const Vector4D<TScalar>& column) noexcept;
 
@@ -145,44 +155,44 @@ namespace TUK
 		[[nodiscard]] Matrix4x4 GetInverse() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 월드 위치를 반환합니다.
-		 * @return 월드 위치
+		 * @brief 행렬에서 평행이동(위치) 성분을 추출해 반환합니다.
+		 * @return 행렬에 인코딩된 3차원 위치 성분
 		 */
 		[[nodiscard]] Vector3D<TScalar> GetWorldPosition() const noexcept;
 
 		/**
-		 * @brief 회전을 반환합니다.
-		 * @return 회전
+		 * @brief 행렬에서 회전 성분을 추출해 쿼터니언으로 반환합니다.
+		 * @return 행렬의 회전 성분
 		 */
 		[[nodiscard]] Quaternion<TScalar> GetRotation() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 스케일을 반환합니다.
-		 * @return 스케일
+		 * @brief 행렬의 세 기저 축 길이로부터 축별 스케일 크기를 추출합니다.
+		 * @return 부호 없는 각 축의 스케일 크기
 		 */
 		[[nodiscard]] Vector3D<F32> GetScale() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 근사한 월드 축척을 반환합니다.
-		 * @return 근사한 월드 축척
+		 * @brief 음수 스케일 반전을 반영해 근사한 월드 스케일을 반환합니다.
+		 * @return 부호가 반영된 축별 근사 스케일
 		 */
 		[[nodiscard]] Vector3D<F32> GetLossyScale() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 전방을 반환합니다.
-		 * @return 전방
+		 * @brief 변환된 로컬 Z축(전방) 단위 방향 벡터를 반환합니다.
+		 * @return 행렬의 전방 방향 벡터
 		 */
 		[[nodiscard]] Vector3D<F32> GetForward() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 위쪽을 반환합니다.
-		 * @return 위쪽
+		 * @brief 변환된 로컬 Y축(위쪽) 단위 방향 벡터를 반환합니다.
+		 * @return 행렬의 위쪽 방향 벡터
 		 */
 		[[nodiscard]] Vector3D<F32> GetUp() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 오른쪽을 반환합니다.
-		 * @return 오른쪽
+		 * @brief 변환된 로컬 X축(오른쪽) 단위 방향 벡터를 반환합니다.
+		 * @return 행렬의 오른쪽 방향 벡터
 		 */
 		[[nodiscard]] Vector3D<F32> GetRight() const noexcept requires std::same_as<TScalar, F32>;
 
@@ -199,14 +209,14 @@ namespace TUK
 
 		/**
 		 * @brief 해당 행렬의 아핀 변환을 입력 점에 적용합니다.
-		 * @param[in] point 점
+		 * @param[in] point 변환할 3차원 점 좌표
 		 * @return 해당 행렬의 아핀 변환을 적용한 점
 		 */
 		[[nodiscard]] Vector3D<TScalar> MultiplyPoint3x4(const Vector3D<TScalar>& point) const noexcept;
 
 		/**
-		 * @brief 해당 행렬로 입력 점을 변환합니다.
-		 * @param[in] point 점
+		 * @brief 동차 나눗셈을 포함해 해당 행렬로 입력 점을 변환합니다.
+		 * @param[in] point 변환할 3차원 점 좌표
 		 * @return 해당 행렬로 변환한 점
 		 */
 		[[nodiscard]] Vector3D<F32> MultiplyPoint(const Vector3D<F32>& point) const noexcept
@@ -214,16 +224,16 @@ namespace TUK
 
 		/**
 		 * @brief 평행 이동 성분을 제외하고 해당 행렬로 입력 벡터를 변환합니다.
-		 * @param[in] vector 벡터
+		 * @param[in] vector 변환할 3차원 방향 벡터
 		 * @return 평행 이동 성분을 제외하고 해당 행렬로 변환한 벡터
 		 */
 		[[nodiscard]] Vector3D<TScalar> MultiplyVector(const Vector3D<TScalar>& vector) const noexcept;
 
 		/**
 		 * @brief 해당 행렬을 위치·회전·크기로 분해합니다.
-		 * @param position 분해한 평행이동을 받을 변수
-		 * @param rotation 분해한 회전을 받을 변수
-		 * @param scale 분해한 축별 배율을 받을 변수
+		 * @param[out] position 분해한 평행이동을 받을 변수
+		 * @param[out] rotation 분해한 회전을 받을 변수
+		 * @param[out] scale 분해한 축별 배율을 받을 변수
 		 * @return 행렬의 평행이동·회전·크기 분해 가능 여부
 		 */
 		[[nodiscard]] bool TryDecompose(Vector3D<F32>& position, Quaternion<TScalar>& rotation, Vector3D<F32>& scale)
@@ -231,7 +241,7 @@ namespace TUK
 
 		/**
 		 * @brief 해당 행렬의 역행렬을 구해 출력 인자에 저장합니다.
-		 * @param result 결과
+		 * @param[out] result 계산된 역행렬을 저장할 출력 변수
 		 * @return 역행렬 계산 및 출력 인자 저장 성공 여부
 		 */
 		bool TryGetInverse(Matrix4x4& result) const noexcept requires std::same_as<TScalar, F32>;
@@ -249,45 +259,45 @@ namespace TUK
 		[[nodiscard]] bool IsValidTRS() const noexcept requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 항등 상태에 해당하는지 확인합니다.
-		 * @param epsilon 비교 시 허용할 오차
+		 * @brief 해당 행렬이 허용 오차 범위에서 항등행렬인지 확인합니다.
+		 * @param[in] epsilon 비교 시 허용할 오차
 		 * @return 허용 오차를 적용한 항등행렬 여부
 		 */
 		[[nodiscard]] bool IsIdentity(F32 epsilon = std::numeric_limits<F32>::epsilon()) const noexcept;
 
 		/**
-		 * @brief 변환을 적용하지 않는 항등 값을 반환합니다.
-		 * @return 항등
+		 * @brief 변환을 적용하지 않는 항등행렬을 반환합니다.
+		 * @return 단위 항등행렬
 		 */
 		[[nodiscard]] static Matrix4x4 GetIdentity() noexcept;
 
 		/**
-		 * @brief 모든 성분이 0인 값을 반환합니다.
-		 * @return `Zero`
+		 * @brief 모든 원소가 0인 영행렬을 반환합니다.
+		 * @return 모든 원소가 0인 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 GetZero() noexcept;
 
 		/**
-		 * @brief 지정한 행렬을 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
+		 * @brief 지정한 행렬을 DirectXMath 수학 연산에 사용할 형식으로 불러옵니다.
 		 * @param[in] matrix 변환할 원본 행렬
-		 * @return 다이렉트엑스 수학 연산에 사용할 행렬
+		 * @return DirectXMath 수학 연산에 사용할 행렬
 		 */
 		[[nodiscard]] static DirectX::XMMATRIX Load(const Matrix4x4& matrix) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief `Matrix4x4`를 저장합니다.
-		 * @param destination 결과를 저장할 대상
-		 * @param source 연산에 사용할 원본 데이터
+		 * @brief DirectXMath SIMD 행렬의 성분을 대상 4x4 행렬에 저장합니다.
+		 * @param[out] destination 결과를 저장할 대상 행렬
+		 * @param[in] source 저장할 성분을 담은 DirectXMath 행렬
 		 */
 		static void Store(Matrix4x4& destination, DirectX::XMMATRIX source) noexcept requires std::same_as<TScalar, F32>
 		;
 
 		/**
-		 * @brief 허용 오차 안에서 비교 대상이 같은지 확인합니다.
+		 * @brief 허용 오차 안에서 두 행렬이 같은지 확인합니다.
 		 * @param[in] lhs 왼쪽 피연산자
 		 * @param[in] rhs 오른쪽 피연산자
-		 * @param epsilon 비교 시 허용할 오차
+		 * @param[in] epsilon 비교 시 허용할 오차
 		 * @return 두 입력의 허용 오차 내 일치 여부
 		 */
 		[[nodiscard]] static bool IsApproximately(
@@ -343,47 +353,47 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시야각과 절두체 범위에 대한 원근 투영 행렬을 구성합니다.
-		 * @param fovYDegrees 시야각 도 단위의 와이축 각도
-		 * @param aspect 종횡비
-		 * @param nearZ 카메라의 근평면 거리
-		 * @param farZ 카메라의 원평면 거리
+		 * @param[in] fovYDegrees 도 단위의 수직 시야각
+		 * @param[in] aspect 화면 가로 세로 종횡비
+		 * @param[in] nearZ 카메라의 근평면 거리
+		 * @param[in] farZ 카메라의 원평면 거리
 		 * @return 지정한 시야각과 절두체 범위에 대한 원근 투영 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 Perspective(F32 fovYDegrees, F32 aspect, F32 nearZ, F32 farZ) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 절두체에 대한 원근 투영 행렬을 구성합니다.
-		 * @param left 왼쪽
-		 * @param right 오른쪽
-		 * @param bottom 아래쪽
-		 * @param top 위쪽
-		 * @param nearZ 카메라의 근평면 거리
-		 * @param farZ 카메라의 원평면 거리
+		 * @brief 비대칭 절두체 경계를 기준으로 원근 투영 행렬을 구성합니다.
+		 * @param[in] left 근평면 왼쪽 경계 좌표
+		 * @param[in] right 근평면 오른쪽 경계 좌표
+		 * @param[in] bottom 근평면 아래쪽 경계 좌표
+		 * @param[in] top 근평면 위쪽 경계 좌표
+		 * @param[in] nearZ 카메라의 근평면 거리
+		 * @param[in] farZ 카메라의 원평면 거리
 		 * @return 지정한 절두체에 대한 원근 투영 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 Frustum(F32 left, F32 right, F32 bottom, F32 top, F32 nearZ, F32 farZ) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 범위에 대한 직교 투영 행렬을 구성합니다.
-		 * @param left 왼쪽
-		 * @param right 오른쪽
-		 * @param bottom 아래쪽
-		 * @param top 위쪽
-		 * @param nearZ 카메라의 근평면 거리
-		 * @param farZ 카메라의 원평면 거리
+		 * @brief 비대칭 경계를 기준으로 직교 투영 행렬을 구성합니다.
+		 * @param[in] left 투영 영역 왼쪽 경계 좌표
+		 * @param[in] right 투영 영역 오른쪽 경계 좌표
+		 * @param[in] bottom 투영 영역 아래쪽 경계 좌표
+		 * @param[in] top 투영 영역 위쪽 경계 좌표
+		 * @param[in] nearZ 카메라의 근평면 거리
+		 * @param[in] farZ 카메라의 원평면 거리
 		 * @return 지정한 범위에 대한 직교 투영 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 Ortho(F32 left, F32 right, F32 bottom, F32 top, F32 nearZ, F32 farZ) noexcept
 			requires std::same_as<TScalar, F32>;
 
 		/**
-		 * @brief 지정한 범위에 대한 직교 투영 행렬을 구성합니다.
-		 * @param width 너비
-		 * @param height 높이
-		 * @param nearZ 카메라의 근평면 거리
-		 * @param farZ 카메라의 원평면 거리
+		 * @brief 너비와 높이를 기준으로 중심 대칭 직교 투영 행렬을 구성합니다.
+		 * @param[in] width 투영 영역의 전체 너비
+		 * @param[in] height 투영 영역의 전체 높이
+		 * @param[in] nearZ 카메라의 근평면 거리
+		 * @param[in] farZ 카메라의 원평면 거리
 		 * @return 지정한 범위에 대한 직교 투영 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 Ortho(F32 width, F32 height, F32 nearZ, F32 farZ) noexcept
@@ -392,7 +402,7 @@ namespace TUK
 		/**
 		 * @brief 3차원 아핀 변환의 역행렬을 구해 출력 인자에 저장합니다.
 		 * @param[in] input 역변환을 구할 3차원 아핀 변환 행렬
-		 * @param result 계산한 역행렬을 받을 변수
+		 * @param[out] result 계산한 역행렬을 받을 변수
 		 * @return 지정한 행렬의 역행렬 계산 및 저장 성공 여부
 		 */
 		static bool TryInverse3DAffine(const Matrix4x4& input, Matrix4x4& result) noexcept
@@ -400,7 +410,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 값 목록.
+		 * @brief 16개의 행렬 원소를 보관하는 내부 데이터.
 		 */
 		std::conditional_t<std::same_as<TScalar, I32>, std::array<I32, 16>, DirectX::XMFLOAT4X4> value;
 	};

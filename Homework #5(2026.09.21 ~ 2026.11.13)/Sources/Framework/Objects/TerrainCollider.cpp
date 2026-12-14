@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 충돌체의 삼각형 순회, 교차 판정과 디버그 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainCollider.hpp"
 
 #ifdef _DEBUG
@@ -14,6 +19,15 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 월드 영역과 겹치는 지형 셀의 삼각형을 순회하며 충돌 검사를 수행합니다.
+		 * @tparam TCallback 각 삼각형 정점을 받아 검사 결과를 반환하는 콜백 타입
+		 * @param[in] asset 검사할 지형 에셋
+		 * @param[in] world 지형의 월드 변환 행렬
+		 * @param[in] worldRegion 검사 대상 월드 공간 경계 상자
+		 * @param[in,out] callback 삼각형의 세 월드 정점을 받아 중단 여부를 반환하는 콜백
+		 * @return 콜백이 하나라도 참을 반환해 순회를 조기 종료했는지 여부
+		 */
 		template <class TCallback>
 		bool VisitTerrainTriangles(
 			const TerrainAsset*   asset,

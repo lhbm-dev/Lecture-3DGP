@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 앱 입력 활성 상태 변경 이벤트 구조체를 선언합니다.
+ */
+
+#pragma once
 
 #include "Event.hpp"
 
@@ -11,7 +16,7 @@ namespace TUK
 	struct InputActivationEvent : Event
 	{
 		/**
-		 * @brief 활성화 여부.
+		 * @brief 창의 입력 처리 활성화 여부.
 		 */
 		bool isActive = false;
 	};

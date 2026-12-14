@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Win32 창 생성, 표시와 클라이언트 영역 크기 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Display.hpp"
 
 #include "../Core/Common.hpp"

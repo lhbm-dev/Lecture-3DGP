@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 경과 시간 누적에 따른 전환 진행률 계산과 단계별 알림 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Transition.hpp"
 
 #include "../Core/Time.hpp"

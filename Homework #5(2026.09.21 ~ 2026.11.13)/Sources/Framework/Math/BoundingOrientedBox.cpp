@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 방향성 경계 상자의 꼭짓점 계산과 교차 판정 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoundingOrientedBox.hpp"
 
 #include "../Core/Common.hpp"
@@ -16,12 +21,24 @@ namespace TUK
 		 */
 		constexpr F32 AXIS_LENGTH_SQUARED_EPSILON = 1.0e-12f;
 
+		/**
+		 * @brief 행렬의 마지막 열이 `(0, 0, 0, 1)`인 아핀 변환 행렬인지 확인합니다.
+		 * @param[in] matrix 검사할 4x4 행렬
+		 * @return 허용 오차 내에서 아핀 행렬 조건을 충족하면 참
+		 */
 		[[nodiscard]] bool IsAffineMatrix(const Matrix4x4<F32>& matrix) noexcept
 		{
 			return std::abs(matrix[3]) <= Mathf::Epsilon && std::abs(matrix[7]) <= Mathf::Epsilon &&
 				   std::abs(matrix[11]) <= Mathf::Epsilon && std::abs(matrix[15] - 1.0f) <= Mathf::Epsilon;
 		}
 
+		/**
+		 * @brief 직교 정규 기저 벡터 세 축으로 회전 사원수를 생성합니다.
+		 * @param[in] axis0 변환된 로컬 X축 단위 방향
+		 * @param[in] axis1 변환된 로컬 Y축 단위 방향
+		 * @param[in] axis2 변환된 로컬 Z축 단위 방향
+		 * @return 정규화된 회전 사원수
+		 */
 		[[nodiscard]] Quaternion<F32> BuildOrientationFromBasis(
 			const Vector3D<F32>& axis0,
 			const Vector3D<F32>& axis1,
@@ -37,6 +54,12 @@ namespace TUK
 			return result;
 		}
 
+		/**
+		 * @brief 단일 축을 기준으로 나머지 두 직교 정규 축을 보완한 기저를 생성합니다.
+		 * @param[in] axis 기준이 되는 단위 축 벡터
+		 * @param[in] activeIndex `axis`가 차지하는 기저 인덱스(0, 1, 2)
+		 * @return 오른손 직교 정규 기저 세 축 배열
+		 */
 		[[nodiscard]] std::array<Vector3D<F32>, 3> CreateBasisFromSingleAxis(
 			const Vector3D<F32>& axis,
 			USize                activeIndex) noexcept
@@ -54,6 +77,14 @@ namespace TUK
 			return basis;
 		}
 
+		/**
+		 * @brief 두 축을 기준으로 외적을 이용해 세 번째 직교 정규 축을 보완한 기저를 생성합니다.
+		 * @param[in] axisA 첫 번째 단위 축 벡터
+		 * @param[in] indexA `axisA`가 차지하는 기저 인덱스
+		 * @param[in] axisB 두 번째 단위 축 벡터
+		 * @param[in] indexB `axisB`가 차지하는 기저 인덱스
+		 * @return 오른손 직교 정규 기저 세 축 배열
+		 */
 		[[nodiscard]] std::array<Vector3D<F32>, 3> CreateBasisFromTwoAxes(
 			const Vector3D<F32>& axisA,
 			USize                indexA,
@@ -76,6 +107,12 @@ namespace TUK
 			return basis;
 		}
 
+		/**
+		 * @brief 변환된 중심과 반길이가 곱해진 세 축으로 8개 상자 꼭짓점 좌표를 계산합니다.
+		 * @param[in] center 변환된 경계 상자 중심 좌표
+		 * @param[in] axes 반길이가 반영된 세 축 벡터 배열
+		 * @return 변환된 8개 꼭짓점 좌표 배열
+		 */
 		[[nodiscard]] std::array<Vector3D<F32>, BoundingOrientedBox::CORNER_COUNT> TransformCornersWithAffineAxes(
 			const Vector3D<F32>&                center,
 			const std::array<Vector3D<F32>, 3>& axes) noexcept

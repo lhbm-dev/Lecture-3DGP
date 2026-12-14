@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 그래픽 장치 명령 기록, 상수 업로드와 디스크립터 바인딩 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUCommandBuffer.hpp"
 
 #include "../Core/Common.hpp"

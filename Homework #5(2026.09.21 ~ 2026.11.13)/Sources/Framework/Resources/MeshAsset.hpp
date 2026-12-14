@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정점·인덱스 데이터와 GPU 메시를 보관하는 메시 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -21,9 +26,9 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `MeshAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param gpuMesh 그래픽 장치 메쉬
+		 * @brief 지정한 경로와 그래픽 장치 메시로 메시 에셋을 생성합니다.
+		 * @param[in] path 메시 에셋의 원본 파일 경로
+		 * @param[in,out] gpuMesh 소유권을 이전할 그래픽 장치 메시
 		 */
 		explicit MeshAsset(std::filesystem::path path, GPUMesh&& gpuMesh) noexcept;
 
@@ -52,38 +57,38 @@ namespace TUK
 		void SetBoundsExtents(const Vector3D<F32>& value) noexcept;
 
 		/**
-		 * @brief `Positions`를 반환합니다.
+		 * @brief 정점 위치 배열을 반환합니다.
 		 * @return 기존 저장소를 참조하는 소유권 없는 범위
 		 */
 		[[nodiscard]] std::span<const Vector3D<F32>> GetPositions() const noexcept;
 
 		/**
-		 * @brief `Positions`를 지정합니다.
-		 * @param value 새로 설정할 `Positions`
+		 * @brief 정점 위치 배열을 지정합니다.
+		 * @param[in,out] value 이동할 새 정점 위치 목록
 		 */
 		void SetPositions(std::vector<Vector3D<F32>>&& value) noexcept;
 
 		/**
-		 * @brief `Colors`를 반환합니다.
+		 * @brief 정점 색상 배열을 반환합니다.
 		 * @return 기존 저장소를 참조하는 소유권 없는 범위
 		 */
 		[[nodiscard]] std::span<const ColorRGBA<F32>> GetColors() const noexcept;
 
 		/**
-		 * @brief `Colors`를 지정합니다.
-		 * @param value 새로 설정할 `Colors`
+		 * @brief 정점 색상 배열을 지정합니다.
+		 * @param[in,out] value 이동할 새 정점 색상 목록
 		 */
 		void SetColors(std::vector<ColorRGBA<F32>>&& value) noexcept;
 
 		/**
-		 * @brief `Normals`를 반환합니다.
+		 * @brief 정점 법선 배열을 반환합니다.
 		 * @return 기존 저장소를 참조하는 소유권 없는 범위
 		 */
 		[[nodiscard]] std::span<const Vector3D<F32>> GetNormals() const noexcept;
 
 		/**
-		 * @brief `Normals`를 지정합니다.
-		 * @param value 새로 설정할 `Normals`
+		 * @brief 정점 법선 배열을 지정합니다.
+		 * @param[in,out] value 이동할 새 정점 법선 목록
 		 */
 		void SetNormals(std::vector<Vector3D<F32>>&& value) noexcept;
 
@@ -95,7 +100,7 @@ namespace TUK
 
 		/**
 		 * @brief 텍스처 좌표를 지정합니다.
-		 * @param value 새로 설정할 텍스처 좌표
+		 * @param[in,out] value 이동할 새 텍스처 좌표 목록
 		 */
 		void SetTextureCoords(std::vector<Vector2D<F32>>&& value) noexcept;
 
@@ -107,7 +112,7 @@ namespace TUK
 
 		/**
 		 * @brief 정점 목록을 지정합니다.
-		 * @param value 새로 설정할 정점 목록
+		 * @param[in,out] value 이동할 새 정점 목록
 		 */
 		void SetVertices(std::vector<MeshVertex>&& value) noexcept;
 
@@ -119,13 +124,13 @@ namespace TUK
 
 		/**
 		 * @brief 인덱스 목록을 지정합니다.
-		 * @param value 새로 설정할 인덱스 목록
+		 * @param[in,out] value 이동할 새 인덱스 목록
 		 */
 		void SetIndices(std::vector<U32>&& value) noexcept;
 
 		/**
-		 * @brief 그래픽 장치 메쉬를 반환합니다.
-		 * @return 그래픽 장치 메쉬 참조
+		 * @brief 그래픽 장치 메시를 반환합니다.
+		 * @return 그래픽 장치 메시 참조
 		 */
 		[[nodiscard]] const GPUMesh& GetGPUMesh() const noexcept;
 
@@ -141,17 +146,17 @@ namespace TUK
 		Vector3D<F32> boundsExtents{};
 
 		/**
-		 * @brief `positions` 목록.
+		 * @brief 정점 위치 목록.
 		 */
 		std::vector<Vector3D<F32>> positions;
 
 		/**
-		 * @brief `colors` 목록.
+		 * @brief 정점 색상 목록.
 		 */
 		std::vector<ColorRGBA<F32>> colors;
 
 		/**
-		 * @brief `normals` 목록.
+		 * @brief 정점 법선 목록.
 		 */
 		std::vector<Vector3D<F32>> normals;
 
@@ -171,7 +176,7 @@ namespace TUK
 		std::vector<U32> indices;
 
 		/**
-		 * @brief 그래픽 장치 메쉬.
+		 * @brief 그래픽 장치 메시.
 		 */
 		GPUMesh gpuMesh;
 	};

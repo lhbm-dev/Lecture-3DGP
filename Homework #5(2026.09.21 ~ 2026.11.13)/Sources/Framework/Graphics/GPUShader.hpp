@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 Direct3D 12 셰이더 바이트코드 보관 래퍼를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -8,14 +13,14 @@ namespace TUK
 {
 	/**
 	 * @class GPUShader
-	 * @brief 파이프라인 생성에 필요한 컴파일된 다이렉트3디 12 셰이더 바이트코드를 보관합니다.
+	 * @brief 파이프라인 생성에 필요한 컴파일된 Direct3D 12 셰이더 바이트코드를 보관합니다.
 	 */
 	class GPUShader
 	{
 	public:
 		/**
-		 * @brief `GPUShader` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param dxcBlob `dxcBlob`
+		 * @brief 컴파일된 셰이더 바이트코드 블롭을 감싸는 객체를 생성합니다.
+		 * @param[in] dxcBlob 컴파일된 DXC 셰이더 바이트코드 블롭
 		 */
 		explicit GPUShader(Microsoft::WRL::ComPtr<IDxcBlob> dxcBlob) noexcept;
 
@@ -32,14 +37,14 @@ namespace TUK
 		[[nodiscard]] IDxcBlob& GetDXCBlob() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 바이트코드를 반환합니다.
-		 * @return D 3 D bytecode
+		 * @brief Direct3D 12 셰이더 바이트코드를 반환합니다.
+		 * @return Direct3D 12 셰이더 바이트코드
 		 */
 		[[nodiscard]] D3D12_SHADER_BYTECODE GetD3DBytecode() const noexcept;
 
 	private:
 		/**
-		 * @brief `dxcBlob`.
+		 * @brief 컴파일된 DXC 셰이더 바이트코드 블롭.
 		 */
 		Microsoft::WRL::ComPtr<IDxcBlob> dxcBlob;
 	};

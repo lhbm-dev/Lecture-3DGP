@@ -1,16 +1,41 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 이름별 색인 관리와 화면 전환 효과를 동반한 장면 교체 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SceneManager.hpp"
 
 using namespace TUK;
 
 namespace
 {
-	SceneSubsystem*                         sceneSubsystem = nullptr;
+	/**
+	 * @brief 장면 전환과 조회에 사용하는 장면 서브시스템.
+	 */
+	SceneSubsystem* sceneSubsystem = nullptr;
+
+	/**
+	 * @brief 장면 이름별 빠른 조회를 위한 매핑 테이블.
+	 */
 	std::unordered_map<std::string, Scene*> scenesByName;
 
-	SceneTransition*             sceneTransition = nullptr;
+	/**
+	 * @brief 장면 전환 간 유지되는 공용 전환 효과 컴포넌트.
+	 */
+	SceneTransition* sceneTransition = nullptr;
+
+	/**
+	 * @brief 장면 진입 시 전환 효과 컴포넌트를 준비하기 위한 리스너 식별자.
+	 */
 	Delegate<Scene*>::ListenerId enterSceneListenerId = 0;
 
+	/**
+	 * @brief 활성 전환 효과 컴포넌트를 반환하거나 지정한 장면에 새로 생성합니다.
+	 * @param[in,out] scene 전환 효과 객체를 배치할 장면
+	 * @return 사용 가능한 장면 전환 컴포넌트 포인터
+	 * @retval nullptr 장면이 유효하지 않아 전환 객체를 생성할 수 없는 경우
+	 */
 	[[nodiscard]] SceneTransition* GetTransition(Scene* scene)
 	{
 		if (sceneTransition && !sceneTransition->IsDestroyed())

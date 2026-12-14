@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플레이어 3인칭·1인칭 카메라 추적과 조준점 표시 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 #include "Framework/Resources.hpp"
@@ -24,13 +29,14 @@ public:
 
 	/**
 	 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
-	 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+	 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 	 */
 	void OnPostRender(TUK::GPUCommandBuffer& commandBuffer) override;
 
 	/**
-	 * @brief 대상을 반환합니다.
-	 * @return 대상 포인터
+	 * @brief 추적할 대상 변환을 반환합니다.
+	 * @return 추적 대상 변환 포인터
+	 * @retval nullptr 추적 대상이 설정되지 않은 경우
 	 */
 	[[nodiscard]] const TUK::Transform* GetTarget() const noexcept;
 
@@ -48,7 +54,7 @@ public:
 
 	/**
 	 * @brief 추적 거리를 지정합니다.
-	 * @param value 새로 설정할 추적 거리
+	 * @param[in] value 새로 설정할 추적 거리
 	 */
 	void SetFollowDistance(TUK::F32 value) noexcept;
 
@@ -60,7 +66,7 @@ public:
 
 	/**
 	 * @brief 추적 높이를 지정합니다.
-	 * @param value 새로 설정할 추적 높이
+	 * @param[in] value 새로 설정할 추적 높이
 	 */
 	void SetFollowHeight(TUK::F32 value) noexcept;
 
@@ -72,19 +78,19 @@ public:
 
 	/**
 	 * @brief 보간 속도를 지정합니다.
-	 * @param value 새로 설정할 보간 속도
+	 * @param[in] value 새로 설정할 보간 속도
 	 */
 	void SetSmoothSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief `FirstPerson` 상태에 해당하는지 확인합니다.
-	 * @return 카메라의 일인칭 모드 사용 여부
+	 * @brief 현재 카메라가 1인칭 시점 모드인지 확인합니다.
+	 * @return 카메라의 1인칭 시점 모드 사용 여부
 	 */
 	[[nodiscard]] bool IsFirstPerson() const noexcept;
 
 	/**
-	 * @brief `FirstPerson`를 지정합니다.
-	 * @param value 새로 설정할 `FirstPerson`
+	 * @brief 1인칭 시점 모드 사용 여부를 설정합니다.
+	 * @param[in] value 1인칭 시점을 사용하려면 참
 	 */
 	void SetFirstPerson(bool value) noexcept;
 
@@ -102,32 +108,32 @@ public:
 
 private:
 	/**
-	 * @brief `FOLLOW_DISTANCE`의 기본값.
+	 * @brief 기본 3인칭 추적 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_FOLLOW_DISTANCE = 10.0f;
 
 	/**
-	 * @brief `FOLLOW_HEIGHT`의 기본값.
+	 * @brief 기본 3인칭 추적 높이.
 	 */
 	static constexpr TUK::F32 DEFAULT_FOLLOW_HEIGHT = 3.0f;
 
 	/**
-	 * @brief `SMOOTH_SPEED`의 기본값.
+	 * @brief 기본 카메라 위치·회전 보간 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_SMOOTH_SPEED = 10.0f;
 
 	/**
-	 * @brief `FIRST_PERSON_HEIGHT`의 기본값.
+	 * @brief 기본 1인칭 시점 눈높이 오프셋.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRST_PERSON_HEIGHT = 1.5f;
 
 	/**
-	 * @brief `FIRST_PERSON_FORWARD`의 기본값.
+	 * @brief 기본 1인칭 시점 전방 오프셋.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRST_PERSON_FORWARD = 0.5f;
 
 	/**
-	 * @brief `CROSSHAIR_SIZE`.
+	 * @brief 화면 중앙 조준점 표시 크기.
 	 */
 	static constexpr TUK::F32 CROSSHAIR_SIZE = 32.0f;
 
@@ -157,12 +163,12 @@ private:
 	TUK::Vector3D<TUK::F32> firstPersonOffset{ 0.0f, DEFAULT_FIRST_PERSON_HEIGHT, DEFAULT_FIRST_PERSON_FORWARD };
 
 	/**
-	 * @brief `FirstPerson` 여부.
+	 * @brief 1인칭 시점 모드 사용 여부.
 	 */
 	bool isFirstPerson = false;
 
 	/**
-	 * @brief first 프레임 여부.
+	 * @brief 대상 설정 후 첫 갱신 프레임인지 여부.
 	 */
 	bool isFirstFrame = true;
 
@@ -172,7 +178,7 @@ private:
 	const TUK::TextureAsset* crosshairTexture = nullptr;
 
 	/**
-	 * @brief 조준점 머터리얼.
+	 * @brief 조준점 머티리얼.
 	 */
 	const TUK::MaterialAsset* crosshairMaterial = nullptr;
 };

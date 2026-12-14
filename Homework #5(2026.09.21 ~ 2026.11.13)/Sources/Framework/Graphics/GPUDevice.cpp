@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 그래픽 자원과 파이프라인 상태 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUDevice.hpp"
 
 #include "../Platform/Display.hpp"

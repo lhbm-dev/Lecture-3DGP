@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 레벨 승리 결과 화면과 메뉴 복귀 입력을 구성하는 장면을 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 #include "Framework/Platform.hpp"

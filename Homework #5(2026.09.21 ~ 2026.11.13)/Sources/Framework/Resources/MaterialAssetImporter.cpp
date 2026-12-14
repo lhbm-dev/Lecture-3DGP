@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 머티리얼 정의 파일 파싱과 그래픽 파이프라인 상태 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MaterialAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

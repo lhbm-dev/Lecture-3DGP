@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 발사체 이동과 명중 판정, 대상 파괴를 처리하는 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include <string>
 #include <string_view>
@@ -56,7 +61,7 @@ public:
 
 	/**
 	 * @brief 이동 속도를 지정합니다.
-	 * @param value 새로 설정할 이동 속도
+	 * @param[in] value 새로 설정할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -68,7 +73,7 @@ public:
 
 	/**
 	 * @brief 지정한 시간으로 발사체가 유지될 최대 시간을 설정합니다.
-	 * @param value 발사체가 생성된 뒤 유지될 최대 시간
+	 * @param[in] value 발사체가 생성된 뒤 유지될 최대 시간
 	 */
 	void SetLifetime(TUK::F32 value) noexcept;
 
@@ -80,7 +85,7 @@ public:
 
 	/**
 	 * @brief 지정한 태그로 충돌 시 처리할 대상을 제한합니다.
-	 * @param value 충돌 처리 대상으로 인정할 태그
+	 * @param[in] value 충돌 처리 대상으로 인정할 태그
 	 */
 	void SetTargetTag(std::string_view value);
 
@@ -92,14 +97,14 @@ public:
 
 	/**
 	 * @brief 경과 시간을 지정합니다.
-	 * @param value 새로 설정할 경과 시간
+	 * @param[in] value 새로 설정할 경과 시간
 	 */
 	void SetElapsedTime(TUK::F32 value) noexcept;
 
 private:
 	/**
-	 * @brief `Hierarchy`를 제거합니다.
-	 * @param gameObject 게임 객체
+	 * @brief 지정한 게임 객체와 하위 변환 계층을 재귀적으로 제거 요청합니다.
+	 * @param[in,out] gameObject 제거를 시작할 루트 게임 객체
 	 */
 	static void DestroyHierarchy(TUK::GameObject* gameObject) noexcept;
 

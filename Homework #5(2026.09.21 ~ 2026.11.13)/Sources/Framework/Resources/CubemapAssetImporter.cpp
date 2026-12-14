@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 큐브맵 이미지의 여섯 면 텍스처와 밉 레벨 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "CubemapAssetImporter.hpp"
 
 #include "../Core/Common.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 바이너리 모델 계층 역직렬화와 메시·머티리얼 로딩 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ModelAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"
@@ -49,7 +54,7 @@ namespace TUK
 			I32 parentIndex;
 
 			/**
-			 * @brief 개수.
+			 * @brief 현재 부모 아래에서 아직 읽지 않은 남은 자식 노드 수.
 			 */
 			I32 count;
 		};

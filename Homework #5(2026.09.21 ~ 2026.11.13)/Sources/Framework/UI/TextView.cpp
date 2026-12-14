@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief UTF-8 디코딩, 줄 정렬 계산과 글리프별 텍스트 그리기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TextView.hpp"
 
 #include "../Core/Common.hpp"
@@ -17,6 +22,12 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief UTF-8 바이트 시퀀스에서 다음 유니코드 코드 포인트를 해독하고 인덱스를 전진시킵니다.
+		 * @param[in] text 해독할 UTF-8 문자열 뷰
+		 * @param[in,out] index 현재 읽기 위치, 해독한 바이트 수만큼 증가
+		 * @return 해독된 유니코드 코드 포인트
+		 */
 		[[nodiscard]] U32 DecodeUTF8(std::string_view text, USize& index) noexcept
 		{
 			const U8 lead = static_cast<U8>(text[index]);

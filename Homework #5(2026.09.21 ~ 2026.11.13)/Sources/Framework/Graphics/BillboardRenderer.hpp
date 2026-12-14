@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라를 향하는 빌보드 스프라이트 렌더링 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Math/ColorRGBA.hpp"
 #include "../Math/Vector2D.hpp"
@@ -26,17 +31,17 @@ namespace TUK
 
 		/**
 		 * @brief 해당 렌더링 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void OnRender(GPUCommandBuffer& commandBuffer) override;
 
 		/**
 		 * @brief 지정한 재생 시간과 격자 구성으로 빌보드 애니메이션을 시작합니다.
-		 * @param duration 전체 스프라이트를 한 번 재생할 시간
-		 * @param columns 텍스처의 가로 프레임 칸 수
-		 * @param rows 텍스처의 세로 프레임 칸 수
-		 * @param isLooping 마지막 프레임 다음에 처음부터 되풀이하려면 참
-		 * @param isAutoDestroyOnFinish 재생을 마친 뒤 해당 엔티티를 제거하려면 참
+		 * @param[in] duration 전체 스프라이트를 한 번 재생할 시간
+		 * @param[in] columns 텍스처의 가로 프레임 칸 수
+		 * @param[in] rows 텍스처의 세로 프레임 칸 수
+		 * @param[in] isLooping 마지막 프레임 다음에 처음부터 되풀이하려면 참
+		 * @param[in] isAutoDestroyOnFinish 재생을 마친 뒤 해당 게임 객체를 제거하려면 참
 		 */
 		void Play(
 			F32  duration,
@@ -46,13 +51,14 @@ namespace TUK
 			bool isAutoDestroyOnFinish = true) noexcept;
 
 		/**
-		 * @brief `BillboardRenderer`를 중지합니다.
+		 * @brief 재생 중인 빌보드 애니메이션을 중지합니다.
 		 */
 		void Stop() noexcept;
 
 		/**
 		 * @brief 텍스처를 반환합니다.
 		 * @return 텍스처 포인터
+		 * @retval nullptr 텍스처가 설정되지 않은 경우
 		 */
 		[[nodiscard]] const TextureAsset* GetTexture() const noexcept;
 
@@ -63,14 +69,15 @@ namespace TUK
 		void SetTexture(const TextureAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 빌보드 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 빌보드 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 빌보드 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 빌보드 렌더링에 사용하는 머티리얼을 가리키는 포인터
+		 * @retval nullptr 머티리얼이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 머터리얼
+		 * @brief 머티리얼을 지정합니다.
+		 * @param[in] value 새로 설정할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
@@ -106,7 +113,7 @@ namespace TUK
 
 		/**
 		 * @brief 프레임 인덱스를 지정합니다.
-		 * @param value 새로 설정할 프레임 인덱스
+		 * @param[in] value 새로 설정할 프레임 인덱스
 		 */
 		void SetFrameIndex(U32 value) noexcept;
 
@@ -118,7 +125,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 텍스처의 가로 프레임 칸 수를 설정합니다.
-		 * @param value 텍스처 한 행에 배치한 프레임 개수
+		 * @param[in] value 텍스처 한 행에 배치한 프레임 개수
 		 */
 		void SetColumns(U32 value) noexcept;
 
@@ -130,7 +137,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 텍스처의 세로 프레임 칸 수를 설정합니다.
-		 * @param value 텍스처 한 열에 배치한 프레임 개수
+		 * @param[in] value 텍스처 한 열에 배치한 프레임 개수
 		 */
 		void SetRows(U32 value) noexcept;
 
@@ -142,7 +149,7 @@ namespace TUK
 
 		/**
 		 * @brief 지속 시간을 지정합니다.
-		 * @param value 새로 설정할 지속 시간
+		 * @param[in] value 새로 설정할 지속 시간
 		 */
 		void SetDuration(F32 value) noexcept;
 
@@ -160,19 +167,19 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값으로 애니메이션의 반복 재생 여부를 설정합니다.
-		 * @param value 처음부터 다시 재생하려면 참
+		 * @param[in] value 처음부터 다시 재생하려면 참
 		 */
 		void SetLooping(bool value) noexcept;
 
 		/**
-		 * @brief 재생 완료 뒤 해당 엔티티를 제거하도록 설정했는지 확인합니다.
-		 * @return 재생 완료 후 엔티티 제거 설정 여부
+		 * @brief 재생 완료 뒤 해당 게임 객체를 제거하도록 설정했는지 확인합니다.
+		 * @return 재생 완료 후 게임 객체 제거 설정 여부
 		 */
 		[[nodiscard]] bool IsAutoDestroyOnFinish() const noexcept;
 
 		/**
-		 * @brief 완료 시 자동 제거를 지정합니다.
-		 * @param value 새로 설정할 완료 시 자동 제거
+		 * @brief 완료 시 자동 제거 여부를 지정합니다.
+		 * @param[in] value 재생이 끝나면 소유 게임 객체를 제거할지 여부
 		 */
 		void SetAutoDestroyOnFinish(bool value) noexcept;
 
@@ -218,7 +225,7 @@ namespace TUK
 		bool isPlaying = false;
 
 		/**
-		 * @brief `Looping` 여부.
+		 * @brief 마지막 프레임 이후 처음부터 반복 재생할지 여부.
 		 */
 		bool isLooping = false;
 
@@ -233,7 +240,7 @@ namespace TUK
 		const TextureAsset* texture = nullptr;
 
 		/**
-		 * @brief 해당 빌보드를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 빌보드를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};

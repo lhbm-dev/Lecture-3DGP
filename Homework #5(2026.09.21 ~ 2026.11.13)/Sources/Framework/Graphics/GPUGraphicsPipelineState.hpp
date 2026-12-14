@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 그래픽 파이프라인 상태 보관 래퍼를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -14,8 +19,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `GPUGraphicsPipelineState` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param d3dPipelineState 다이렉트3디 파이프라인 상태
+		 * @brief 지정한 Direct3D 12 파이프라인 상태 객체를 보관하는 래퍼를 생성합니다.
+		 * @param[in] d3dPipelineState 래핑할 Direct3D 12 파이프라인 상태 포인터
 		 */
 		explicit GPUGraphicsPipelineState(Microsoft::WRL::ComPtr<ID3D12PipelineState> d3dPipelineState) noexcept;
 
@@ -26,14 +31,14 @@ namespace TUK
 		GPUGraphicsPipelineState& operator=(GPUGraphicsPipelineState&&) noexcept = default;
 
 		/**
-		 * @brief 다이렉트3디 파이프라인 상태를 반환합니다.
-		 * @return 다이렉트3디 파이프라인 상태 참조
+		 * @brief Direct3D 12 파이프라인 상태를 반환합니다.
+		 * @return Direct3D 12 파이프라인 상태 참조
 		 */
 		[[nodiscard]] ID3D12PipelineState& GetD3DPipelineState() const noexcept;
 
 	private:
 		/**
-		 * @brief 다이렉트3디 파이프라인 상태.
+		 * @brief Direct3D 12 파이프라인 상태.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> d3dPipelineState;
 	};

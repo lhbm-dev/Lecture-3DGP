@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 앱 실행 루프 관리와 엔진 프레임 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Engine.hpp"
 
 #include "App.hpp"

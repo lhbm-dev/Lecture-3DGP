@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 4채널 색상의 문자열 변환과 상수 색상 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ColorRGBA.hpp"
 
 #include "../Core/Common.hpp"

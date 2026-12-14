@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief UI 이미지 뷰의 상수·텍스처 바인딩과 사각형 그리기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ImageView.hpp"
 
 #include "../Core/Common.hpp"

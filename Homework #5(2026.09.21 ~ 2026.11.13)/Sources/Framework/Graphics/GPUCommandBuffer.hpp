@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 그래픽 장치 명령 기록, 리소스 바인딩과 제출 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -15,7 +20,7 @@ namespace TUK
 
 	/**
 	 * @struct GPUCommandBufferCreateInfo
-	 * @brief 명령 기록에 필요한 디바이스, 할당자와 다이렉트3디 12 명령 리스트를 정의합니다.
+	 * @brief 명령 기록에 필요한 디바이스, 할당자와 Direct3D 12 명령 목록을 정의합니다.
 	 */
 	struct GPUCommandBufferCreateInfo final
 	{
@@ -25,12 +30,12 @@ namespace TUK
 		const GPUDevice* device = nullptr;
 
 		/**
-		 * @brief 다이렉트3디 명령 목록.
+		 * @brief Direct3D 12 명령 목록.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList10> d3dCommandList;
 
 		/**
-		 * @brief 다이렉트3디 명령 할당자.
+		 * @brief Direct3D 12 명령 할당자.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> d3dCommandAllocator;
 	};
@@ -43,23 +48,23 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `TEXTURE_SLOT_COUNT`.
+		 * @brief 한 번의 바인딩에 사용할 수 있는 최대 텍스처 슬롯 개수.
 		 */
 		static constexpr U32 TEXTURE_SLOT_COUNT = 8;
 
 		/**
-		 * @brief `ROOT_CONSTANT_SLOT`.
+		 * @brief 그래픽 루트 시그니처에서 루트 상수를 연결하는 슬롯 번호.
 		 */
 		static constexpr U32 ROOT_CONSTANT_SLOT = 4;
 
 		/**
-		 * @brief `ROOT_CONSTANT_COUNT`.
+		 * @brief 루트 상수 슬롯에 설정할 수 있는 최대 32비트 값 개수.
 		 */
 		static constexpr U32 ROOT_CONSTANT_COUNT = 4;
 
 		/**
-		 * @brief 지정한 생성 정보로 명령을 기록할 목록과 할당자을 구성합니다.
-		 * @param createInfo 명령을 기록할 목록과 할당자을 정할 생성 정보
+		 * @brief 지정한 생성 정보로 명령을 기록할 목록과 할당자를 구성합니다.
+		 * @param[in,out] createInfo 명령을 기록할 목록과 할당자를 정할 생성 정보
 		 */
 		explicit GPUCommandBuffer(GPUCommandBufferCreateInfo&& createInfo) noexcept;
 
@@ -70,7 +75,7 @@ namespace TUK
 		GPUCommandBuffer& operator=(GPUCommandBuffer&&) noexcept = default;
 
 		/**
-		 * @brief `GPUCommandBuffer`를 초기 상태로 되돌립니다.
+		 * @brief 명령 할당자와 명령 목록을 초기화해 새 프레임 기록을 준비합니다.
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		[[nodiscard]] std::expected<void, std::string> Reset();
@@ -84,7 +89,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 상수 데이터를 그래픽 셰이더에서 읽을 수 있도록 바인딩합니다.
 		 * @tparam T 셰이더에 전달할 상수 데이터의 타입
-		 * @param rootSlot 상수 버퍼를 연결할 루트 매개변수 슬롯
+		 * @param[in] rootSlot 상수 버퍼를 연결할 루트 매개변수 슬롯
 		 * @param[in] constants 그래픽 셰이더에 전달할 상수 데이터
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
@@ -102,7 +107,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 상수 데이터를 그래픽 셰이더에서 읽을 수 있도록 바인딩합니다.
-		 * @param rootSlot 상수 버퍼를 연결할 루트 매개변수 슬롯
+		 * @param[in] rootSlot 상수 버퍼를 연결할 루트 매개변수 슬롯
 		 * @param[in] bytes 그래픽 셰이더에 전달할 상수 데이터의 바이트열
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
@@ -112,22 +117,22 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 슬롯과 위치에 그래픽 셰이더의 루트 상수를 설정합니다.
-		 * @param rootSlot 상수를 기록할 루트 매개변수 슬롯
+		 * @param[in] rootSlot 상수를 기록할 루트 매개변수 슬롯
 		 * @param[in] bytes 루트 상수에 기록할 데이터
-		 * @param offset 슬롯 안에서 기록을 시작할 위치
+		 * @param[in] offset 슬롯 안에서 기록을 시작할 위치
 		 */
 		void SetGraphicsRootConstants(U32 rootSlot, std::span<const std::byte> bytes, U32 offset = 0) noexcept;
 
 		/**
-		 * @brief 그래픽 장치 그래픽 파이프라인 상태를 지정합니다.
-		 * @param[in] pipelineState 파이프라인 상태
+		 * @brief 이후 그리기 명령에 사용할 그래픽 파이프라인 상태를 설정합니다.
+		 * @param[in] pipelineState 바인딩할 그래픽 파이프라인 상태
 		 */
 		void SetGPUGraphicsPipelineState(const GPUGraphicsPipelineState& pipelineState) noexcept;
 
 		/**
-		 * @brief `Textures`를 바인딩합니다.
-		 * @param[in] textures `textures`
-		 * @param[in] firstView 첫 번째 뷰
+		 * @brief 셰이더에서 참조할 텍스처 배열을 디스크립터 테이블 슬롯에 바인딩합니다.
+		 * @param[in] textures 각 슬롯에 바인딩할 2차원 텍스처 포인터 배열
+		 * @param[in] firstView 첫 번째 슬롯에 기본 텍스처 대신 적용할 셰이더 리소스 뷰 설명
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		[[nodiscard]] std::expected<void, std::string> BindTextures(
@@ -137,8 +142,8 @@ namespace TUK
 		/**
 		 * @brief 지정한 텍스처를 다음 사용에 필요한 리소스 상태로 전환합니다.
 		 * @param[in] texture 상태를 전환할 텍스처
-		 * @param stateBefore 텍스처의 현재 리소스 상태
-		 * @param stateAfter 텍스처의 다음 리소스 상태
+		 * @param[in] stateBefore 텍스처의 현재 리소스 상태
+		 * @param[in] stateAfter 텍스처의 다음 리소스 상태
 		 */
 		void Transition(
 			const GPUTexture2D&   texture,
@@ -148,18 +153,18 @@ namespace TUK
 		/**
 		 * @brief 지정한 버퍼를 다음 사용에 필요한 리소스 상태로 전환합니다.
 		 * @param[in] buffer 상태를 전환할 그래픽 장치 버퍼
-		 * @param stateBefore 버퍼의 현재 리소스 상태
-		 * @param stateAfter 버퍼의 다음 리소스 상태
+		 * @param[in] stateBefore 버퍼의 현재 리소스 상태
+		 * @param[in] stateAfter 버퍼의 다음 리소스 상태
 		 */
 		void Transition(const GPUBuffer& buffer, D3D12_RESOURCE_STATES stateBefore, D3D12_RESOURCE_STATES stateAfter);
 
 		/**
 		 * @brief 지정한 바이트 수만큼 원본 버퍼에서 대상 버퍼로 복사하는 명령을 기록합니다.
 		 * @param[in] destination 복사한 데이터를 받을 버퍼
-		 * @param destinationOffset 대상 버퍼에서 쓰기를 시작할 바이트 위치
+		 * @param[in] destinationOffset 대상 버퍼에서 쓰기를 시작할 바이트 위치
 		 * @param[in] source 복사할 데이터가 들어 있는 버퍼
-		 * @param sourceOffset 원본 버퍼에서 읽기를 시작할 바이트 위치
-		 * @param sizeInBytes 복사할 바이트 수
+		 * @param[in] sourceOffset 원본 버퍼에서 읽기를 시작할 바이트 위치
+		 * @param[in] sizeInBytes 복사할 바이트 수
 		 */
 		void CopyGPUBuffer(
 			const GPUBuffer& destination,
@@ -170,7 +175,7 @@ namespace TUK
 
 		/**
 		 * @brief 프리미티브 토폴로지를 지정합니다.
-		 * @param primitive 프리미티브
+		 * @param[in] primitive 그리기 명령에 적용할 프리미티브 토폴로지
 		 */
 		void SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY primitive) noexcept;
 
@@ -188,7 +193,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 슬롯에 그리기 명령에서 읽을 정점 버퍼를 연결합니다.
-		 * @param slot 정점 버퍼를 연결할 입력 슬롯
+		 * @param[in] slot 정점 버퍼를 연결할 입력 슬롯
 		 * @param[in] view 정점 데이터의 범위와 간격을 담은 버퍼 뷰
 		 */
 		void SetVertexBuffer(U32 slot, const D3D12_VERTEX_BUFFER_VIEW& view) noexcept;
@@ -200,36 +205,36 @@ namespace TUK
 		void SetIndexBuffer(const D3D12_INDEX_BUFFER_VIEW& view) noexcept;
 
 		/**
-		 * @brief `GPUCommandBuffer` 렌더링 명령을 기록합니다.
-		 * @param vertexCount 정점 개수
-		 * @param firstVertex 시작 정점
+		 * @brief 비인덱스 정점 범위를 그리는 명령을 기록합니다.
+		 * @param[in] vertexCount 그릴 정점 개수
+		 * @param[in] firstVertex 정점 버퍼에서 읽기를 시작할 정점 인덱스
 		 */
 		void Draw(U32 vertexCount, U32 firstVertex = 0);
 
 		/**
 		 * @brief 지정한 인덱스 범위를 사용해 정점을 그리는 명령을 기록합니다.
-		 * @param indexCount 그리기 명령에서 읽을 인덱스 수
-		 * @param firstIndex 인덱스 버퍼에서 읽기를 시작할 위치
-		 * @param baseVertex 각 인덱스에 더할 정점 위치
+		 * @param[in] indexCount 그리기 명령에서 읽을 인덱스 수
+		 * @param[in] firstIndex 인덱스 버퍼에서 읽기를 시작할 위치
+		 * @param[in] baseVertex 각 인덱스에 더할 정점 오프셋
 		 */
 		void DrawIndexed(U32 indexCount, U32 firstIndex = 0, I32 baseVertex = 0);
 
 		/**
 		 * @brief 지정한 정점 범위를 여러 인스턴스로 그리는 명령을 기록합니다.
-		 * @param vertexCountPerInstance 인스턴스 하나를 그릴 정점 수
-		 * @param instanceCount 그릴 인스턴스 수
-		 * @param firstVertex 정점 버퍼에서 읽기를 시작할 위치
-		 * @param firstInstance 인스턴스 데이터에서 읽기를 시작할 위치
+		 * @param[in] vertexCountPerInstance 인스턴스 하나를 그릴 정점 수
+		 * @param[in] instanceCount 그릴 인스턴스 수
+		 * @param[in] firstVertex 정점 버퍼에서 읽기를 시작할 위치
+		 * @param[in] firstInstance 인스턴스 데이터에서 읽기를 시작할 위치
 		 */
 		void DrawInstanced(U32 vertexCountPerInstance, U32 instanceCount, U32 firstVertex = 0, U32 firstInstance = 0);
 
 		/**
-		 * @brief `IndexedInstanced` 렌더링 명령을 기록합니다.
-		 * @param indexCountPerInstance 인스턴스당 인덱스 수
-		 * @param instanceCount 인스턴스 개수
-		 * @param firstIndex 시작 인덱스
-		 * @param baseVertex 기본 정점
-		 * @param firstInstance first 인스턴스
+		 * @brief 인덱스 버퍼를 사용해 여러 인스턴스를 그리는 명령을 기록합니다.
+		 * @param[in] indexCountPerInstance 인스턴스 하나를 그릴 인덱스 수
+		 * @param[in] instanceCount 그릴 인스턴스 수
+		 * @param[in] firstIndex 인덱스 버퍼에서 읽기를 시작할 위치
+		 * @param[in] baseVertex 각 인덱스에 더할 정점 오프셋
+		 * @param[in] firstInstance 인스턴스 데이터에서 읽기를 시작할 위치
 		 */
 		void DrawIndexedInstanced(
 			U32 indexCountPerInstance,
@@ -247,7 +252,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 사각형 안의 깊이·스텐실 버퍼를 초기화합니다.
-		 * @param depth 깊이 버퍼에 기록할 초기 깊이 값
+		 * @param[in] depth 깊이 버퍼에 기록할 초기 깊이 값
 		 * @param[in] rect 깊이·스텐실을 초기화할 영역
 		 */
 		void ClearDepthStencil(F32 depth, const D3D12_RECT& rect) noexcept;
@@ -277,22 +282,22 @@ namespace TUK
 		[[nodiscard]] const D3D12_VIEWPORT& GetActiveViewport() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 명령 목록을 반환합니다.
-		 * @return 다이렉트3디 명령 목록 참조
+		 * @brief Direct3D 12 명령 목록을 반환합니다.
+		 * @return Direct3D 12 명령 목록 참조
 		 */
 		[[nodiscard]] ID3D12GraphicsCommandList10& GetD3DCommandList() const noexcept;
 
 		/**
-		 * @brief 다이렉트3디 명령 할당자를 반환합니다.
-		 * @return 다이렉트3디 명령 할당자 참조
+		 * @brief Direct3D 12 명령 할당자를 반환합니다.
+		 * @return Direct3D 12 명령 할당자 참조
 		 */
 		[[nodiscard]] ID3D12CommandAllocator& GetD3DCommandAllocator() const noexcept;
 
 	private:
 		/**
-		 * @brief `Constants`를 그래픽 장치에 업로드합니다.
-		 * @param[in] bytes `bytes`
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 상수 바이트열을 업로드 버퍼 페이지에 복사하고 할당된 위치를 반환합니다.
+		 * @param[in] bytes 업로드할 상수 데이터의 바이트 뷰
+		 * @return 할당된 상수 버퍼 포인터와 오프셋 쌍, 실패 시 오류 문자열
 		 */
 		[[nodiscard]] std::expected<std::pair<const GPUBuffer*, U64>, std::string> UploadConstants(
 			std::span<const std::byte> bytes);
@@ -303,32 +308,32 @@ namespace TUK
 		const GPUDevice* device;
 
 		/**
-		 * @brief 다이렉트3디 명령 목록.
+		 * @brief Direct3D 12 명령 목록.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList10> d3dCommandList;
 
 		/**
-		 * @brief 다이렉트3디 명령 할당자.
+		 * @brief Direct3D 12 명령 할당자.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> d3dCommandAllocator;
 
 		/**
-		 * @brief 상수 버퍼 pages 목록.
+		 * @brief 상수 버퍼 페이지 목록.
 		 */
 		std::vector<GPUBuffer> constantBufferPages;
 
 		/**
-		 * @brief 상수 버퍼 page 인덱스.
+		 * @brief 현재 사용 중인 상수 버퍼 페이지 인덱스.
 		 */
 		USize constantBufferPageIndex = 0;
 
 		/**
-		 * @brief 상수 버퍼 오프셋.
+		 * @brief 현재 상수 버퍼 페이지 내 다음 쓰기 오프셋.
 		 */
 		U64 constantBufferOffset = 0;
 
 		/**
-		 * @brief 텍스처 디스크립터 pages 목록.
+		 * @brief 텍스처 디스크립터 힙 페이지 목록.
 		 */
 		std::vector<Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>> textureDescriptorPages;
 

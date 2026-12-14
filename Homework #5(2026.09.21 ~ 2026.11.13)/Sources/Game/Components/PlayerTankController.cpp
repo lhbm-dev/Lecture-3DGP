@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 전차의 주행, 지형 정렬과 포탄 발사 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerTankController.hpp"
 
 #include "../Core/Assets.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 화면 전환 기반 컴포넌트의 상태 전이와 진행률 갱신 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BaseTransition.hpp"
 
 using namespace TUK;

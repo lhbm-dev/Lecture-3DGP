@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 전차 스테이지의 객체 배치와 승패 판정을 수행하는 장면을 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 #include "Framework/Platform.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더와 파이프라인 상태 메타데이터를 보관하는 에셋을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -17,9 +22,9 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `ShaderAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param shader 셰이더
+		 * @brief 지정한 경로와 컴파일된 셰이더 객체로 셰이더 에셋을 생성합니다.
+		 * @param[in] path 셰이더 에셋의 원본 파일 경로
+		 * @param[in,out] shader 소유권을 이전할 컴파일된 셰이더 객체
 		 */
 		explicit ShaderAsset(std::filesystem::path path, GPUShader&& shader) noexcept;
 
@@ -37,7 +42,7 @@ namespace TUK
 
 		/**
 		 * @brief 입력 요소를 지정합니다.
-		 * @param value 새로 설정할 입력 요소
+		 * @param[in,out] value 이동할 새 정점 입력 요소 목록
 		 */
 		void SetInputElements(std::vector<D3D12_INPUT_ELEMENT_DESC>&& value) noexcept;
 
@@ -54,14 +59,14 @@ namespace TUK
 		void SetRasterizerState(const D3D12_RASTERIZER_DESC& value) noexcept;
 
 		/**
-		 * @brief 혼합 상태를 반환합니다.
-		 * @return 혼합 상태 참조
+		 * @brief 블렌드 상태를 반환합니다.
+		 * @return 블렌드 상태 참조
 		 */
 		[[nodiscard]] const D3D12_BLEND_DESC& GetBlendState() const noexcept;
 
 		/**
-		 * @brief 혼합 상태를 지정합니다.
-		 * @param[in] value 새로 설정할 혼합 상태
+		 * @brief 블렌드 상태를 지정합니다.
+		 * @param[in] value 새로 설정할 블렌드 상태
 		 */
 		void SetBlendState(const D3D12_BLEND_DESC& value) noexcept;
 
@@ -85,13 +90,13 @@ namespace TUK
 
 		/**
 		 * @brief 프리미티브를 지정합니다.
-		 * @param value 새로 설정할 프리미티브
+		 * @param[in] value 새로 설정할 프리미티브
 		 */
 		void SetPrimitive(D3D_PRIMITIVE_TOPOLOGY value) noexcept;
 
 		/**
 		 * @brief 파이프라인 설명을 생성합니다.
-		 * @param targetFormat 렌더 타깃 픽셀의 저장 형식
+		 * @param[in] targetFormat 렌더 타깃 픽셀의 저장 형식
 		 * @return 그래픽 파이프라인을 생성할 때 사용할 설정
 		 */
 		[[nodiscard]] D3D12_GRAPHICS_PIPELINE_STATE_DESC CreatePipelineDescription(
@@ -114,7 +119,7 @@ namespace TUK
 		D3D12_RASTERIZER_DESC rasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 
 		/**
-		 * @brief 혼합 상태.
+		 * @brief 블렌드 상태.
 		 */
 		D3D12_BLEND_DESC blendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 전투기의 입력 바인딩, 비행 기동과 발사체 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerJetController.hpp"
 
 #include "../Core/Assets.hpp"

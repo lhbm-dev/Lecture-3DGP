@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 레벨 승리 결과 화면의 UI 배치와 메뉴 복귀 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Scene_LevelClear.hpp"
 
 #include "../Core/Assets.hpp"

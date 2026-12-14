@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 등록, 전환 처리와 단계별 생명주기 갱신 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SceneSubsystem.hpp"
 
 #include "../Core/Common.hpp"

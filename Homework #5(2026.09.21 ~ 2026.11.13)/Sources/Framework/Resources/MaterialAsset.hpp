@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 셰이더, 파이프라인 상태, 텍스처와 표면 속성을 보관하는 머티리얼 에셋을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -60,7 +65,7 @@ namespace TUK
 		MASK,
 
 		/**
-		 * @brief 머터리얼에 연결할 수 있는 텍스처 슬롯의 수를 의미합니다.
+		 * @brief 머티리얼에 연결할 수 있는 텍스처 슬롯의 수를 의미합니다.
 		 */
 		COUNT
 	};
@@ -78,11 +83,11 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `MaterialAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param[in] vertexShader 정점 셰이더
-		 * @param[in] pixelShader 픽셀 셰이더
-		 * @param pipelineState 파이프라인 상태
+		 * @brief 지정한 셰이더와 파이프라인 상태로 머티리얼 에셋을 생성합니다.
+		 * @param[in] path 머티리얼 에셋의 원본 파일 경로
+		 * @param[in] vertexShader 정점 처리에 사용할 정점 셰이더 에셋
+		 * @param[in] pixelShader 픽셀 음영에 사용할 픽셀 셰이더 에셋
+		 * @param[in,out] pipelineState 소유권을 이전할 그래픽 파이프라인 상태
 		 */
 		explicit MaterialAsset(
 			std::filesystem::path      path,
@@ -98,7 +103,7 @@ namespace TUK
 
 		/**
 		 * @brief 컬링 모드를 지정합니다.
-		 * @param value 새로 설정할 컬링 모드
+		 * @param[in] value 새로 설정할 컬링 모드
 		 */
 		void SetCullMode(D3D12_CULL_MODE value) noexcept;
 
@@ -110,7 +115,7 @@ namespace TUK
 
 		/**
 		 * @brief 채우기 모드를 지정합니다.
-		 * @param value 새로 설정할 채우기 모드
+		 * @param[in] value 새로 설정할 채우기 모드
 		 */
 		void SetFillMode(D3D12_FILL_MODE value) noexcept;
 
@@ -158,7 +163,7 @@ namespace TUK
 
 		/**
 		 * @brief 금속성을 지정합니다.
-		 * @param value 새로 설정할 금속성
+		 * @param[in] value 새로 설정할 금속성
 		 */
 		void SetMetallic(F32 value) noexcept;
 
@@ -170,7 +175,7 @@ namespace TUK
 
 		/**
 		 * @brief 거칠기를 지정합니다.
-		 * @param value 새로 설정할 거칠기
+		 * @param[in] value 새로 설정할 거칠기
 		 */
 		void SetRoughness(F32 value) noexcept;
 
@@ -182,18 +187,18 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 매끄러움에 대응하도록 표면 거칠기를 설정합니다.
-		 * @param value 해당 표면에 적용할 매끄러움
+		 * @param[in] value 해당 표면에 적용할 매끄러움
 		 */
 		void SetSmoothness(F32 value) noexcept;
 
 		/**
-		 * @brief 머터리얼 표면 속성에 연결된 텍스처들을 반환합니다.
+		 * @brief 머티리얼 표면 속성에 연결된 텍스처들을 반환합니다.
 		 * @return 표면 속성별로 연결된 텍스처의 모음
 		 */
 		[[nodiscard]] const MaterialTextures& GetTextures() const noexcept;
 
 		/**
-		 * @brief 지정한 텍스처 조합을 해당 머터리얼의 표면 속성에 연결합니다.
+		 * @brief 지정한 텍스처 조합을 해당 머티리얼의 표면 속성에 연결합니다.
 		 * @param[in] value 각 표면 속성에 연결할 텍스처의 모음
 		 */
 		void SetTextures(const MaterialTextures& value) noexcept;
@@ -206,7 +211,7 @@ namespace TUK
 
 		/**
 		 * @brief 프리미티브를 지정합니다.
-		 * @param value 새로 설정할 프리미티브
+		 * @param[in] value 새로 설정할 프리미티브
 		 */
 		void SetPrimitive(D3D_PRIMITIVE_TOPOLOGY value) noexcept;
 
@@ -236,7 +241,7 @@ namespace TUK
 
 		/**
 		 * @brief 대상 형식을 지정합니다.
-		 * @param value 새로 설정할 대상 형식
+		 * @param[in] value 새로 설정할 대상 형식
 		 */
 		void SetTargetFormat(DXGI_FORMAT value) noexcept;
 
@@ -267,7 +272,7 @@ namespace TUK
 		ColorRGBA<F32> specularColor{ 1.0f, 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 머터리얼 표면의 금속성.
+		 * @brief 머티리얼 표면의 금속성.
 		 */
 		F32 metallic = 0.0f;
 
@@ -277,7 +282,7 @@ namespace TUK
 		F32 roughness = 0.5f;
 
 		/**
-		 * @brief 머터리얼 표면 속성별로 연결된 텍스처의 모음.
+		 * @brief 머티리얼 표면 속성별로 연결된 텍스처의 모음.
 		 */
 		MaterialTextures textures{};
 

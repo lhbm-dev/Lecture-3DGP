@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 높이 표본의 이중선형 보간과 격자 법선 계산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainAsset.hpp"
 
 namespace TUK

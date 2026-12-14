@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Win32 메시지 펌프 처리와 이벤트 버스 발행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EventSubsystem.hpp"
 
 namespace TUK

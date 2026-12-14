@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 바이너리 스트림의 남은 범위를 추적하며 데이터를 안전하게 읽는 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <bit>
 
@@ -8,29 +13,29 @@ namespace TUK
 {
 	/**
 	 * @class BinaryReader
-	 * @brief 바이너리 파일의 남은 범위를 추적하며 문자열과 요소 수를 읽습니다.
+	 * @brief 바이너리 파일의 남은 범위를 추적하며 문자열과 요소 수를 안전하게 읽는 기능을 제공합니다.
 	 */
 	class BinaryReader final
 	{
 	public:
 		/**
-		 * @brief `BYTES`의 상한.
+		 * @brief 단일 바이너리 파일에서 허용하는 최대 바이트 수.
 		 */
 		static constexpr USize MAX_BYTES = 512 * 1024 * 1024;
 
 		/**
-		 * @brief `ELEMENTS`의 상한.
+		 * @brief 한 번의 읽기 작업에서 허용하는 최대 요소 수.
 		 */
 		static constexpr U32 MAX_ELEMENTS = 16 * 1024 * 1024;
 
 		/**
-		 * @brief 깊이의 상한.
+		 * @brief 계층형 데이터를 읽을 때 허용하는 최대 중첩 깊이.
 		 */
 		static constexpr U32 MAX_DEPTH = 128;
 
 		/**
-		 * @brief `BinaryReader` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param file 파일
+		 * @brief 지정한 파일 스트림의 전체 크기를 확인하고 처음 위치부터 읽을 수 있도록 초기화합니다.
+		 * @param[in,out] file 바이너리 데이터를 읽을 입력 파일 스트림
 		 */
 		explicit BinaryReader(std::ifstream& file) noexcept;
 		~BinaryReader() noexcept = default;
@@ -42,9 +47,9 @@ namespace TUK
 		BinaryReader& operator=(BinaryReader&&) = delete;
 
 		/**
-		 * @brief `BinaryReader`를 읽습니다.
-		 * @tparam T 연산 대상의 타입
-		 * @param value 값
+		 * @brief 정수 또는 부동소수점 값을 리틀 엔디언 기준으로 읽습니다.
+		 * @tparam T 읽을 정수 또는 부동소수점 타입
+		 * @param[out] value 읽은 값을 저장할 출력 변수
 		 * @return 정수 또는 유한한 실숫값의 읽기 성공 여부
 		 */
 		template <class T>
@@ -52,82 +57,82 @@ namespace TUK
 		[[nodiscard]] bool Read(T& value);
 
 		/**
-		 * @brief `BinaryReader`를 읽습니다.
-		 * @param value 값
+		 * @brief 1바이트로 인코딩된 논리값을 읽습니다.
+		 * @param[out] value 읽은 논리값을 저장할 출력 변수
 		 * @return 0 또는 1로 기록된 논리값의 읽기 성공 여부
 		 */
 		[[nodiscard]] bool Read(bool& value);
 
 		/**
-		 * @brief `BinaryReader`를 읽습니다.
-		 * @param value 값
+		 * @brief 가변 길이 접두사가 붙은 UTF-8 문자열을 읽습니다.
+		 * @param[out] value 읽은 문자열을 저장할 출력 변수
 		 * @return 길이와 본문을 포함한 문자열의 읽기 및 유효성 검사 성공 여부
 		 */
 		[[nodiscard]] bool Read(std::string& value);
 
 		/**
-		 * @brief `BinaryReader`를 읽습니다.
-		 * @tparam T 연산 대상의 타입
-		 * @tparam N `N`에 사용할 타입
-		 * @param values `values`
+		 * @brief 고정 크기 배열의 모든 요소를 순서대로 읽습니다.
+		 * @tparam T 배열 요소의 타입
+		 * @tparam N 배열의 요소 개수
+		 * @param[out] values 읽은 배열 요소를 저장할 출력 배열
 		 * @return 배열 요소 전체의 읽기 성공 여부
 		 */
 		template <class T, USize N>
 		[[nodiscard]] bool Read(std::array<T, N>& values);
 
 		/**
-		 * @brief `BinaryReader`를 읽습니다.
-		 * @tparam T 연산 대상의 타입
-		 * @tparam TRest `Rest`에 사용할 타입
-		 * @param first `first`
-		 * @param rest `rest`
+		 * @brief 여러 값을 지정한 순서대로 연속해서 읽습니다.
+		 * @tparam T 첫 번째로 읽을 값의 타입
+		 * @tparam TRest 이후 순서대로 읽을 나머지 값의 타입 목록
+		 * @param[out] first 첫 번째로 읽은 값을 저장할 출력 변수
+		 * @param[out] rest 이후 순서대로 읽은 값을 저장할 출력 변수 목록
 		 * @return 지정한 값 전체의 순차 읽기 성공 여부
 		 */
 		template <class T, class... TRest>
 		[[nodiscard]] bool Read(T& first, TRest&... rest);
 
 		/**
-		 * @brief 개수를 읽습니다.
-		 * @param count 개수
-		 * @param elementSize 요소 크기
+		 * @brief 요소 개수를 읽고 남은 파일 크기와 메모리 예산 범위 안인지 검증합니다.
+		 * @param[out] count 읽은 요소 개수를 저장할 출력 변수
+		 * @param[in] elementSize 각 요소 하나가 차지하는 바이트 크기
 		 * @return 요소 수의 읽기 및 범위 검증 성공 여부
 		 */
 		[[nodiscard]] bool ReadCount(I32& count, USize elementSize);
 
 		/**
-		 * @brief 끝에 도달했는지 확인합니다.
+		 * @brief 스트림 오류 없이 파일 끝까지 모두 읽었는지 확인합니다.
 		 * @return 스트림 오류 없이 파일 끝에 도달했는지 여부
 		 */
 		[[nodiscard]] bool IsAtEnd() const noexcept;
 
 	private:
 		/**
-		 * @brief `Bytes`를 읽습니다.
-		 * @param destination 결과를 저장할 대상
-		 * @param size 크기
+		 * @brief 지정한 바이트 수만큼 원시 데이터를 읽어 버퍼에 저장합니다.
+		 * @param[out] destination 읽은 바이트를 저장할 대상 버퍼
+		 * @param[in] size 읽을 바이트 수
 		 * @return 지정한 바이트 수의 읽기 성공 여부
 		 */
 		[[nodiscard]] bool ReadBytes(char* destination, USize size);
 
 		/**
-		 * @brief 유효 텍스트 상태에 해당하는지 확인합니다.
-		 * @param text 텍스트
+		 * @brief 문자열에 널 문자가 없고 유효한 UTF-8 바이트 시퀀스로 구성되었는지 확인합니다.
+		 * @param[in] text 유효성을 검사할 문자열 뷰
 		 * @return 널 문자가 없는 유효한 UTF-8 문자열인지 여부
 		 */
 		[[nodiscard]] static bool IsValidText(std::string_view text) noexcept;
 
 		/**
-		 * @brief 파일.
+		 * @brief 데이터를 읽어오는 입력 파일 스트림.
 		 */
 		std::ifstream& file;
 
 		/**
-		 * @brief `remainingBytes`.
+		 * @brief 현재 위치부터 파일 끝까지 남은 바이트 수.
 		 */
 		USize remainingBytes = 0;
 
 		/**
-		 * @brief `allocationBudget`.
+		 * @brief 동적 크기 읽기에 남아 있는 최대 할당 허용량(바이트).
 		 */
 		USize allocationBudget = MAX_BYTES;
 	};

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라 배경에 큐브맵 하늘을 그리는 스카이박스 렌더러 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Math/ColorRGBA.hpp"
 
@@ -20,13 +25,14 @@ namespace TUK
 
 		/**
 		 * @brief 해당 렌더링 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void OnRender(GPUCommandBuffer& commandBuffer) override;
 
 		/**
 		 * @brief 하늘 배경을 그릴 때 사용하는 큐브맵을 반환합니다.
 		 * @return 하늘의 여섯 면을 나타내는 큐브맵
+		 * @retval nullptr 큐브맵이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const CubemapAsset* GetCubemap() const noexcept;
 
@@ -37,14 +43,15 @@ namespace TUK
 		void SetCubemap(const CubemapAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 스카이박스 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 스카이박스 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 스카이박스 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 스카이박스 렌더링에 사용하는 머티리얼을 가리키는 포인터
+		 * @retval nullptr 머티리얼이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 지정한 머터리얼로 하늘 배경을 그리는 방식을 설정합니다.
-		 * @param[in] value 하늘 배경 렌더링에 사용할 머터리얼
+		 * @brief 지정한 머티리얼로 하늘 배경을 그리는 방식을 설정합니다.
+		 * @param[in] value 하늘 배경 렌더링에 사용할 머티리얼
 		 */
 		void SetMaterial(const MaterialAsset* value) noexcept;
 
@@ -72,7 +79,7 @@ namespace TUK
 		const CubemapAsset* cubemap = nullptr;
 
 		/**
-		 * @brief 해당 스카이박스를 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 스카이박스를 그릴 때 사용하는 머티리얼.
 		 */
 		const MaterialAsset* material = nullptr;
 	};

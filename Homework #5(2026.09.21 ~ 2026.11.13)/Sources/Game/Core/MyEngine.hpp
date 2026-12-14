@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 과제용 엔진 초기화와 서브시스템 구성을 담당하는 엔진 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -22,7 +27,7 @@ public:
 private:
 	/**
 	 * @brief 렌더링 서브시스템 추가를 알리는 이벤트에 대응합니다.
-	 * @param subsystem 서브시스템
+	 * @param[in,out] subsystem 새로 추가된 렌더링 서브시스템
 	 */
 	void OnRenderSubsystemAdded(TUK::RenderSubsystem* subsystem);
 

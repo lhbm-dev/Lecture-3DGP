@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 메시 정점 속성 구조체와 Direct3D 12 입력 레이아웃 서술자를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 

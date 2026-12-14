@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키 프레임과 변환 트랙을 보관하는 애니메이션 에셋 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -45,7 +50,7 @@ namespace TUK
 		std::string path;
 
 		/**
-		 * @brief `frames` 목록.
+		 * @brief 노드의 시간별 키 프레임 목록.
 		 */
 		std::vector<AnimationFrame> frames;
 	};
@@ -58,12 +63,12 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `AnimationAsset` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param path 경로
-		 * @param name 이름
-		 * @param length `length`
-		 * @param frameRate 프레임 비율
-		 * @param transforms `transforms`
+		 * @brief 지정한 이름, 재생 길이, 프레임 속도와 변환 트랙으로 애니메이션 에셋을 생성합니다.
+		 * @param[in] path 에셋의 원본 파일 경로
+		 * @param[in] name 애니메이션 클립 이름
+		 * @param[in] length 초 단위의 전체 재생 길이
+		 * @param[in] frameRate 초당 프레임 수
+		 * @param[in,out] transforms 이동할 노드별 변환 키 프레임 트랙 목록
 		 */
 		explicit AnimationAsset(
 			std::filesystem::path             path,
@@ -79,19 +84,19 @@ namespace TUK
 		[[nodiscard]] const std::string& GetName() const noexcept;
 
 		/**
-		 * @brief `Length`를 반환합니다.
-		 * @return `Length`
+		 * @brief 애니메이션 전체 재생 길이를 반환합니다.
+		 * @return 초 단위의 전체 재생 길이
 		 */
 		[[nodiscard]] F32 GetLength() const noexcept;
 
 		/**
-		 * @brief 프레임 비율을 반환합니다.
-		 * @return 프레임 비율
+		 * @brief 초당 프레임 수를 반환합니다.
+		 * @return 초당 프레임 수
 		 */
 		[[nodiscard]] F32 GetFrameRate() const noexcept;
 
 		/**
-		 * @brief `Transforms`를 반환합니다.
+		 * @brief 노드의 변환 트랙 목록을 반환합니다.
 		 * @return 기존 저장소를 참조하는 소유권 없는 범위
 		 */
 		[[nodiscard]] std::span<const AnimationTransform> GetTransforms() const noexcept;
@@ -103,17 +108,17 @@ namespace TUK
 		std::string name;
 
 		/**
-		 * @brief `length`.
+		 * @brief 초 단위의 애니메이션 전체 재생 길이.
 		 */
 		F32 length = 0.0f;
 
 		/**
-		 * @brief 프레임 비율.
+		 * @brief 초당 프레임 수.
 		 */
 		F32 frameRate = 0.0f;
 
 		/**
-		 * @brief `transforms` 목록.
+		 * @brief 노드별 변환 키 프레임 트랙 목록.
 		 */
 		std::vector<AnimationTransform> transforms;
 	};

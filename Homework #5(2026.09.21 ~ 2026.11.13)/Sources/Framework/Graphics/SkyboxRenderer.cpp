@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스카이박스 큐브맵 바인딩과 전체 화면 렌더링 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SkyboxRenderer.hpp"
 
 #include "../Core/Common.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 서브시스템의 시작·종료 계약과 실행 우선순위 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Common.hpp"
 #include "SystemStatus.hpp"
@@ -13,8 +18,8 @@ namespace TUK
 	{
 	public:
 		/**
-		 * @brief `Subsystem` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param priority `priority`
+		 * @brief 지정한 실행 우선순위로 서브시스템을 생성합니다.
+		 * @param[in] priority 서브시스템 초기화와 갱신 순서를 정하는 우선순위 값
 		 */
 		explicit Subsystem(U8 priority) noexcept;
 		virtual ~Subsystem() noexcept = default;
@@ -37,14 +42,14 @@ namespace TUK
 		virtual void OnShutdown() = 0;
 
 		/**
-		 * @brief `Priority`를 반환합니다.
-		 * @return `Priority`
+		 * @brief 서브시스템의 초기화 및 갱신 실행 우선순위를 반환합니다.
+		 * @return 값이 작을수록 먼저 실행되는 우선순위 값
 		 */
 		[[nodiscard]] U8 GetPriority() const noexcept;
 
 	private:
 		/**
-		 * @brief `priority`.
+		 * @brief 서브시스템의 실행 순서를 정하는 우선순위 값.
 		 */
 		U8 priority;
 	};

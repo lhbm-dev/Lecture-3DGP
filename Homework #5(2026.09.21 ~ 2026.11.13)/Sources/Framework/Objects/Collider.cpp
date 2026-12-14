@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 기반 충돌체의 광선 정규화, 상호 교차 판정과 디버그 선 그리기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Collider.hpp"
 
 #ifdef _DEBUG
@@ -61,12 +66,12 @@ namespace TUK
 		struct alignas(16) DebugLineConstants final
 		{
 			/**
-			 * @brief 색상.
+			 * @brief 디버그 선에 적용할 색상.
 			 */
 			ColorRGBA<F32> color{};
 
 			/**
-			 * @brief `positions` 목록.
+			 * @brief 선분을 구성하는 정점 위치 목록.
 			 */
 			std::array<DirectX::XMFLOAT4, 192> positions{};
 		};

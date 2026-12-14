@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 그래픽 장치 메시의 정점 수와 인덱스 수 조회 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUMesh.hpp"
 
 namespace TUK

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 측 서브시스템 관리와 프레임 갱신 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AppSubsystem.hpp"
 #include "Common.hpp"
@@ -9,102 +14,104 @@ namespace TUK
 {
 	/**
 	 * @class App
-	 * @brief 게임 측 서브시스템과 프레임 갱신 순서를 관리합니다.
+	 * @brief 게임 측 서브시스템 관리와 프레임 갱신 순서 제어 기능을 제공합니다.
 	 */
 	class App : public System<AppSubsystem>
 	{
 	public:
 		/**
-		 * @brief 해당 앱을 초기화합니다.
+		 * @brief 해당 앱과 등록된 앱 서브시스템을 초기화합니다.
 		 * @return 앱 초기화 결과에 따른 계속 진행 또는 실패 상태
 		 */
 		SystemStatus Startup() override;
 
 		/**
-		 * @brief `Routine`를 처리합니다.
-		 * @return 해당 실행 단계의 처리가 끝난 뒤의 시스템 실행 상태
+		 * @brief 한 프레임 동안 앱 서브시스템의 갱신 단계를 순서대로 실행합니다.
+		 * @return 프레임 처리 결과에 따른 계속 진행, 종료 또는 실패 상태
 		 */
 		SystemStatus Routine() override;
 
 		/**
-		 * @brief 해당 앱을 종료합니다.
+		 * @brief 등록된 앱 서브시스템과 해당 앱을 종료합니다.
 		 */
 		void Shutdown() override;
 
 		/**
-		 * @brief 서브시스템을 추가합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 처리 결과가 가리키는 대상의 포인터
+		 * @brief 지정한 타입의 서브시스템을 해당 앱에 추가합니다.
+		 * @tparam TSubsystem 추가할 앱 서브시스템 타입
+		 * @return 새로 추가한 서브시스템, 이미 등록되어 있으면 기존 서브시스템 포인터
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		TSubsystem* AddSubsystem();
 
 		/**
-		 * @brief 서브시스템을 제거합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
+		 * @brief 지정한 타입의 서브시스템을 해당 앱에서 제거합니다.
+		 * @tparam TSubsystem 제거할 앱 서브시스템 타입
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		void RemoveSubsystem();
 
 		/**
 		 * @brief 지정한 형식의 서브시스템을 해당 앱에서 조회합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 지정한 형식으로 등록된 앱 서브시스템의 포인터
+		 * @tparam TSubsystem 조회할 앱 서브시스템 타입
+		 * @return 지정한 형식으로 등록된 앱 서브시스템 포인터
+		 * @retval nullptr 해당 타입의 서브시스템이 등록되지 않은 경우
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		[[nodiscard]] TSubsystem* GetSubsystem() noexcept;
 
 		/**
 		 * @brief 지정한 형식의 서브시스템을 해당 앱에서 조회합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @return 지정한 형식으로 등록된 앱 서브시스템의 포인터
+		 * @tparam TSubsystem 조회할 앱 서브시스템 타입
+		 * @return 지정한 형식으로 등록된 앱 서브시스템 포인터
+		 * @retval nullptr 해당 타입의 서브시스템이 등록되지 않은 경우
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		[[nodiscard]] const TSubsystem* GetSubsystem() const noexcept;
 
 		/**
-		 * @brief 서브시스템 추가를 알리는 이벤트에 대응합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @param callback 콜백
-		 * @return 서브시스템 추가 통지에 등록한 리스너의 식별자
+		 * @brief 지정한 타입의 앱 서브시스템이 추가될 때 호출할 콜백을 등록합니다.
+		 * @tparam TSubsystem 감시할 앱 서브시스템 타입
+		 * @param[in] callback 서브시스템이 추가될 때 호출할 콜백
+		 * @return 등록 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		Delegate<AppSubsystem*>::ListenerId OnSubsystemAdded(Action<TSubsystem*> callback);
 
 		/**
-		 * @brief 서브시스템 추가를 알리는 이벤트에 대응합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @tparam TObject 객체에 사용할 타입
-		 * @param object 객체
-		 * @param method `method`
-		 * @return 서브시스템 추가 통지에 등록한 리스너의 식별자
+		 * @brief 지정한 타입의 앱 서브시스템이 추가될 때 호출할 멤버 함수를 등록합니다.
+		 * @tparam TSubsystem 감시할 앱 서브시스템 타입
+		 * @tparam TObject 멤버 함수를 호출할 대상 객체 타입
+		 * @param[in] object 멤버 함수를 호출할 대상 객체
+		 * @param[in] method 서브시스템이 추가될 때 호출할 멤버 함수 포인터
+		 * @return 등록 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem, class TObject>
 		Delegate<AppSubsystem*>::ListenerId OnSubsystemAdded(TObject* object, void (TObject::*method)(TSubsystem*));
 
 		/**
-		 * @brief 서브시스템 제거를 알리는 이벤트에 대응합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @param callback 콜백
-		 * @return 서브시스템 제거 통지에 등록한 리스너의 식별자
+		 * @brief 지정한 타입의 앱 서브시스템이 제거될 때 호출할 콜백을 등록합니다.
+		 * @tparam TSubsystem 감시할 앱 서브시스템 타입
+		 * @param[in] callback 서브시스템이 제거될 때 호출할 콜백
+		 * @return 등록 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem>
 		Delegate<AppSubsystem*>::ListenerId OnSubsystemRemoved(Action<TSubsystem*> callback);
 
 		/**
-		 * @brief 서브시스템 제거를 알리는 이벤트에 대응합니다.
-		 * @tparam TSubsystem 등록하거나 조회할 서브시스템 타입
-		 * @tparam TObject 객체에 사용할 타입
-		 * @param object 객체
-		 * @param method `method`
-		 * @return 서브시스템 제거 통지에 등록한 리스너의 식별자
+		 * @brief 지정한 타입의 앱 서브시스템이 제거될 때 호출할 멤버 함수를 등록합니다.
+		 * @tparam TSubsystem 감시할 앱 서브시스템 타입
+		 * @tparam TObject 멤버 함수를 호출할 대상 객체 타입
+		 * @param[in] object 멤버 함수를 호출할 대상 객체
+		 * @param[in] method 서브시스템이 제거될 때 호출할 멤버 함수 포인터
+		 * @return 등록 해제에 사용할 리스너 식별자
 		 */
 		template <std::derived_from<AppSubsystem> TSubsystem, class TObject>
 		Delegate<AppSubsystem*>::ListenerId OnSubsystemRemoved(TObject* object, void (TObject::*method)(TSubsystem*));
 
 		/**
-		 * @brief 인스턴스를 반환합니다.
-		 * @return 인스턴스 참조
+		 * @brief 현재 실행 중인 앱 인스턴스를 반환합니다.
+		 * @return 현재 실행 중인 앱 인스턴스 참조
 		 */
 		[[nodiscard]] static App& GetInstance() noexcept;
 
@@ -134,7 +141,7 @@ namespace TUK
 		SystemStatus LateUpdate();
 
 		/**
-		 * @brief 공유 인스턴스.
+		 * @brief 현재 실행 중인 앱의 전역 인스턴스 포인터.
 		 */
 		inline static App* instance = nullptr;
 	};

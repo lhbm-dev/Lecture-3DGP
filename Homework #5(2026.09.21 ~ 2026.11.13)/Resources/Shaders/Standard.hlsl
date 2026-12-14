@@ -61,7 +61,7 @@ static const uint MASK_SLOT = 7u;
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 메시 로컬 좌표계 기준 정점 위치.
 	 */
 	float3 position : POSITION;
 
@@ -71,7 +71,7 @@ struct VSInput
 	float3 normal : NORMAL;
 
 	/**
-	 * @brief UV 0.
+	 * @brief 텍스처 샘플링 좌표.
 	 */
 	float2 uv0 : TEXCOORD0;
 };
@@ -83,31 +83,36 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 클립 공간으로 변환된 정점 위치.
 	 */
 	float4 position : SV_POSITION;
 
 	/**
-	 * @brief 표면의 법선 벡터.
+	 * @brief 뷰 공간으로 변환된 표면 법선 벡터.
 	 */
 	float3 normal : NORMAL;
 
 	/**
-	 * @brief UV 0.
+	 * @brief 텍스처 샘플링 좌표.
 	 */
 	float2 uv0 : TEXCOORD0;
 
 	/**
-	 * @brief 뷰 위치.
+	 * @brief 뷰 공간 기준 정점 위치.
 	 */
 	float3 viewPosition : TEXCOORD1;
 
 	/**
-	 * @brief 조명 방향.
+	 * @brief 뷰 공간 기준 광원 방향 벡터.
 	 */
 	nointerpolation float3 lightDirection : TEXCOORD2;
 };
 
+/**
+ * @brief 정점 위치와 법선, 광원 방향을 뷰 공간 및 클립 공간으로 변환합니다.
+ * @param[in] input 메시 정점 버퍼에서 읽어온 정점 입력
+ * @return 픽셀 셰이더로 전달할 보간 데이터
+ */
 VSOutput VSMain(VSInput input)
 {
 	VSOutput output;
@@ -123,11 +128,21 @@ VSOutput VSMain(VSInput input)
 	return output;
 }
 
+/**
+ * @brief 지정한 텍스처 슬롯에 유효한 텍스처가 바인딩되어 있는지 확인합니다.
+ * @param[in] slot 확인할 머티리얼 텍스처 슬롯 번호
+ * @return 해당 슬롯의 텍스처 바인딩 여부
+ */
 bool HasTexture(uint slot)
 {
 	return (textureMask & (1u << slot)) != 0u;
 }
 
+/**
+ * @brief 노멀 맵이 있으면 화면 공간 미분으로 접선 공간을 복원해 표면 법선을 구합니다.
+ * @param[in] input 정점 셰이더에서 보간된 픽셀 입력
+ * @return 정규화된 뷰 공간 표면 법선 벡터
+ */
 float3 GetSurfaceNormal(VSOutput input)
 {
 	float3 normal = normalize(input.normal);
@@ -169,6 +184,11 @@ float3 GetSurfaceNormal(VSOutput input)
 	return normalize(tangent * tangentNormal.x + bitangent * tangentNormal.y + normal * tangentNormal.z);
 }
 
+/**
+ * @brief 머티리얼 속성, 텍스처와 방향성 조명을 결합해 최종 표면 색상을 계산합니다.
+ * @param[in] input 정점 셰이더에서 보간된 픽셀 입력
+ * @return 렌더 타깃에 출력할 최종 색상
+ */
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {

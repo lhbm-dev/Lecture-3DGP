@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 그래픽 장치 명령 제출 완료를 대기하는 Direct3D 12 펜스 래퍼를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 
@@ -10,14 +15,14 @@ namespace TUK
 
 	/**
 	 * @class GPUFence
-	 * @brief 그래픽 장치 제출 완료를 기다리는 데 필요한 다이렉트3디 12 펜스 상태를 관리합니다.
+	 * @brief 그래픽 장치 제출 완료를 기다리는 데 필요한 Direct3D 12 펜스 상태를 관리합니다.
 	 */
 	class GPUFence
 	{
 	public:
 		/**
-		 * @brief `GPUFence` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param d3dFence 다이렉트3디 펜스
+		 * @brief 지정한 Direct3D 12 펜스 객체를 관리하는 펜스를 생성합니다.
+		 * @param[in] d3dFence 래핑할 Direct3D 12 펜스 포인터
 		 */
 		explicit GPUFence(Microsoft::WRL::ComPtr<ID3D12Fence> d3dFence) noexcept;
 
@@ -46,7 +51,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 다이렉트3디 펜스.
+		 * @brief Direct3D 12 펜스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Fence> d3dFence;
 

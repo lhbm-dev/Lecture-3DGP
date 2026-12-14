@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 화면 위치를 판정해 클릭과 가리킴 이벤트를 알리는 UI 버튼 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -31,19 +36,20 @@ namespace TUK
 #ifdef _DEBUG
 		/**
 		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
 		 */
 		void OnPostRender(GPUCommandBuffer& commandBuffer) override;
 
 		/**
-		 * @brief 디버그 머터리얼을 반환합니다.
-		 * @return 디버그 머터리얼 포인터
+		 * @brief 디버그 머티리얼을 반환합니다.
+		 * @return 디버그 머티리얼 포인터
+		 * @retval nullptr 디버그 머티리얼이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const MaterialAsset* GetDebugMaterial() const noexcept;
 
 		/**
-		 * @brief 디버그 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 디버그 머터리얼
+		 * @brief 디버그 머티리얼을 지정합니다.
+		 * @param[in] value 새로 설정할 디버그 머티리얼
 		 */
 		void SetDebugMaterial(const MaterialAsset* value) noexcept;
 #endif
@@ -62,42 +68,42 @@ namespace TUK
 
 		/**
 		 * @brief 마우스 포인터가 버튼 영역에 들어올 때의 이벤트를 반환합니다.
-		 * @return 버튼 영역에 포인터가 들어오는 동작을 구독할 이벤트
+		 * @return 버튼 영역 진입 동작을 구독할 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<>& OnEnter() noexcept;
 
 		/**
-		 * @brief 장면을 벗어나는 시점에서 호출되는 동작을 처리합니다.
-		 * @return 결과에 접근할 참조
+		 * @brief 마우스 포인터가 버튼 영역을 벗어날 때의 이벤트를 반환합니다.
+		 * @return 버튼 영역 이탈 동작을 구독할 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<>& OnExit() noexcept;
 
 		/**
 		 * @brief 해당 버튼을 누르기 시작할 때의 이벤트를 반환합니다.
-		 * @return 해당 버튼을 누르는 동작을 구독할 이벤트
+		 * @return 버튼 누름 시작 동작을 구독할 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<>& OnDown() noexcept;
 
 		/**
 		 * @brief 해당 버튼의 누름이 해제될 때의 이벤트를 반환합니다.
-		 * @return 해당 버튼의 누름 해제를 구독할 이벤트
+		 * @return 버튼 누름 해제 동작을 구독할 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<>& OnUp() noexcept;
 
 		/**
 		 * @brief 해당 버튼의 클릭이 성립할 때의 이벤트를 반환합니다.
-		 * @return 해당 버튼의 클릭을 구독할 이벤트
+		 * @return 버튼 클릭 동작을 구독할 델리게이트 참조
 		 */
 		[[nodiscard]] Delegate<>& OnClick() noexcept;
 
 	private:
 		/**
-		 * @brief `onEnter`.
+		 * @brief 마우스 포인터가 해당 버튼 영역에 들어올 때 알리는 이벤트.
 		 */
 		Delegate<> onEnter{};
 
 		/**
-		 * @brief `onExit`.
+		 * @brief 마우스 포인터가 해당 버튼 영역을 벗어날 때 알리는 이벤트.
 		 */
 		Delegate<> onExit{};
 
@@ -112,7 +118,7 @@ namespace TUK
 		Delegate<> onUp{};
 
 		/**
-		 * @brief `onClick`.
+		 * @brief 해당 버튼의 클릭이 성립할 때 알리는 이벤트.
 		 */
 		Delegate<> onClick{};
 
@@ -127,7 +133,7 @@ namespace TUK
 		bool isPressed = false;
 #ifdef _DEBUG
 		/**
-		 * @brief 디버그 머터리얼.
+		 * @brief 디버그 테두리 표시에 사용할 머티리얼.
 		 */
 		const MaterialAsset* debugMaterial = nullptr;
 #endif

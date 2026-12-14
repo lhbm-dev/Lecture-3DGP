@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 펜스 신호 기록과 완료 대기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUFence.hpp"
 
 #include "GPUDevice.hpp"

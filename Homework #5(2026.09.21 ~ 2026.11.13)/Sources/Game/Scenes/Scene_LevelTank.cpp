@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 전차 스테이지의 지형·적·플레이어 배치와 전투 진행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Scene_LevelTank.hpp"
 
 #include "../Components/EnemyTankController.hpp"

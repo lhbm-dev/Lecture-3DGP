@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 큐브맵 이미지 파일을 읽어오는 임포터 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AssetImporter.hpp"
 #include "CubemapAsset.hpp"
@@ -10,22 +15,22 @@ namespace TUK
 
 	/**
 	 * @class CubemapAssetImporter
-	 * @brief 큐브맵 이미지를 읽고 각 면과 밉 레벨을 그래픽 장치로 올립니다.
+	 * @brief 큐브맵 이미지를 읽어 각 면과 밉 레벨을 그래픽 장치에 올리는 기능을 제공합니다.
 	 */
 	class CubemapAssetImporter final : public AssetImporter<CubemapAsset>
 	{
 	public:
 		/**
-		 * @brief `CubemapAssetImporter` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param owner 소유자
-		 * @param[in] device 장치
+		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 큐브맵 임포터를 생성합니다.
+		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
+		 * @param[in] device 큐브맵 텍스처를 생성할 그래픽 장치
 		 */
 		explicit CubemapAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**
-		 * @brief `CubemapAssetImporter`를 가져옵니다.
-		 * @param[in] path 경로
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 경로의 큐브맵 이미지 파일을 읽어 에셋을 생성합니다.
+		 * @param[in] path 읽어올 큐브맵 파일 경로
+		 * @return 생성된 큐브맵 에셋, 실패 시 오류 문자열
 		 */
 		[[nodiscard]] std::expected<std::unique_ptr<CubemapAsset>, std::string> Import(
 			const std::filesystem::path& path) const override;

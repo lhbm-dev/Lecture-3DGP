@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 지형 에셋과 연결해 표면 높이·법선을 조회하는 지형 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Common.hpp"
 
@@ -25,7 +30,8 @@ namespace TUK
 
 		/**
 		 * @brief 지형을 반환합니다.
-		 * @return 지형 포인터
+		 * @return 지형 에셋 포인터
+		 * @retval nullptr 지형 에셋이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const TerrainAsset* GetTerrain() const noexcept;
 
@@ -54,7 +60,7 @@ namespace TUK
 		[[nodiscard]] const Vector2D<F32>& GetUVTiling() const noexcept;
 
 		/**
-		 * @brief 유효 상태에 해당하는지 확인합니다.
+		 * @brief 해당 지형을 충돌이나 표본 조회에 사용할 수 있는지 확인합니다.
 		 * @return 해당 지형의 사용 가능 여부
 		 */
 		[[nodiscard]] bool IsValid() const noexcept;
@@ -73,37 +79,37 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 로컬 위치가 지형의 수평 범위 안에 있는지 확인합니다.
-		 * @param localX 지형 기준의 가로 좌표
-		 * @param localZ 지형 기준의 깊이 좌표
+		 * @param[in] localX 지형 기준의 가로 좌표
+		 * @param[in] localZ 지형 기준의 깊이 좌표
 		 * @return 지정한 수평 위치의 지형 범위 포함 여부
 		 */
 		[[nodiscard]] bool ContainsLocalPosition(F32 localX, F32 localZ) const noexcept;
 
 		/**
 		 * @brief 지정한 로컬 위치의 지형 높이를 주변 표본에서 보간합니다.
-		 * @param localX 높이를 구할 지형 로컬 가로 좌표
-		 * @param localZ 높이를 구할 지형 로컬 깊이 좌표
+		 * @param[in] localX 높이를 구할 지형 로컬 가로 좌표
+		 * @param[in] localZ 높이를 구할 지형 로컬 깊이 좌표
 		 * @return 지정한 수평 위치에서 보간한 지형 높이
 		 */
 		[[nodiscard]] F32 SampleHeightAtLocalPosition(F32 localX, F32 localZ) const noexcept;
 
 		/**
 		 * @brief 해당 로컬 위치의 법선을 표본에서 구합니다.
-		 * @param localX 로컬 X
-		 * @param localZ 로컬 Z
+		 * @param[in] localX 법선을 구할 지형 로컬 가로 좌표
+		 * @param[in] localZ 법선을 구할 지형 로컬 깊이 좌표
 		 * @return 지정한 로컬 위치의 지형 법선
 		 */
 		[[nodiscard]] Vector3D<F32> SampleNormalAtLocalPosition(F32 localX, F32 localZ) const noexcept;
 
 		/**
-		 * @brief contains 월드 위치를 처리합니다.
+		 * @brief 지정한 월드 위치가 지형의 수평 범위 안에 있는지 확인합니다.
 		 * @param[in] worldPosition 월드 공간의 위치
 		 * @return 지정한 월드 위치의 지형 범위 포함 여부
 		 */
 		[[nodiscard]] bool ContainsWorldPosition(const Vector3D<F32>& worldPosition) const noexcept;
 
 		/**
-		 * @brief 샘플 지정한 위치의 높이 월드 위치를 처리합니다.
+		 * @brief 지정한 월드 위치의 지형 높이를 주변 표본에서 보간합니다.
 		 * @param[in] worldPosition 월드 공간의 위치
 		 * @return 지정한 월드 위치에서의 지형 높이
 		 */
@@ -118,16 +124,16 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 월드 행렬을 처리할 수 있는지 검사하고 가능하면 작업을 시도합니다.
-		 * @param[out] outWorld out 월드
-		 * @param outInverseWorld out inverse 월드
+		 * @brief 지형의 월드 변환 행렬과 역변환 행렬을 구합니다.
+		 * @param[out] outWorld 지형의 월드 변환 행렬을 받을 변수
+		 * @param[out] outInverseWorld 지형의 월드 역변환 행렬을 받을 변수
 		 * @return 지형의 월드 변환과 역변환을 구했는지 여부
 		 */
 		[[nodiscard]] bool TryGetWorldMatrices(Matrix4x4<F32>& outWorld, Matrix4x4<F32>& outInverseWorld)
 			const noexcept;
 
 		/**
-		 * @brief 에셋.
+		 * @brief 높이·법선 표본을 제공하는 지형 에셋.
 		 */
 		const TerrainAsset* asset = nullptr;
 	};

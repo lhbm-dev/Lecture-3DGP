@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 에셋 임포터 등록과 경로별 로드 캐시를 관리하는 서브시스템을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/AppSubsystem.hpp"
 #include "../Core/Common.hpp"
@@ -21,10 +26,10 @@ namespace TUK
 		AssetSubsystem() noexcept;
 
 		/**
-		 * @brief `Importer`를 추가합니다.
-		 * @tparam TAssetImporter 에셋 임포터에 사용할 타입
-		 * @tparam TArgs 호출에 전달할 인자의 타입 목록
-		 * @param args 호출 대상에 전달할 인자 목록
+		 * @brief 지정한 타입의 에셋 임포터를 생성해 등록합니다.
+		 * @tparam TAssetImporter 등록할 에셋 임포터 타입
+		 * @tparam TArgs 임포터 생성자에 전달할 추가 인자 타입 목록
+		 * @param[in] args 임포터 생성자에 전달할 추가 인자 목록
 		 */
 		template <std::derived_from<AssetImporter<>> TAssetImporter, class... TArgs>
 		void AddImporter(TArgs&&... args);
@@ -32,16 +37,16 @@ namespace TUK
 		/**
 		 * @brief 정규화한 경로의 캐시를 재사용하거나 타입에 맞는 임포터로 에셋을 읽습니다.
 		 * @tparam TAsset 로드하거나 조회할 에셋 타입
-		 * @param[in] path 경로
+		 * @param[in] path 로드하거나 조회할 에셋 파일 경로
 		 * @return 에셋 서브시스템이 관리하는 에셋을 가리키는 비소유 포인터
-		 * @retval 널 포인터 등록된 처리기가 없거나 요청한 에셋을 로드할 수 없는 경우
+		 * @retval nullptr 등록된 처리기가 없거나 요청한 에셋을 로드할 수 없는 경우
 		 */
 		template <std::derived_from<Asset> TAsset>
 		[[nodiscard]] const TAsset* LoadAsset(const std::filesystem::path& path);
 
 		/**
-		 * @brief 에셋을 언로드합니다.
-		 * @param[in] path 경로
+		 * @brief 지정한 경로의 에셋을 캐시에서 찾아 언로드합니다.
+		 * @param[in] path 언로드할 에셋 파일 경로
 		 */
 		void UnloadAsset(const std::filesystem::path& path);
 
@@ -51,14 +56,14 @@ namespace TUK
 		void UnloadAllAssets() noexcept;
 
 		/**
-		 * @brief 장면 entered를 알리는 이벤트에 대응합니다.
-		 * @param[in] scene 장면
+		 * @brief 장면에 진입할 때 호출되는 이벤트에 대응합니다.
+		 * @param[in] scene 진입한 장면
 		 */
 		void OnSceneEntered(const Scene* scene);
 
 		/**
 		 * @brief 장면 퇴장을 알리는 이벤트에 대응합니다.
-		 * @param[in] scene 장면
+		 * @param[in] scene 퇴장한 장면
 		 */
 		void OnSceneExited(const Scene* scene);
 
@@ -101,9 +106,9 @@ namespace TUK
 		/**
 		 * @brief 로드된 에셋을 반환합니다.
 		 * @tparam TAsset 로드하거나 조회할 에셋 타입
-		 * @param[in] path 경로
+		 * @param[in] path 조회할 에셋 파일 경로
 		 * @return 로드된 에셋 포인터
-		 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+		 * @retval nullptr 요청한 경로에 일치하는 로드된 에셋이 없는 경우
 		 */
 		template <std::derived_from<Asset> TAsset>
 		[[nodiscard]] const TAsset* GetLoadedAsset(const std::filesystem::path& path) const noexcept;
@@ -129,22 +134,22 @@ namespace TUK
 		using AssetDict = std::unordered_map<std::filesystem::path, const Asset*>;
 
 		/**
-		 * @brief 에셋 임포터.
+		 * @brief 소유 중인 에셋 임포터 목록.
 		 */
 		AssetImporterList assetImporters;
 
 		/**
-		 * @brief 에셋 임포터 by 유형.
+		 * @brief 에셋 타입을 키로 임포터를 찾는 매핑 테이블.
 		 */
 		AssetImporterDict assetImportersByType;
 
 		/**
-		 * @brief 에셋 목록.
+		 * @brief 소유 중인 에셋 목록.
 		 */
 		AssetList assets;
 
 		/**
-		 * @brief 에셋 목록 by 경로.
+		 * @brief 정규화된 경로를 키로 로드된 에셋을 찾는 매핑 테이블.
 		 */
 		AssetDict assetsByPath;
 	};

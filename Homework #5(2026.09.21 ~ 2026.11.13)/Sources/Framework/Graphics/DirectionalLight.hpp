@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 장면 렌더링에 사용하는 방향광과 주변광 속성 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 
@@ -46,8 +51,8 @@ namespace TUK
 		void SetColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 색상 적색·녹색·청색을 반환합니다.
-		 * @return 색상 적색·녹색·청색
+		 * @brief 투명도를 제외한 적색·녹색·청색 색상을 반환합니다.
+		 * @return 투명도를 제외한 적색·녹색·청색 색상
 		 */
 		[[nodiscard]] ColorRGB<F32> GetColorRGB() const noexcept;
 
@@ -65,7 +70,7 @@ namespace TUK
 
 		/**
 		 * @brief 세기를 지정합니다.
-		 * @param value 새로 설정할 세기
+		 * @param[in] value 새로 설정할 세기
 		 */
 		void SetIntensity(F32 value) noexcept;
 
@@ -82,8 +87,8 @@ namespace TUK
 		void SetAmbientColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
-		 * @brief 주변광 색상 적색·녹색·청색을 반환합니다.
-		 * @return 주변광 색상 적색·녹색·청색
+		 * @brief 투명도를 제외한 적색·녹색·청색 주변광 색상을 반환합니다.
+		 * @return 투명도를 제외한 적색·녹색·청색 주변광 색상
 		 */
 		[[nodiscard]] ColorRGB<F32> GetAmbientColorRGB() const noexcept;
 
@@ -112,14 +117,14 @@ namespace TUK
 		[[nodiscard]] Vector3D<F32> GetToLightDirection() const noexcept;
 
 		/**
-		 * @brief using 변환 회전 상태에 해당하는지 확인합니다.
+		 * @brief 조명 방향 계산에 게임 객체의 회전을 사용하는지 확인합니다.
 		 * @return 조명 방향에 해당 객체의 회전을 사용하는지 여부
 		 */
 		[[nodiscard]] bool IsUsingTransformRotation() const noexcept;
 
 		/**
-		 * @brief use 변환 회전을 지정합니다.
-		 * @param value 새로 설정할 use 변환 회전
+		 * @brief 조명 방향 계산에 게임 객체의 회전 사용 여부를 설정합니다.
+		 * @param[in] value 게임 객체의 회전으로 조명 방향을 정하려면 참
 		 */
 		void SetUseTransformRotation(bool value) noexcept;
 
@@ -136,8 +141,8 @@ namespace TUK
 		[[nodiscard]] ColorRGBA<F32> GetEffectiveAmbientColor() const noexcept;
 
 		/**
-		 * @brief `Constants`를 반환합니다.
-		 * @return `Constants`
+		 * @brief 셰이더에 전달할 방향성 조명 상수 데이터를 생성해 반환합니다.
+		 * @return 방향성 조명 상수 구조체
 		 */
 		[[nodiscard]] DirectionalLightConstants GetConstants() const noexcept;
 

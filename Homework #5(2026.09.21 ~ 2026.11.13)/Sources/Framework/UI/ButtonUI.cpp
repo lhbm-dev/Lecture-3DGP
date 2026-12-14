@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief UI 버튼의 커서 히트 테스트와 입력 상태별 이벤트 발생 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ButtonUI.hpp"
 
 #include "../Core/App.hpp"
@@ -25,6 +30,12 @@ namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 장면에서 UI 렌더링에 사용할 마지막 활성 카메라를 찾습니다.
+		 * @param[in] scene 카메라를 탐색할 장면
+		 * @return 활성 UI 카메라 포인터
+		 * @retval nullptr 사용 가능한 활성 카메라가 없는 경우
+		 */
 		const Camera* FindUICamera(const Scene* scene) noexcept
 		{
 			for (const Camera* camera : scene->GetCameras() | std::views::reverse)
@@ -38,6 +49,14 @@ namespace TUK
 			return nullptr;
 		}
 
+		/**
+		 * @brief 현재 마우스 커서 위치가 UI 버튼 사각형 영역 안에 있는지 판정합니다.
+		 * @param[in] transform 버튼 UI의 변환 컴포넌트
+		 * @param[in] camera 뷰포트와 시저 사각형을 제공하는 UI 카메라
+		 * @param[in] cursor 클라이언트 좌표 기준 마우스 커서 위치
+		 * @param[in] clientSize 디스플레이 클라이언트 영역 크기
+		 * @return 마우스 커서가 버튼 영역 안에 있는지 여부
+		 */
 		bool HitTestButton(
 			const Transform*     transform,
 			const Camera*        camera,

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 코드용 공용 에셋 서브시스템 접근 래퍼 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Assets.hpp"
 
 using namespace TUK;
@@ -6,7 +11,7 @@ using namespace TUK;
 namespace
 {
 	/**
-	 * @brief 게임 리소스를 조회할 때 사용하는 애셋 서브시스템.
+	 * @brief 게임 리소스를 조회할 때 사용하는 에셋 서브시스템.
 	 */
 	AssetSubsystem* assetSubsystem = nullptr;
 }

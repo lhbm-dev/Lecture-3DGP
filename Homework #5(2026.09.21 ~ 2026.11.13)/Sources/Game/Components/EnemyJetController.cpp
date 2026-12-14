@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 전투기의 순찰 방향 선택, 추적 기동과 발사체 생성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EnemyJetController.hpp"
 
 #include "../Core/Assets.hpp"

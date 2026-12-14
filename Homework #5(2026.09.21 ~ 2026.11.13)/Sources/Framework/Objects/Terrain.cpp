@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형의 월드 행렬 변환과 높이·법선 표본 보간 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Terrain.hpp"
 
 #include "../Math/Matrix4x4.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 프레임에 참여하는 서브시스템의 갱신 콜백 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Common.hpp"
 #include "Subsystem.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 입력 조회와 Win32 커서 가두기·표시 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Input.hpp"
 
 #include "Framework/Core.hpp"
@@ -7,12 +12,36 @@ using namespace TUK;
 
 namespace
 {
+	/**
+	 * @brief 게임 입력 조회에 사용하는 입력 서브시스템.
+	 */
 	InputSubsystem* subsystem = nullptr;
-	bool            cursorClipped = false;
-	bool            cursorBlockEnabled = false;
-	D3D12_RECT      cursorBoundary{};
-	I32             cursorHideCalls = 0;
 
+	/**
+	 * @brief 운영체제 커서 가두기가 현재 적용되어 있는지 여부.
+	 */
+	bool cursorClipped = false;
+
+	/**
+	 * @brief 커서 가두기 기능의 활성화 여부.
+	 */
+	bool cursorBlockEnabled = false;
+
+	/**
+	 * @brief 커서를 가둘 클라이언트 영역 경계 사각형.
+	 */
+	D3D12_RECT cursorBoundary{};
+
+	/**
+	 * @brief 균형 복원을 위해 기록한 커서 숨김 호출 횟수.
+	 */
+	I32 cursorHideCalls = 0;
+
+	/**
+	 * @brief 연결된 입력 서브시스템에서 현재 활성 입력 제공자를 조회합니다.
+	 * @return 활성 입력 제공자 포인터
+	 * @retval nullptr 입력 서브시스템이 없거나 활성 제공자가 없는 경우
+	 */
 	[[nodiscard]] const InputProvider* GetActiveProvider() noexcept
 	{
 		return subsystem ? subsystem->GetProvider() : nullptr;

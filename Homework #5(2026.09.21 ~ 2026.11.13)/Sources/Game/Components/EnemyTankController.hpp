@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 적 전차의 지형 이동, 조준과 발사 동작을 제어하는 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"
@@ -36,7 +41,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전차의 이동 속도를 설정합니다.
-	 * @param value 적 전차에게 적용할 이동 속도
+	 * @param[in] value 적 전차에게 적용할 이동 속도
 	 */
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
@@ -48,19 +53,19 @@ public:
 
 	/**
 	 * @brief 기울기 정렬 속도를 지정합니다.
-	 * @param value 새로 설정할 기울기 정렬 속도
+	 * @param[in] value 새로 설정할 기울기 정렬 속도
 	 */
 	void SetTiltAlignSpeed(TUK::F32 value) noexcept;
 
 	/**
-	 * @brief `WanderInterval`를 반환합니다.
-	 * @return `WanderInterval`
+	 * @brief 배회 방향을 다시 선택하는 시간 간격을 반환합니다.
+	 * @return 배회 방향 전환 간격
 	 */
 	[[nodiscard]] TUK::F32 GetWanderInterval() const noexcept;
 
 	/**
-	 * @brief `WanderInterval`를 지정합니다.
-	 * @param value 새로 설정할 `WanderInterval`
+	 * @brief 배회 방향을 다시 선택하는 시간 간격을 지정합니다.
+	 * @param[in] value 새로 설정할 배회 방향 전환 간격
 	 */
 	void SetWanderInterval(TUK::F32 value) noexcept;
 
@@ -72,7 +77,7 @@ public:
 
 	/**
 	 * @brief 감지 범위를 지정합니다.
-	 * @param value 새로 설정할 감지 범위
+	 * @param[in] value 새로 설정할 감지 범위
 	 */
 	void SetDetectionRange(TUK::F32 value) noexcept;
 
@@ -84,7 +89,7 @@ public:
 
 	/**
 	 * @brief 해제 범위를 지정합니다.
-	 * @param value 새로 설정할 해제 범위
+	 * @param[in] value 새로 설정할 해제 범위
 	 */
 	void SetReleaseRange(TUK::F32 value) noexcept;
 
@@ -96,7 +101,7 @@ public:
 
 	/**
 	 * @brief 공격 범위를 지정합니다.
-	 * @param value 새로 설정할 공격 범위
+	 * @param[in] value 새로 설정할 공격 범위
 	 */
 	void SetAttackRange(TUK::F32 value) noexcept;
 
@@ -108,7 +113,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전차의 연속 발사 간격을 설정합니다.
-	 * @param value 다음 발사까지 기다릴 최소 시간 간격
+	 * @param[in] value 다음 발사까지 기다릴 최소 시간 간격
 	 */
 	void SetFireInterval(TUK::F32 value) noexcept;
 
@@ -120,7 +125,7 @@ public:
 
 	/**
 	 * @brief 발사체 속도를 지정합니다.
-	 * @param value 새로 설정할 발사체 속도
+	 * @param[in] value 새로 설정할 발사체 속도
 	 */
 	void SetProjectileSpeed(TUK::F32 value) noexcept;
 
@@ -132,7 +137,7 @@ public:
 
 	/**
 	 * @brief 발사체 수명을 지정합니다.
-	 * @param value 새로 설정할 발사체 수명
+	 * @param[in] value 새로 설정할 발사체 수명
 	 */
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
@@ -144,7 +149,7 @@ public:
 
 	/**
 	 * @brief 연속 사격 각도를 지정합니다.
-	 * @param value 새로 설정할 연속 사격 각도
+	 * @param[in] value 새로 설정할 연속 사격 각도
 	 */
 	void SetBarrageAngle(TUK::F32 value) noexcept;
 
@@ -175,13 +180,13 @@ public:
 	/**
 	 * @brief 대상을 반환합니다.
 	 * @return 대상 포인터
-	 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+	 * @retval nullptr 설정된 추적 대상이 없는 경우
 	 */
 	[[nodiscard]] TUK::GameObject* GetTarget() const noexcept;
 
 	/**
 	 * @brief 대상을 지정합니다.
-	 * @param value 새로 설정할 대상
+	 * @param[in,out] value 새로 설정할 추적 대상 게임 객체
 	 */
 	void SetTarget(TUK::GameObject* value) noexcept;
 
@@ -193,7 +198,7 @@ public:
 
 	/**
 	 * @brief 지정한 값으로 적 전차의 체력을 설정합니다.
-	 * @param value 적 전차에게 설정할 체력
+	 * @param[in] value 적 전차에게 설정할 체력
 	 */
 	void SetHealth(TUK::I32 value) noexcept;
 
@@ -205,14 +210,14 @@ public:
 
 	/**
 	 * @brief 지정한 피해량만큼 적 전차의 체력을 줄입니다.
-	 * @param amount 현재 체력에서 뺄 피해량
+	 * @param[in] amount 현재 체력에서 뺄 피해량
 	 * @return 피해 적용 후 남은 체력의 소진 여부
 	 */
 	bool TakeDamage(TUK::I32 amount = 1) noexcept;
 
 private:
 	/**
-	 * @brief choose 배회 방향을 처리합니다.
+	 * @brief 새로운 무작위 수평 배회 방향을 선택합니다.
 	 */
 	void ChooseWanderDirection();
 
@@ -222,8 +227,8 @@ private:
 	void UpdateTarget();
 
 	/**
-	 * @brief `Fire`를 처리합니다.
-	 * @param[in] direction 방향
+	 * @brief 지정한 방향으로 적 전차 포탄을 생성해 발사합니다.
+	 * @param[in] direction 발사체를 쏠 월드 방향 벡터
 	 */
 	void Fire(const TUK::Vector3D<TUK::F32>& direction);
 
@@ -233,62 +238,62 @@ private:
 	static constexpr TUK::I32 DEFAULT_HEALTH = 5;
 
 	/**
-	 * @brief `MOVE_SPEED`의 기본값.
+	 * @brief 기본 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 8.0f;
 
 	/**
-	 * @brief `TILT_ALIGN_SPEED`의 기본값.
+	 * @brief 지형 법선 정렬 보간 속도 기본값.
 	 */
 	static constexpr TUK::F32 DEFAULT_TILT_ALIGN_SPEED = 10.0f;
 
 	/**
-	 * @brief `WANDER_INTERVAL`의 기본값.
+	 * @brief 기본 배회 방향 전환 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_WANDER_INTERVAL = 2.0f;
 
 	/**
-	 * @brief `DETECTION_RANGE`의 기본값.
+	 * @brief 기본 표적 감지 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_DETECTION_RANGE = 20.0f;
 
 	/**
-	 * @brief `RELEASE_RANGE`의 기본값.
+	 * @brief 기본 표적 추적 해제 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_RELEASE_RANGE = 30.0f;
 
 	/**
-	 * @brief `ATTACK_RANGE`의 기본값.
+	 * @brief 기본 사격 개시 거리.
 	 */
 	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 15.0f;
 
 	/**
-	 * @brief `FIRE_INTERVAL`의 기본값.
+	 * @brief 기본 발사 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 1.0f;
 
 	/**
-	 * @brief `BARRAGE_ANGLE`의 기본값.
+	 * @brief 일제 사격 시 좌우 발사 각도 간격.
 	 */
 	static constexpr TUK::F32 DEFAULT_BARRAGE_ANGLE = 8.0f;
 
 	/**
-	 * @brief `PROJECTILE_SPEED`의 기본값.
+	 * @brief 기본 포탄 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_SPEED = 120.0f;
 
 	/**
-	 * @brief `PROJECTILE_LIFETIME`의 기본값.
+	 * @brief 기본 포탄 수명.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
 
 	/**
-	 * @brief `MUZZLE_OFFSET`의 기본값.
+	 * @brief 기본 포구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 2.15f, 5.18f };
 
 	/**
-	 * @brief `AIM_OFFSET`의 기본값.
+	 * @brief 기본 표적 조준 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_AIM_OFFSET{ 0.0f, 1.0f, 0.0f };
 
@@ -308,7 +313,7 @@ private:
 	TUK::F32 tiltAlignSpeed = DEFAULT_TILT_ALIGN_SPEED;
 
 	/**
-	 * @brief `wanderInterval`.
+	 * @brief 배회 방향을 다시 선택하는 시간 간격.
 	 */
 	TUK::F32 wanderInterval = DEFAULT_WANDER_INTERVAL;
 
@@ -328,7 +333,7 @@ private:
 	TUK::F32 attackRange = DEFAULT_ATTACK_RANGE;
 
 	/**
-	 * @brief `fireInterval`.
+	 * @brief 연속 발사 사이의 최소 시간 간격.
 	 */
 	TUK::F32 fireInterval = DEFAULT_FIRE_INTERVAL;
 
@@ -373,7 +378,7 @@ private:
 	TUK::Vector3D<TUK::F32> wanderDirection = TUK::Vector3D<TUK::F32>::GetForward();
 
 	/**
-	 * @brief smoothed 위쪽.
+	 * @brief 지형 경사에 맞춰 부드럽게 보간된 상향 법선 벡터.
 	 */
 	TUK::Vector3D<TUK::F32> smoothedUp = TUK::Vector3D<TUK::F32>::GetUp();
 
@@ -388,7 +393,7 @@ private:
 	const TUK::MeshAsset* projectileMesh = nullptr;
 
 	/**
-	 * @brief 적 전차가 생성한 발사체에 적용할 머터리얼.
+	 * @brief 적 전차가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
 };

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 객체의 컴포넌트 갱신, 렌더링과 일괄 정리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GameObject.hpp"
 
 #include "../Core/Common.hpp"

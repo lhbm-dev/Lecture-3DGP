@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 충돌 범위 질의와 디버그 표시를 위한 기반 충돌체 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include <limits>
 
@@ -20,7 +25,7 @@ namespace TUK
 
 	/**
 	 * @class Collider
-	 * @brief 엔티티 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 제공합니다.
+	 * @brief 게임 객체 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 제공합니다.
 	 */
 	class Collider : public Component
 	{
@@ -35,14 +40,15 @@ namespace TUK
 		void OnAwake() override;
 
 		/**
-		 * @brief 디버그 머터리얼을 반환합니다.
-		 * @return 디버그 머터리얼 포인터
+		 * @brief 디버그 머티리얼을 반환합니다.
+		 * @return 디버그 머티리얼 포인터
+		 * @retval nullptr 디버그 머티리얼이 설정되지 않은 경우
 		 */
 		[[nodiscard]] const MaterialAsset* GetDebugMaterial() const noexcept;
 
 		/**
-		 * @brief 디버그 머터리얼을 지정합니다.
-		 * @param[in] value 새로 설정할 디버그 머터리얼
+		 * @brief 디버그 머티리얼을 지정합니다.
+		 * @param[in] value 새로 설정할 디버그 머티리얼
 		 */
 		void SetDebugMaterial(const MaterialAsset* value) noexcept;
 
@@ -66,8 +72,8 @@ namespace TUK
 		[[nodiscard]] bool IsQueryEnabled() const noexcept;
 
 		/**
-		 * @brief 유효 상태에 해당하는지 확인합니다.
-		 * @return 해당 콜라이더의 충돌 검사 사용 가능 여부
+		 * @brief 해당 충돌체를 충돌 검사에 사용할 수 있는지 확인합니다.
+		 * @return 충돌 검사 사용 가능 여부
 		 */
 		[[nodiscard]] virtual bool IsValid() const noexcept = 0;
 
@@ -79,21 +85,21 @@ namespace TUK
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] other 연산 또는 비교에 사용할 상대 값
+		 * @param[in] other 겹침 여부를 검사할 상대 충돌체
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool Intersects(const Collider* other) const noexcept;
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] sphere `sphere`
+		 * @param[in] sphere 겹침 여부를 검사할 월드 공간 구
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] virtual bool Intersects(const BoundingSphere& sphere) const noexcept = 0;
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] box `box`
+		 * @param[in] box 겹침 여부를 검사할 월드 공간 방향성 경계 상자
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] virtual bool Intersects(const BoundingOrientedBox& box) const noexcept = 0;
@@ -101,9 +107,9 @@ namespace TUK
 		/**
 		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
 		 * @param[in] origin 광선의 시작 위치
-		 * @param[in] direction 방향
-		 * @param distance 교차 지점까지 거리
-		 * @param maxDistance 검사할 최대 거리
+		 * @param[in] direction 광선의 진행 방향
+		 * @param[out] distance 교차 지점까지의 거리를 받을 변수
+		 * @param[in] maxDistance 검사할 최대 거리
 		 * @return 광선과 해당 충돌 영역의 교차 여부
 		 */
 		[[nodiscard]] virtual bool Raycast(
@@ -115,14 +121,14 @@ namespace TUK
 	protected:
 #ifdef _DEBUG
 		/**
-		 * @brief 지정한 경로에서 충돌 영역 표시에 사용할 머터리얼을 불러옵니다.
-		 * @param[in] path 디버그 머터리얼을 불러올 파일 경로
+		 * @brief 지정한 경로에서 충돌 영역 표시에 사용할 머티리얼을 불러옵니다.
+		 * @param[in] path 디버그 머티리얼을 불러올 파일 경로
 		 */
 		void LoadDebugMaterial(const std::filesystem::path& path);
 
 		/**
 		 * @brief 지정한 월드 행렬로 충돌 영역을 그릴 렌더링 상태를 준비합니다.
-		 * @param commandBuffer 디버그 표시 명령을 기록할 커맨드 버퍼
+		 * @param[in,out] commandBuffer 디버그 표시 명령을 기록할 커맨드 버퍼
 		 * @param[in] world 충돌 영역을 월드 좌표로 배치할 행렬
 		 * @return 디버그 표시용 상수와 파이프라인 설정 성공 여부
 		 */
@@ -130,8 +136,8 @@ namespace TUK
 
 		/**
 		 * @brief 디버그 줄 렌더링 명령을 기록합니다.
-		 * @param commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
-		 * @param[in] vertices 정점 목록
+		 * @param[in,out] commandBuffer 그래픽 장치 명령을 기록할 커맨드 버퍼
+		 * @param[in] vertices 선분을 이루는 월드 좌표 정점 목록
 		 */
 		void DrawDebugLines(GPUCommandBuffer& commandBuffer, std::span<const Vector3D<F32>> vertices) const;
 
@@ -152,8 +158,8 @@ namespace TUK
 		 * @brief 지정한 광선이 충돌 검사에 유효하면 방향을 단위 벡터로 변환합니다.
 		 * @param[in] origin 충돌 검사를 시작할 위치
 		 * @param[in] direction 정규화할 광선의 진행 방향
-		 * @param maxDistance 광선이 검사할 최대 거리
-		 * @param normalizedDirection 정규화한 방향을 받을 변수
+		 * @param[in] maxDistance 광선이 검사할 최대 거리
+		 * @param[out] normalizedDirection 정규화한 방향을 받을 변수
 		 * @return 광선의 시작 위치·방향·거리 검증과 방향 정규화의 성공 여부
 		 */
 		[[nodiscard]] static bool TryNormalizeRay(
@@ -165,12 +171,12 @@ namespace TUK
 #ifdef _DEBUG
 	private:
 		/**
-		 * @brief 디버그 머터리얼.
+		 * @brief 디버그 충돌 범위 표시에 사용할 머티리얼.
 		 */
 		const MaterialAsset* debugMaterial = nullptr;
 
 		/**
-		 * @brief 디버그 색상.
+		 * @brief 디버그 충돌 범위 표시에 사용할 선 색상.
 		 */
 		ColorRGBA<F32> debugColor{ 0.0f, 1.0f, 0.0f, 1.0f };
 #endif

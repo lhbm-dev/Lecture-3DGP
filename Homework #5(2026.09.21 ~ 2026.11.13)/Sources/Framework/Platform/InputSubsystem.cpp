@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Win32 원시 입력 수집과 입력 액션 평가 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "InputSubsystem.hpp"
 
 #include "../Core/Common.hpp"

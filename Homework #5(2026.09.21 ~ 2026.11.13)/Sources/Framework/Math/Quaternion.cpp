@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 쿼터니언의 곱셈, 보간, 축 회전과 오일러 변환 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Quaternion.hpp"
 
 #include "../Core/Common.hpp"

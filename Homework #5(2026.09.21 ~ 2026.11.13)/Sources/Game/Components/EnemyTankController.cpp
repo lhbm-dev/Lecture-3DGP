@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 전차의 배회 방향 선택, 포탑 조준과 포탄 발사 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EnemyTankController.hpp"
 
 #include "../Core/Assets.hpp"

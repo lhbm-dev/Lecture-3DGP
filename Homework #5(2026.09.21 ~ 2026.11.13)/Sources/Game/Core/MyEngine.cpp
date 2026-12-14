@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 과제용 엔진 서브시스템 등록과 디스플레이·렌더링 연동 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyEngine.hpp"
 
 #include "Framework/Core.hpp"

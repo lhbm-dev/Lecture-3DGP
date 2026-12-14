@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 버퍼의 매핑 기반 읽기·쓰기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUBuffer.hpp"
 
 namespace TUK

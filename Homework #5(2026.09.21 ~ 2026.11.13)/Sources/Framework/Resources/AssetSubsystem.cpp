@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 에셋 임포터 초기화, 캐시 언로드와 장면 이벤트 연동 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "AssetSubsystem.hpp"
 
 namespace TUK
