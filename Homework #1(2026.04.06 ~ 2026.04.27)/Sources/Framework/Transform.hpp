@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 계층 구조와 위치·회전·스케일 변환을 관리하는 변환 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Component.hpp"
 #include "Matrix4x4.hpp"
@@ -91,14 +95,14 @@ namespace TUK
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
 		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] Transform* GetParent();
 
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
 		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] const Transform* GetParent() const;
 

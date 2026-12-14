@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 4x4 행렬 연산과 공간·뷰·투영 변환 행렬 생성을 제공하는 행렬 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -14,35 +18,8 @@ namespace TUK
 	struct Matrix4x4 : public DirectX::XMFLOAT4X4
 	{
 		Matrix4x4();
-		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		explicit Matrix4x4(float value);
-		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] values `values`
-		 */
 		explicit Matrix4x4(const float values[16]);
-		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param m00 `m00`
-		 * @param m01 `m01`
-		 * @param m02 `m02`
-		 * @param m03 `m03`
-		 * @param m10 `m10`
-		 * @param m11 `m11`
-		 * @param m12 `m12`
-		 * @param m13 `m13`
-		 * @param m20 `m20`
-		 * @param m21 `m21`
-		 * @param m22 `m22`
-		 * @param m23 `m23`
-		 * @param m30 `m30`
-		 * @param m31 `m31`
-		 * @param m32 `m32`
-		 * @param m33 `m33`
-		 */
 		explicit Matrix4x4(
 			float m00,
 			float m01,
@@ -60,10 +37,6 @@ namespace TUK
 			float m31,
 			float m32,
 			float m33);
-		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param matrix 행렬
-		 */
 		explicit Matrix4x4(Matrix matrix);
 
 		Matrix4x4(const Matrix4x4& other);
@@ -225,8 +198,8 @@ namespace TUK
 		static Matrix4x4 GetIdentity();
 
 		/**
-		 * @brief 모든 성분이 0인 값을 반환합니다.
-		 * @return `Zero`
+		 * @brief 모든 성분이 0인 영행렬을 반환합니다.
+		 * @return 모든 성분이 0인 영행렬
 		 */
 		static Matrix4x4 GetZero();
 
@@ -262,16 +235,16 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시점에서 목표 위치를 바라보는 뷰 행렬을 만듭니다.
-		 * @param[in] from `from`
-		 * @param[in] to `to`
-		 * @param[in] up 위쪽
+		 * @param[in] from 카메라의 월드 공간 위치
+		 * @param[in] to 카메라가 바라보는 목표 위치
+		 * @param[in] up 위쪽 방향 기준 벡터
 		 * @return 지정한 시점과 시선으로 월드 좌표를 카메라 공간으로 옮기는 행렬
 		 */
 		static Matrix4x4 LookAt(const Vector3D& from, const Vector3D& to, const Vector3D& up);
 
 		/**
 		 * @brief 지정한 시야각과 절두체 범위에 대한 원근 투영 행렬을 구성합니다.
-		 * @param fovYDegrees 시야각 도 단위의 와이축 각도
+		 * @param fovYDegrees 도 단위의 수직(Y축) 시야각
 		 * @param aspect 종횡비
 		 * @param nearZ 카메라의 근평면 거리
 		 * @param farZ 카메라의 원평면 거리
@@ -315,23 +288,23 @@ namespace TUK
 
 		/**
 		 * @brief 3차원 아핀 변환의 역행렬을 구해 출력 인자에 저장합니다.
-		 * @param[in] input 입력
-		 * @param newResult 결과
+		 * @param[in] input 역행렬을 계산할 입력 아핀 변환 행렬
+		 * @param[out] newResult 계산된 역행렬을 저장할 대상
 		 * @return 지정한 행렬의 역행렬 계산 및 저장 성공 여부
 		 */
 		static bool TryInverse3DAffine(const Matrix4x4& input, Matrix4x4& newResult);
 
 		/**
-		 * @brief 지정한 행렬을 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] matrix 행렬
-		 * @return 다이렉트엑스 수학 연산에 사용할 행렬
+		 * @brief 지정한 행렬을 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] matrix 변환할 4x4 행렬
+		 * @return DirectXMath SIMD 행렬
 		 */
 		static Matrix Load(const Matrix4x4& matrix);
 
 		/**
-		 * @brief `Matrix4x4`를 저장합니다.
-		 * @param newDestination 결과를 저장할 대상
-		 * @param newSource 연산에 사용할 원본 데이터
+		 * @brief DirectXMath SIMD 행렬의 원소를 대상 행렬에 저장합니다.
+		 * @param[out] newDestination 결과를 저장할 대상 행렬
+		 * @param newSource 저장할 DirectXMath SIMD 행렬
 		 */
 		static void Store(Matrix4x4& newDestination, Matrix newSource);
 	};

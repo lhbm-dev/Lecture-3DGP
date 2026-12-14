@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 원근 투영 행렬을 생성하는 카메라 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Camera.hpp"
 
@@ -24,15 +28,15 @@ namespace TUK
 		void SetFieldOfView(float newFieldOfViewDegrees);
 
 		/**
-		 * @brief 투영 행렬을 반환합니다.
-		 * @param aspectRatio 종횡비 비율
-		 * @return 투영 행렬
+		 * @brief 원근 투영 행렬을 반환합니다.
+		 * @param aspectRatio 화면 종횡비(너비/높이)
+		 * @return 원근 투영 행렬
 		 */
 		[[nodiscard]] Matrix4x4 GetProjectionMatrix(float aspectRatio) const override;
 
 	private:
 		/**
-		 * @brief 시야각 도 단위.
+		 * @brief 수직 시야각(도 단위).
 		 */
 		float fieldOfViewDegrees{ 60.0f };
 	};

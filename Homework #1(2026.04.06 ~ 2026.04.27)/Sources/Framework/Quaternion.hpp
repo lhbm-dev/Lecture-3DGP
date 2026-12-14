@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 3차원 회전을 표현하고 보간·합성하는 사원수 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -13,18 +17,7 @@ namespace TUK
 	struct Quaternion : public DirectX::XMFLOAT4
 	{
 		Quaternion();
-		/**
-		 * @brief `Quaternion` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		Quaternion(float value);
-		/**
-		 * @brief `Quaternion` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
-		 */
 		Quaternion(float newX, float newY, float newZ, float newW);
 
 		Quaternion(const Quaternion& other);
@@ -56,11 +49,11 @@ namespace TUK
 		void Normalize();
 
 		/**
-		 * @brief `Quaternion`를 지정합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
+		 * @brief 사원수의 네 성분을 지정한 값으로 설정합니다.
+		 * @param newX X 성분 값
+		 * @param newY Y 성분 값
+		 * @param newZ Z 성분 값
+		 * @param newW W 성분 값
 		 */
 		void Set(float newX, float newY, float newZ, float newW);
 
@@ -97,15 +90,15 @@ namespace TUK
 		float GetSqrMagnitude() const;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 크기를 1로 정규화한 사원수를 반환합니다.
+		 * @return 크기가 1로 정규화된 사원수
 		 */
 		Quaternion GetNormalized() const;
 
 		/**
-		 * @brief 각도 축 형식으로 변환합니다.
-		 * @param newAngleDegrees 각도 도 단위
-		 * @param newAxis 축
+		 * @brief 회전을 회전 축과 도 단위 회전 각도로 분해해 출력 인자에 저장합니다.
+		 * @param[out] newAngleDegrees 회전 각도(도 단위)
+		 * @param[out] newAxis 단위 회전 축 벡터
 		 */
 		void ToAngleAxis(float& newAngleDegrees, Vector3D& newAxis) const;
 
@@ -124,41 +117,41 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시작 방향에서 목표 방향으로 향하는 회전을 설정합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
+		 * @param[in] newFrom 시작 방향 벡터
+		 * @param[in] newTo 목표 방향 벡터
 		 */
 		void SetFromToRotation(const Vector3D& newFrom, const Vector3D& newTo);
 
 		/**
 		 * @brief 시선 회전을 지정합니다.
-		 * @param[in] view 뷰
+		 * @param[in] view 바라볼 전방 방향 벡터
 		 */
 		void SetLookRotation(const Vector3D& view);
 
 		/**
 		 * @brief 시선 회전을 지정합니다.
-		 * @param[in] view 뷰
-		 * @param[in] newUp 위쪽
+		 * @param[in] view 바라볼 전방 방향 벡터
+		 * @param[in] newUp 기준이 될 위쪽 방향 벡터
 		 */
 		void SetLookRotation(const Vector3D& view, const Vector3D& newUp);
 
 		/**
-		 * @brief 변환을 적용하지 않는 항등 값을 반환합니다.
-		 * @return 항등
+		 * @brief 회전을 적용하지 않는 항등 사원수를 반환합니다.
+		 * @return 항등 사원수
 		 */
 		static Quaternion GetIdentity();
 
 		/**
-		 * @brief 지정한 회전을 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] quat `quat`
-		 * @return 다이렉트엑스 수학 연산에 사용할 회전 사원수
+		 * @brief 지정한 사원수를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] quat 변환할 사원수
+		 * @return DirectXMath SIMD 회전 벡터
 		 */
 		static Vector Load(const Quaternion& quat);
 
 		/**
-		 * @brief 지정한 다이렉트엑스 회전 사원수를 대상에 저장합니다.
-		 * @param newD `d`
-		 * @param s `s`
+		 * @brief DirectXMath SIMD 회전 벡터를 대상 사원수에 저장합니다.
+		 * @param[out] newD 성분을 저장할 대상 사원수
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Quaternion& newD, Vector s);
 
@@ -173,16 +166,16 @@ namespace TUK
 		/**
 		 * @brief 지정한 축과 각도로 회전을 구성합니다.
 		 * @param newAngleDegrees 각도 도 단위
-		 * @param newAxis 축
+		 * @param newAxis 회전 축 벡터
 		 * @return 지정한 축과 각도로 표현한 회전
 		 */
 		static Quaternion AngleAxis(float newAngleDegrees, Vector3D newAxis);
 
 		/**
 		 * @brief 오일러 각을 쿼터니언 회전으로 변환합니다.
-		 * @param xDegrees 도 단위의 엑스축 각도
-		 * @param yDegrees 도 단위의 와이축 각도
-		 * @param zDegrees 도 단위의 제트축 각도
+		 * @param xDegrees 도 단위의 X축 회전 각도
+		 * @param yDegrees 도 단위의 Y축 회전 각도
+		 * @param zDegrees 도 단위의 Z축 회전 각도
 		 * @return 지정한 오일러 각으로 표현한 회전
 		 */
 		static Quaternion Euler(float xDegrees, float yDegrees, float zDegrees);
@@ -286,9 +279,9 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 최대 회전량 안에서 목표 회전에 접근합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
-		 * @param maxDegreesDelta 최댓값 도 단위 변화량
+		 * @param[in] newFrom 시작 회전
+		 * @param[in] newTo 목표 회전
+		 * @param maxDegreesDelta 허용되는 최대 회전 변화량(도 단위)
 		 * @return 지정한 최대 회전량으로 목표에 접근한 회전
 		 */
 		static Quaternion RotateTowards(const Quaternion& newFrom, const Quaternion& newTo, float maxDegreesDelta);

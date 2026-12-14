@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 장면의 객체·카메라 수명과 갱신·렌더링 순서를 관리하는 장면 클래스를 선언합니다.
+ */
+#pragma once
 
 #include "Object.hpp"
 
@@ -23,13 +27,13 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 카메라를 해당 장면의 렌더링 목록에 추가합니다.
-		 * @param newCamera 해당 장면을 그리는 데 사용할 카메라
+		 * @param[in] newCamera 해당 장면을 그리는 데 사용할 카메라
 		 */
 		void AddCamera(Camera* newCamera);
 
 		/**
 		 * @brief 지정한 카메라를 해당 장면의 렌더링 목록에서 제거합니다.
-		 * @param newCamera 해당 장면에서 더 이상 사용하지 않을 카메라
+		 * @param[in] newCamera 해당 장면에서 더 이상 사용하지 않을 카메라
 		 */
 		void RemoveCamera(Camera* newCamera);
 
@@ -47,27 +51,27 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 객체를 해당 장면에서 제거합니다.
-		 * @param inputObject 해당 장면에서 제거할 객체
+		 * @param[in] inputObject 해당 장면에서 제거할 객체
 		 */
 		void RemoveObject(Object* inputObject);
 
 		/**
-		 * @brief `Scene`를 로드합니다.
+		 * @brief 장면의 초기 객체와 리소스를 불러옵니다.
 		 */
 		void Load();
 
 		/**
-		 * @brief `Scene`를 갱신합니다.
+		 * @brief 장면에 속한 객체와 컴포넌트를 갱신합니다.
 		 */
 		void Update();
 
 		/**
-		 * @brief `Scene`를 렌더링합니다.
+		 * @brief 등록된 카메라 시점별로 장면의 객체를 렌더링합니다.
 		 */
 		void Render();
 
 		/**
-		 * @brief `Scene`를 언로드합니다.
+		 * @brief 장면에 속한 객체와 자원을 정리하고 내립니다.
 		 */
 		void Unload();
 

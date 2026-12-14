@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 무작위 방향으로 이동하며 회전하는 장애물 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -79,7 +83,7 @@ protected:
 
 private:
 	/**
-	 * @brief choose 다음 이동 방향을 처리합니다.
+	 * @brief 다음 이동 방향과 방향 유지 시간을 무작위로 선택합니다.
 	 */
 	void ChooseNextMovementDirection();
 
@@ -109,7 +113,7 @@ private:
 	float maxDirectionChangeInterval{ 3.5f };
 
 	/**
-	 * @brief 남은 값 방향 change 시간.
+	 * @brief 다음 방향 전환까지 남은 시간.
 	 */
 	float remainingDirectionChangeTime{ 0.0f };
 

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 시야 절두체 경계 기반 충돌 검사 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Collider.hpp"
 

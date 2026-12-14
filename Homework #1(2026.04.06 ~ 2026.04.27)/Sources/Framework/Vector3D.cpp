@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 3차원 벡터의 산술 연산, 투영, 반사 및 보간 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Vector3D.hpp"
 
 #include "Vector2D.hpp"

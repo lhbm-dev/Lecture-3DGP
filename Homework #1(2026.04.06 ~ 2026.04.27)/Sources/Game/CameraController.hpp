@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 대상 변환을 부드럽게 추적하는 카메라 제어 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -19,7 +23,7 @@ public:
 
 	/**
 	 * @brief 대상을 지정합니다.
-	 * @param newTarget 대상
+	 * @param[in] newTarget 추적할 대상 변환
 	 */
 	void SetTarget(TUK::Transform* newTarget);
 

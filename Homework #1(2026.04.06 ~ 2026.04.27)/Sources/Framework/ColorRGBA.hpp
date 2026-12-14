@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 알파 채널을 포함한 32비트 실수형 RGBA 색상 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -15,42 +19,11 @@ namespace TUK
 	struct ColorRGBA : public DirectX::XMFLOAT4
 	{
 		ColorRGBA();
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		explicit ColorRGBA(float value);
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newR 적색
-		 * @param newG 녹색
-		 * @param newB 두 번째 입력 값
-		 */
 		explicit ColorRGBA(float newR, float newG, float newB);
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newR 적색
-		 * @param newG 녹색
-		 * @param newB 두 번째 입력 값
-		 * @param a 첫 번째 입력 값
-		 */
 		explicit ColorRGBA(float newR, float newG, float newB, float a);
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] newRgb `rgb`
-		 * @param a 첫 번째 입력 값
-		 */
 		explicit ColorRGBA(const ColorRGB& newRgb, float a = 1.0f);
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param alpha 알파
-		 */
 		explicit ColorRGBA(const Vector3D& vector, float alpha = 1.0f);
-		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 */
 		explicit ColorRGBA(const Vector4D& vector);
 
 		ColorRGBA(const ColorRGBA& color);
@@ -116,14 +89,14 @@ namespace TUK
 		static ColorRGBA GetMagenta();
 
 		/**
-		 * @brief `Gray`를 반환합니다.
-		 * @return `Gray`
+		 * @brief 중간 회색을 반환합니다.
+		 * @return 중간 회색
 		 */
 		static ColorRGBA GetGray();
 
 		/**
-		 * @brief `Grey`를 반환합니다.
-		 * @return `Grey`
+		 * @brief 중간 회색을 반환합니다. (`GetGray`의 별칭입니다.)
+		 * @return 중간 회색
 		 */
 		static ColorRGBA GetGrey();
 
@@ -146,36 +119,36 @@ namespace TUK
 		float GetGrayscale() const;
 
 		/**
-		 * @brief 최댓값 색상 컴포넌트를 반환합니다.
-		 * @return 최댓값 색상 컴포넌트
+		 * @brief 가장 큰 색상 성분의 값을 반환합니다.
+		 * @return 적색·녹색·청색 중 최댓값
 		 */
 		float GetMaxColorComponent() const;
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		static ColorRGBA HSVToRGB(float h, float s, float v);
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
-		 * @param hdr `hdr`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
+		 * @param hdr HDR 범위 허용 여부
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		static ColorRGBA HSVToRGB(float h, float s, float v, bool hdr);
 
 		/**
 		 * @brief 적색·녹색·청색 성분을 색상·채도·명도 성분으로 변환합니다.
-		 * @param[in] rgbColor 적색·녹색·청색 색상
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param[in] rgbColor 변환할 RGBA 색상
+		 * @param[out] h 변환된 색상 성분
+		 * @param[out] s 변환된 채도 성분
+		 * @param[out] v 변환된 명도 성분
 		 */
 		static void RGBToHSV(const ColorRGBA& rgbColor, float& h, float& s, float& v);
 

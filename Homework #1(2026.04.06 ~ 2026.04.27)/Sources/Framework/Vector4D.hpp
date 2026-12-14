@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 4차원 벡터 연산을 제공하는 4차원 벡터 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -14,31 +18,9 @@ namespace TUK
 	struct Vector4D : public DirectX::XMFLOAT4
 	{
 		Vector4D();
-		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		Vector4D(float value);
-		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
-		 */
 		Vector4D(float newX, float newY, float newZ, float newW);
-		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newZ Z
-		 * @param newW W
-		 */
 		Vector4D(const Vector2D& vector, float newZ = 0.0f, float newW = 0.0f);
-		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newW W
-		 */
 		Vector4D(const Vector3D& vector, float newW = 0.0f);
 
 		Vector4D(const Vector4D& other);
@@ -104,8 +86,8 @@ namespace TUK
 		float GetSqrMagnitude() const;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 길이를 1로 정규화한 벡터를 반환합니다.
+		 * @return 길이를 1로 정규화한 4차원 벡터
 		 */
 		Vector4D GetNormalized() const;
 
@@ -137,16 +119,16 @@ namespace TUK
 		bool IsFinite() const;
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] vec `vec`
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @brief 지정한 벡터를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] vec 변환할 4차원 벡터
+		 * @return DirectXMath SIMD 벡터
 		 */
 		static Vector Load(const Vector4D& vec);
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath SIMD 벡터의 네 성분을 대상 벡터에 저장합니다.
+		 * @param[out] d 성분을 저장할 대상 벡터
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Vector4D& d, Vector s);
 
@@ -160,7 +142,7 @@ namespace TUK
 		static bool IsApproximately(const Vector4D& lhs, const Vector4D& rhs, float epsilon = Mathf::EPSILON);
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 큰 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 큰 값인 벡터
@@ -168,7 +150,7 @@ namespace TUK
 		static Vector4D Max(const Vector4D& a, const Vector4D& b);
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 작은 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 작은 값인 벡터
@@ -201,7 +183,7 @@ namespace TUK
 		static Vector4D ClampMagnitude(const Vector4D& vector, float maxLength);
 
 		/**
-		 * @brief 거리를 잴 두 번째 위치
+		 * @brief 두 위치 사이의 유클리드 거리를 계산합니다.
 		 * @param[in] a 거리를 잴 첫 번째 위치
 		 * @param[in] b 거리를 잴 두 번째 위치
 		 * @return 지정한 두 위치 사이의 유클리드 거리
@@ -224,7 +206,7 @@ namespace TUK
 		static Vector4D Normalize(const Vector4D& value);
 
 		/**
-		 * @brief 내적을 계산할 두 번째 벡터
+		 * @brief 두 벡터의 내적을 계산합니다.
 		 * @param[in] a 내적을 계산할 첫 번째 벡터
 		 * @param[in] b 내적을 계산할 두 번째 벡터
 		 * @return 두 벡터의 대응 성분을 곱해 더한 값

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 원근 투영 카메라의 시야각 접근과 원근 투영 행렬 계산을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "PerspectiveCamera.hpp"
 
 namespace TUK

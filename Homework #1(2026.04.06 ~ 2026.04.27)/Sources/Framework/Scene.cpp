@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 내 객체와 카메라 등록, 갱신 및 렌더링 루프를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene.hpp"
 
 #include "Object.hpp"

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 구형 경계 기반 충돌 검사 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Collider.hpp"
 #include "Vector3D.hpp"

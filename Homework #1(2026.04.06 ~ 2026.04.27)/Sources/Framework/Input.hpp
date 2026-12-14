@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키보드·마우스 버튼 입력 상태와 마우스 좌표를 관리하는 정적 입력 클래스를 선언합니다.
+ */
+#pragma once
 
 #include "Vector2D.hpp"
 
@@ -10,9 +14,6 @@ namespace TUK
 	 */
 	class Input final
 	{
-		/**
-		 * @brief 입력.
-		 */
 		STATIC_CLASS(Input)
 	public:
 		/**
@@ -117,7 +118,7 @@ namespace TUK
 		[[nodiscard]] static Vector2D GetMousePositionDelta();
 
 		/**
-		 * @brief `Input`를 갱신합니다.
+		 * @brief 프레임 종료 시 버튼 입력 상태 전이와 마우스 위치 변화 기준을 갱신합니다.
 		 */
 		static void Update();
 

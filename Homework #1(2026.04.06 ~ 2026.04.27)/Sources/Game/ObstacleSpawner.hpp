@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플레이 영역 내에 회전 장애물을 주기적으로 생성하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include <random>
 
@@ -38,8 +42,8 @@ protected:
 
 private:
 	/**
-	 * @brief `SpawnObstacles`를 처리합니다.
-	 * @param newCount 개수
+	 * @brief 지정한 수의 회전 장애물을 생성해 장면에 배치합니다.
+	 * @param newCount 생성할 장애물 개수
 	 */
 	void SpawnObstacles(int newCount);
 
@@ -97,12 +101,12 @@ private:
 	float maxRotationSpeed{ 180.0f };
 
 	/**
-	 * @brief `spawnSerial`.
+	 * @brief 생성된 장애물 이름에 부여하는 순차 번호.
 	 */
 	int spawnSerial{ 0 };
 
 	/**
-	 * @brief 장애물 메쉬.
+	 * @brief 장애물 메시.
 	 */
 	TUK::Mesh* obstacleMesh{ nullptr };
 

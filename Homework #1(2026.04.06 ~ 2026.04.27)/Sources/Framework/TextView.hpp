@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 화면에 표시할 문자열과 글꼴·그림자 속성을 관리하는 텍스트 뷰 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "ColorRGBA.hpp"
 #include "Component.hpp"
@@ -69,15 +73,15 @@ namespace TUK
 		[[nodiscard]] bool IsShadowEnabled() const;
 
 		/**
-		 * @brief 그림자 활성을 지정합니다.
-		 * @param enabled 활성
+		 * @brief 그림자 활성 여부를 지정합니다.
+		 * @param enabled 텍스트 그림자를 표시하려면 true
 		 */
 		void SetShadowEnabled(bool enabled);
 
 		/**
 		 * @brief 그림자 오프셋을 지정합니다.
-		 * @param x X
-		 * @param y Y
+		 * @param x 가로 방향 그림자 오프셋
+		 * @param y 세로 방향 그림자 오프셋
 		 */
 		void SetShadowOffset(int x, int y);
 
@@ -89,7 +93,7 @@ namespace TUK
 
 		/**
 		 * @brief 글꼴 가중치를 지정합니다.
-		 * @param weight `weight`
+		 * @param weight 글꼴 굵기(GDI 가중치 값)
 		 */
 		void SetFontWeight(int weight);
 

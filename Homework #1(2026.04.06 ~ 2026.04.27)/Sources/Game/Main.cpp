@@ -1,4 +1,7 @@
-﻿// 윈도우 32비트 프로그램의 진입점에서 실행 환경을 초기화하고 게임을 시작합니다.
+﻿/**
+ * @file
+ * @brief Win32 애플리케이션의 진입점과 소프트웨어 렌더링 게임 루프를 정의합니다.
+ */
 
 #include "Precompiled.hpp"
 
@@ -89,7 +92,7 @@ WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR l
 		Window::PollEvent();
 
 #if defined(_DEBUG)
-		// 근데 프레임이 제대로 계산이 되고 있는 건가
+		// 디버그 빌드에서는 창 제목에 초당 프레임 수를 표시합니다.
 		WCHAR title[256];
 		swprintf_s(title, L"Homework #1 - FPS: %.1f", Timer::GetFPS());
 

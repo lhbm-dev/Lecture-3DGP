@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 이동·회전 입력 처리와 탄환 발사 제어를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "PlayerMovement.hpp"
 
 #include "Framework/Framework.hpp"

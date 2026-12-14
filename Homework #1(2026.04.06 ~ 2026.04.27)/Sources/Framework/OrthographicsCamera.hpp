@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 직교 투영 행렬을 생성하는 카메라 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Camera.hpp"
 
@@ -24,9 +28,9 @@ namespace TUK
 		void SetOrthographicSize(float newOrthographicSize);
 
 		/**
-		 * @brief 투영 행렬을 반환합니다.
-		 * @param aspectRatio 종횡비 비율
-		 * @return 투영 행렬
+		 * @brief 직교 투영 행렬을 반환합니다.
+		 * @param aspectRatio 화면 종횡비(너비/높이)
+		 * @return 직교 투영 행렬
 		 */
 		[[nodiscard]] Matrix4x4 GetProjectionMatrix(float aspectRatio) const override;
 

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 탄환의 전방 이동과 수명 만료 제거 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Bullet.hpp"
 
 #include "Framework/Framework.hpp"

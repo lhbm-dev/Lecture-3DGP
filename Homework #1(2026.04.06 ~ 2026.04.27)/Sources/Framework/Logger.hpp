@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 콘솔 창에 심각도별 진단 로그를 출력하는 정적 로거 클래스를 선언합니다.
+ */
+#pragma once
 
 namespace TUK
 {
@@ -8,48 +12,45 @@ namespace TUK
 	 */
 	class Logger
 	{
-		/**
-		 * @brief `Logger`.
-		 */
 		STATIC_CLASS(Logger)
 	public:
 		/**
-		 * @brief `Trace`를 처리합니다.
-		 * @param[in] format 형식
+		 * @brief TRACE 수준의 세부 추적 로그를 출력합니다.
+		 * @param[in] format 출력할 서식 문자열
 		 */
 		static void Trace(const char* format, ...);
 
 		/**
-		 * @brief `Info`를 처리합니다.
-		 * @param[in] format 형식
+		 * @brief INFO 수준의 일반 정보 로그를 출력합니다.
+		 * @param[in] format 출력할 서식 문자열
 		 */
 		static void Info(const char* format, ...);
 
 		/**
-		 * @brief `Warning`를 처리합니다.
-		 * @param[in] format 형식
+		 * @brief WARNING 수준의 경고 로그를 출력합니다.
+		 * @param[in] format 출력할 서식 문자열
 		 */
 		static void Warning(const char* format, ...);
 
 		/**
-		 * @brief 오류를 처리합니다.
-		 * @param[in] format 형식
+		 * @brief ERROR 수준의 오류 로그를 출력합니다.
+		 * @param[in] format 출력할 서식 문자열
 		 */
 		static void Error(const char* format, ...);
 
 		/**
-		 * @brief `Critical`를 처리합니다.
-		 * @param[in] format 형식
+		 * @brief CRITICAL 수준의 치명적 오류 로그를 출력합니다.
+		 * @param[in] format 출력할 서식 문자열
 		 */
 		static void Critical(const char* format, ...);
 
 	private:
 		/**
-		 * @brief `Log`를 처리합니다.
-		 * @param[in] level 레벨
-		 * @param consoleColor 콘솔 색상
-		 * @param[in] format 형식
-		 * @param args 호출 대상에 전달할 인자 목록
+		 * @brief 지정한 심각도 표시와 색상으로 로그 메시지를 콘솔에 출력합니다.
+		 * @param[in] level 로그 심각도 표시 문자열
+		 * @param consoleColor 콘솔 텍스트 색상 속성
+		 * @param[in] format 출력할 서식 문자열
+		 * @param args 서식 문자열에 바인딩할 가변 인자 목록
 		 */
 		static void Log(const char* level, WORD consoleColor, const char* format, va_list args);
 	};

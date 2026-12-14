@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 알파 채널이 없는 32비트 실수형 RGB 색상 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -15,32 +19,10 @@ namespace TUK
 	struct ColorRGB : public DirectX::XMFLOAT3
 	{
 		ColorRGB();
-		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		ColorRGB(float value);
-		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newR 적색
-		 * @param newG 녹색
-		 * @param newB 두 번째 입력 값
-		 */
 		ColorRGB(float newR, float newG, float newB);
-		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 */
 		ColorRGB(const Vector3D& vector);
-		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 */
 		ColorRGB(const Vector4D& vector);
-		/**
-		 * @brief 원본의 상태를 복사해 새 인스턴스를 초기화합니다.
-		 * @param[in] color 색상
-		 */
 		ColorRGB(const ColorRGBA& color);
 
 		ColorRGB(const ColorRGB& color);
@@ -98,14 +80,14 @@ namespace TUK
 		static ColorRGB GetMagenta();
 
 		/**
-		 * @brief `Gray`를 반환합니다.
-		 * @return `Gray`
+		 * @brief 중간 회색을 반환합니다.
+		 * @return 중간 회색
 		 */
 		static ColorRGB GetGray();
 
 		/**
-		 * @brief `Grey`를 반환합니다.
-		 * @return `Grey`
+		 * @brief 중간 회색을 반환합니다. (`GetGray`의 별칭입니다.)
+		 * @return 중간 회색
 		 */
 		static ColorRGB GetGrey();
 
@@ -142,36 +124,36 @@ namespace TUK
 		float GetGrayscale() const;
 
 		/**
-		 * @brief 최댓값 색상 컴포넌트를 반환합니다.
-		 * @return 최댓값 색상 컴포넌트
+		 * @brief 가장 큰 색상 성분의 값을 반환합니다.
+		 * @return 적색·녹색·청색 중 최댓값
 		 */
 		float GetMaxColorComponent() const;
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		static ColorRGB HSVToRGB(float h, float s, float v);
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
-		 * @param hdr `hdr`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
+		 * @param hdr HDR 범위 허용 여부
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		static ColorRGB HSVToRGB(float h, float s, float v, bool hdr);
 
 		/**
 		 * @brief 적색·녹색·청색 성분을 색상·채도·명도 성분으로 변환합니다.
-		 * @param[in] rgbColor 적색·녹색·청색 색상
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param[in] rgbColor 변환할 RGB 색상
+		 * @param[out] h 변환된 색상 성분
+		 * @param[out] s 변환된 채도 성분
+		 * @param[out] v 변환된 명도 성분
 		 */
 		static void RGBToHSV(const ColorRGB& rgbColor, float& h, float& s, float& v);
 

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장애물의 회전·무작위 이동 및 피격 시 폭발 입자 생성을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "RotatingObstacle.hpp"
 
 #include "Framework/Framework.hpp"
@@ -12,9 +16,9 @@ namespace
 {
 	/**
 	 * @brief 지정한 위치에 폭발 입자를 생성합니다.
-	 * @param newScene 폭발 입자를 배치할 장면
-	 * @param position 폭발 입자가 퍼져 나갈 중심 위치
-	 * @param color 폭발 입자에 적용할 색상
+	 * @param[in,out] newScene 폭발 입자를 배치할 장면
+	 * @param[in] position 폭발 입자가 퍼져 나갈 중심 위치
+	 * @param[in] color 폭발 입자에 적용할 색상
 	 */
 	void SpawnExplosionParticles(Scene* newScene, const Vector3D& position, const ColorRGBA& color)
 	{

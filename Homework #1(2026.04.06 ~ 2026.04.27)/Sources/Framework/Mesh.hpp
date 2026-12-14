@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 렌더링에 사용할 정점과 인덱스 데이터를 관리하는 메시 클래스를 선언합니다.
+ */
+#pragma once
 
 #include "ColorRGB.hpp"
 #include "Vector3D.hpp"
@@ -14,7 +18,7 @@ namespace TUK
 	public:
 		/**
 		 * @struct Vertex
-		 * @brief 메쉬의 정점 속성을 정의합니다.
+		 * @brief 메시의 정점 속성을 정의합니다.
 		 */
 		struct Vertex final
 		{
@@ -39,9 +43,9 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 파일에서 메시 데이터를 불러옵니다.
-		 * @param[in] filePath 파일 경로
+		 * @param[in] filePath 불러올 메시 파일 경로
 		 * @return 파일에서 불러온 메시의 포인터
-		 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+		 * @retval nullptr 파일을 열 수 없거나 읽기에 실패한 경우
 		 */
 		static Mesh* LoadFromFile(const std::string& filePath);
 
@@ -56,24 +60,24 @@ namespace TUK
 
 		/**
 		 * @brief 정점 목록을 반환합니다.
-		 * @return 처리하거나 조회한 항목의 목록
+		 * @return 정점 목록 참조
 		 */
 		const std::vector<Vertex>& GetVertices() const;
 
 		/**
 		 * @brief 인덱스 목록을 반환합니다.
-		 * @return 처리하거나 조회한 항목의 목록
+		 * @return 인덱스 목록 참조
 		 */
 		const std::vector<std::uint32_t>& GetIndices() const;
 
 	private:
 		/**
-		 * @brief 이 객체가 소유하는 `loadedMeshes`.
+		 * @brief 경로별로 로드해 캐시한 메시 목록.
 		 */
 		static std::unordered_map<std::string, std::unique_ptr<Mesh>> loadedMeshes;
 
 		/**
-		 * @brief generated 메쉬 식별자.
+		 * @brief 절차적으로 생성한 메시에 부여할 고유 식별자.
 		 */
 		static std::uint64_t generatedMeshId;
 

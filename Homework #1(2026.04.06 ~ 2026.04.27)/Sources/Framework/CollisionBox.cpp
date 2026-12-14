@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 축 정렬 상자 충돌체의 경계 갱신과 속성 접근 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "CollisionBox.hpp"
 
 #include "Transform.hpp"

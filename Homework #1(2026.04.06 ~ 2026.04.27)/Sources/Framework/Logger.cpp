@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 콘솔 창에 심각도별 진단 로그를 출력하는 로거 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Logger.hpp"
 
 namespace TUK

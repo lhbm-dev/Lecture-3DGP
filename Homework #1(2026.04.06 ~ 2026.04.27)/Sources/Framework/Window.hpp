@@ -1,16 +1,17 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Win32 창 생성, 메시지 루프 처리 및 창 속성 관리를 담당하는 정적 창 클래스를 선언합니다.
+ */
+#pragma once
 
 namespace TUK
 {
 	/**
 	 * @class Window
-	 * @brief 윈도우 32비트 창과 메시지를 관리합니다.
+	 * @brief Win32 창 생성과 메시지 루프를 관리합니다.
 	 */
 	class Window final
 	{
-		/**
-		 * @brief 창.
-		 */
 		STATIC_CLASS(Window)
 	public:
 		/**
@@ -20,27 +21,27 @@ namespace TUK
 		struct Options final
 		{
 			/**
-			 * @brief h 인스턴스.
+			 * @brief 애플리케이션 인스턴스 핸들.
 			 */
 			HINSTANCE hInstance;
 
 			/**
-			 * @brief 클래스 이름.
+			 * @brief 등록할 창 클래스 이름.
 			 */
 			LPCWSTR className;
 
 			/**
-			 * @brief `title`.
+			 * @brief 창 제목 표시줄에 출력할 문자열.
 			 */
 			LPCWSTR title;
 
 			/**
-			 * @brief X.
+			 * @brief 창 생성 위치 X 좌표.
 			 */
 			float x;
 
 			/**
-			 * @brief Y.
+			 * @brief 창 생성 위치 Y 좌표.
 			 */
 			float y;
 
@@ -89,7 +90,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 메인 창의 닫기 요청 여부를 설정합니다.
-		 * @param newShouldClose 메인 창을 닫도록 요청하려면 참
+		 * @param newShouldClose 메인 창을 닫도록 요청하려면 true
 		 */
 		static void SetShouldClose(bool newShouldClose);
 
@@ -101,7 +102,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 문자열로 메인 창의 제목을 변경합니다.
-		 * @param newTitle 메인 창에 표시할 새 제목
+		 * @param[in] newTitle 메인 창에 표시할 새 제목
 		 */
 		static void SetTitle(LPCWSTR newTitle);
 
@@ -125,22 +126,22 @@ namespace TUK
 		static bool Initialize(const Options& newOptions);
 
 		/**
-		 * @brief 이벤트에 대해 상태를 확인합니다.
+		 * @brief 대기 중인 윈도우 메시지를 꺼내어 창 프로시저로 전달합니다.
 		 */
 		static void PollEvent();
 
 		/**
-		 * @brief `Terminate`를 처리합니다.
+		 * @brief 생성한 창과 창 클래스 등록을 해제하고 종료합니다.
 		 */
 		static void Terminate();
 
 	private:
 		/**
-		 * @brief `WndProc`를 처리합니다.
-		 * @param newHWnd 윈도우 32비트 창 핸들
-		 * @param uMsg `uMsg`
-		 * @param wParam W param
-		 * @param lParam `lParam`
+		 * @brief 창으로 전달된 윈도우 메시지를 처리하는 콜백 프로시저입니다.
+		 * @param newHWnd 메시지를 받은 창 핸들
+		 * @param uMsg 메시지 식별자
+		 * @param wParam 추가 메시지 정보(WPARAM)
+		 * @param lParam 추가 메시지 정보(LPARAM)
 		 * @return 해당 창 메시지의 처리 결과
 		 */
 		static LRESULT CALLBACK WndProc(HWND newHWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -151,7 +152,7 @@ namespace TUK
 		static Options options;
 
 		/**
-		 * @brief 윈도우 32비트 창 핸들.
+		 * @brief 생성된 Win32 창 핸들.
 		 */
 		static HWND hWnd;
 

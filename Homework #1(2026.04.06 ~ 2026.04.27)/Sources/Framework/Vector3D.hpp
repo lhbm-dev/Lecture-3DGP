@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 3차원 벡터 연산과 방향 계산을 제공하는 3차원 벡터 구조체를 선언합니다.
+ */
+#pragma once
 
 #include "Math.hpp"
 
@@ -14,28 +18,9 @@ namespace TUK
 	struct Vector3D : public DirectX::XMFLOAT3
 	{
 		Vector3D();
-		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
-		 */
 		explicit Vector3D(float value);
-		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 */
 		explicit Vector3D(float newX, float newY, float newZ);
-		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newZ Z
-		 */
 		explicit Vector3D(const Vector2D& vector, float newZ = 0.0f);
-		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 */
 		explicit Vector3D(const Vector4D& vector);
 
 		Vector3D(const Vector3D& other);
@@ -77,8 +62,8 @@ namespace TUK
 		float GetSqrMagnitude() const;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 길이를 1로 정규화한 벡터를 반환합니다.
+		 * @return 길이를 1로 정규화한 3차원 벡터
 		 */
 		Vector3D GetNormalized() const;
 
@@ -121,38 +106,38 @@ namespace TUK
 		static Vector3D GetOne();
 
 		/**
-		 * @brief 위쪽을 반환합니다.
-		 * @return 위쪽
+		 * @brief 위쪽 단위 방향 벡터를 반환합니다.
+		 * @return 위쪽 단위 방향 벡터
 		 */
 		static Vector3D GetUp();
 
 		/**
-		 * @brief 아래쪽을 반환합니다.
-		 * @return 아래쪽
+		 * @brief 아래쪽 단위 방향 벡터를 반환합니다.
+		 * @return 아래쪽 단위 방향 벡터
 		 */
 		static Vector3D GetDown();
 
 		/**
-		 * @brief 왼쪽을 반환합니다.
-		 * @return 왼쪽
+		 * @brief 왼쪽 단위 방향 벡터를 반환합니다.
+		 * @return 왼쪽 단위 방향 벡터
 		 */
 		static Vector3D GetLeft();
 
 		/**
-		 * @brief 오른쪽을 반환합니다.
-		 * @return 오른쪽
+		 * @brief 오른쪽 단위 방향 벡터를 반환합니다.
+		 * @return 오른쪽 단위 방향 벡터
 		 */
 		static Vector3D GetRight();
 
 		/**
-		 * @brief 전방을 반환합니다.
-		 * @return 전방
+		 * @brief 전방 단위 방향 벡터를 반환합니다.
+		 * @return 전방 단위 방향 벡터
 		 */
 		static Vector3D GetForward();
 
 		/**
-		 * @brief 뒤쪽을 반환합니다.
-		 * @return 뒤쪽
+		 * @brief 뒤쪽 단위 방향 벡터를 반환합니다.
+		 * @return 뒤쪽 단위 방향 벡터
 		 */
 		static Vector3D GetBack();
 
@@ -169,16 +154,16 @@ namespace TUK
 		static Vector3D GetNegativeInfinity();
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] vec `vec`
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @brief 지정한 벡터를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] vec 변환할 3차원 벡터
+		 * @return DirectXMath SIMD 벡터
 		 */
 		static Vector Load(const Vector3D& vec);
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath SIMD 벡터의 X, Y, Z 성분을 대상 벡터에 저장합니다.
+		 * @param[out] d 성분을 저장할 대상 벡터
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Vector3D& d, Vector s);
 
@@ -192,7 +177,7 @@ namespace TUK
 		static bool IsApproximately(const Vector3D& lhs, const Vector3D& rhs, float epsilon = Mathf::EPSILON);
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 큰 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 큰 값인 벡터
@@ -200,7 +185,7 @@ namespace TUK
 		static Vector3D Max(const Vector3D& a, const Vector3D& b);
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 작은 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 작은 값인 벡터
@@ -217,9 +202,9 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시작 방향에서 목표 방향까지 부호 있는 각도를 구합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
-		 * @param[in] axis 축
+		 * @param[in] newFrom 기준이 되는 시작 방향 벡터
+		 * @param[in] newTo 각도를 측정할 목표 방향 벡터
+		 * @param[in] axis 회전 부호를 판정할 기준 축
 		 * @return 기준 방향에 따른 부호가 있는 각도
 		 */
 		static float SignedAngle(const Vector3D& newFrom, const Vector3D& newTo, const Vector3D& axis);
@@ -242,9 +227,9 @@ namespace TUK
 		static Vector3D ClampMagnitude(const Vector3D& vector, float maxLength);
 
 		/**
-		 * @brief 거리를 잴 두 번째 위치
-		 * @param[in] _v1 `v1`
-		 * @param[in] _v2 `v2`
+		 * @brief 두 위치 사이의 유클리드 거리를 계산합니다.
+		 * @param[in] _v1 거리를 잴 첫 번째 위치
+		 * @param[in] _v2 거리를 잴 두 번째 위치
 		 * @return 지정한 두 위치 사이의 유클리드 거리
 		 */
 		static float Distance(const Vector3D& _v1, const Vector3D& _v2);
@@ -309,7 +294,7 @@ namespace TUK
 		static Vector3D Cross(const Vector3D& a, const Vector3D& b);
 
 		/**
-		 * @brief 내적을 계산할 두 번째 벡터
+		 * @brief 두 벡터의 내적을 계산합니다.
 		 * @param[in] a 내적을 계산할 첫 번째 벡터
 		 * @param[in] b 내적을 계산할 두 번째 벡터
 		 * @return 두 벡터의 대응 성분을 곱해 더한 값
@@ -341,26 +326,26 @@ namespace TUK
 		static Vector3D Reflect(const Vector3D& _vector, const Vector3D& _normal);
 
 		/**
-		 * @brief `Refract`를 처리합니다.
-		 * @param[in] _vector 벡터
+		 * @brief 법선과 상대 굴절률을 기준으로 입사 벡터를 굴절시킵니다.
+		 * @param[in] _vector 입사 방향 벡터
 		 * @param[in] _normal 표면의 법선 벡터
-		 * @param _eta `eta`
+		 * @param _eta 매질 경계의 상대 굴절률
 		 * @return 법선을 기준으로 굴절한 벡터
 		 */
 		static Vector3D Refract(const Vector3D& _vector, const Vector3D& _normal, float _eta);
 
 		/**
-		 * @brief `OrthoNormalize`를 처리합니다.
-		 * @param normal 표면의 법선 벡터
-		 * @param tangent `tangent`
+		 * @brief 두 벡터를 서로 직교하는 단위 벡터로 정규직교화합니다.
+		 * @param[in,out] normal 기준이 되는 법선 벡터
+		 * @param[in,out] tangent 법선에 직교하도록 보정할 접선 벡터
 		 */
 		static void OrthoNormalize(Vector3D& normal, Vector3D& tangent);
 
 		/**
-		 * @brief `OrthoNormalize`를 처리합니다.
-		 * @param normal 표면의 법선 벡터
-		 * @param tangent `tangent`
-		 * @param binormal `binormal`
+		 * @brief 세 벡터를 서로 직교하는 단위 벡터로 정규직교화합니다.
+		 * @param[in,out] normal 기준이 되는 법선 벡터
+		 * @param[in,out] tangent 법선에 직교하도록 보정할 접선 벡터
+		 * @param[in,out] binormal 법선과 접선에 직교하도록 보정할 종법선 벡터
 		 */
 		static void OrthoNormalize(Vector3D& normal, Vector3D& tangent, Vector3D& binormal);
 
@@ -368,7 +353,7 @@ namespace TUK
 		 * @brief 현재 값이 목표에 부드럽게 접근하도록 벡터와 보간 속도를 갱신합니다.
 		 * @param[in] current 현재 값
 		 * @param[in] newTarget 대상
-		 * @param currentVelocity 현재 속도 벡터
+		 * @param[in,out] currentVelocity 현재 속도 벡터
 		 * @param smoothTime 보간 시간
 		 * @param maxSpeed 최댓값 속도
 		 * @param deltaTime 이전 갱신 이후 경과 시간

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플레이 장면의 객체 배치, 점수 표시 및 카메라 전환을 관리하는 장면을 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -19,13 +23,13 @@ public:
 
 	/**
 	 * @brief 플레이어 점수를 지정합니다.
-	 * @param score `score`
+	 * @param score 설정할 플레이어 점수
 	 */
 	static void SetPlayerScore(std::size_t score);
 
 	/**
 	 * @brief 플레이어 점수를 추가합니다.
-	 * @param score `score`
+	 * @param score 추가할 점수
 	 */
 	static void AddPlayerScore(std::size_t score);
 
@@ -47,13 +51,13 @@ protected:
 
 private:
 	/**
-	 * @brief 카메라 투영을 상태를 전환합니다.
+	 * @brief 원근 카메라와 직교 카메라 간의 활성 상태를 전환합니다.
 	 */
 	void ToggleCameraProjection();
 
 	/**
 	 * @brief 카메라 설정을 적용합니다.
-	 * @param newCamera 카메라
+	 * @param[in] newCamera 뷰포트와 클립 평면 설정을 적용할 카메라
 	 */
 	void ApplyCameraSettings(TUK::Camera* newCamera) const;
 

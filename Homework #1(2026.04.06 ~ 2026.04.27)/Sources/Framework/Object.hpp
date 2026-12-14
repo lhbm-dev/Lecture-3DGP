@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 객체의 컴포넌트 소유와 생명주기 관리를 담당하는 객체 클래스를 선언합니다.
+ */
+#pragma once
 
 #include "Component.hpp"
 
@@ -54,7 +58,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 해당 객체의 활성 상태를 설정합니다.
-		 * @param active 활성화하려면 참, 비활성화하려면 거짓
+		 * @param active 활성화하려면 true, 비활성화하려면 false
 		 */
 		void SetActive(bool active);
 
@@ -81,7 +85,7 @@ namespace TUK
 		 * @brief 등록된 컴포넌트를 정확한 타입으로 조회합니다.
 		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
 		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponent() const;
@@ -122,17 +126,17 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 장면을 해당 객체가 소속될 장면으로 설정합니다.
-		 * @param scene 해당 객체가 소속될 장면
+		 * @param[in] scene 해당 객체가 소속될 장면
 		 */
 		void SetCurrentScene(Scene* scene);
 
 		/**
-		 * @brief `Object`를 갱신합니다.
+		 * @brief 객체가 활성화되어 있으면 부착된 컴포넌트를 갱신합니다.
 		 */
 		void Update();
 
 		/**
-		 * @brief `Object`를 렌더링합니다.
+		 * @brief 객체가 활성화되어 있으면 부착된 컴포넌트를 렌더링합니다.
 		 */
 		void Render();
 

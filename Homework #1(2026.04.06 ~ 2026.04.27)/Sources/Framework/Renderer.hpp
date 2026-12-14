@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Win32/GDI 기반 소프트웨어 래스터화 및 텍스트 출력을 담당하는 정적 렌더러 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <cstddef>
 #include <cstdint>
@@ -20,9 +24,6 @@ namespace TUK
 	 */
 	class Renderer final
 	{
-		/**
-		 * @brief 렌더러.
-		 */
 		STATIC_CLASS(Renderer)
 	public:
 		/**
@@ -32,7 +33,7 @@ namespace TUK
 		struct Options final
 		{
 			/**
-			 * @brief 윈도우 32비트 창 핸들.
+			 * @brief 렌더링 결과를 표시할 Win32 창 핸들.
 			 */
 			HWND hWnd;
 
@@ -120,12 +121,12 @@ namespace TUK
 
 		/**
 		 * @struct MeshCommand
-		 * @brief 메쉬를 그리기 위해 대기열에 보관하는 데이터를 정의합니다.
+		 * @brief 메시를 그리기 위해 대기열에 보관하는 데이터를 정의합니다.
 		 */
 		struct MeshCommand final
 		{
 			/**
-			 * @brief 메쉬.
+			 * @brief 메시.
 			 */
 			Mesh* mesh;
 
@@ -217,9 +218,9 @@ namespace TUK
 		static void SetHeight(int newHeight);
 
 		/**
-		 * @brief `Renderer`의 크기를 변경합니다.
-		 * @param newWidth 너비
-		 * @param newHeight 높이
+		 * @brief 변경된 창 크기에 맞춰 색상 버퍼, 깊이 버퍼 및 백 버퍼를 재할당합니다.
+		 * @param newWidth 변경할 너비
+		 * @param newHeight 변경할 높이
 		 */
 		static void Resize(int newWidth, int newHeight);
 
@@ -237,7 +238,7 @@ namespace TUK
 
 		/**
 		 * @brief 카메라를 지정합니다.
-		 * @param newCamera 카메라
+		 * @param[in] newCamera 렌더링 시점으로 사용할 카메라
 		 */
 		static void SetCamera(Camera* newCamera);
 
@@ -249,7 +250,7 @@ namespace TUK
 
 		/**
 		 * @brief 객체를 지정합니다.
-		 * @param newObject 객체
+		 * @param[in] newObject 변환 행렬 기준으로 사용할 객체
 		 */
 		static void SetObject(Object* newObject);
 
@@ -272,25 +273,25 @@ namespace TUK
 		static void Terminate();
 
 		/**
-		 * @brief `Renderer`를 초기 상태로 되돌립니다.
+		 * @brief 대기 중인 그리기 명령을 비우고 색상·깊이 버퍼를 초기 상태로 되돌립니다.
 		 */
 		static void Reset();
 
 		/**
-		 * @brief 큐 메쉬를 처리합니다.
-		 * @param newMesh 메쉬
-		 * @param[in] newColor 색상
+		 * @brief 메시 그리기 명령을 렌더링 대기열에 추가합니다.
+		 * @param[in] newMesh 그릴 메시
+		 * @param[in] newColor 적용할 색상
 		 */
 		static void QueueMesh(Mesh* newMesh, const ColorRGBA& newColor);
 
 		/**
-		 * @brief 큐 텍스트를 처리합니다.
-		 * @param[in] newTextCommand 텍스트 명령
+		 * @brief 텍스트 출력 명령을 렌더링 대기열에 추가합니다.
+		 * @param[in] newTextCommand 추가할 텍스트 명령
 		 */
 		static void QueueText(const TextCommand& newTextCommand);
 
 		/**
-		 * @brief `Renderer`를 화면에 표시합니다.
+		 * @brief 대기열의 메시·텍스트 명령을 래스터화해 백 버퍼를 화면에 표시합니다.
 		 */
 		static void Present();
 
@@ -341,17 +342,17 @@ namespace TUK
 		static HDC windowDC;
 
 		/**
-		 * @brief 뒤쪽 버퍼 장치 컨텍스트.
+		 * @brief 백 버퍼 장치 컨텍스트.
 		 */
 		static HDC backBufferDC;
 
 		/**
-		 * @brief 뒤쪽 버퍼 비트맵.
+		 * @brief 백 버퍼 비트맵.
 		 */
 		static HBITMAP backBufferBitmap;
 
 		/**
-		 * @brief 이전 뒤쪽 버퍼 비트맵.
+		 * @brief 이전 백 버퍼 비트맵.
 		 */
 		static HGDIOBJ previousBackBufferBitmap;
 
@@ -366,7 +367,7 @@ namespace TUK
 		static std::vector<float> zBuffer;
 
 		/**
-		 * @brief 메쉬 명령 목록.
+		 * @brief 메시 명령 목록.
 		 */
 		static std::vector<MeshCommand> meshCommands;
 
@@ -401,19 +402,19 @@ namespace TUK
 		static bool RecreateBackBuffer();
 
 		/**
-		 * @brief rasterize 메쉬 명령을 처리합니다.
-		 * @param[in] newMeshCommand 메쉬 명령
+		 * @brief 메시 그리기 명령의 정점을 변환·투영해 프레임 버퍼에 래스터화합니다.
+		 * @param[in] newMeshCommand 처리할 메시 명령
 		 */
 		static void RasterizeMeshCommand(const MeshCommand& newMeshCommand);
 
 		/**
-		 * @brief `TrianglesByArrays` 렌더링 명령을 기록합니다.
+		 * @brief 정점 배열의 삼각형을 순차적으로 그립니다.
 		 * @param[in] newVertices 정점 목록
 		 */
 		static void DrawTrianglesByArrays(std::span<const RasterVertex> newVertices);
 
 		/**
-		 * @brief `TrianglesByElements` 렌더링 명령을 기록합니다.
+		 * @brief 인덱스 목록으로 정점을 참조해 삼각형을 그립니다.
 		 * @param[in] newVertices 정점 목록
 		 * @param[in] newIndices 정점을 연결하는 인덱스 목록
 		 */
@@ -422,29 +423,29 @@ namespace TUK
 			std::span<const std::uint32_t> newIndices);
 
 		/**
-		 * @brief 선 화면 렌더링 명령을 기록합니다.
-		 * @param x0 X 0
-		 * @param y0 Y 0
-		 * @param z0 Z 0
-		 * @param x1 X 1
-		 * @param y1 Y 1
-		 * @param z1 Z 1
-		 * @param newColor 색상
+		 * @brief 화면 좌표계의 두 점 사이에 깊이 테스트를 적용해 직선을 그립니다.
+		 * @param x0 시작점 X 좌표
+		 * @param y0 시작점 Y 좌표
+		 * @param z0 시작점 깊이 값
+		 * @param x1 끝점 X 좌표
+		 * @param y1 끝점 Y 좌표
+		 * @param z1 끝점 깊이 값
+		 * @param newColor 적용할 32비트 패킹 색상
 		 */
 		static void DrawLineScreen(int x0, int y0, float z0, int x1, int y1, float z1, unsigned int newColor);
 
 		/**
-		 * @brief `TriangleFilledScreen` 렌더링 명령을 기록합니다.
-		 * @param x0 X 0
-		 * @param y0 Y 0
-		 * @param z0 Z 0
-		 * @param x1 X 1
-		 * @param y1 Y 1
-		 * @param z1 Z 1
-		 * @param x2 X 2
-		 * @param y2 Y 2
-		 * @param z2 Z 2
-		 * @param newColor 색상
+		 * @brief 화면 좌표계의 세 정점이 이루는 채워진 삼각형을 래스터화합니다.
+		 * @param x0 첫 번째 정점 X 좌표
+		 * @param y0 첫 번째 정점 Y 좌표
+		 * @param z0 첫 번째 정점 깊이 값
+		 * @param x1 두 번째 정점 X 좌표
+		 * @param y1 두 번째 정점 Y 좌표
+		 * @param z1 두 번째 정점 깊이 값
+		 * @param x2 세 번째 정점 X 좌표
+		 * @param y2 세 번째 정점 Y 좌표
+		 * @param z2 세 번째 정점 깊이 값
+		 * @param newColor 적용할 32비트 패킹 색상
 		 */
 		static void DrawTriangleFilledScreen(
 			int          x0,
@@ -459,11 +460,11 @@ namespace TUK
 			unsigned int newColor);
 
 		/**
-		 * @brief 픽셀 화면 렌더링 명령을 기록합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newColor 색상
+		 * @brief 깊이 테스트를 거쳐 화면 좌표에 단일 픽셀을 그립니다.
+		 * @param newX 픽셀 X 좌표
+		 * @param newY 픽셀 Y 좌표
+		 * @param newZ 픽셀 깊이 값
+		 * @param newColor 적용할 32비트 패킹 색상
 		 */
 		static void DrawPixelScreen(int newX, int newY, float newZ, unsigned int newColor);
 	};

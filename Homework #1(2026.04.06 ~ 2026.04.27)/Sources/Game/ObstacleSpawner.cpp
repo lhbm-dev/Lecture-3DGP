@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이 영역 주변에 회전 장애물을 동적으로 생성하고 보충하는 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "ObstacleSpawner.hpp"
 
 #include "Framework/Framework.hpp"

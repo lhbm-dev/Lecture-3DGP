@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이 장면의 객체 배치, 점수 갱신 및 카메라 투영 전환을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Game.hpp"
 
 #include "Framework/Framework.hpp"
@@ -81,7 +85,7 @@ void Scene_Game::OnUpdate()
 
 	if (Input::IsKeyPressed(VK_ESCAPE))
 	{
-		// 원래는 이렇게 하면 안 되는데, 어차피 창 닫히면 프로그램도 종료니까,,,
+		// ESC 입력 시 창 종료 요청을 설정해 메인 루프를 빠져나갑니다.
 		Window::SetShouldClose(true);
 	}
 }

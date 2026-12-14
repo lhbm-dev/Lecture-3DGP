@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 키보드·마우스 입력 상태 저장과 프레임별 전이 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Input.hpp"
 
 namespace TUK

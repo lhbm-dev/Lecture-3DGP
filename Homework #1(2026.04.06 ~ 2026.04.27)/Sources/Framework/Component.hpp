@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 객체에 부착되는 컴포넌트 기반 클래스와 생명주기 인터페이스를 선언합니다.
+ */
+#pragma once
 
 namespace TUK
 {
@@ -15,7 +19,7 @@ namespace TUK
 		virtual ~Component() = default;
 
 		/**
-		 * @brief `Attached` 상태에 해당하는지 확인합니다.
+		 * @brief 소유 객체에 연결되어 있는지 확인합니다.
 		 * @return 해당 컴포넌트에 소유 객체가 연결되어 있는지 여부
 		 */
 		[[nodiscard]] bool IsAttached() const;
@@ -28,7 +32,7 @@ namespace TUK
 
 		/**
 		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
-		 * @param enabled 활성
+		 * @param enabled 활성화하려면 true, 비활성화하려면 false
 		 */
 		void SetEnabled(bool enabled);
 
@@ -39,7 +43,7 @@ namespace TUK
 		[[nodiscard]] bool IsDestroyed() const;
 
 		/**
-		 * @brief `Component`를 제거합니다.
+		 * @brief 해당 컴포넌트를 제거 대기 상태로 표시합니다.
 		 */
 		void Destroy();
 
@@ -56,23 +60,23 @@ namespace TUK
 		[[nodiscard]] Transform* GetTransform() const;
 
 		/**
-		 * @brief `Component`를 연결합니다.
-		 * @param newOwner 소유자
+		 * @brief 지정한 소유 객체에 해당 컴포넌트를 연결하고 부착 콜백을 호출합니다.
+		 * @param[in] newOwner 컴포넌트를 소유할 객체
 		 */
 		void Attach(Object* newOwner);
 
 		/**
-		 * @brief `Component`를 갱신합니다.
+		 * @brief 활성화된 컴포넌트의 일반 갱신 단계를 실행합니다.
 		 */
 		void Update();
 
 		/**
-		 * @brief `Component`를 렌더링합니다.
+		 * @brief 활성화된 컴포넌트의 렌더링 단계를 실행합니다.
 		 */
 		void Render();
 
 		/**
-		 * @brief `Component`를 연결을 해제합니다.
+		 * @brief 소유 객체와의 연결을 해제하고 분리 콜백을 호출합니다.
 		 */
 		void Detach();
 

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 프레임 경과 시간과 FPS를 측정하는 정적 타이머 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <chrono>
 
@@ -12,9 +16,6 @@ namespace TUK
 	 */
 	class Timer final
 	{
-		/**
-		 * @brief 타이머.
-		 */
 		STATIC_CLASS(Timer)
 	public:
 		/**
@@ -71,7 +72,7 @@ namespace TUK
 		static void Initialize();
 
 		/**
-		 * @brief `Timer`를 갱신합니다.
+		 * @brief 현재 시각을 기준으로 프레임 경과 시간과 초당 프레임 수를 갱신합니다.
 		 */
 		static void Update();
 
@@ -132,12 +133,12 @@ namespace TUK
 		static float fpsElapsedTime;
 
 		/**
-		 * @brief last 시간.
+		 * @brief 직전 프레임에서 측정한 시각.
 		 */
 		static std::chrono::steady_clock::time_point lastTime;
 
 		/**
-		 * @brief 초기화됨 여부.
+		 * @brief 타이머가 초기화되었는지 여부.
 		 */
 		static bool isInitialized;
 	};

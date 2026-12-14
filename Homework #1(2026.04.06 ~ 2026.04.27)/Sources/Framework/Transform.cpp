@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 부모-자식 변환 계층과 로컬·월드 변환 행렬 계산을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Transform.hpp"
 
 namespace TUK

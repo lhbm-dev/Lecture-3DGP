@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 뷰포트·클립 평면과 뷰·투영 행렬 계산을 제공하는 카메라 기반 클래스를 선언합니다.
+ */
+#pragma once
 
 #include "Component.hpp"
 #include "Matrix4x4.hpp"
@@ -19,12 +23,12 @@ namespace TUK
 		struct Viewport final
 		{
 			/**
-			 * @brief X.
+			 * @brief 뷰포트 왼쪽 위 X 좌표.
 			 */
 			float x;
 
 			/**
-			 * @brief Y.
+			 * @brief 뷰포트 왼쪽 위 Y 좌표.
 			 */
 			float y;
 
@@ -53,10 +57,10 @@ namespace TUK
 
 		/**
 		 * @brief 뷰포트를 지정합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newWidth 너비
-		 * @param newHeight 높이
+		 * @param newX 뷰포트 왼쪽 위 X 좌표
+		 * @param newY 뷰포트 왼쪽 위 Y 좌표
+		 * @param newWidth 뷰포트 너비 비율
+		 * @param newHeight 뷰포트 높이 비율
 		 */
 		void SetViewport(float newX, float newY, float newWidth, float newHeight);
 
@@ -92,14 +96,14 @@ namespace TUK
 
 		/**
 		 * @brief 뷰 투영 행렬을 반환합니다.
-		 * @param aspectRatio 종횡비 비율
+		 * @param aspectRatio 화면 종횡비(너비/높이)
 		 * @return 뷰 투영 행렬
 		 */
 		[[nodiscard]] Matrix4x4 GetViewProjectionMatrix(float aspectRatio) const;
 
 		/**
 		 * @brief 투영 행렬을 반환합니다.
-		 * @param aspectRatio 종횡비 비율
+		 * @param aspectRatio 화면 종횡비(너비/높이)
 		 * @return 투영 행렬
 		 */
 		[[nodiscard]] virtual Matrix4x4 GetProjectionMatrix(float aspectRatio) const = 0;

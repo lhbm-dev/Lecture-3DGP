@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 충돌체 컴포넌트의 공통 교차 검사 인터페이스를 선언합니다.
+ */
+#pragma once
 
 #include "Component.hpp"
 
@@ -15,7 +19,7 @@ namespace TUK
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] other 연산 또는 비교에 사용할 상대 값
+		 * @param[in] other 교차 여부를 검사할 대상 충돌체
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool Intersects(const Collider& other) const;
