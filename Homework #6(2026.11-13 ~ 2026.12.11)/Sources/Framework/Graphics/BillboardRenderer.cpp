@@ -40,11 +40,18 @@ namespace TUK
 			return;
 		}
 
-		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
-		const World*          world = GetWorld();
-		if (const BoundingFrustum* frustum = world ? world->GetRenderFrustum() : nullptr)
+		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		if (!renderSubsystem)
 		{
-			// 셰이더는 월드 행렬의 이동 성분을 중심으로 사용하고 뷰 공간에서 사각형을 펼칩니다.
+			return;
+		}
+
+		const World* world = GetWorld();
+		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
+
+		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
+		if (const BoundingFrustum* frustum = world->GetRenderFrustum())
+		{
 			const Vector4D<F32> CENTER_ROW = worldMatrix.GetRow(3);
 			const Vector3D<F32> CENTER{ CENTER_ROW.GetX(), CENTER_ROW.GetY(), CENTER_ROW.GetZ() };
 			const F32           RADIUS = std::hypot(size.GetX() * 0.5f, size.GetY() * 0.5f);
@@ -54,9 +61,6 @@ namespace TUK
 				return;
 			}
 		}
-
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
-		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&        commandBuffer = renderSubsystem->GetCommandBuffer();
 		const ObjectConstants    objectConstants{ .world = worldMatrix };

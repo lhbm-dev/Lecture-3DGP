@@ -100,6 +100,12 @@ namespace TUK
 			return;
 		}
 
+		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
+		if (!renderSubsystem)
+		{
+			return;
+		}
+
 		const Entity*  owner = GetOwner();
 		const GPUMesh* gpuMesh = nullptr;
 		if (mesh)
@@ -116,22 +122,18 @@ namespace TUK
 			return;
 		}
 
+		const World* world = owner->GetWorld();
+		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
+
 		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
-		const World*          world = owner->GetWorld();
-		if (mesh && world)
+		if (const BoundingFrustum* frustum = world->GetRenderFrustum(); mesh && frustum)
 		{
-			if (const BoundingFrustum* frustum = world->GetRenderFrustum())
+			const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+			if (frustum->IsOutside(LOCAL_BOUNDS.GetTransformed(worldMatrix)))
 			{
-				const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
-				if (frustum->IsOutside(LOCAL_BOUNDS.GetTransformed(worldMatrix)))
-				{
-					return;
-				}
+				return;
 			}
 		}
-
-		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
-		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetCommandBuffer();
 		const ObjectConstants objectConstants{ .world = worldMatrix,
