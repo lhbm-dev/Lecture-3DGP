@@ -24,40 +24,11 @@ namespace TUK
 	{
 	public:
 		ColorRGBA() noexcept;
-		/**
-		 * @brief 네 성분을 동일한 값으로 채워 색상을 초기화합니다.
-		 * @param value 각 성분에 저장할 값
-		 */
 		explicit ColorRGBA(float value) noexcept;
-		/**
-		 * @brief 지정한 적색·녹색·청색·알파 성분으로 색상을 초기화합니다.
-		 * @param r 적색 성분
-		 * @param g 녹색 성분
-		 * @param b 청색 성분
-		 * @param a 알파 성분
-		 */
 		ColorRGBA(float r, float g, float b, float a = 1.0f) noexcept;
-		/**
-		 * @brief 연속된 4개 실수 배열에서 RGBA 성분을 읽어 색상을 초기화합니다.
-		 * @param[in] values RGBA 네 성분이 담긴 실수 배열
-		 */
 		explicit ColorRGBA(const float* values) noexcept;
-		/**
-		 * @brief RGB 색상과 알파 값으로 RGBA 색상을 초기화합니다.
-		 * @param[in] rgb 복사에 사용할 RGB 색상
-		 * @param a 알파 성분
-		 */
 		ColorRGBA(const ColorRGB& rgb, float a = 1.0f) noexcept;
-		/**
-		 * @brief 3차원 벡터와 알파 값으로 RGBA 색상을 초기화합니다.
-		 * @param[in] vector RGB 성분으로 사용할 3차원 벡터
-		 * @param alpha 알파 성분
-		 */
 		explicit ColorRGBA(const Vector3D& vector, float alpha = 1.0f) noexcept;
-		/**
-		 * @brief 4차원 벡터의 네 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 복사에 사용할 4차원 벡터
-		 */
 		ColorRGBA(const Vector4D& vector) noexcept;
 
 		ColorRGBA(const ColorRGBA& other) noexcept = default;

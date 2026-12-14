@@ -23,35 +23,8 @@ namespace TUK
 	{
 	public:
 		Matrix4x4() noexcept;
-		/**
-		 * @brief 모든 원소를 동일한 값으로 채워 행렬을 초기화합니다.
-		 * @param value 각 원소에 저장할 값
-		 */
 		explicit Matrix4x4(float value) noexcept;
-		/**
-		 * @brief 연속된 16개 실수 배열에서 행렬 원소를 읽어 초기화합니다.
-		 * @param[in] values 행 우선 순서의 16개 행렬 원소 배열
-		 */
 		explicit Matrix4x4(const float values[16]) noexcept;
-		/**
-		 * @brief 지정한 16개 원소 값으로 행렬을 초기화합니다.
-		 * @param m00 0행 0열 원소
-		 * @param m01 0행 1열 원소
-		 * @param m02 0행 2열 원소
-		 * @param m03 0행 3열 원소
-		 * @param m10 1행 0열 원소
-		 * @param m11 1행 1열 원소
-		 * @param m12 1행 2열 원소
-		 * @param m13 1행 3열 원소
-		 * @param m20 2행 0열 원소
-		 * @param m21 2행 1열 원소
-		 * @param m22 2행 2열 원소
-		 * @param m23 2행 3열 원소
-		 * @param m30 3행 0열 원소
-		 * @param m31 3행 1열 원소
-		 * @param m32 3행 2열 원소
-		 * @param m33 3행 3열 원소
-		 */
 		explicit Matrix4x4(
 			float m00,
 			float m01,
@@ -69,10 +42,6 @@ namespace TUK
 			float m31,
 			float m32,
 			float m33) noexcept;
-		/**
-		 * @brief DirectXMath SIMD 행렬의 원소로 행렬을 초기화합니다.
-		 * @param matrix 복사에 사용할 SIMD 행렬
-		 */
 		explicit Matrix4x4(DirectX::XMMATRIX matrix) noexcept;
 
 		Matrix4x4(const Matrix4x4& other) noexcept;
