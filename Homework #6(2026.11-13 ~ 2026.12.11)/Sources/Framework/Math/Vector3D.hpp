@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 세 성분 값의 산술, 내적 및 외적 연산 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 방향을 가진 경계 상자의 변환과 충돌 질의를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

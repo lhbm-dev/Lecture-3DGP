@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 파이프라인 생성에 필요한 컴파일된 Direct3D 12 셰이더 바이트코드 보관 및 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 높이 표본과 설정을 읽어 지형 에셋과 렌더링 메시를 생성하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 바이너리 파일의 남은 범위와 할당 한도를 추적하며 기본 값과 문자열을 안전하게 읽는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <bit>
 

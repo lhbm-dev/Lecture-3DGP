@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 전투 스테이지의 환경 구성, HUD, 입력 및 결과 전환을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_LevelBase.hpp"
 
 #include <algorithm>

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 전차 스테이지의 전차와 지형 배치를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_LevelTank.hpp"
 
 #include <array>

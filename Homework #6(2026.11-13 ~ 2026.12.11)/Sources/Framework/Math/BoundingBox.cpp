@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 축에 정렬된 경계 상자의 변환과 충돌 질의를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoundingBox.hpp"
 
 #include "../Core/Assert.hpp"

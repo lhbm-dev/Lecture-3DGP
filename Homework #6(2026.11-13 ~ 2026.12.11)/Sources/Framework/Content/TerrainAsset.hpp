@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 높이 샘플과 수평 간격을 기준으로 지형의 크기와 표면 데이터를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

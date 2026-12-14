@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Win32 창 클래스 등록과 디스플레이 생성·조회·정리 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/EngineSubsystem.hpp"
 #include "../Core/Types.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티 컴포넌트의 생명주기와 렌더링·충돌 콜백 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <concepts>
 #include <string_view>
@@ -194,7 +199,8 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponent() noexcept;
@@ -202,7 +208,8 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponent() const noexcept;
@@ -210,7 +217,7 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[out] outComponent 찾은 컴포넌트 포인터 (없으면 `nullptr`)
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -219,7 +226,7 @@ namespace TUK
 		/**
 		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[out] outComponent 찾은 컴포넌트 포인터, 없으면 널 포인터
+		 * @param[out] outComponent 찾은 컴포넌트 포인터 (없으면 `nullptr`)
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
 		template <std::derived_from<Component> TComponent>
@@ -237,7 +244,8 @@ namespace TUK
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInChildren(bool includeInactive = false) noexcept;
@@ -246,7 +254,8 @@ namespace TUK
 		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInChildren(bool includeInactive = false) const noexcept;
@@ -273,7 +282,8 @@ namespace TUK
 		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] TComponent* GetComponentInParent(bool includeInactive = false) noexcept;
@@ -282,7 +292,8 @@ namespace TUK
 		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
-		 * @return 찾은 컴포넌트 포인터, 없으면 널 값
+		 * @return 찾은 컴포넌트 포인터
+		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
 		template <std::derived_from<Component> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInParent(bool includeInactive = false) const noexcept;

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 클리어 화면과 타이틀 복귀 입력 구성 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 #include "Framework/Platform.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 로드된 에셋의 원본 경로와 이름 보관 및 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

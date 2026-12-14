@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 월드 변환과 머티리얼을 사용해 메시 그리기 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshRenderer.hpp"
 
 #include "../Content/MaterialAsset.hpp"

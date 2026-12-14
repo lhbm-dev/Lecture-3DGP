@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 충돌체의 레이어 설정, 물리 서브시스템 등록과 충돌 이벤트 처리를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Collider.hpp"
 
 #ifdef _DEBUG

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 에셋 서브시스템과 표준 임포터 등록 및 월드 생명주기 이벤트 연결 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Delegate.hpp"
 #include "../Core/PluginBase.hpp"

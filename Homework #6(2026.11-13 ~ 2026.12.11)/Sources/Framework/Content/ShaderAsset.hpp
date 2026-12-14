@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더와 파이프라인을 구성하는 데 필요한 메타데이터를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

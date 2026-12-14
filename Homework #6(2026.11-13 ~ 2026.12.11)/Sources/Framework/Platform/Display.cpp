@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Win32 창 핸들과 창의 표시 크기, 위치 및 스타일 관리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Display.hpp"
 
 #include "../Core/Assert.hpp"

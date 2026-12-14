@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 이미지 파일의 서브리소스를 읽어 2차원 GPU 텍스처 에셋을 생성하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AssetImporter.hpp"
 #include "TextureAsset.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더 파일 로드와 입력 레이아웃·렌더링 상태 메타데이터 복원 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

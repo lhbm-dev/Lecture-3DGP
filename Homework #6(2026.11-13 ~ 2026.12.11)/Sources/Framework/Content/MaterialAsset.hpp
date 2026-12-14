@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 머티리얼 에셋의 셰이더, 텍스처 슬롯 및 렌더링 속성을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"

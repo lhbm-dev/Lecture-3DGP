@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티의 로컬 및 월드 변환과 이동·회전의 기준 공간을 선언합니다.
+ */
+
+#pragma once
 
 #include <string_view>
 #include <vector>

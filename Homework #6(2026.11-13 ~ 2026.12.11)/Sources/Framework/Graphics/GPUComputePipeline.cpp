@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 컴퓨트 파이프라인의 Direct3D 12 파이프라인 상태 객체 소유와 조회 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUComputePipeline.hpp"
 
 #include "../Core/Assert.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 실행에 필요한 플러그인, 입력 액션, 월드 및 디스플레이 구성 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 

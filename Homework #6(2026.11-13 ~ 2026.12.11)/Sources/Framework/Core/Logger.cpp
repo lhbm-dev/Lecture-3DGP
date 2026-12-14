@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 로그 메시지의 형식 지정과 표준 로그 스트림 및 디버그 출력 기록을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Logger.hpp"
 
 #include <cstddef>

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 엔티티의 로컬 및 월드 변환 갱신과 좌표 공간 변환을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Transform.hpp"
 
 #include <cmath>

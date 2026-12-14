@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 파일에 저장된 비트맵 글꼴 메트릭과 글리프를 읽어들이는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AssetImporter.hpp"
 #include "BitmapFontAsset.hpp"

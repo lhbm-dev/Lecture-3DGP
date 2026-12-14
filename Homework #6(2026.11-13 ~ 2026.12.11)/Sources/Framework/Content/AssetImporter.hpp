@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 임포터가 소유 에셋 서브시스템에 접근할 수 있는 공통 기반 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"

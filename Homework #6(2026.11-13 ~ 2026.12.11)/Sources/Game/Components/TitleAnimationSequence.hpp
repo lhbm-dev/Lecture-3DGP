@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 카메라 궤도와 배경 낮밤 전환 연출 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Content.hpp"

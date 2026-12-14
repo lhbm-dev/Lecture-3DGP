@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 프레임 시간 측정, 시간 배율 적용 및 고정 스텝 시간 누적 동작을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TimeSubsystem.hpp"
 
 namespace TUK

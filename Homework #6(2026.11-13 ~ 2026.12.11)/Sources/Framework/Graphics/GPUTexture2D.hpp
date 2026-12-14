@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 2차원 텍스처용 Direct3D 12 리소스 보관 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "GPUResource.hpp"
 

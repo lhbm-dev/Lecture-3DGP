@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 두 성분 값의 산술과 길이·방향 연산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector2D.hpp"
 
 #include "../Core/Assert.hpp"

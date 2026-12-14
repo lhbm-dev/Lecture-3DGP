@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 3차원 회전의 합성, 보간 및 벡터 변환 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Quaternion.hpp"
 
 #include "../Core/Assert.hpp"

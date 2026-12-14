@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 메시 파일의 정점과 인덱스를 읽어 GPU 메시 에셋을 생성하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MeshAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

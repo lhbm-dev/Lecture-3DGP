@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 화면 위치를 검사해 버튼의 진입·이탈·클릭 상태와 이벤트를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ButtonUI.hpp"
 
 #include "../Core/App.hpp"

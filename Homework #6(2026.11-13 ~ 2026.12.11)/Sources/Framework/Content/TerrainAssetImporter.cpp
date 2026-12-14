@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 높이 표본과 설정을 읽어 지형 에셋과 렌더링 메시를 생성하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

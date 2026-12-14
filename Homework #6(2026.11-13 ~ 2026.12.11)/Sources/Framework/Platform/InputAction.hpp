@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 입력 액션과 키·마우스 바인딩, 실행 단계 및 콜백 컨텍스트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Delegate.hpp"
 #include "../Core/Types.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 높이 샘플을 보관하고 지형의 크기와 표면 데이터를 조회하는 동작을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainAsset.hpp"
 
 #include <cmath>

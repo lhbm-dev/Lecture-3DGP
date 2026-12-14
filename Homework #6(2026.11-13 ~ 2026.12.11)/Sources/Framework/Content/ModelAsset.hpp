@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 모델 에셋과 로컬 변환 및 메시·머티리얼 참조를 담는 계층 노드 형식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

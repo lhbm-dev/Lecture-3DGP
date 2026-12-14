@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 생명주기 콜백의 처리 결과와 실행 지속 여부를 나타내는 열거형을 선언합니다.
+ */
+
+#pragma once
 
 #include "Types.hpp"
 

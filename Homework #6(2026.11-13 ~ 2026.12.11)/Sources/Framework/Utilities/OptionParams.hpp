@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 문자열 키 기반의 옵션 값 저장과 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <functional>
 #include <map>

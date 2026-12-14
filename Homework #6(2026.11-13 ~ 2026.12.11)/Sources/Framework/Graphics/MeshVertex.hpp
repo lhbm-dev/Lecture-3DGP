@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 메시 입력 레이아웃에 사용하는 정점 형식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

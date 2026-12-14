@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 표면 삼각형을 이용한 충돌 범위 질의와 디버그 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TerrainCollider.hpp"
 
 #include "../Content/TerrainAsset.hpp"

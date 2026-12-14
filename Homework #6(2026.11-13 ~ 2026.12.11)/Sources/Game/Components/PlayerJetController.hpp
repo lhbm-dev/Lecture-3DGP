@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 입력 상태를 비행체 회전, 이동과 발사 동작으로 변환하는 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 컴파일된 셰이더 파일 로드와 입력 레이아웃·렌더링 상태 메타데이터 복원 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ShaderAssetImporter.hpp"
 
 #include "../Graphics/GPUShader.hpp"

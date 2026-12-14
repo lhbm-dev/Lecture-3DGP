@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플랫폼 입력 수집과 포커스·입력 액션·커서 상태 관리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "InputSubsystem.hpp"
 
 #include <utility>

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 버퍼 래퍼의 생성과 버퍼 속성 조회를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUBuffer.hpp"
 
 namespace TUK

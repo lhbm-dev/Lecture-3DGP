@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 월드 등록·전환 관리와 현재 월드의 프레임 진행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "WorldSubsystem.hpp"
 
 #include "../Core/Assert.hpp"

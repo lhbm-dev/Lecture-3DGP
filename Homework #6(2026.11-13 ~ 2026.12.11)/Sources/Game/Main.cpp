@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief Win32 진입점에서 게임과 엔진을 생성하고 실행 결과를 반환합니다.
+ * @brief 게임과 엔진을 생성하고 실행 결과를 반환하는 Win32 진입점을 정의합니다.
  */
 
 #include "Precompiled.hpp"

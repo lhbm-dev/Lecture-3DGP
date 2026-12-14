@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 타이틀 메뉴와 레벨 시작·게임 종료 사용자 인터페이스 구성 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"

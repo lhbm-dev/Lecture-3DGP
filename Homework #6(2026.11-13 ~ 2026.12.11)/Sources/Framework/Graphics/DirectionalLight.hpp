@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 렌더링에서 사용할 방향광과 주변광 속성을 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 

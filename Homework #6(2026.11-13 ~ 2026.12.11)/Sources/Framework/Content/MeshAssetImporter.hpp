@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 메시 파일의 정점과 인덱스를 읽어 GPU 메시 에셋을 생성하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

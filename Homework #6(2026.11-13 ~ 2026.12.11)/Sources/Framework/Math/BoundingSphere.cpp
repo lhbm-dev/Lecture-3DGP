@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 중심과 반지름으로 정의된 경계 구의 변환과 충돌 질의를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoundingSphere.hpp"
 
 #include "../Core/Assert.hpp"

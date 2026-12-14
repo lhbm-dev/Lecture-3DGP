@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 입력 상태를 비행체 회전, 이동과 발사 동작으로 변환하는 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerJetController.hpp"
 
 #include "Framework/Core.hpp"

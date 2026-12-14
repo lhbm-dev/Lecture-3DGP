@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 카메라를 둘러싼 하늘 배경의 큐브맵 렌더링 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SkyboxRenderer.hpp"
 
 #include "../Content/CubemapAsset.hpp"

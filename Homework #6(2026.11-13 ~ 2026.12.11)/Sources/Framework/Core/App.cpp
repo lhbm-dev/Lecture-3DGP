@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 측 서브시스템 관리와 프레임 갱신 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "App.hpp"
 
 #include "../Platform/TimeSubsystem.hpp"

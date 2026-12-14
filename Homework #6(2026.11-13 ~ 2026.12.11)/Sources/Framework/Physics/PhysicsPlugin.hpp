@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 물리 서브시스템을 앱에 설치하는 플러그인 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/PluginBase.hpp"
 

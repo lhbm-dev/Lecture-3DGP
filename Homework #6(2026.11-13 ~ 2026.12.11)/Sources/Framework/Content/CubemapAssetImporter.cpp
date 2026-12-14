@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 큐브맵 이미지를 읽어 각 면과 밉 레벨을 GPU 텍스처로 올리는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "CubemapAssetImporter.hpp"
 
 #include "../Core/Logger.hpp"

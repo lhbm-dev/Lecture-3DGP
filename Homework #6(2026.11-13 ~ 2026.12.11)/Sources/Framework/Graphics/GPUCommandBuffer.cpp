@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 명령 버퍼의 초기화, 리소스 상태 전환과 GPU 명령 기록을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUCommandBuffer.hpp"
 
 #include "../Core/Assert.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 공용 난수 엔진의 시드 설정과 범위 및 확률에 따른 표본 생성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Random.hpp"
 
 #include <cmath>

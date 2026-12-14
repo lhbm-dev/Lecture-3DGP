@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 엔티티의 변환을 반영한 구형 충돌 범위와 디버그 표시를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "SphereCollider.hpp"
 
 #include "../Core/Assert.hpp"

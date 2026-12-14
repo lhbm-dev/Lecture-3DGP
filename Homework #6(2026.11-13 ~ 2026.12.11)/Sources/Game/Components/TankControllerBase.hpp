@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플레이어와 적 전차가 공유하는 모델 연결, 조준 및 궤도 애니메이션을 선언합니다.
+ */
+
+#pragma once
 
 #include <array>
 #include <optional>

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 그래픽 파이프라인의 Direct3D 12 파이프라인 상태 객체 소유 및 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 

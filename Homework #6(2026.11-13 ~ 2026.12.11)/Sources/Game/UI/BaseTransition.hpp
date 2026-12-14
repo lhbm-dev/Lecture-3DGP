@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 화면 전환의 진행 상태와 열기·닫기 동작을 제어하는 기반 타입을 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 

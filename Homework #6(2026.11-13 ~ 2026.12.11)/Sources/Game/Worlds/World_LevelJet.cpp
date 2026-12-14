@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 제트 스테이지의 전투기 배치를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_LevelJet.hpp"
 
 #include <array>

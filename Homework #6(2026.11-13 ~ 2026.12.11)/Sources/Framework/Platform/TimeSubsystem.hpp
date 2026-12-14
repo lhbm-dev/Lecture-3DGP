@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 프레임 시간, 시간 배율 및 고정 스텝 누적 시간을 선언합니다.
+ */
+
+#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 	#define WIN32_LEAN_AND_MEAN

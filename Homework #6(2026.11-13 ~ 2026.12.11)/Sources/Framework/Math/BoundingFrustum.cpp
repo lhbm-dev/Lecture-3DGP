@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 원근 또는 직교 카메라의 월드 공간 시야 절두체 판정 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BoundingFrustum.hpp"
 
 #include <cmath>

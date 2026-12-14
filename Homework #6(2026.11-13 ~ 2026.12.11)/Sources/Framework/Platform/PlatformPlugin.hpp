@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 시간, 디스플레이 및 이벤트 엔진 서브시스템의 일괄 설치 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/PluginBase.hpp"
 

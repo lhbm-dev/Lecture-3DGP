@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 난수 엔진 초기화와 정수·실수 및 확률 표본을 생성하는 함수를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <cmath>

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 경과 시간 기반 화면 전환 진행률 계산과 구간별 이벤트 발행 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"

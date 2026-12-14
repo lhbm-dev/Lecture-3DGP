@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 애니메이션 반복 방식과 시간 또는 변위에 따른 재생 위치 계산 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <cmath>

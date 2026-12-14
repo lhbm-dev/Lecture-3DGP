@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 입력 서브시스템 등록과 플랫폼·디스플레이 이벤트 연결 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/PluginBase.hpp"
 

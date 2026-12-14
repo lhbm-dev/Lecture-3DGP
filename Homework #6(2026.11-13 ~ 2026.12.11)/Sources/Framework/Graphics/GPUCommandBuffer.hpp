@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 명령 버퍼의 생성 정보와 GPU 명령 기록 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 

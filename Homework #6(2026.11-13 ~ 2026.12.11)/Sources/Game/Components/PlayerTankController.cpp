@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 입력 상태를 전차 이동, 조준 및 발사 동작으로 변환하는 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerTankController.hpp"
 
 #include <algorithm>

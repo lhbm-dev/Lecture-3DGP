@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 머티리얼의 셰이더와 텍스처 참조를 해석하고 그래픽 파이프라인을 구성하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <dxgi.h>
 

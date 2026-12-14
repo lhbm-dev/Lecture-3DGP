@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라 투영 방식과 월드 카메라 컴포넌트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

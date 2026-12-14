@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 측 서브시스템 관리와 프레임 갱신 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AppSubsystem.hpp"
 #include "Delegate.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 머티리얼의 셰이더와 텍스처 참조를 해석하고 그래픽 파이프라인을 구성하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MaterialAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

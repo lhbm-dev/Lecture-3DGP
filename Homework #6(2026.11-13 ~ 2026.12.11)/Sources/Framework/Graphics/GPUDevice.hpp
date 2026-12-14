@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 장치의 생성 정보와 GPU 리소스 생성 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <wrl/client.h>
 

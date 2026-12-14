@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라 정면을 향하는 사각형에 텍스처 또는 스프라이트 시트 프레임을 렌더링하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

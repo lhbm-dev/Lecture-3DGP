@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 경계 볼륨 사이의 분리, 교차 및 포함 관계를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"

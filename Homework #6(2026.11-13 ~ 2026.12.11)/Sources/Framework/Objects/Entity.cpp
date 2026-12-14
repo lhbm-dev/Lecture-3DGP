@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 월드 안에서 컴포넌트 소유, 계층 탐색 및 생명주기 갱신 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Entity.hpp"
 
 #include "../Core/Assert.hpp"

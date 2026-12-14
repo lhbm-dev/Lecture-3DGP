@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 안에서 컴포넌트 소유, 계층 탐색 및 생명주기 갱신 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"

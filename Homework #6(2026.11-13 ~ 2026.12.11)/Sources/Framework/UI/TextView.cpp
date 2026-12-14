@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 기반 텍스트의 줄 배치, 정렬 및 화면 렌더링을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TextView.hpp"
 
 #include "../Content/BitmapFontAsset.hpp"

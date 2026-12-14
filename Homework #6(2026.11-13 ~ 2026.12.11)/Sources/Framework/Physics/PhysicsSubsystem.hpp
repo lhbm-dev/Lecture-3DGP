@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 활성 충돌체를 관리하고 공간 질의와 고정 시간 간격 충돌 이벤트를 선언합니다.
+ */
+
+#pragma once
 
 #include <array>
 #include <compare>

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 화면 전환의 열기·닫기 상태 전이와 프레임별 갱신을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BaseTransition.hpp"
 
 using namespace TUK;

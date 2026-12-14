@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 서브시스템의 시작·종료 계약과 실행 우선순위를 선언합니다.
+ */
+
+#pragma once
 
 #include "SystemStatus.hpp"
 #include "Types.hpp"

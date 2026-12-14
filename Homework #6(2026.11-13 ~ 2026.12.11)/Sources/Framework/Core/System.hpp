@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 서브시스템과 플러그인의 소유, 조회 및 생명주기 관리 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Delegate.hpp"
 #include "PluginBase.hpp"

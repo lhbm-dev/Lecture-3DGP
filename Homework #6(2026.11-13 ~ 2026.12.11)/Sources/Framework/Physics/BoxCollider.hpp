@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티의 변환을 반영한 상자 충돌 범위와 디버그 표시를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

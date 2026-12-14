@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 세 성분 값의 산술, 내적 및 외적 연산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector3D.hpp"
 
 #include "../Core/Assert.hpp"

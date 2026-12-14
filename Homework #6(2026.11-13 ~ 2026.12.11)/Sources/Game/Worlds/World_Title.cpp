@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 메뉴와 레벨 시작·게임 종료 사용자 인터페이스 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_Title.hpp"
 
 #include <array>

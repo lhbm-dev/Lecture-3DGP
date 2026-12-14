@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 재생 이름으로 애니메이션 클립을 등록하고 조회하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <functional>
 #include <map>
@@ -22,7 +27,7 @@ namespace TUK
 		 * @param[in] name 클립을 재생할 때 사용할 이름
 		 * @param[in] clip 연결할 비소유 클립 포인터
 		 * @return 클립 등록 성공 여부
-		 * @retval false 이름이 비었거나 중복되거나 클립이 널 포인터인 경우
+		 * @retval false 이름이 비었거나 중복되거나 클립이 `nullptr`인 경우
 		 */
 		bool AddClip(std::string_view name, const AnimationClip* clip);
 

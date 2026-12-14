@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창별 스왑 체인 관리와 프레임 렌더링 명령 기록 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Delegate.hpp"
 #include "../Core/EngineSubsystem.hpp"

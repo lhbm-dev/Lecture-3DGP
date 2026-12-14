@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키와 마우스의 현재 및 이전 프레임 상태를 조회하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <bitset>
 

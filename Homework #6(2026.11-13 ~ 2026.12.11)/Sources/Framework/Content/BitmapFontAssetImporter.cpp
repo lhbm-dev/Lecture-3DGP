@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 파일에 저장된 비트맵 글꼴 메트릭과 글리프를 읽어들이는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BitmapFontAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 에셋 서브시스템과 표준 임포터 등록 및 월드 생명주기 이벤트 연결 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "AssetPlugin.hpp"
 
 #include "../Core/App.hpp"

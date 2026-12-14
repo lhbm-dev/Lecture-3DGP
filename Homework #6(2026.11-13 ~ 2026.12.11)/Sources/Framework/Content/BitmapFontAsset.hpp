@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 에셋과 아틀라스 및 글리프 데이터 형식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

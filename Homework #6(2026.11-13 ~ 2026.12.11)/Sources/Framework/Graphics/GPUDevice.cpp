@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Direct3D 12 장치 초기화와 리소스, 파이프라인 및 스왑 체인 생성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUDevice.hpp"
 
 #include "../Core/Assert.hpp"

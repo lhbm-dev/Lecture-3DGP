@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 비트맵 글꼴 기반 텍스트 컴포넌트와 가로 정렬 방식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임의 월드 전환 시점과 화면 페이드 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Objects.hpp"
 

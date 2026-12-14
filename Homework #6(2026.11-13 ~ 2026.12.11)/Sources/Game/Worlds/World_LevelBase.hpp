@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 전투 스테이지의 환경 구성, HUD, 입력 및 결과 전환을 선언합니다.
+ */
+
+#pragma once
 
 #include <filesystem>
 #include <string>

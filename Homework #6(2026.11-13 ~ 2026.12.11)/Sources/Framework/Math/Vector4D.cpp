@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 네 성분 값의 산술과 변환 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Vector4D.hpp"
 
 #include "../Core/Assert.hpp"

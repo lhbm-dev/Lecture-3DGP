@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 변환 애니메이션의 키, 트랙과 클립을 선언합니다.
+ */
+
+#pragma once
 
 #include <filesystem>
 #include <span>

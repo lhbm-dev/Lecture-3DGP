@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 원근 또는 직교 카메라의 월드 공간 시야 절두체 판정 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <array>
 

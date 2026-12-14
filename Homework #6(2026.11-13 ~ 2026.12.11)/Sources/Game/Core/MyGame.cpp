@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 실행에 필요한 플러그인, 입력 액션, 월드 및 디스플레이 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyGame.hpp"
 
 #include "../Worlds/World_LevelClear.hpp"

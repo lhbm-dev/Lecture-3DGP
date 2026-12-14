@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 사용자 인터페이스 이미지의 텍스처와 색상을 화면에 렌더링하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ImageView.hpp"
 
 #include "../Content/MaterialAsset.hpp"

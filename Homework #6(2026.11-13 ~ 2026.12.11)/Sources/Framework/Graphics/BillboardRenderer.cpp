@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 카메라 정면을 향하는 사각형에 텍스처 또는 스프라이트 시트 프레임을 렌더링하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "BillboardRenderer.hpp"
 
 #include <array>

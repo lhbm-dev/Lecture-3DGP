@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 활성 충돌체를 관리하고 공간 질의와 고정 시간 간격 충돌 이벤트를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PhysicsSubsystem.hpp"
 
 #include <algorithm>

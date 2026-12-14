@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 

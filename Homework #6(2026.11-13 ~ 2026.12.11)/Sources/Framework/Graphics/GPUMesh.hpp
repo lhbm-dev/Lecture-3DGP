@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정점과 인덱스 버퍼를 보관하는 GPU 메시 래퍼와 생성 정보를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

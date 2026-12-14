@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 서브시스템 등록과 렌더 서브시스템의 프레임 렌더 콜백 연결 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/App.hpp"
 #include "../Core/Delegate.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스칼라 애니메이션의 보간 방식, 키와 트랙을 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <cmath>

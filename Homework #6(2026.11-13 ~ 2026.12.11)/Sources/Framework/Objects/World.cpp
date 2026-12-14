@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 엔티티·카메라·방향광의 관리와 월드 생명주기 및 렌더링 실행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World.hpp"
 
 #include <utility>

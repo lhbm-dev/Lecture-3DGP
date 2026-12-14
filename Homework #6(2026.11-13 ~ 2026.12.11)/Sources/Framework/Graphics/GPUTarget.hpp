@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 렌더 타깃에 연결되는 텍스처, 디스크립터 핸들 및 포맷의 형식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"

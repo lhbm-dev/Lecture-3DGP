@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 렌더링 서브시스템 등록과 디스플레이 이벤트 연결 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "RenderPlugin.hpp"
 
 #include "../Core/Engine.hpp"

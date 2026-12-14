@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 큐브맵 이미지를 읽어 각 면과 밉 레벨을 GPU 텍스처로 올리는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "AssetImporter.hpp"
 #include "CubemapAsset.hpp"

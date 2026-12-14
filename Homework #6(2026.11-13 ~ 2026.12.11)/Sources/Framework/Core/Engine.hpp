@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 앱 실행과 엔진 프레임 생명주기 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Delegate.hpp"
 #include "EngineSubsystem.hpp"

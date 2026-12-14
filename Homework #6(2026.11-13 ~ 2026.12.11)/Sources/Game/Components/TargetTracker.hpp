@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 엔티티를 유지·갱신하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <string>

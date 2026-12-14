@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 현재 실행 중인 엔진과 앱 및 각 서브시스템에 접근하는 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "App.hpp"
 #include "Engine.hpp"

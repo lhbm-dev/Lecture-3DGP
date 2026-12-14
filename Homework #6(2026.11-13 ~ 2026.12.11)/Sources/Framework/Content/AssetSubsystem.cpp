@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타입별 에셋 임포터 등록과 경로별 로드 캐시 관리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "AssetSubsystem.hpp"
 
 #include "../Core/Logger.hpp"

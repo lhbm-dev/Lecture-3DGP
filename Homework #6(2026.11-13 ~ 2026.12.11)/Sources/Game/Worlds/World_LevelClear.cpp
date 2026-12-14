@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 클리어 화면과 타이틀 복귀 입력 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_LevelClear.hpp"
 
 #include "Framework/Content.hpp"

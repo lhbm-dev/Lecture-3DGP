@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 엔티티 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 선언합니다.
+ */
+
+#pragma once
 
 #include <limits>
 

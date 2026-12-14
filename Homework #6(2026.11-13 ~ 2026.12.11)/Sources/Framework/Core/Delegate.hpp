@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 리스너 식별자 기반의 콜백 등록과 안전한 브로드캐스트 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <functional>

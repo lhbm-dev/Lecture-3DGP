@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 시점 추적과 조준 사용자 인터페이스 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PlayerCameraController.hpp"
 
 #include "Framework/Content.hpp"

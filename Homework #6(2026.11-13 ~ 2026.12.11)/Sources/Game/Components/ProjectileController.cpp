@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 발사체 이동, 명중 판정과 피격 대상 처리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ProjectileController.hpp"
 
 #include <algorithm>

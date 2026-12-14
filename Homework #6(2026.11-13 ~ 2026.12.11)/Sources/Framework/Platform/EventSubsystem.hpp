@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 플랫폼 메시지와 지연 이벤트의 큐잉 및 타입별 리스너 전달 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <functional>
 #include <tuple>

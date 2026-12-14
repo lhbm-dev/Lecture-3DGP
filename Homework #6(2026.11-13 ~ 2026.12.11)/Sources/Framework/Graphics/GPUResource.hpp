@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 버퍼와 텍스처가 공유하는 Direct3D 12 리소스 소유 및 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <utility>
 

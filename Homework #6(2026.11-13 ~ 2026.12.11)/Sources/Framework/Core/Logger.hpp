@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 로그 수준과 소스 위치를 함께 기록하는 로그 출력 함수를 선언합니다.
+ */
+
+#pragma once
 
 #include <concepts>
 #include <format>

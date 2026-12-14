@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 비행체의 이동, 공격 대상 선택과 발사 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EnemyJetController.hpp"
 
 #include <algorithm>

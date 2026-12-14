@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어와 적 제트기가 공유하는 이동 설정과 발사체 생성을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "JetControllerBase.hpp"
 
 #include "Framework/Content.hpp"

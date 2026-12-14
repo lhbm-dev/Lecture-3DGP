@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief Win32 창 클래스 등록과 디스플레이 생성·조회·정리 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "DisplaySubsystem.hpp"
 
 #include "../Core/Assert.hpp"

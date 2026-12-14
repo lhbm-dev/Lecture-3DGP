@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 모델 계층 복원과 각 노드의 메시·머티리얼 경로 해석 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ModelAssetImporter.hpp"
 
 #include "../Core/BinaryReader.hpp"

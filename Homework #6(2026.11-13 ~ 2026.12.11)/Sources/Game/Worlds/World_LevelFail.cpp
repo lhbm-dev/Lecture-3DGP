@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 실패 화면과 타이틀 복귀 입력 구성 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "World_LevelFail.hpp"
 
 #include "Framework/Content.hpp"

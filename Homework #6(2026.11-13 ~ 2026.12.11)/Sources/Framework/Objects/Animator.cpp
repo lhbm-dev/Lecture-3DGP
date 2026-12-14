@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 소유 엔티티 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Animator.hpp"
 
 #include <algorithm>

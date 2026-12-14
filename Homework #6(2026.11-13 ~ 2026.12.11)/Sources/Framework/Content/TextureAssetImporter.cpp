@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 이미지 파일의 서브리소스를 읽어 2차원 GPU 텍스처 에셋을 생성하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TextureAssetImporter.hpp"
 
 #include "../Core/Logger.hpp"

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 서브시스템과 이벤트 연결을 설치하고 해제하는 플러그인 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "SystemStatus.hpp"
 #include "Types.hpp"

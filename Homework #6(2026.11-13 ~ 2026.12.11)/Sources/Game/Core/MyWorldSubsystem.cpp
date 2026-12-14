@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임의 월드 전환 시점과 화면 페이드 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "MyWorldSubsystem.hpp"
 
 #include "Framework/Core.hpp"

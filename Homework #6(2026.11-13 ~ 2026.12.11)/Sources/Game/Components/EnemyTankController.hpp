@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 적 전차의 지형 이동, 조준 및 발사 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"

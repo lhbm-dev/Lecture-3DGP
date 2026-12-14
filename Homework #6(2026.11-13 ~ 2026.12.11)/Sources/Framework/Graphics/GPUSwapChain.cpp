@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스왑 체인의 버퍼 준비, 크기 변경 및 화면 표시 동작을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUSwapChain.hpp"
 
 #include "../Core/Assert.hpp"

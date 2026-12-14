@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 월드 전환 화면의 페이드 애니메이션 표시 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "WorldTransition.hpp"
 
 #include <array>

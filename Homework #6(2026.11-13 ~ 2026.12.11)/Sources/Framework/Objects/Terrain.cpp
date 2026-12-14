@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 에셋과 월드 좌표를 연결해 표면 높이와 법선 조회 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Terrain.hpp"
 
 #include <cmath>

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 전차와 지형 배치를 구성하는 전차 스테이지 월드 타입을 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Core.hpp"
 

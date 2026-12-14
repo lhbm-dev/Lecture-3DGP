@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief GPU 메시 래퍼의 생성과 정점 및 인덱스 버퍼 조회를 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "GPUMesh.hpp"
 
 namespace TUK

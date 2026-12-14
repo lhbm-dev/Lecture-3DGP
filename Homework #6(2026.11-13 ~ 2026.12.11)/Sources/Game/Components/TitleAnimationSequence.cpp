@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 카메라 궤도와 배경 낮밤 전환 연출 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TitleAnimationSequence.hpp"
 
 #include <array>

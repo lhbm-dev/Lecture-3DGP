@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 화면 위치를 검사해 버튼의 진입·이탈·클릭 상태와 이벤트를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Delegate.hpp"
 

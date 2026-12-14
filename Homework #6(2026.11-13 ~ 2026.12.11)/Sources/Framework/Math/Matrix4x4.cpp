@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 월드·뷰·투영 변환에 사용하는 4행 4열 행렬 연산 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Matrix4x4.hpp"
 
 #include "../Core/Assert.hpp"

@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 방향광과 주변광 속성 접근 및 월드 등록 동작을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "DirectionalLight.hpp"
 
 #include "../Core/Types.hpp"

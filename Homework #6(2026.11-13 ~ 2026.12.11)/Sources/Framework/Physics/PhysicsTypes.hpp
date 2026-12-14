@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 광선, 충돌 레이어 마스크, 광선 적중 결과 및 충돌 정보를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

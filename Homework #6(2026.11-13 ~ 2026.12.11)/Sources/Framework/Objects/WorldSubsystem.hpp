@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 등록·전환 관리와 현재 월드의 프레임 진행 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/AppSubsystem.hpp"
 #include "../Core/Delegate.hpp"

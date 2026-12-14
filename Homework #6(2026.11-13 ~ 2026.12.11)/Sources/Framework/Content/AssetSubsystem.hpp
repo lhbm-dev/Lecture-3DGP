@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 타입별 에셋 임포터 등록과 경로별 로드 캐시 관리 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/AppSubsystem.hpp"
 #include "../Core/Logger.hpp"

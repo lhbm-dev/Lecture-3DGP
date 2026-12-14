@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 중심과 반지름으로 정의된 경계 구의 변환과 충돌 질의를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

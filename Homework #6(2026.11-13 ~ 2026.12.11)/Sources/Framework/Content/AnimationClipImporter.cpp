@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 바이너리 애니메이션 파일에서 변환 클립을 읽어들이는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "AnimationClipImporter.hpp"
 
 #include <array>

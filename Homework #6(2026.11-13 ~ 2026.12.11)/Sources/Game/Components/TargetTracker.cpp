@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 엔티티를 유지·갱신하는 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "TargetTracker.hpp"
 
 #include "Framework/Core.hpp"

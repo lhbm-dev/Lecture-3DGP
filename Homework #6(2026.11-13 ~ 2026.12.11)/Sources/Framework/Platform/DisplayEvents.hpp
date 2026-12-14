@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 창 생성, 닫기, 파괴, 포커스, 이동 및 크기 변경 이벤트 형식을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

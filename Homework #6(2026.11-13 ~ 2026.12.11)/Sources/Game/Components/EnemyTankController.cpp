@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 전차의 지형 이동, 조준 및 발사 제어 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "EnemyTankController.hpp"
 
 #include <algorithm>

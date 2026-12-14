@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 물리 서브시스템을 앱에 설치하는 플러그인 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "PhysicsPlugin.hpp"
 
 #include "../Core/App.hpp"

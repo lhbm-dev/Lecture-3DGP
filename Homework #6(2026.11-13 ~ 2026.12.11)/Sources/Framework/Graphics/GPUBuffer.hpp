@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief Direct3D 12 버퍼 래퍼와 생성 정보를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 입력 상태를 전차 이동, 조준 및 발사 동작으로 변환하는 제어 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"

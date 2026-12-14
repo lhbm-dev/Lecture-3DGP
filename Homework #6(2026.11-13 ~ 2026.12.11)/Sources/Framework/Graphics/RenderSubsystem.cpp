@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 창별 스왑 체인 관리와 프레임 렌더링 명령 기록 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "RenderSubsystem.hpp"
 
 #include "../Core/Logger.hpp"

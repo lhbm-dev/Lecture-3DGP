@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 월드 전환 화면의 페이드 애니메이션 표시 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <filesystem>
 

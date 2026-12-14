@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 실행 시점 불변식 검사와 진행 불가 상태 종료에 사용하는 진단 매크로를 선언합니다.
+ */
+
+#pragma once
 
 #include <cstdlib>
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스카이박스에서 샘플링할 큐브맵 텍스처 보관 및 조회 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include "../Graphics/GPUTexture2D.hpp"
 

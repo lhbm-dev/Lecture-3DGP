@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 경과 시간 기반 화면 전환 진행률 계산과 구간별 이벤트 발행 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Transition.hpp"
 
 #include <algorithm>

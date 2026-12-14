@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 소유 엔티티 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <deque>
 #include <memory>

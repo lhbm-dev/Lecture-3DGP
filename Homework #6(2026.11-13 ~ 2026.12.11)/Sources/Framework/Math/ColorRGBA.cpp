@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 알파 채널을 포함한 색상 값의 산술과 표현 변환 기능을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "ColorRGBA.hpp"
 
 #include "../Core/Assert.hpp"

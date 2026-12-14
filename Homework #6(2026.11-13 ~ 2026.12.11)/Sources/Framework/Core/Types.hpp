@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정수, 실수, 크기, 바이트 및 범용 콜백에 사용하는 타입 별칭을 선언합니다.
+ */
+
+#pragma once
 
 #include <algorithm>
 #include <climits>

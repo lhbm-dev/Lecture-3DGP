@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 카메라, 오브젝트, 머티리얼 및 조명 등 렌더링에 사용하는 셰이더 상수 레이아웃을 선언합니다.
+ */
+
+#pragma once
 
 #include "../Core/Types.hpp"
 

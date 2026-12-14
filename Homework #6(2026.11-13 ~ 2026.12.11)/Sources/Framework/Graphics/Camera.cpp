@@ -1,4 +1,9 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 카메라의 뷰·투영 행렬 계산과 화면 영역 설정을 정의합니다.
+ */
+
+#include "Precompiled.hpp"
 #include "Camera.hpp"
 
 #include "../Core/Assert.hpp"

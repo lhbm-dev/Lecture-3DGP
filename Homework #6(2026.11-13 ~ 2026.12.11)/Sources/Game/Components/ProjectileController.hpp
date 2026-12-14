@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 발사체 이동, 명중 판정과 피격 대상 처리 인터페이스를 선언합니다.
+ */
+
+#pragma once
 
 #include <string>
 #include <string_view>
