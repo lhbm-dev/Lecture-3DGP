@@ -19,10 +19,6 @@ namespace TUK
 	class Component
 	{
 	public:
-		/**
-		 * @brief 소유 엔티티 참조로 컴포넌트를 초기화합니다.
-		 * @param[in,out] owner 해당 컴포넌트를 소유하는 엔티티
-		 */
 		explicit Component(Entity& owner) noexcept;
 		virtual ~Component() noexcept = default;
 

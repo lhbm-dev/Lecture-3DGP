@@ -71,15 +71,6 @@ namespace TUK
 			const DXGI_SWAP_CHAIN_DESC1& description);
 
 	private:
-		/**
-		 * @brief DXGI 스왑 체인과 서술자 힙·뒷면 버퍼 목록으로 인스턴스를 초기화합니다.
-		 * @param[in] dxgiSwapChain DXGI 스왑 체인 포인터
-		 * @param[in] rtvHeap 렌더 타깃 뷰 서술자 힙 포인터
-		 * @param[in] dsvHeap 깊이·스텐실 뷰 서술자 힙 포인터
-		 * @param[in] depthStencil 깊이·스텐실 리소스 포인터
-		 * @param[in,out] backBuffers 뒷면 버퍼 텍스처 목록
-		 * @param[in] rtvDescriptorSize 렌더 타깃 뷰 서술자 크기
-		 */
 		GPUSwapChain(
 			ComPtr<IDXGISwapChain4>      dxgiSwapChain,
 			ComPtr<ID3D12DescriptorHeap> rtvHeap,

@@ -30,23 +30,8 @@ namespace TUK
 	class Entity
 	{
 	public:
-		/**
-		 * @brief 소속 월드를 지정해 엔티티를 초기화합니다.
-		 * @param[in,out] world 해당 엔티티가 속할 월드
-		 */
 		explicit Entity(World& world) noexcept;
-		/**
-		 * @brief 소속 월드와 이름을 지정해 엔티티를 초기화합니다.
-		 * @param[in,out] world 해당 엔티티가 속할 월드
-		 * @param[in] name 설정할 엔티티 이름
-		 */
 		explicit Entity(World& world, std::string_view name) noexcept;
-		/**
-		 * @brief 소속 월드, 이름, 태그를 지정해 엔티티를 초기화합니다.
-		 * @param[in,out] world 해당 엔티티가 속할 월드
-		 * @param[in] name 설정할 엔티티 이름
-		 * @param[in] tag 설정할 엔티티 태그
-		 */
 		explicit Entity(World& world, std::string_view name, std::string_view tag) noexcept;
 		virtual ~Entity() noexcept;
 

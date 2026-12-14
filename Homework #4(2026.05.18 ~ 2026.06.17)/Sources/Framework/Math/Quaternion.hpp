@@ -31,18 +31,7 @@ namespace TUK
 	{
 	public:
 		Quaternion() noexcept;
-		/**
-		 * @brief 모든 성분을 동일한 값으로 초기화합니다.
-		 * @param[in] value 네 성분에 공통으로 설정할 값
-		 */
 		explicit Quaternion(TScalar value) noexcept;
-		/**
-		 * @brief 지정한 X·Y·Z·W 성분으로 사원수를 초기화합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 * @param[in] z Z 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		Quaternion(TScalar x, TScalar y, TScalar z, TScalar w) noexcept;
 
 		Quaternion(const Quaternion& other) noexcept;

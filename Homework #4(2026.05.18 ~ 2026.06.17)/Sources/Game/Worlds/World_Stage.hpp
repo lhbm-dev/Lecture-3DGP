@@ -70,10 +70,6 @@ enum class Stage
 class World_Stage final : public TUK::World
 {
 public:
-	/**
-	 * @brief 실행할 스테이지 단계를 지정해 월드 인스턴스를 초기화합니다.
-	 * @param[in] stage 해당 월드가 담당할 스테이지 단계
-	 */
 	explicit World_Stage(Stage stage) noexcept;
 
 	/**

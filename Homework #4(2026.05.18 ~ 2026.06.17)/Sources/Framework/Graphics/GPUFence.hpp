@@ -59,10 +59,6 @@ namespace TUK
 		[[nodiscard]] static std::expected<GPUFence, std::string> Create(const GPUDevice& device);
 
 	private:
-		/**
-		 * @brief Direct3D 12 펜스 포인터로 인스턴스를 초기화합니다.
-		 * @param[in] d3dFence 생성된 Direct3D 12 펜스 포인터
-		 */
 		explicit GPUFence(ComPtr<ID3D12Fence> d3dFence) noexcept;
 
 		/**

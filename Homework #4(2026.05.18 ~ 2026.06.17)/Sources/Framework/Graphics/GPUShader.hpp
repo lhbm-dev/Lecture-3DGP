@@ -62,10 +62,6 @@ namespace TUK
 		[[nodiscard]] D3D12_SHADER_BYTECODE GetD3DBytecode() const noexcept;
 
 	private:
-		/**
-		 * @brief 컴파일된 DXC 블롭 포인터로 셰이더 인스턴스를 초기화합니다.
-		 * @param[in] dxcBlob 컴파일된 DXC 바이트코드 블롭
-		 */
 		explicit GPUShader(ComPtr<IDxcBlob> dxcBlob) noexcept;
 
 		/**

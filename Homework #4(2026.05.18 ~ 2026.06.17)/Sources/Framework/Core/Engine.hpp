@@ -22,10 +22,6 @@ namespace TUK
 	class Engine : public System
 	{
 	public:
-		/**
-		 * @brief 실행할 앱 참조로 인스턴스를 초기화합니다.
-		 * @param[in,out] app 실행을 제어할 게임 앱 인스턴스
-		 */
 		explicit Engine(App& app) noexcept;
 
 		/**

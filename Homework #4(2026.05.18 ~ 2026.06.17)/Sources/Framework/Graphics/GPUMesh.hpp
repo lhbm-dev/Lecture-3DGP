@@ -91,14 +91,6 @@ namespace TUK
 			D3D12_PRIMITIVE_TOPOLOGY topology);
 
 	private:
-		/**
-		 * @brief 정점·인덱스 버퍼와 뷰 정보로 GPU 메시 인스턴스를 초기화합니다.
-		 * @param[in,out] vertexBuffer 정점 GPU 버퍼
-		 * @param[in] vertexBufferView Direct3D 12 정점 버퍼 뷰
-		 * @param[in,out] indexBuffer 인덱스 GPU 버퍼
-		 * @param[in] indexBufferView Direct3D 12 인덱스 버퍼 뷰
-		 * @param[in] topology 프리미티브 토폴로지
-		 */
 		explicit GPUMesh(
 			GPUBuffer&&                     vertexBuffer,
 			const D3D12_VERTEX_BUFFER_VIEW& vertexBufferView,

@@ -103,11 +103,6 @@ namespace TUK
 			std::span<const std::byte> data);
 
 	private:
-		/**
-		 * @brief Direct3D 12 리소스와 힙 유형으로 버퍼 객체를 초기화합니다.
-		 * @param[in] d3dResource 생성된 Direct3D 12 리소스 포인터
-		 * @param[in] heapType 할당된 Direct3D 12 힙 유형
-		 */
 		GPUBuffer(ComPtr<ID3D12Resource> d3dResource, D3D12_HEAP_TYPE heapType) noexcept;
 
 		/**

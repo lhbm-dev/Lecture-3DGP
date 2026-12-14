@@ -35,33 +35,10 @@ namespace TUK
 	{
 	public:
 		Vector3D() noexcept;
-		/**
-		 * @brief 세 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X·Y·Z 성분에 공통으로 설정할 값
-		 */
 		explicit Vector3D(TScalar scalar) noexcept;
-		/**
-		 * @brief 지정한 X·Y·Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 * @param[in] z Z 성분 값
-		 */
 		Vector3D(TScalar x, TScalar y, TScalar z) noexcept;
-		/**
-		 * @brief 2차원 벡터의 성분과 지정한 Z 값으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector X·Y 성분을 복사할 2차원 벡터
-		 * @param[in] z Z 성분 값
-		 */
 		explicit Vector3D(const Vector2D<TScalar>& vector, TScalar z = TScalar{}) noexcept;
-		/**
-		 * @brief 4차원 벡터의 앞 세 성분을 복사해 3차원 벡터를 초기화합니다.
-		 * @param[in] vector X·Y·Z 성분을 복사할 4차원 벡터
-		 */
 		explicit Vector3D(const Vector4D<TScalar>& vector) noexcept;
-		/**
-		 * @brief DirectXMath SIMD 벡터의 X·Y·Z 성분으로 초기화합니다.
-		 * @param[in] vector 성분을 복사할 DirectXMath 벡터
-		 */
 		explicit Vector3D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
 
 		Vector3D(const Vector3D& other) noexcept;

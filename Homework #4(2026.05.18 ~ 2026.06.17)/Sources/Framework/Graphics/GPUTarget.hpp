@@ -23,13 +23,6 @@ namespace TUK
 		 */
 		static constexpr DXGI_FORMAT DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
 
-		/**
-		 * @brief 대상 텍스처와 렌더 타깃·깊이 뷰 핸들로 인스턴스를 초기화합니다.
-		 * @param[in] texture 출력 대상 텍스처
-		 * @param[in] rtvHandle 렌더 타깃 뷰 CPU 서술자 핸들
-		 * @param[in] dsvHandle 깊이·스텐실 뷰 CPU 서술자 핸들
-		 * @param[in] format 렌더 타깃의 DXGI 픽셀 형식
-		 */
 		GPUTarget(
 			const GPUTexture&           texture,
 			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle,

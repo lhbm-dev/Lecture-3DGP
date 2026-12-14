@@ -35,26 +35,9 @@ namespace TUK
 	{
 	public:
 		Vector2D() noexcept;
-		/**
-		 * @brief 두 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X·Y 성분에 공통으로 설정할 값
-		 */
 		explicit Vector2D(TScalar scalar) noexcept;
-		/**
-		 * @brief 지정한 X·Y 성분으로 2차원 벡터를 초기화합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 */
 		Vector2D(TScalar x, TScalar y) noexcept;
-		/**
-		 * @brief 3차원 벡터의 X·Y 성분을 복사해 초기화합니다.
-		 * @param[in] vector 앞 두 성분을 복사할 3차원 벡터
-		 */
 		explicit Vector2D(const Vector3D<TScalar>& vector) noexcept;
-		/**
-		 * @brief 4차원 벡터의 X·Y 성분을 복사해 초기화합니다.
-		 * @param[in] vector 앞 두 성분을 복사할 4차원 벡터
-		 */
 		explicit Vector2D(const Vector4D<TScalar>& vector) noexcept;
 
 		Vector2D(const Vector2D& other) noexcept;

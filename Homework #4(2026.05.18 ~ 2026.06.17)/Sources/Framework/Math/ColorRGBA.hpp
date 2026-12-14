@@ -33,48 +33,19 @@ namespace TUK
 	{
 	public:
 		ColorRGBA() noexcept;
-		/**
-		 * @brief 모든 색상 성분을 동일한 값으로 초기화합니다.
-		 * @param[in] value 적색·녹색·청색·알파에 공통으로 설정할 값
-		 */
 		explicit ColorRGBA(TScalar value) noexcept;
-		/**
-		 * @brief 지정한 적색·녹색·청색 및 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] r 적색 성분 값
-		 * @param[in] g 녹색 성분 값
-		 * @param[in] b 청색 성분 값
-		 * @param[in] a 알파 성분 값
-		 */
 		ColorRGBA(
 			TScalar r,
 			TScalar g,
 			TScalar b,
 			TScalar a = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-		/**
-		 * @brief 4원소 배열 포인터에서 성분을 읽어 색상을 초기화합니다.
-		 * @param[in] values 적색·녹색·청색·알파 순서의 4원소 배열 포인터
-		 */
 		explicit ColorRGBA(const TScalar* values) noexcept;
-		/**
-		 * @brief RGB 색상과 지정한 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] rgb 적색·녹색·청색 성분을 제공하는 RGB 색상
-		 * @param[in] a 알파 성분 값
-		 */
 		ColorRGBA(
 			const ColorRGB<TScalar>& rgb,
 			TScalar                  a = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-		/**
-		 * @brief 3차원 벡터와 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 3차원 벡터
-		 * @param[in] alpha 알파 성분 값
-		 */
 		explicit ColorRGBA(
 			const Vector3D<TScalar>& vector,
 			TScalar                  alpha = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-		/**
-		 * @brief 4차원 벡터의 네 성분을 색상으로 변환해 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색·알파에 대응하는 4차원 벡터
-		 */
 		ColorRGBA(const Vector4D<TScalar>& vector) noexcept;
 
 		ColorRGBA(const ColorRGBA& other) noexcept;

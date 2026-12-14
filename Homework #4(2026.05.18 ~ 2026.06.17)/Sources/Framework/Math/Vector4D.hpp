@@ -35,31 +35,9 @@ namespace TUK
 	{
 	public:
 		Vector4D() noexcept;
-		/**
-		 * @brief 네 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X·Y·Z·W 성분에 공통으로 설정할 값
-		 */
 		explicit Vector4D(TScalar scalar) noexcept;
-		/**
-		 * @brief 지정한 X·Y·Z·W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 * @param[in] z Z 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		Vector4D(TScalar x, TScalar y, TScalar z, TScalar w) noexcept;
-		/**
-		 * @brief 2차원 벡터의 성분과 지정한 Z·W 값으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X·Y 성분을 복사할 2차원 벡터
-		 * @param[in] z Z 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		explicit Vector4D(const Vector2D<TScalar>& vector, TScalar z = TScalar{}, TScalar w = TScalar{}) noexcept;
-		/**
-		 * @brief 3차원 벡터의 성분과 지정한 W 값으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X·Y·Z 성분을 복사할 3차원 벡터
-		 * @param[in] w W 성분 값
-		 */
 		explicit Vector4D(const Vector3D<TScalar>& vector, TScalar w = TScalar{}) noexcept;
 
 		Vector4D(const Vector4D& other) noexcept;

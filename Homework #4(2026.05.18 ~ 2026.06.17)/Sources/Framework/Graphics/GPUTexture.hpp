@@ -22,10 +22,6 @@ namespace TUK
 	class GPUTexture
 	{
 	public:
-		/**
-		 * @brief Direct3D 12 리소스 포인터로 텍스처 인스턴스를 초기화합니다.
-		 * @param[in] d3dResource 그래픽 장치 텍스처 자원을 나타내는 Direct3D 12 리소스
-		 */
 		explicit GPUTexture(ComPtr<ID3D12Resource> d3dResource) noexcept;
 		~GPUTexture() noexcept = default;
 

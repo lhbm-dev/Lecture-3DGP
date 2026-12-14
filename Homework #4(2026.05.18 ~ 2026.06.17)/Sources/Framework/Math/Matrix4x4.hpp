@@ -36,35 +36,8 @@ namespace TUK
 	{
 	public:
 		Matrix4x4() noexcept;
-		/**
-		 * @brief 행렬의 모든 원소를 동일한 값으로 초기화합니다.
-		 * @param[in] value 모든 원소에 채울 스칼라 값
-		 */
 		explicit Matrix4x4(TScalar value) noexcept;
-		/**
-		 * @brief 행 우선 순서의 16개 원소 배열로부터 행렬을 초기화합니다.
-		 * @param[in] values 행 우선 순서의 16개 스칼라 원소 배열
-		 */
 		explicit Matrix4x4(const TScalar values[16]) noexcept;
-		/**
-		 * @brief 행 우선 순서로 전달된 16개의 원소 값으로 행렬을 초기화합니다.
-		 * @param[in] m00 0행 0열 원소 값
-		 * @param[in] m01 0행 1열 원소 값
-		 * @param[in] m02 0행 2열 원소 값
-		 * @param[in] m03 0행 3열 원소 값
-		 * @param[in] m10 1행 0열 원소 값
-		 * @param[in] m11 1행 1열 원소 값
-		 * @param[in] m12 1행 2열 원소 값
-		 * @param[in] m13 1행 3열 원소 값
-		 * @param[in] m20 2행 0열 원소 값
-		 * @param[in] m21 2행 1열 원소 값
-		 * @param[in] m22 2행 2열 원소 값
-		 * @param[in] m23 2행 3열 원소 값
-		 * @param[in] m30 3행 0열 원소 값
-		 * @param[in] m31 3행 1열 원소 값
-		 * @param[in] m32 3행 2열 원소 값
-		 * @param[in] m33 3행 3열 원소 값
-		 */
 		explicit Matrix4x4(
 			TScalar m00,
 			TScalar m01,
@@ -82,10 +55,6 @@ namespace TUK
 			TScalar m31,
 			TScalar m32,
 			TScalar m33) noexcept;
-		/**
-		 * @brief DirectXMath 4x4 행렬에서 성분을 복사해 행렬을 초기화합니다.
-		 * @param[in] matrix 복사할 DirectXMath 행렬
-		 */
 		explicit Matrix4x4(DirectX::XMMATRIX matrix) noexcept requires std::same_as<TScalar, F32>;
 
 		Matrix4x4(const Matrix4x4& other) noexcept;

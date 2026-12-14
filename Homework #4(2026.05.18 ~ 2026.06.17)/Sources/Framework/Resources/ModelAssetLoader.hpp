@@ -37,11 +37,6 @@ namespace TUK
 		 */
 		using AssetType = ModelAsset;
 
-		/**
-		 * @brief 그래픽 장치와 에셋 서브시스템 참조로 모델 로더를 초기화합니다.
-		 * @param[in] device GPU 메시 생성에 사용할 그래픽 장치
-		 * @param[in,out] assets 종속 머티리얼을 읽어들일 에셋 서브시스템
-		 */
 		ModelAssetLoader(const GPUDevice& device, AssetSubsystem& assets) noexcept;
 		~ModelAssetLoader() noexcept override = default;
 

@@ -51,10 +51,6 @@ namespace TUK
 			const D3D12_GRAPHICS_PIPELINE_STATE_DESC& description);
 
 	private:
-		/**
-		 * @brief Direct3D 12 파이프라인 상태 포인터로 인스턴스를 초기화합니다.
-		 * @param[in] d3dPipelineState 생성된 Direct3D 12 파이프라인 상태 포인터
-		 */
 		explicit GPUGraphicsPipelineState(ComPtr<ID3D12PipelineState> d3dPipelineState) noexcept;
 
 		/**

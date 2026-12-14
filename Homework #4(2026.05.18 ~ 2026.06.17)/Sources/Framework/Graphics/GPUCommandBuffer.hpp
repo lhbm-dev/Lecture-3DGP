@@ -219,12 +219,6 @@ namespace TUK
 		[[nodiscard]] static std::expected<GPUCommandBuffer, std::string> Create(const GPUDevice& device);
 
 	private:
-		/**
-		 * @brief Direct3D 12 명령 목록과 할당자 포인터로 인스턴스를 초기화합니다.
-		 * @param[in] device 명령 버퍼가 속한 그래픽 장치
-		 * @param[in] d3dCommandList 생성된 Direct3D 12 명령 목록
-		 * @param[in] d3dCommandAllocator 생성된 Direct3D 12 명령 할당자
-		 */
 		explicit GPUCommandBuffer(
 			const GPUDevice&                    device,
 			ComPtr<ID3D12GraphicsCommandList10> d3dCommandList,

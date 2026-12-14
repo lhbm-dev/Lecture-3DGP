@@ -63,10 +63,6 @@ namespace TUK
 	class Camera : public Component
 	{
 	public:
-		/**
-		 * @brief 소유 엔티티 참조로 카메라 컴포넌트를 초기화합니다.
-		 * @param[in,out] owner 해당 카메라를 소유하는 엔티티
-		 */
 		explicit Camera(Entity& owner) noexcept;
 		~Camera() noexcept override = default;
 

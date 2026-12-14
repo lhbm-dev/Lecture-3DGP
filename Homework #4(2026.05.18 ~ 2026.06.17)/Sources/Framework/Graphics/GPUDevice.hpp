@@ -64,13 +64,6 @@ namespace TUK
 		[[nodiscard]] static std::expected<GPUDevice, std::string> Create();
 
 	private:
-		/**
-		 * @brief 생성된 Direct3D 12 및 DXGI 객체들로 장치 인스턴스를 초기화합니다.
-		 * @param[in] dxgiFactory DXGI 팩토리 포인터
-		 * @param[in] d3dDevice Direct3D 12 장치 포인터
-		 * @param[in] d3dCommandQueue Direct3D 12 명령 큐 포인터
-		 * @param[in] d3dRootSignature 공용 루트 시그니처 포인터
-		 */
 		explicit GPUDevice(
 			ComPtr<IDXGIFactory6>       dxgiFactory,
 			ComPtr<ID3D12Device>        d3dDevice,

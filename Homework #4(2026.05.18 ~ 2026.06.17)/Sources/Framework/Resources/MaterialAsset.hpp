@@ -224,13 +224,6 @@ namespace TUK
 		void SetShaderPath(std::string_view value) noexcept;
 
 	private:
-		/**
-		 * @brief 그래픽 파이프라인 상태와 래스터라이저 옵션으로 인스턴스를 초기화합니다.
-		 * @param[in,out] graphicsPipelineState 그래픽 파이프라인 상태 객체
-		 * @param[in] targetFormat 렌더 타깃 픽셀의 DXGI 형식
-		 * @param[in] cullMode 뒷면 컬링 모드
-		 * @param[in] fillMode 채우기 모드
-		 */
 		explicit MaterialAsset(
 			GPUGraphicsPipelineState graphicsPipelineState,
 			DXGI_FORMAT              targetFormat,

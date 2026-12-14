@@ -26,11 +26,6 @@ namespace TUK
 	{
 	public:
 		ShaderAsset() noexcept = default;
-		/**
-		 * @brief 컴파일된 셰이더와 원본 파일 경로로 셰이더 에셋을 초기화합니다.
-		 * @param[in,out] shader 소유권을 이전할 GPU 셰이더 객체
-		 * @param[in] sourcePath 셰이더 원본 파일 경로
-		 */
 		ShaderAsset(GPUShader shader, std::filesystem::path sourcePath = {}) noexcept;
 		~ShaderAsset() noexcept override = default;
 

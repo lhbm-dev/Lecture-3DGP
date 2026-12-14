@@ -29,12 +29,6 @@ namespace TUK
 		 */
 		using AssetType = MaterialAsset;
 
-		/**
-		 * @brief 그래픽 장치, 에셋 서브시스템과 대상 픽셀 형식으로 로더를 초기화합니다.
-		 * @param[in] device 파이프라인 상태 생성에 사용할 그래픽 장치
-		 * @param[in,out] assets 종속 셰이더를 읽어들일 에셋 서브시스템
-		 * @param[in] targetFormat 렌더 타깃 픽셀의 DXGI 형식
-		 */
 		MaterialAssetLoader(
 			const GPUDevice& device,
 			AssetSubsystem&  assets,
