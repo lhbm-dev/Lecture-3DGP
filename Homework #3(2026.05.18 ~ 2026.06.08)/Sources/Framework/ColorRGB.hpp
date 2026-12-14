@@ -23,32 +23,10 @@ namespace TUK
 	{
 	public:
 		ColorRGB() noexcept;
-		/**
-		 * @brief 모든 색상 성분을 동일한 값으로 초기화합니다.
-		 * @param[in] value 적색·녹색·청색에 공통으로 설정할 값
-		 */
 		explicit ColorRGB(float value) noexcept;
-		/**
-		 * @brief 지정한 적색·녹색·청색 성분으로 색상을 초기화합니다.
-		 * @param[in] newR 적색 성분 값
-		 * @param[in] newG 녹색 성분 값
-		 * @param[in] newB 청색 성분 값
-		 */
 		ColorRGB(float newR, float newG, float newB) noexcept;
-		/**
-		 * @brief 3차원 벡터의 성분을 색상으로 변환해 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 3차원 벡터
-		 */
 		explicit ColorRGB(const Vector3D& vector) noexcept;
-		/**
-		 * @brief 4차원 벡터의 앞 세 성분을 색상으로 변환해 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 4차원 벡터
-		 */
 		explicit ColorRGB(const Vector4D& vector) noexcept;
-		/**
-		 * @brief 알파가 포함된 색상에서 알파 성분을 제외하고 초기화합니다.
-		 * @param[in] color 복사할 원본 RGBA 색상
-		 */
 		explicit ColorRGB(const ColorRGBA& color) noexcept;
 
 		ColorRGB(const ColorRGB& color) noexcept;

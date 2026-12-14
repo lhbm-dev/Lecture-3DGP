@@ -23,26 +23,9 @@ namespace TUK
 	{
 	public:
 		Vector2D() noexcept;
-		/**
-		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
-		 * @param value 각 성분에 저장할 값
-		 */
 		explicit Vector2D(float value) noexcept;
-		/**
-		 * @brief 지정한 X, Y 성분으로 벡터를 초기화합니다.
-		 * @param newX X 성분 값
-		 * @param newY Y 성분 값
-		 */
 		Vector2D(float newX, float newY) noexcept;
-		/**
-		 * @brief 3차원 벡터의 X, Y 성분으로 벡터를 초기화합니다.
-		 * @param[in] vector 복사에 사용할 3차원 벡터
-		 */
 		explicit Vector2D(const Vector3D& vector) noexcept;
-		/**
-		 * @brief 4차원 벡터의 X, Y 성분으로 벡터를 초기화합니다.
-		 * @param[in] vector 복사에 사용할 4차원 벡터
-		 */
 		explicit Vector2D(const Vector4D& vector) noexcept;
 
 		Vector2D(Vector2D&& other) noexcept;

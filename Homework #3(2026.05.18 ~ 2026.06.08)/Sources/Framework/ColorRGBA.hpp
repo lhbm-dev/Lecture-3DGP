@@ -25,40 +25,11 @@ namespace TUK
 	{
 	public:
 		ColorRGBA() noexcept;
-		/**
-		 * @brief 모든 색상 성분을 동일한 값으로 초기화합니다.
-		 * @param[in] value 적색·녹색·청색·알파에 공통으로 설정할 값
-		 */
 		explicit ColorRGBA(float value) noexcept;
-		/**
-		 * @brief 지정한 적색·녹색·청색 및 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] r 적색 성분 값
-		 * @param[in] g 녹색 성분 값
-		 * @param[in] b 청색 성분 값
-		 * @param[in] a 알파 성분 값
-		 */
 		ColorRGBA(float r, float g, float b, float a = 1.0f) noexcept;
-		/**
-		 * @brief 4원소 실수 배열 포인터에서 성분을 읽어 색상을 초기화합니다.
-		 * @param[in] values 적색·녹색·청색·알파 순서의 4원소 배열 포인터
-		 */
 		explicit ColorRGBA(const float* values) noexcept;
-		/**
-		 * @brief RGB 색상과 지정한 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] rgb 적색·녹색·청색 성분을 제공하는 RGB 색상
-		 * @param[in] a 알파 성분 값
-		 */
 		ColorRGBA(const ColorRGB& rgb, float a = 1.0f) noexcept;
-		/**
-		 * @brief 3차원 벡터와 알파 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 3차원 벡터
-		 * @param[in] alpha 알파 성분 값
-		 */
 		explicit ColorRGBA(const Vector3D& vector, float alpha = 1.0f) noexcept;
-		/**
-		 * @brief 4차원 벡터의 네 성분을 색상으로 변환해 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색·알파에 대응하는 4차원 벡터
-		 */
 		ColorRGBA(const Vector4D& vector) noexcept;
 
 		ColorRGBA(const ColorRGBA& other) noexcept = default;

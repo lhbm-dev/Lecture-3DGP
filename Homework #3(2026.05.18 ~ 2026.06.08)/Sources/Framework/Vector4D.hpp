@@ -23,31 +23,9 @@ namespace TUK
 	{
 	public:
 		Vector4D() noexcept;
-		/**
-		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
-		 * @param value 각 성분에 저장할 값
-		 */
 		explicit Vector4D(float value) noexcept;
-		/**
-		 * @brief 지정한 X, Y, Z, W 성분으로 벡터를 초기화합니다.
-		 * @param newX X 성분 값
-		 * @param newY Y 성분 값
-		 * @param newZ Z 성분 값
-		 * @param newW W 성분 값
-		 */
 		Vector4D(float newX, float newY, float newZ, float newW) noexcept;
-		/**
-		 * @brief 2차원 벡터와 Z, W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X, Y 성분을 복사할 2차원 벡터
-		 * @param newZ Z 성분 값
-		 * @param newW W 성분 값
-		 */
 		explicit Vector4D(const Vector2D& vector, float newZ = 0.0f, float newW = 0.0f) noexcept;
-		/**
-		 * @brief 3차원 벡터와 W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X, Y, Z 성분을 복사할 3차원 벡터
-		 * @param newW W 성분 값
-		 */
 		explicit Vector4D(const Vector3D& vector, float newW = 0.0f) noexcept;
 
 		Vector4D(const Vector4D& other) noexcept;

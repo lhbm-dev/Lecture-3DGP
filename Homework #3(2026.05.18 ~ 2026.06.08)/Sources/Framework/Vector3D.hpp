@@ -23,33 +23,10 @@ namespace TUK
 	{
 	public:
 		Vector3D() noexcept;
-		/**
-		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
-		 * @param value 각 성분에 저장할 값
-		 */
 		explicit Vector3D(float value) noexcept;
-		/**
-		 * @brief 지정한 X, Y, Z 성분으로 벡터를 초기화합니다.
-		 * @param newX X 성분 값
-		 * @param newY Y 성분 값
-		 * @param newZ Z 성분 값
-		 */
 		Vector3D(float newX, float newY, float newZ) noexcept;
-		/**
-		 * @brief 2차원 벡터와 Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector X, Y 성분을 복사할 2차원 벡터
-		 * @param newZ Z 성분 값
-		 */
 		explicit Vector3D(const Vector2D& vector, float newZ = 0.0f) noexcept;
-		/**
-		 * @brief 4차원 벡터의 X, Y, Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector 복사에 사용할 4차원 벡터
-		 */
 		explicit Vector3D(const Vector4D& vector) noexcept;
-		/**
-		 * @brief DirectXMath SIMD 벡터의 X, Y, Z 성분으로 벡터를 초기화합니다.
-		 * @param vector 복사에 사용할 SIMD 벡터
-		 */
 		explicit Vector3D(DirectX::XMVECTOR vector) noexcept;
 
 		Vector3D(const Vector3D& other) noexcept;
