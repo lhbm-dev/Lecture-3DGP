@@ -16,10 +16,6 @@ namespace TUK
 	class Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 파일 경로를 바탕으로 에셋 기본 정보를 생성합니다.
-		 * @param[in] path 에셋의 원본 파일 경로
-		 */
 		explicit Asset(std::filesystem::path path) noexcept;
 		virtual ~Asset() noexcept = default;
 

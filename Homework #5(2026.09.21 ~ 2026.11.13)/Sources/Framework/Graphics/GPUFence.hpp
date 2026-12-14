@@ -20,10 +20,6 @@ namespace TUK
 	class GPUFence
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 펜스 객체를 관리하는 펜스를 생성합니다.
-		 * @param[in] d3dFence 래핑할 Direct3D 12 펜스 포인터
-		 */
 		explicit GPUFence(Microsoft::WRL::ComPtr<ID3D12Fence> d3dFence) noexcept;
 
 		GPUFence(const GPUFence&) = delete;

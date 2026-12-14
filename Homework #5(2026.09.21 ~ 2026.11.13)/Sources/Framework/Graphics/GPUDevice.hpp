@@ -53,10 +53,6 @@ namespace TUK
 	class GPUDevice
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 렌더링 자원과 명령 큐에 사용할 그래픽 장치를 구성합니다.
-		 * @param[in,out] createInfo 렌더링 자원과 명령 큐에 사용할 그래픽 장치를 정할 생성 정보
-		 */
 		explicit GPUDevice(GPUDeviceCreateInfo&& createInfo) noexcept;
 
 		GPUDevice(const GPUDevice&) = delete;

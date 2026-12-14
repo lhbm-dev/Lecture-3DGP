@@ -66,11 +66,6 @@ namespace TUK
 	class ModelAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 경로와 하위 모델 목록으로 모델 에셋을 생성합니다.
-		 * @param[in] path 모델 에셋의 원본 파일 경로
-		 * @param[in,out] submodels 이동할 하위 모델 계층 목록
-		 */
 		explicit ModelAsset(std::filesystem::path path, std::vector<Submodel>&& submodels) noexcept;
 
 		/**

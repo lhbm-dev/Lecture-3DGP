@@ -18,10 +18,6 @@ namespace TUK
 	class GPUShader
 	{
 	public:
-		/**
-		 * @brief 컴파일된 셰이더 바이트코드 블롭을 감싸는 객체를 생성합니다.
-		 * @param[in] dxcBlob 컴파일된 DXC 셰이더 바이트코드 블롭
-		 */
 		explicit GPUShader(Microsoft::WRL::ComPtr<IDxcBlob> dxcBlob) noexcept;
 
 		GPUShader(const GPUShader&) = delete;

@@ -24,72 +24,22 @@ namespace TUK
 	{
 	public:
 		ColorRGBA() noexcept;
-
-		/**
-		 * @brief 네 색상 채널을 모두 동일한 값으로 초기화합니다.
-		 * @param[in] value 네 채널에 공통으로 저장할 값
-		 */
 		explicit ColorRGBA(TScalar value) noexcept;
-
-		/**
-		 * @brief 지정한 적색·녹색·청색·알파 성분으로 색상을 생성합니다.
-		 * @param[in] r 저장할 적색 성분
-		 * @param[in] g 저장할 녹색 성분
-		 * @param[in] b 저장할 청색 성분
-		 * @param[in] a 저장할 불투명도 성분
-		 */
 		ColorRGBA(
 			TScalar r,
 			TScalar g,
 			TScalar b,
 			TScalar a = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-
-		/**
-		 * @brief 4개 성분 배열에서 색상을 생성합니다.
-		 * @param[in] values 적색·녹색·청색·알파 성분을 담은 4요소 배열 포인터
-		 */
 		explicit ColorRGBA(const TScalar* values) noexcept;
-
-		/**
-		 * @brief 알파 없는 색상에 불투명도 성분을 더해 색상을 생성합니다.
-		 * @param[in] rgb 적색·녹색·청색 성분을 가져올 색상
-		 * @param[in] a 추가할 불투명도 성분
-		 */
 		ColorRGBA(
 			const ColorRGB<TScalar>& rgb,
 			TScalar                  a = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-
-		/**
-		 * @brief 3차원 벡터와 불투명도 값으로 색상을 생성합니다.
-		 * @param[in] vector 적색·녹색·청색 성분으로 사용할 3차원 벡터
-		 * @param[in] alpha 불투명도 성분 값
-		 */
 		explicit ColorRGBA(
 			const Vector3D<TScalar>& vector,
 			TScalar                  alpha = static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1)) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 각 성분을 적색·녹색·청색·알파로 복사해 색상을 생성합니다.
-		 * @param[in] vector 색상 성분으로 변환할 4차원 벡터
-		 */
 		ColorRGBA(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터의 네 성분으로 색상을 생성합니다.
-		 * @param[in] vector 적색·녹색·청색·알파 성분을 담은 DirectXMath 벡터
-		 */
 		explicit ColorRGBA(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMFLOAT4` 구조체의 성분을 복사해 색상을 생성합니다.
-		 * @param[in] source 복사할 원본 `XMFLOAT4` 데이터
-		 */
 		explicit ColorRGBA(const DirectX::XMFLOAT4& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMINT4` 구조체의 성분을 복사해 색상을 생성합니다.
-		 * @param[in] source 복사할 원본 `XMINT4` 데이터
-		 */
 		explicit ColorRGBA(const DirectX::XMINT4& source) noexcept requires std::same_as<TScalar, I32>;
 
 		ColorRGBA(const ColorRGBA& other) noexcept = default;

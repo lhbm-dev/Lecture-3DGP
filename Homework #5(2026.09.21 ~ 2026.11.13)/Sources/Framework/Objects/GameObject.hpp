@@ -20,23 +20,8 @@ namespace TUK
 	class GameObject
 	{
 	public:
-		/**
-		 * @brief 지정한 장면 소속으로 게임 객체를 생성합니다.
-		 * @param[in,out] scene 해당 객체가 소속될 장면
-		 */
 		explicit GameObject(Scene* scene) noexcept;
-		/**
-		 * @brief 지정한 장면 소속과 이름으로 게임 객체를 생성합니다.
-		 * @param[in,out] scene 해당 객체가 소속될 장면
-		 * @param[in] name 해당 객체에 붙일 이름
-		 */
 		explicit GameObject(Scene* scene, std::string_view name) noexcept;
-		/**
-		 * @brief 지정한 장면 소속, 이름, 태그로 게임 객체를 생성합니다.
-		 * @param[in,out] scene 해당 객체가 소속될 장면
-		 * @param[in] name 해당 객체에 붙일 이름
-		 * @param[in] tag 해당 객체에 붙일 태그
-		 */
 		explicit GameObject(Scene* scene, std::string_view name, std::string_view tag) noexcept;
 		virtual ~GameObject() noexcept;
 

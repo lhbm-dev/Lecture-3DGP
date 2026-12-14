@@ -58,10 +58,6 @@ namespace TUK
 	class GPUSwapChain
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 프레임을 출력할 창과 색상·깊이 버퍼를 구성합니다.
-		 * @param[in,out] createInfo 프레임을 출력할 창과 색상·깊이 버퍼를 정할 생성 정보
-		 */
 		explicit GPUSwapChain(GPUSwapChainCreateInfo&& createInfo) noexcept;
 
 		GPUSwapChain(const GPUSwapChain&) = delete;

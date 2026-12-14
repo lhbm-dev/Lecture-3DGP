@@ -62,14 +62,6 @@ namespace TUK
 	class AnimationAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 이름, 재생 길이, 프레임 속도와 변환 트랙으로 애니메이션 에셋을 생성합니다.
-		 * @param[in] path 에셋의 원본 파일 경로
-		 * @param[in] name 애니메이션 클립 이름
-		 * @param[in] length 초 단위의 전체 재생 길이
-		 * @param[in] frameRate 초당 프레임 수
-		 * @param[in,out] transforms 이동할 노드별 변환 키 프레임 트랙 목록
-		 */
 		explicit AnimationAsset(
 			std::filesystem::path             path,
 			std::string                       name,

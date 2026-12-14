@@ -122,10 +122,6 @@ namespace TUK
 	class BitmapFontAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 경로의 비트맵 글꼴 에셋을 생성합니다.
-		 * @param[in] path 비트맵 글꼴 에셋의 원본 파일 경로
-		 */
 		explicit BitmapFontAsset(std::filesystem::path path) noexcept;
 
 		/**

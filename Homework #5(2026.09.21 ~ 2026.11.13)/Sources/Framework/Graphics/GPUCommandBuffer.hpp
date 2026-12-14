@@ -62,10 +62,6 @@ namespace TUK
 		 */
 		static constexpr U32 ROOT_CONSTANT_COUNT = 4;
 
-		/**
-		 * @brief 지정한 생성 정보로 명령을 기록할 목록과 할당자를 구성합니다.
-		 * @param[in,out] createInfo 명령을 기록할 목록과 할당자를 정할 생성 정보
-		 */
 		explicit GPUCommandBuffer(GPUCommandBufferCreateInfo&& createInfo) noexcept;
 
 		GPUCommandBuffer(const GPUCommandBuffer&) = delete;

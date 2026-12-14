@@ -24,48 +24,12 @@ namespace TUK
 	{
 	public:
 		Vector2D() noexcept;
-
-		/**
-		 * @brief X·Y 성분을 모두 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar 두 성분에 공통으로 저장할 값
-		 */
 		explicit Vector2D(TScalar scalar) noexcept;
-
-		/**
-		 * @brief 지정한 X·Y 성분으로 2차원 벡터를 생성합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 */
 		Vector2D(TScalar x, TScalar y) noexcept;
-
-		/**
-		 * @brief 3차원 벡터의 X·Y 성분을 복사해 2차원 벡터를 생성합니다.
-		 * @param[in] vector X·Y 성분을 추출할 3차원 벡터
-		 */
 		explicit Vector2D(const Vector3D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 X·Y 성분을 복사해 2차원 벡터를 생성합니다.
-		 * @param[in] vector X·Y 성분을 추출할 4차원 벡터
-		 */
 		explicit Vector2D(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터의 X·Y 성분으로 2차원 벡터를 생성합니다.
-		 * @param[in] vector X·Y 성분을 담은 DirectXMath 벡터
-		 */
 		explicit Vector2D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMFLOAT2` 구조체의 성분을 복사해 2차원 벡터를 생성합니다.
-		 * @param[in] source 복사할 원본 `XMFLOAT2` 데이터
-		 */
 		explicit Vector2D(const DirectX::XMFLOAT2& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMINT2` 구조체의 성분을 복사해 2차원 벡터를 생성합니다.
-		 * @param[in] source 복사할 원본 `XMINT2` 데이터
-		 */
 		explicit Vector2D(const DirectX::XMINT2& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Vector2D(const Vector2D& other) noexcept = default;

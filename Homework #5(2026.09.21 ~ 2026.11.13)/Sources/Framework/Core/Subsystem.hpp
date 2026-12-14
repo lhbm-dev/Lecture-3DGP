@@ -17,10 +17,6 @@ namespace TUK
 	class Subsystem
 	{
 	public:
-		/**
-		 * @brief 지정한 실행 우선순위로 서브시스템을 생성합니다.
-		 * @param[in] priority 서브시스템 초기화와 갱신 순서를 정하는 우선순위 값
-		 */
 		explicit Subsystem(U8 priority) noexcept;
 		virtual ~Subsystem() noexcept = default;
 

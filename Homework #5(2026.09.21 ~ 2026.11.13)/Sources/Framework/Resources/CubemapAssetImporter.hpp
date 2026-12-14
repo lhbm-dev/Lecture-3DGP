@@ -20,11 +20,6 @@ namespace TUK
 	class CubemapAssetImporter final : public AssetImporter<CubemapAsset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 큐브맵 임포터를 생성합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 * @param[in] device 큐브맵 텍스처를 생성할 그래픽 장치
-		 */
 		explicit CubemapAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**

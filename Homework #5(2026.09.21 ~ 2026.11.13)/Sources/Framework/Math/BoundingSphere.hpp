@@ -26,12 +26,6 @@ namespace TUK
 	{
 	public:
 		BoundingSphere() noexcept;
-
-		/**
-		 * @brief 지정한 중심 좌표와 반지름으로 경계 구를 생성합니다.
-		 * @param[in] center 경계 구의 중심 좌표
-		 * @param[in] radius 경계 구의 반지름
-		 */
 		explicit BoundingSphere(const Vector3D<F32>& center, F32 radius) noexcept;
 
 		explicit BoundingSphere(const DirectX::BoundingSphere& source) noexcept;

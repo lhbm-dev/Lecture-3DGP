@@ -35,10 +35,6 @@ namespace TUK
 	class GPUBuffer
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 버퍼의 크기와 저장 방식을 구성합니다.
-		 * @param[in,out] createInfo 버퍼의 크기와 저장 방식을 정할 생성 정보
-		 */
 		explicit GPUBuffer(GPUBufferCreateInfo&& createInfo) noexcept;
 
 		GPUBuffer(const GPUBuffer&) = delete;

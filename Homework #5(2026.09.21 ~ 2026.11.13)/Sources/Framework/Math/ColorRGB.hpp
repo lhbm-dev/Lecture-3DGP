@@ -25,55 +25,13 @@ namespace TUK
 	{
 	public:
 		ColorRGB() noexcept;
-
-		/**
-		 * @brief 적색·녹색·청색 성분을 모두 동일한 값으로 초기화합니다.
-		 * @param[in] value 세 색상 채널에 공통으로 저장할 값
-		 */
 		explicit ColorRGB(TScalar value) noexcept;
-
-		/**
-		 * @brief 지정한 적색·녹색·청색 성분으로 색상을 생성합니다.
-		 * @param[in] r 저장할 적색 성분
-		 * @param[in] g 저장할 녹색 성분
-		 * @param[in] b 저장할 청색 성분
-		 */
 		ColorRGB(TScalar r, TScalar g, TScalar b) noexcept;
-
-		/**
-		 * @brief 3차원 벡터의 X·Y·Z 성분을 적색·녹색·청색으로 복사해 색상을 생성합니다.
-		 * @param[in] vector 색상 성분으로 변환할 3차원 벡터
-		 */
 		explicit ColorRGB(const Vector3D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 X·Y·Z 성분을 적색·녹색·청색으로 복사해 색상을 생성합니다.
-		 * @param[in] vector 색상 성분으로 변환할 4차원 벡터
-		 */
 		explicit ColorRGB(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 알파 포함 색상의 적색·녹색·청색 성분을 복사해 색상을 생성합니다.
-		 * @param[in] color 알파 채널을 제외하고 복사할 원본 색상
-		 */
 		explicit ColorRGB(const ColorRGBA<TScalar>& color) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터의 X·Y·Z 성분으로 색상을 생성합니다.
-		 * @param[in] vector 적색·녹색·청색 성분을 담은 DirectXMath 벡터
-		 */
 		explicit ColorRGB(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMFLOAT3` 구조체의 성분을 복사해 색상을 생성합니다.
-		 * @param[in] source 복사할 원본 `XMFLOAT3` 데이터
-		 */
 		explicit ColorRGB(const DirectX::XMFLOAT3& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMINT3` 구조체의 성분을 복사해 색상을 생성합니다.
-		 * @param[in] source 복사할 원본 `XMINT3` 데이터
-		 */
 		explicit ColorRGB(const DirectX::XMINT3& source) noexcept requires std::same_as<TScalar, I32>;
 
 		ColorRGB(const ColorRGB& color) noexcept = default;

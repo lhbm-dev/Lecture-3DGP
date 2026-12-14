@@ -55,10 +55,6 @@ namespace TUK
 		 */
 		static constexpr F32 DEPTH_CLEAR_VALUE = 1.0f;
 
-		/**
-		 * @brief 지정한 생성 정보로 그리기 결과가 저장될 색상·깊이 대상을 구성합니다.
-		 * @param[in] createInfo 그리기 결과가 저장될 색상·깊이 대상을 정할 생성 정보
-		 */
 		explicit GPUTarget(const GPUTargetCreateInfo& createInfo) noexcept;
 
 		GPUTarget(const GPUTarget&) = delete;

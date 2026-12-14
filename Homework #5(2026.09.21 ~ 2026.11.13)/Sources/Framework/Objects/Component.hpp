@@ -19,10 +19,6 @@ namespace TUK
 	class Component
 	{
 	public:
-		/**
-		 * @brief 지정한 소유자를 연결해 컴포넌트를 생성합니다.
-		 * @param[in,out] owner 해당 컴포넌트를 소유할 게임 객체
-		 */
 		explicit Component(GameObject* owner) noexcept;
 		virtual ~Component() noexcept = default;
 

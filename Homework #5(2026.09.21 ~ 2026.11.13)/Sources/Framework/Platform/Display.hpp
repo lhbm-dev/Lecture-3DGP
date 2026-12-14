@@ -32,10 +32,6 @@ namespace TUK
 		{
 		};
 
-		/**
-		 * @brief 지정한 Win32 창 핸들을 감싸는 디스플레이를 생성하고 고유 식별자를 부여합니다.
-		 * @param[in] hWnd 연결할 Win32 창 핸들
-		 */
 		explicit Display(HWND hWnd) noexcept;
 		~Display() noexcept;
 

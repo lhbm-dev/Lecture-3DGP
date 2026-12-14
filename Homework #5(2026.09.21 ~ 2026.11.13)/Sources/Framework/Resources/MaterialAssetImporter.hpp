@@ -24,11 +24,6 @@ namespace TUK
 	class MaterialAssetImporter final : public AssetImporter<MaterialAsset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 머티리얼 임포터를 생성합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 * @param[in] device 그래픽 파이프라인을 생성할 그래픽 장치
-		 */
 		explicit MaterialAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**

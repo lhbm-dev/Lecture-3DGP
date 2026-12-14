@@ -20,38 +20,10 @@ namespace TUK
 	{
 	public:
 		Quaternion() noexcept;
-
-		/**
-		 * @brief 네 사원수 성분을 모두 동일한 값으로 초기화합니다.
-		 * @param[in] value 네 성분에 공통으로 저장할 스칼라 값
-		 */
 		explicit Quaternion(TScalar value) noexcept;
-
-		/**
-		 * @brief 지정한 X·Y·Z·W 성분으로 사원수를 생성합니다.
-		 * @param[in] x X 성분 값
-		 * @param[in] y Y 성분 값
-		 * @param[in] z Z 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		Quaternion(TScalar x, TScalar y, TScalar z, TScalar w) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 사원수의 성분을 복사해 사원수를 생성합니다.
-		 * @param[in] quaternion 복사할 원본 DirectXMath 사원수
-		 */
 		explicit Quaternion(DirectX::XMVECTOR quaternion) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMFLOAT4` 구조체의 성분을 복사해 사원수를 생성합니다.
-		 * @param[in] source 복사할 원본 `XMFLOAT4` 데이터
-		 */
 		explicit Quaternion(const DirectX::XMFLOAT4& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMINT4` 구조체의 성분을 복사해 사원수를 생성합니다.
-		 * @param[in] source 복사할 원본 `XMINT4` 데이터
-		 */
 		explicit Quaternion(const DirectX::XMINT4& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Quaternion(const Quaternion& other) noexcept = default;

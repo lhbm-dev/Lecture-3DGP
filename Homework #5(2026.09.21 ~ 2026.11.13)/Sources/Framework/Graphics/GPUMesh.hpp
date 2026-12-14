@@ -50,10 +50,6 @@ namespace TUK
 	class GPUMesh
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 렌더링에 사용할 정점과 인덱스 버퍼를 구성합니다.
-		 * @param[in,out] createInfo 렌더링에 사용할 정점과 인덱스 버퍼를 정할 생성 정보
-		 */
 		explicit GPUMesh(GPUMeshCreateInfo&& createInfo) noexcept;
 
 		GPUMesh(const GPUMesh&) = delete;

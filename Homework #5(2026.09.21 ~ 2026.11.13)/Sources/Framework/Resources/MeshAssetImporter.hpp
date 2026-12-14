@@ -22,11 +22,6 @@ namespace TUK
 	class MeshAssetImporter final : public AssetImporter<MeshAsset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 메시 임포터를 생성합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 * @param[in] device 정점·인덱스 버퍼를 생성할 그래픽 장치
-		 */
 		explicit MeshAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**

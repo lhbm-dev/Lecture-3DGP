@@ -22,11 +22,6 @@ namespace TUK
 	class TerrainAssetImporter final : public AssetImporter<TerrainAsset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 지형 임포터를 생성합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 * @param[in] device 지형 메시 버퍼를 생성할 그래픽 장치
-		 */
 		explicit TerrainAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**

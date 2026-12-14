@@ -24,38 +24,8 @@ namespace TUK
 	{
 	public:
 		Matrix4x4() noexcept;
-
-		/**
-		 * @brief 행렬의 모든 원소를 동일한 값으로 초기화합니다.
-		 * @param[in] value 16개 원소에 공통으로 저장할 스칼라 값
-		 */
 		explicit Matrix4x4(TScalar value) noexcept;
-
-		/**
-		 * @brief 행 우선 순서로 나열된 16개 원소 배열로 행렬을 생성합니다.
-		 * @param[in] values 행 우선 16개 원소 배열
-		 */
 		explicit Matrix4x4(const TScalar values[16]) noexcept;
-
-		/**
-		 * @brief 16개의 원소 값을 직접 지정해 4x4 행렬을 생성합니다.
-		 * @param[in] m00 0행 0열 원소
-		 * @param[in] m01 0행 1열 원소
-		 * @param[in] m02 0행 2열 원소
-		 * @param[in] m03 0행 3열 원소
-		 * @param[in] m10 1행 0열 원소
-		 * @param[in] m11 1행 1열 원소
-		 * @param[in] m12 1행 2열 원소
-		 * @param[in] m13 1행 3열 원소
-		 * @param[in] m20 2행 0열 원소
-		 * @param[in] m21 2행 1열 원소
-		 * @param[in] m22 2행 2열 원소
-		 * @param[in] m23 2행 3열 원소
-		 * @param[in] m30 3행 0열 원소
-		 * @param[in] m31 3행 1열 원소
-		 * @param[in] m32 3행 2열 원소
-		 * @param[in] m33 3행 3열 원소
-		 */
 		explicit Matrix4x4(
 			TScalar m00,
 			TScalar m01,
@@ -73,17 +43,7 @@ namespace TUK
 			TScalar m31,
 			TScalar m32,
 			TScalar m33) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 행렬의 성분을 복사해 4x4 행렬을 생성합니다.
-		 * @param[in] matrix 복사할 원본 DirectXMath 행렬
-		 */
 		explicit Matrix4x4(DirectX::XMMATRIX matrix) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief `DirectX::XMFLOAT4X4` 구조체의 성분을 복사해 4x4 행렬을 생성합니다.
-		 * @param[in] source 복사할 원본 `XMFLOAT4X4` 데이터
-		 */
 		explicit Matrix4x4(const DirectX::XMFLOAT4X4& source) noexcept requires std::same_as<TScalar, F32>;
 
 		Matrix4x4(const Matrix4x4& other) noexcept = default;

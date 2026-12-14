@@ -23,18 +23,6 @@ namespace TUK
 	class TerrainAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 지형 정보와 높이 데이터, 그래픽 장치 메시로 지형 에셋을 생성합니다.
-		 * @param[in] path 지형 에셋의 원본 파일 경로
-		 * @param[in] width 지형 높이맵의 가로 표본 개수
-		 * @param[in] height 지형 높이맵의 세로 표본 개수
-		 * @param[in] is16Bit 높이 표본의 16비트 정수 사용 여부
-		 * @param[in] cellSize 인접 표본 사이의 월드 단위 간격
-		 * @param[in] heightScale 정규화된 높이에 곱할 월드 단위 높이 배율
-		 * @param[in] uvTiling 텍스처 좌표 반복 배율
-		 * @param[in,out] normalizedHeights 이동할 0~1 정규화 높이 배열
-		 * @param[in,out] gpuMesh 소유권을 이전할 그래픽 장치 메시
-		 */
 		explicit TerrainAsset(
 			std::filesystem::path path,
 			U32                   width,

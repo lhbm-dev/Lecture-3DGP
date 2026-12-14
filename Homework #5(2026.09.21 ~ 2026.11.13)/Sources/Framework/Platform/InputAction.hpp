@@ -65,10 +65,6 @@ namespace TUK
 		 */
 		using ActionCallback = Delegate<const InputActionContext&>;
 
-		/**
-		 * @brief 지정한 이름으로 입력 액션을 생성합니다.
-		 * @param[in] name 해당 입력 액션을 등록하고 조회할 이름
-		 */
 		explicit InputAction(std::string_view name) noexcept;
 		~InputAction() noexcept = default;
 

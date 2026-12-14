@@ -82,13 +82,6 @@ namespace TUK
 	class MaterialAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 셰이더와 파이프라인 상태로 머티리얼 에셋을 생성합니다.
-		 * @param[in] path 머티리얼 에셋의 원본 파일 경로
-		 * @param[in] vertexShader 정점 처리에 사용할 정점 셰이더 에셋
-		 * @param[in] pixelShader 픽셀 음영에 사용할 픽셀 셰이더 에셋
-		 * @param[in,out] pipelineState 소유권을 이전할 그래픽 파이프라인 상태
-		 */
 		explicit MaterialAsset(
 			std::filesystem::path      path,
 			const ShaderAsset*         vertexShader,

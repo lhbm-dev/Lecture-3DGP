@@ -18,10 +18,6 @@ namespace TUK
 	class GPUGraphicsPipelineState
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 파이프라인 상태 객체를 보관하는 래퍼를 생성합니다.
-		 * @param[in] d3dPipelineState 래핑할 Direct3D 12 파이프라인 상태 포인터
-		 */
 		explicit GPUGraphicsPipelineState(Microsoft::WRL::ComPtr<ID3D12PipelineState> d3dPipelineState) noexcept;
 
 		GPUGraphicsPipelineState(const GPUGraphicsPipelineState&) = delete;

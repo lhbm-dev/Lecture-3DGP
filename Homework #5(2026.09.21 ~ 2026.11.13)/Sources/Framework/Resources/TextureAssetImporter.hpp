@@ -20,11 +20,6 @@ namespace TUK
 	class TextureAssetImporter final : public AssetImporter<TextureAsset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템 및 그래픽 장치와 연결된 텍스처 임포터를 생성합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 * @param[in] device 2차원 텍스처를 생성할 그래픽 장치
-		 */
 		explicit TextureAssetImporter(AssetSubsystem* owner, const GPUDevice& device) noexcept;
 
 		/**

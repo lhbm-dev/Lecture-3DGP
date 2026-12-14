@@ -24,10 +24,6 @@ namespace TUK
 	class AssetImporter<Asset>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템과 연결된 임포터를 초기화합니다.
-		 * @param[in,out] owner 임포터를 관리하는 에셋 서브시스템
-		 */
 		explicit AssetImporter(AssetSubsystem* owner) noexcept;
 		virtual ~AssetImporter() noexcept = default;
 
