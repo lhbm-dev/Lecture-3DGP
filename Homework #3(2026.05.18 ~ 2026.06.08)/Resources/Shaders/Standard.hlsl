@@ -34,7 +34,7 @@ cbuffer cbLightInfo : register(b4)
 struct VSInput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 정점의 로컬 공간 위치 좌표.
 	 */
 	float3 position : POSITION;
 
@@ -44,22 +44,22 @@ struct VSInput
 	float3 normal : NORMAL;
 
 	/**
-	 * @brief 인스턴스 월드 0.
+	 * @brief 인스턴스 월드 변환 행렬의 0행 성분.
 	 */
 	float4 instanceWorld0 : INSTANCE_WORLD0;
 
 	/**
-	 * @brief 인스턴스 월드 1.
+	 * @brief 인스턴스 월드 변환 행렬의 1행 성분.
 	 */
 	float4 instanceWorld1 : INSTANCE_WORLD1;
 
 	/**
-	 * @brief 인스턴스 월드 2.
+	 * @brief 인스턴스 월드 변환 행렬의 2행 성분.
 	 */
 	float4 instanceWorld2 : INSTANCE_WORLD2;
 
 	/**
-	 * @brief 인스턴스 월드 3.
+	 * @brief 인스턴스 월드 변환 행렬의 3행 성분.
 	 */
 	float4 instanceWorld3 : INSTANCE_WORLD3;
 };
@@ -71,7 +71,7 @@ struct VSInput
 struct VSOutput
 {
 	/**
-	 * @brief 위치.
+	 * @brief 래스터라이저용 클립 공간 정점 위치 좌표.
 	 */
 	float4 position : SV_POSITION;
 

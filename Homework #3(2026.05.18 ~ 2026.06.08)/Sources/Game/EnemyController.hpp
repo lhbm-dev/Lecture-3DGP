@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 적 게임 객체의 배회, 추적, 공격 및 피격 처리를 담당하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include <random>
 
@@ -27,7 +31,7 @@ public:
 	void SetVisualYawOffsetDegrees(float newYawDegrees) noexcept;
 
 	/**
-	 * @brief `Die`를 처리합니다.
+	 * @brief 적의 사망을 처리하고 폭발 파티클을 생성한 뒤 객체를 제거합니다.
 	 */
 	void Die();
 
@@ -43,41 +47,41 @@ protected:
 	void OnUpdate() override;
 
 	/**
-	 * @brief `CollisionEnter`를 알리는 이벤트에 대응합니다.
-	 * @param other 연산 또는 비교에 사용할 상대 값
+	 * @brief 충돌이 시작될 때 호출됩니다.
+	 * @param[in] other 충돌한 상대 충돌체
 	 */
 	void OnCollisionEnter(TUK::Collider* other) override;
 
 private:
 	/**
-	 * @brief acquire 플레이어 대상을 처리합니다.
+	 * @brief 장면에서 추적 대상 플레이어를 찾아 설정합니다.
 	 */
 	void AcquirePlayerTarget();
 
 	/**
-	 * @brief 선 of 시야 to 플레이어 포함 여부를 확인합니다.
-	 * @param newTransform 변환
+	 * @brief 현재 적 위치에서 플레이어까지의 시야가 확보되었는지 확인합니다.
+	 * @param[in] newTransform 시야 검사의 기준이 되는 적 변환
 	 * @return 해당 적에서 플레이어까지의 시야 확보 여부
 	 */
 	[[nodiscard]] bool HasLineOfSightToPlayer(TUK::Transform* newTransform) const;
 
 	/**
-	 * @brief `Wander`를 갱신합니다.
+	 * @brief 배회 이동 상태를 갱신합니다.
 	 * @param newDeltaTime 이전 갱신 이후 경과 시간
-	 * @param newTransform 변환
+	 * @param[in,out] newTransform 이동시킬 적 객체의 변환
 	 */
 	void UpdateWander(float newDeltaTime, TUK::Transform* newTransform);
 
 	/**
-	 * @brief pick 새 배회 상태를 처리합니다.
+	 * @brief 다음 배회 이동 방향과 지속 시간을 무작위로 선택합니다.
 	 */
 	void PickNewWanderState();
 
 	/**
-	 * @brief in 방향을 이동합니다.
-	 * @param newTransform 변환
-	 * @param[in] direction 방향
-	 * @param newSpeed 속도
+	 * @brief 지정한 방향으로 정해진 속도와 경과 시간에 따라 이동합니다.
+	 * @param[in,out] newTransform 이동시킬 적 객체의 변환
+	 * @param[in] direction 이동 방향
+	 * @param newSpeed 이동 속도
 	 * @param newDeltaTime 이전 갱신 이후 경과 시간
 	 */
 	void MoveInDirection(
@@ -87,22 +91,22 @@ private:
 		float                newDeltaTime);
 
 	/**
-	 * @brief 면 방향을 처리합니다.
-	 * @param newTransform 변환
-	 * @param[in] direction 방향
+	 * @brief 지정한 수평 방향을 바라보도록 회전을 맞춥니다.
+	 * @param[in,out] newTransform 회전시킬 적 객체의 변환
+	 * @param[in] direction 바라볼 목표 방향
 	 */
 	void FaceDirection(TUK::Transform* newTransform, const TUK::Vector3D& direction);
 
 	/**
 	 * @brief 발사체를 생성해 발사합니다.
-	 * @param newTransform 변환
-	 * @param[in] direction 방향
+	 * @param[in] newTransform 발사 기준이 되는 적 객체의 변환
+	 * @param[in] direction 발사 방향
 	 */
 	void FireProjectile(TUK::Transform* newTransform, const TUK::Vector3D& direction);
 
 	/**
-	 * @brief `SpawnExplosionParticles`를 처리합니다.
-	 * @param[in] center 중심
+	 * @brief 지정한 위치에 폭발 파티클을 생성합니다.
+	 * @param[in] center 폭발이 발생한 중심 위치
 	 */
 	void SpawnExplosionParticles(const TUK::Vector3D& center);
 
@@ -137,7 +141,7 @@ private:
 	float detectionRange{ 180.0f };
 
 	/**
-	 * @brief chase stop 거리.
+	 * @brief 플레이어 추적을 멈추고 거리를 유지할 최소 거리.
 	 */
 	float chaseStopDistance{ 35.0f };
 
@@ -177,12 +181,12 @@ private:
 	float visualYawOffsetDegrees{ 0.0f };
 
 	/**
-	 * @brief turn 속도.
+	 * @brief 방향 전환 회전 속도.
 	 */
 	float turnSpeed{ 360.0f };
 
 	/**
-	 * @brief `Dying` 여부.
+	 * @brief 적의 사망 처리가 시작되었는지 여부.
 	 */
 	bool isDying{ false };
 

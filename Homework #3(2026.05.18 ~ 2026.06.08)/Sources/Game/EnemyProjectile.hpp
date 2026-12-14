@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 적이 발사한 투사체의 이동과 충돌 처리를 담당하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -42,8 +46,8 @@ protected:
 	void OnUpdate() override;
 
 	/**
-	 * @brief `CollisionEnter`를 알리는 이벤트에 대응합니다.
-	 * @param other 연산 또는 비교에 사용할 상대 값
+	 * @brief 충돌이 시작될 때 호출됩니다.
+	 * @param[in] other 충돌한 상대 충돌체
 	 */
 	void OnCollisionEnter(TUK::Collider* other) override;
 

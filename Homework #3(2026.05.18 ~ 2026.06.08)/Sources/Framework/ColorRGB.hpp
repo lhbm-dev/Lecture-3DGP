@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 알파 채널이 없는 32비트 실수형 RGB 색상 클래스 `ColorRGB`를 선언합니다.
+ */
+
+#pragma once
 
 #include <DirectXMath.h>
 
@@ -19,30 +24,30 @@ namespace TUK
 	public:
 		ColorRGB() noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 모든 색상 성분을 동일한 값으로 초기화합니다.
+		 * @param[in] value 적색·녹색·청색에 공통으로 설정할 값
 		 */
 		explicit ColorRGB(float value) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newR 적색
-		 * @param newG 녹색
-		 * @param newB 두 번째 입력 값
+		 * @brief 지정한 적색·녹색·청색 성분으로 색상을 초기화합니다.
+		 * @param[in] newR 적색 성분 값
+		 * @param[in] newG 녹색 성분 값
+		 * @param[in] newB 청색 성분 값
 		 */
 		ColorRGB(float newR, float newG, float newB) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 3차원 벡터의 성분을 색상으로 변환해 초기화합니다.
+		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 3차원 벡터
 		 */
 		explicit ColorRGB(const Vector3D& vector) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 4차원 벡터의 앞 세 성분을 색상으로 변환해 초기화합니다.
+		 * @param[in] vector 적색·녹색·청색 성분에 대응하는 4차원 벡터
 		 */
 		explicit ColorRGB(const Vector4D& vector) noexcept;
 		/**
-		 * @brief 원본의 상태를 복사해 새 인스턴스를 초기화합니다.
-		 * @param[in] color 색상
+		 * @brief 알파가 포함된 색상에서 알파 성분을 제외하고 초기화합니다.
+		 * @param[in] color 복사할 원본 RGBA 색상
 		 */
 		explicit ColorRGB(const ColorRGBA& color) noexcept;
 
@@ -101,27 +106,27 @@ namespace TUK
 		[[nodiscard]] static ColorRGB GetMagenta() noexcept;
 
 		/**
-		 * @brief `Gray`를 반환합니다.
-		 * @return `Gray`
+		 * @brief 회색을 반환합니다.
+		 * @return 회색
 		 */
 		[[nodiscard]] static ColorRGB GetGray() noexcept;
 
 		/**
-		 * @brief `Grey`를 반환합니다.
-		 * @return `Grey`
+		 * @brief 회색을 반환합니다. (`GetGray`의 별칭입니다.)
+		 * @return 회색
 		 */
 		[[nodiscard]] static ColorRGB GetGrey() noexcept;
 
 		/**
-		 * @brief 선형 색 공간의 성분을 감마 색 공간으로 변환합니다.
-		 * @param value 값
+		 * @brief 선형 색 공간의 단일 성분을 감마 색 공간으로 변환합니다.
+		 * @param[in] value 선형 공간의 색상 성분 값
 		 * @return 감마 색 공간으로 변환한 성분 값
 		 */
 		[[nodiscard]] static float LinearToGammaSpace(float value) noexcept;
 
 		/**
-		 * @brief 감마 색 공간의 성분을 선형 색 공간으로 변환합니다.
-		 * @param value 값
+		 * @brief 감마 색 공간의 단일 성분을 선형 색 공간으로 변환합니다.
+		 * @param[in] value 감마 공간의 색상 성분 값
 		 * @return 선형 색 공간으로 변환한 성분 값
 		 */
 		[[nodiscard]] static float GammaToLinearSpace(float value) noexcept;
@@ -145,62 +150,62 @@ namespace TUK
 		[[nodiscard]] float GetGrayscale() const noexcept;
 
 		/**
-		 * @brief 최댓값 색상 컴포넌트를 반환합니다.
-		 * @return 최댓값 색상 컴포넌트
+		 * @brief 가장 큰 색상 성분 값을 반환합니다.
+		 * @return 적색·녹색·청색 중 최댓값
 		 */
 		[[nodiscard]] float GetMaxColorComponent() const noexcept;
 
 		/**
-		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
-		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
+		 * @brief HSV 성분을 적색·녹색·청색 색상으로 변환합니다.
+		 * @param[in] h 색상(Hue) 성분
+		 * @param[in] s 채도(Saturation) 성분
+		 * @param[in] v 명도(Value) 성분
+		 * @return HSV 성분으로 계산한 RGB 색상
 		 */
 		[[nodiscard]] static ColorRGB HSVToRGB(float h, float s, float v) noexcept;
 
 		/**
-		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
-		 * @param hdr `hdr`
-		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
+		 * @brief HDR 허용 여부에 따라 HSV 성분을 적색·녹색·청색 색상으로 변환합니다.
+		 * @param[in] h 색상(Hue) 성분
+		 * @param[in] s 채도(Saturation) 성분
+		 * @param[in] v 명도(Value) 성분
+		 * @param[in] hdr 1.0을 초과하는 HDR 밝기 허용 여부
+		 * @return HSV 성분으로 계산한 RGB 색상
 		 */
 		[[nodiscard]] static ColorRGB HSVToRGB(float h, float s, float v, bool hdr) noexcept;
 
 		/**
-		 * @brief 적색·녹색·청색 성분을 색상·채도·명도 성분으로 변환합니다.
-		 * @param[in] rgbColor 적색·녹색·청색 색상
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @brief 적색·녹색·청색 색상을 HSV 성분으로 분해합니다.
+		 * @param[in] rgbColor 변환할 원본 RGB 색상
+		 * @param[out] h 계산된 색상(Hue) 성분
+		 * @param[out] s 계산된 채도(Saturation) 성분
+		 * @param[out] v 계산된 명도(Value) 성분
 		 */
 		static void RGBToHSV(const ColorRGB& rgbColor, float& h, float& s, float& v) noexcept;
 
 		/**
-		 * @brief 두 값 사이를 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] newB 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 두 입력을 선형 보간한 값
+		 * @brief 두 색상을 제한된 보간 계수로 선형 보간합니다.
+		 * @param[in] a 시작 색상
+		 * @param[in] newB 끝 색상
+		 * @param[in] newT 보간 계수 (0.0~1.0 범위로 제한)
+		 * @return 두 색상을 선형 보간한 결과
 		 */
 		[[nodiscard]] static ColorRGB Lerp(const ColorRGB& a, const ColorRGB& newB, float newT) noexcept;
 
 		/**
-		 * @brief 보간 계수를 제한하지 않고 두 값을 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] newB 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 보간 계수를 제한하지 않고 선형 보간한 값
+		 * @brief 보간 계수를 제한하지 않고 두 색상을 선형 보간합니다.
+		 * @param[in] a 시작 색상
+		 * @param[in] newB 끝 색상
+		 * @param[in] newT 보간 계수
+		 * @return 보간 계수를 제한하지 않고 선형 보간한 결과
 		 */
 		[[nodiscard]] static ColorRGB LerpUnclamped(const ColorRGB& a, const ColorRGB& newB, float newT) noexcept;
 
 		/**
-		 * @brief 허용 오차 안에서 비교 대상이 같은지 확인합니다.
+		 * @brief 허용 오차 안에서 두 색상이 같은지 확인합니다.
 		 * @param[in] lhs 왼쪽 피연산자
 		 * @param[in] rhs 오른쪽 피연산자
-		 * @param epsilon 비교 시 허용할 오차
+		 * @param[in] epsilon 비교 시 허용할 오차
 		 * @return 두 입력의 허용 오차 내 일치 여부
 		 */
 		[[nodiscard]] static bool IsApproximately(
@@ -231,14 +236,14 @@ namespace TUK
 
 		/**
 		 * @brief 색상 성분을 4차원 벡터로 변환합니다.
-		 * @param alpha 알파
+		 * @param[in] alpha 네 번째 성분에 사용할 불투명도
 		 * @return 적색·녹색·청색·불투명도를 순서대로 담은 벡터
 		 */
 		[[nodiscard]] Vector4D ToVector4D(float alpha) const noexcept;
 
 		/**
-		 * @brief 지정한 불투명도를 더해 적색·녹색·청색 색상을 변환합니다.
-		 * @param alpha 알파
+		 * @brief 지정한 불투명도를 더해 RGBA 색상으로 변환합니다.
+		 * @param[in] alpha 변환 결과에 추가할 불투명도
 		 * @return 원래 적색·녹색·청색과 지정한 불투명도를 담은 색상
 		 */
 		[[nodiscard]] ColorRGBA ToColorRGBA(float alpha = 1.0f) const noexcept;

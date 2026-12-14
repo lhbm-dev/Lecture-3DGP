@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 방향성 장면 광원 컴포넌트 `Light`와 셰이더 상수 레이아웃을 선언합니다.
+ */
+
+#pragma once
 
 #include "ColorRGBA.hpp"
 #include "Component.hpp"
@@ -46,8 +51,8 @@ namespace TUK
 		[[nodiscard]] const ColorRGBA& GetColor() const noexcept;
 
 		/**
-		 * @brief 색상을 지정합니다.
-		 * @param[in] newColor 색상
+		 * @brief 광원 색상을 설정합니다.
+		 * @param[in] newColor 새로 설정할 광원 색상
 		 */
 		void SetColor(const ColorRGBA& newColor) noexcept;
 
@@ -64,7 +69,7 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 색상.
+		 * @brief 방출할 광원 색상.
 		 */
 		ColorRGBA color{ ColorRGBA::GetWhite() };
 	};

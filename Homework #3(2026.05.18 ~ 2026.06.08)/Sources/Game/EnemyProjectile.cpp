@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 투사체의 전진 이동, 수명 만료 및 충돌 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "EnemyProjectile.hpp"
 
 #include "Framework/Framework.hpp"

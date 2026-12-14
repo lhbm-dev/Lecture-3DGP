@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 오브젝트에 부착되는 `Component` 기반 클래스를 선언합니다.
+ */
+
+#pragma once
 
 namespace TUK
 {
@@ -18,101 +23,102 @@ namespace TUK
 		virtual ~Component() noexcept = default;
 
 		/**
-		 * @brief 소유자를 반환합니다.
-		 * @return 소유자 포인터
+		 * @brief 소유 게임 오브젝트 포인터를 반환합니다.
+		 * @return 소유 게임 오브젝트 포인터
+		 * @retval nullptr 소유 게임 오브젝트가 연결되어 있지 않은 경우
 		 */
 		[[nodiscard]] GameObject* GetOwner() const noexcept;
 
 		/**
-		 * @brief 소유자를 지정합니다.
-		 * @param newOwner 소유자
+		 * @brief 소유 게임 오브젝트를 설정합니다.
+		 * @param[in,out] newOwner 해당 컴포넌트를 소유할 게임 오브젝트 포인터
 		 */
 		void SetOwner(GameObject* newOwner) noexcept;
 
 		/**
-		 * @brief 시작됨 상태에 해당하는지 확인합니다.
+		 * @brief 시작 콜백이 이미 실행되었는지 확인합니다.
 		 * @return 해당 컴포넌트의 시작 처리 호출 여부
 		 */
 		[[nodiscard]] bool IsStarted() const noexcept;
 
 		/**
-		 * @brief 활성 상태에 해당하는지 확인합니다.
-		 * @return 컴포넌트와 소유 객체의 활성화 여부
+		 * @brief 소유 객체와 자신 모두 활성 상태인지 확인합니다.
+		 * @return 컴포넌트와 소유 게임 오브젝트의 모두 활성화 여부
 		 */
 		[[nodiscard]] bool IsActive() const noexcept;
 
 		/**
-		 * @brief 활성 상태에 해당하는지 확인합니다.
+		 * @brief 해당 컴포넌트 자체의 활성화 여부를 확인합니다.
 		 * @return 해당 컴포넌트의 활성화 여부
 		 */
 		[[nodiscard]] bool IsEnabled() const noexcept;
 
 		/**
-		 * @brief 이 객체 또는 구성 요소를 활성화할지 지정합니다.
-		 * @param newIsEnabled 활성화 여부
+		 * @brief 해당 컴포넌트의 활성화 상태를 설정합니다.
+		 * @param[in] newIsEnabled 활성화하려면 참, 비활성화하려면 거짓
 		 */
 		void SetEnabled(bool newIsEnabled);
 
 		/**
-		 * @brief `Awake`를 처리합니다.
+		 * @brief 제거 요청되지 않은 상태에서 초기 준비 콜백(`OnAwake`)을 호출합니다.
 		 */
 		void Awake();
 
 		/**
-		 * @brief `Component`를 활성화합니다.
+		 * @brief 제거 요청되지 않은 상태에서 활성화 콜백(`OnEnable`)을 호출합니다.
 		 */
 		void Enable();
 
 		/**
-		 * @brief 소유 객체가 있고 제거되지 않은 컴포넌트에만 시작 콜백을 실행합니다.
+		 * @brief 소유 객체가 있고 제거되지 않은 컴포넌트에만 시작 콜백(`OnStart`)을 실행합니다.
 		 */
 		void Start();
 
 		/**
-		 * @brief `Component`를 갱신합니다.
+		 * @brief 활성 상태일 때 일반 프레임 갱신 콜백(`OnUpdate`)을 호출합니다.
 		 */
 		void Update();
 
 		/**
-		 * @brief 고정 시간 간격으로 갱신합니다.
+		 * @brief 활성 상태일 때 고정 시간 간격 갱신 콜백(`OnFixedUpdate`)을 호출합니다.
 		 */
 		void FixedUpdate();
 
 		/**
-		 * @brief 일반 갱신 뒤에 필요한 후속 처리를 수행합니다.
+		 * @brief 활성 상태일 때 후속 프레임 갱신 콜백(`OnLateUpdate`)을 호출합니다.
 		 */
 		void LateUpdate();
 
 		/**
-		 * @brief `Component`를 렌더링합니다.
+		 * @brief 활성 상태일 때 렌더링 전·본·후처리 콜백을 순서대로 호출합니다.
 		 */
 		void Render();
 
 		/**
-		 * @brief `Component`를 비활성화합니다.
+		 * @brief 제거 요청되지 않은 상태에서 비활성화 콜백(`OnDisable`)을 호출합니다.
 		 */
 		void Disable();
 
 		/**
-		 * @brief `Component`를 제거합니다.
+		 * @brief 해당 컴포넌트에 제거를 요청하고 제거 콜백(`OnDestroy`)을 호출합니다.
 		 */
 		void Destroy();
 
 		/**
-		 * @brief `CollisionEnter`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 처음 겹치기 시작할 때 충돌 진입 콜백을 전달합니다.
+		 * @param[in,out] other 충돌한 상대 충돌체 포인터
 		 */
 		void CollisionEnter(Collider* other);
 
 		/**
-		 * @brief `CollisionStay`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 겹친 상태가 유지되는 동안 충돌 유지 콜백을 전달합니다.
+		 * @param[in,out] other 충돌 중인 상대 충돌체 포인터
 		 */
 		void CollisionStay(Collider* other);
 
 		/**
-		 * @brief `CollisionExit`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와의 겹침이 끝났을 때 충돌 이탈 콜백을 전달합니다.
+		 * @param[in,out] other 분리가 일어난 상대 충돌체 포인터
 		 */
 		void CollisionExit(Collider* other);
 
@@ -173,20 +179,20 @@ namespace TUK
 		virtual void OnDestroy();
 
 		/**
-		 * @brief `CollisionEnter`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 처음 충돌하기 시작할 때 호출됩니다.
+		 * @param[in,out] other 충돌한 상대 충돌체 포인터
 		 */
 		virtual void OnCollisionEnter(Collider* other);
 
 		/**
-		 * @brief `CollisionStay`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 충돌 상태가 유지되는 동안 매 물리 단계마다 호출됩니다.
+		 * @param[in,out] other 충돌 중인 상대 충돌체 포인터
 		 */
 		virtual void OnCollisionStay(Collider* other);
 
 		/**
-		 * @brief `CollisionExit`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와의 충돌이 종료될 때 호출됩니다.
+		 * @param[in,out] other 분리가 일어난 상대 충돌체 포인터
 		 */
 		virtual void OnCollisionExit(Collider* other);
 

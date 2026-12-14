@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 조명 컴포넌트의 광원 속성과 상수 버퍼 구성 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Light.hpp"
 
 #include "GameObject.hpp"

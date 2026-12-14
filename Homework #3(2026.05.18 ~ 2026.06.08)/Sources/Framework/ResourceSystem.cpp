@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 리소스 캐시 초기화, 정규화 조회 및 일괄 해제를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "ResourceSystem.hpp"
 
 #include <algorithm>

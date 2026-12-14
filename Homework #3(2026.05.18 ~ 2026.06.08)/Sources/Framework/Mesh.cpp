@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 메시 정점·인덱스 데이터 로드와 DirectX 12 GPU 버퍼 관리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Mesh.hpp"
 
 #include "RenderSystem.hpp"

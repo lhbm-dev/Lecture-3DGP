@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 3차원 벡터 연산과 방향 계산을 제공하는 3차원 벡터 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <iostream>
 
@@ -20,31 +24,31 @@ namespace TUK
 	public:
 		Vector3D() noexcept;
 		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
+		 * @param value 각 성분에 저장할 값
 		 */
 		explicit Vector3D(float value) noexcept;
 		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
+		 * @brief 지정한 X, Y, Z 성분으로 벡터를 초기화합니다.
+		 * @param newX X 성분 값
+		 * @param newY Y 성분 값
+		 * @param newZ Z 성분 값
 		 */
 		Vector3D(float newX, float newY, float newZ) noexcept;
 		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newZ Z
+		 * @brief 2차원 벡터와 Z 성분으로 3차원 벡터를 초기화합니다.
+		 * @param[in] vector X, Y 성분을 복사할 2차원 벡터
+		 * @param newZ Z 성분 값
 		 */
 		explicit Vector3D(const Vector2D& vector, float newZ = 0.0f) noexcept;
 		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 4차원 벡터의 X, Y, Z 성분으로 3차원 벡터를 초기화합니다.
+		 * @param[in] vector 복사에 사용할 4차원 벡터
 		 */
 		explicit Vector3D(const Vector4D& vector) noexcept;
 		/**
-		 * @brief `Vector3D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param vector 벡터
+		 * @brief DirectXMath SIMD 벡터의 X, Y, Z 성분으로 벡터를 초기화합니다.
+		 * @param vector 복사에 사용할 SIMD 벡터
 		 */
 		explicit Vector3D(DirectX::XMVECTOR vector) noexcept;
 
@@ -87,8 +91,8 @@ namespace TUK
 		[[nodiscard]] float GetSqrMagnitude() const noexcept;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 길이를 1로 정규화한 벡터를 반환합니다.
+		 * @return 길이를 1로 정규화한 3차원 벡터
 		 */
 		[[nodiscard]] Vector3D GetNormalized() const noexcept;
 
@@ -131,38 +135,38 @@ namespace TUK
 		[[nodiscard]] static Vector3D GetOne() noexcept;
 
 		/**
-		 * @brief 위쪽을 반환합니다.
-		 * @return 위쪽
+		 * @brief 위쪽 단위 방향 벡터를 반환합니다.
+		 * @return 위쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetUp() noexcept;
 
 		/**
-		 * @brief 아래쪽을 반환합니다.
-		 * @return 아래쪽
+		 * @brief 아래쪽 단위 방향 벡터를 반환합니다.
+		 * @return 아래쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetDown() noexcept;
 
 		/**
-		 * @brief 왼쪽을 반환합니다.
-		 * @return 왼쪽
+		 * @brief 왼쪽 단위 방향 벡터를 반환합니다.
+		 * @return 왼쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetLeft() noexcept;
 
 		/**
-		 * @brief 오른쪽을 반환합니다.
-		 * @return 오른쪽
+		 * @brief 오른쪽 단위 방향 벡터를 반환합니다.
+		 * @return 오른쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetRight() noexcept;
 
 		/**
-		 * @brief 전방을 반환합니다.
-		 * @return 전방
+		 * @brief 전방 단위 방향 벡터를 반환합니다.
+		 * @return 전방 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetForward() noexcept;
 
 		/**
-		 * @brief 뒤쪽을 반환합니다.
-		 * @return 뒤쪽
+		 * @brief 뒤쪽 단위 방향 벡터를 반환합니다.
+		 * @return 뒤쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector3D GetBack() noexcept;
 
@@ -179,16 +183,16 @@ namespace TUK
 		[[nodiscard]] static Vector3D GetNegativeInfinity() noexcept;
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] vec `vec`
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @brief 지정한 벡터를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] vec 변환할 3차원 벡터
+		 * @return DirectXMath SIMD 벡터
 		 */
 		[[nodiscard]] static DirectX::XMVECTOR Load(const Vector3D& vec) noexcept;
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath SIMD 벡터의 X, Y, Z 성분을 대상 벡터에 저장합니다.
+		 * @param[out] d 성분을 저장할 대상 벡터
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Vector3D& d, DirectX::XMVECTOR s) noexcept;
 
@@ -205,7 +209,7 @@ namespace TUK
 			float           epsilon = Mathf::Epsilon) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 큰 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 큰 값인 벡터
@@ -213,7 +217,7 @@ namespace TUK
 		[[nodiscard]] static Vector3D Max(const Vector3D& a, const Vector3D& b) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 작은 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 작은 값인 벡터
@@ -230,9 +234,9 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시작 방향에서 목표 방향까지 부호 있는 각도를 구합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
-		 * @param[in] axis 축
+		 * @param[in] newFrom 기준이 되는 시작 방향 벡터
+		 * @param[in] newTo 각도를 측정할 목표 방향 벡터
+		 * @param[in] axis 회전 부호를 판정할 기준 축
 		 * @return 기준 방향에 따른 부호가 있는 각도
 		 */
 		[[nodiscard]] static float SignedAngle(
@@ -258,9 +262,9 @@ namespace TUK
 		[[nodiscard]] static Vector3D ClampMagnitude(const Vector3D& vector, float maxLength) noexcept;
 
 		/**
-		 * @brief 거리를 잴 두 번째 위치
-		 * @param[in] _v1 `v1`
-		 * @param[in] _v2 `v2`
+		 * @brief 두 위치 사이의 유클리드 거리를 계산합니다.
+		 * @param[in] _v1 거리를 잴 첫 번째 위치
+		 * @param[in] _v2 거리를 잴 두 번째 위치
 		 * @return 지정한 두 위치 사이의 유클리드 거리
 		 */
 		[[nodiscard]] static float Distance(const Vector3D& _v1, const Vector3D& _v2) noexcept;
@@ -325,7 +329,7 @@ namespace TUK
 		[[nodiscard]] static Vector3D Cross(const Vector3D& a, const Vector3D& b) noexcept;
 
 		/**
-		 * @brief 내적을 계산할 두 번째 벡터
+		 * @brief 두 벡터의 내적을 계산합니다.
 		 * @param[in] a 내적을 계산할 첫 번째 벡터
 		 * @param[in] b 내적을 계산할 두 번째 벡터
 		 * @return 두 벡터의 대응 성분을 곱해 더한 값
@@ -357,26 +361,26 @@ namespace TUK
 		[[nodiscard]] static Vector3D Reflect(const Vector3D& _vector, const Vector3D& _normal) noexcept;
 
 		/**
-		 * @brief `Refract`를 처리합니다.
-		 * @param[in] _vector 벡터
+		 * @brief 법선과 상대 굴절률을 기준으로 입사 벡터를 굴절시킵니다.
+		 * @param[in] _vector 입사 방향 벡터
 		 * @param[in] _normal 표면의 법선 벡터
-		 * @param _eta `eta`
+		 * @param _eta 매질 경계의 상대 굴절률
 		 * @return 법선을 기준으로 굴절한 벡터
 		 */
 		[[nodiscard]] static Vector3D Refract(const Vector3D& _vector, const Vector3D& _normal, float _eta) noexcept;
 
 		/**
-		 * @brief `OrthoNormalize`를 처리합니다.
-		 * @param normal 표면의 법선 벡터
-		 * @param tangent `tangent`
+		 * @brief 두 벡터를 서로 직교하는 단위 벡터로 정규직교화합니다.
+		 * @param[in,out] normal 기준이 되는 법선 벡터
+		 * @param[in,out] tangent 법선에 직교하도록 보정할 접선 벡터
 		 */
 		static void OrthoNormalize(Vector3D& normal, Vector3D& tangent) noexcept;
 
 		/**
-		 * @brief `OrthoNormalize`를 처리합니다.
-		 * @param normal 표면의 법선 벡터
-		 * @param tangent `tangent`
-		 * @param binormal `binormal`
+		 * @brief 세 벡터를 서로 직교하는 단위 벡터로 정규직교화합니다.
+		 * @param[in,out] normal 기준이 되는 법선 벡터
+		 * @param[in,out] tangent 법선에 직교하도록 보정할 접선 벡터
+		 * @param[in,out] binormal 법선과 접선에 직교하도록 보정할 종법선 벡터
 		 */
 		static void OrthoNormalize(Vector3D& normal, Vector3D& tangent, Vector3D& binormal) noexcept;
 
@@ -384,7 +388,7 @@ namespace TUK
 		 * @brief 현재 값이 목표에 부드럽게 접근하도록 벡터와 보간 속도를 갱신합니다.
 		 * @param[in] current 현재 값
 		 * @param[in] newTarget 대상
-		 * @param currentVelocity 현재 속도 벡터
+		 * @param[in,out] currentVelocity 현재 속도 벡터
 		 * @param smoothTime 보간 시간
 		 * @param maxSpeed 최댓값 속도
 		 * @param deltaTime 이전 갱신 이후 경과 시간

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 4차원 벡터 연산을 제공하는 4차원 벡터 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <iostream>
 
@@ -20,29 +24,29 @@ namespace TUK
 	public:
 		Vector4D() noexcept;
 		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
+		 * @param value 각 성분에 저장할 값
 		 */
 		explicit Vector4D(float value) noexcept;
 		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
+		 * @brief 지정한 X, Y, Z, W 성분으로 벡터를 초기화합니다.
+		 * @param newX X 성분 값
+		 * @param newY Y 성분 값
+		 * @param newZ Z 성분 값
+		 * @param newW W 성분 값
 		 */
 		Vector4D(float newX, float newY, float newZ, float newW) noexcept;
 		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newZ Z
-		 * @param newW W
+		 * @brief 2차원 벡터와 Z, W 성분으로 4차원 벡터를 초기화합니다.
+		 * @param[in] vector X, Y 성분을 복사할 2차원 벡터
+		 * @param newZ Z 성분 값
+		 * @param newW W 성분 값
 		 */
 		explicit Vector4D(const Vector2D& vector, float newZ = 0.0f, float newW = 0.0f) noexcept;
 		/**
-		 * @brief `Vector4D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param newW W
+		 * @brief 3차원 벡터와 W 성분으로 4차원 벡터를 초기화합니다.
+		 * @param[in] vector X, Y, Z 성분을 복사할 3차원 벡터
+		 * @param newW W 성분 값
 		 */
 		explicit Vector4D(const Vector3D& vector, float newW = 0.0f) noexcept;
 
@@ -109,8 +113,8 @@ namespace TUK
 		[[nodiscard]] float GetSqrMagnitude() const noexcept;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 길이를 1로 정규화한 벡터를 반환합니다.
+		 * @return 길이를 1로 정규화한 4차원 벡터
 		 */
 		[[nodiscard]] Vector4D GetNormalized() const noexcept;
 
@@ -142,16 +146,16 @@ namespace TUK
 		[[nodiscard]] bool IsFinite() const noexcept;
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] vec `vec`
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @brief 지정한 벡터를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] vec 변환할 4차원 벡터
+		 * @return DirectXMath SIMD 벡터
 		 */
 		[[nodiscard]] static DirectX::XMVECTOR Load(const Vector4D& vec) noexcept;
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath SIMD 벡터의 네 성분을 대상 벡터에 저장합니다.
+		 * @param[out] d 성분을 저장할 대상 벡터
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Vector4D& d, DirectX::XMVECTOR s) noexcept;
 
@@ -168,7 +172,7 @@ namespace TUK
 			float           epsilon = Mathf::Epsilon) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 큰 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 큰 값인 벡터
@@ -176,7 +180,7 @@ namespace TUK
 		[[nodiscard]] static Vector4D Max(const Vector4D& a, const Vector4D& b) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 작은 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 작은 값인 벡터
@@ -209,7 +213,7 @@ namespace TUK
 		[[nodiscard]] static Vector4D ClampMagnitude(const Vector4D& vector, float maxLength) noexcept;
 
 		/**
-		 * @brief 거리를 잴 두 번째 위치
+		 * @brief 두 위치 사이의 유클리드 거리를 계산합니다.
 		 * @param[in] a 거리를 잴 첫 번째 위치
 		 * @param[in] b 거리를 잴 두 번째 위치
 		 * @return 지정한 두 위치 사이의 유클리드 거리
@@ -232,7 +236,7 @@ namespace TUK
 		[[nodiscard]] static Vector4D Normalize(const Vector4D& value) noexcept;
 
 		/**
-		 * @brief 내적을 계산할 두 번째 벡터
+		 * @brief 두 벡터의 내적을 계산합니다.
 		 * @param[in] a 내적을 계산할 첫 번째 벡터
 		 * @param[in] b 내적을 계산할 두 번째 벡터
 		 * @return 두 벡터의 대응 성분을 곱해 더한 값

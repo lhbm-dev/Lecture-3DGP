@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 폭발 효과 파티클의 이동과 수명 만료를 처리하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -25,8 +29,8 @@ public:
 	void SetLifeTime(float newLifeTime) noexcept;
 
 	/**
-	 * @brief `Gravity`를 지정합니다.
-	 * @param newGravity `gravity`
+	 * @brief 중력 가속도를 지정합니다.
+	 * @param newGravity 파티클에 적용할 중력 가속도
 	 */
 	void SetGravity(float newGravity) noexcept;
 
@@ -53,7 +57,7 @@ private:
 	float elapsedTime{ 0.0f };
 
 	/**
-	 * @brief `gravity`.
+	 * @brief 파티클에 적용할 중력 가속도.
 	 */
 	float gravity{ -18.0f };
 };

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 높이맵 파일 로드와 지형 메시 생성 및 높이 보간 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Terrain.hpp"
 
 #include "Logger.hpp"

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 애니메이션 재생 상태 갱신과 본 변환 행렬 계산을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Animator.hpp"
 
 #include "AnimationClip.hpp"

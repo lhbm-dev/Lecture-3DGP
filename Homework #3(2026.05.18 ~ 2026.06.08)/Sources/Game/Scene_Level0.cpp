@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 튜토리얼 스테이지 장면의 설정과 갱신 동작을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Level0.hpp"
 
 #include "Framework/Framework.hpp"

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스테이지 레벨이 공통으로 상속하는 기반 장면 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <random>
 #include <string_view>
@@ -62,8 +66,8 @@ protected:
 	virtual std::wstring_view GetTerrainPath() const noexcept = 0;
 
 	/**
-	 * @brief 지형 머터리얼 경로를 반환합니다.
-	 * @return 지형 머터리얼 경로
+	 * @brief 지형 머티리얼 경로를 반환합니다.
+	 * @return 지형 머티리얼 경로
 	 */
 	virtual std::wstring_view GetTerrainMaterialPath() const noexcept = 0;
 
@@ -116,8 +120,8 @@ protected:
 	virtual TUK::Vector3D GetEnemySpawnHalfExtents() const noexcept = 0;
 
 	/**
-	 * @brief 적 최솟값 거리 from 플레이어를 반환합니다.
-	 * @return 적 최솟값 거리 from 플레이어
+	 * @brief 플레이어로부터 유지할 적 생성 최소 거리를 반환합니다.
+	 * @return 플레이어로부터 유지할 적 생성 최소 거리
 	 */
 	virtual float GetEnemyMinDistanceFromPlayer() const noexcept;
 
@@ -158,27 +162,27 @@ protected:
 	virtual TUK::Vector3D GetFirstPersonOffset() const noexcept;
 
 	/**
-	 * @brief sky 색상을 반환합니다.
-	 * @return sky 색상
+	 * @brief 하늘 배경 색상을 반환합니다.
+	 * @return 하늘 배경 색상
 	 */
 	virtual TUK::ColorRGBA GetSkyColor() const noexcept;
 
 	/**
-	 * @brief 생성 적을 처리합니다.
-	 * @param[in] position 위치
+	 * @brief 지정한 위치에 적 게임 객체를 생성합니다.
+	 * @param[in] position 적을 생성할 월드 위치
 	 */
 	void SpawnEnemy(const TUK::Vector3D& position);
 
 private:
 	/**
 	 * @brief 플레이어를 생성합니다.
-	 * @return 처리 결과가 가리키는 대상의 포인터
-	 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+	 * @return 생성된 플레이어 게임 객체 포인터
+	 * @retval nullptr 플레이어 생성에 실패한 경우
 	 */
 	[[nodiscard]] TUK::GameObject* CreatePlayer();
 
 	/**
-	 * @brief `Enemies`를 생성합니다.
+	 * @brief 스테이지 설정에 맞게 적 게임 객체들을 생성합니다.
 	 */
 	void CreateEnemies();
 
@@ -194,13 +198,13 @@ private:
 
 	/**
 	 * @brief 카메라를 생성합니다.
-	 * @param newPlayerTransform 플레이어 변환
+	 * @param[in] newPlayerTransform 카메라가 추적할 플레이어 변환
 	 */
 	void CreateCamera(TUK::Transform* newPlayerTransform);
 
 	/**
-	 * @brief play 플레이어 idle 애니메이션을 처리합니다.
-	 * @param newPlayerObject 플레이어 객체
+	 * @brief 플레이어 객체의 기본 대기 애니메이션을 재생합니다.
+	 * @param[in] newPlayerObject 애니메이션을 재생할 플레이어 객체
 	 */
 	void PlayPlayerIdleAnimation(TUK::GameObject* newPlayerObject);
 
@@ -228,11 +232,11 @@ private:
 	[[nodiscard]] TUK::Vector3D ResolveEnemySpawnPosition(TUK::Vector3D newSpawnPosition) const;
 
 	/**
-	 * @brief generate 적 생성 positions를 처리합니다.
-	 * @param[in] center 중심
-	 * @param[in] playerPosition 플레이어 위치
-	 * @param newSpawnCount 생성 개수
-	 * @return 처리하거나 조회한 항목의 목록
+	 * @brief 적 생성 영역 내에서 서로 겹치지 않는 초기 생성 위치 목록을 생성합니다.
+	 * @param[in] center 생성 영역 중심 위치
+	 * @param[in] playerPosition 플레이어 시작 위치
+	 * @param newSpawnCount 생성할 적 개수
+	 * @return 생성된 적 초기 위치 목록
 	 */
 	[[nodiscard]] std::vector<TUK::Vector3D> GenerateEnemySpawnPositions(
 		const TUK::Vector3D& center,

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면 구성 요소 배치와 장면 전환 준비를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Title.hpp"
 
 #include "Framework/Framework.hpp"
@@ -11,8 +15,8 @@ namespace
 {
 	/**
 	 * @brief 지정한 메시의 경계를 기준으로 화면 요소의 충돌 상자를 설정합니다.
-	 * @param collider 경계 정보를 적용할 충돌 상자
-	 * @param mesh 상자의 중심과 크기를 계산할 기준 메시
+	 * @param[out] collider 경계 정보를 적용할 충돌 상자
+	 * @param[in] mesh 상자의 중심과 크기를 계산할 기준 메시
 	 */
 	void ConfigureUICollider(CubeCollider* collider, const Mesh* mesh)
 	{

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 입력에 따른 플레이어 이동, 사격 및 충돌 판정을 담당하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -24,21 +28,21 @@ protected:
 	void OnUpdate() override;
 
 	/**
-	 * @brief `CollisionEnter`를 알리는 이벤트에 대응합니다.
-	 * @param other 연산 또는 비교에 사용할 상대 값
+	 * @brief 충돌이 시작될 때 호출됩니다.
+	 * @param[in] other 충돌한 상대 충돌체
 	 */
 	void OnCollisionEnter(TUK::Collider* other) override;
 
 private:
 	/**
 	 * @brief 지정한 바닥 제외 조건으로 플레이어 객체의 충돌을 검사합니다.
-	 * @param ignoreFloor 바닥을 검사 대상에서 제외하려면 참
+	 * @param ignoreFloor 바닥을 검사 대상에서 제외하려면 true
 	 * @return 지정한 대상과 해당 객체의 충돌 여부
 	 */
 	[[nodiscard]] bool IsColliding(bool ignoreFloor);
 
 	/**
-	 * @brief 캐시 지형을 처리합니다.
+	 * @brief 현재 장면의 지형 리소스와 지형 변환을 찾아 캐시합니다.
 	 */
 	void CacheTerrain();
 
@@ -50,13 +54,13 @@ private:
 
 	/**
 	 * @brief 게임 오버 상태로 전환합니다.
-	 * @param causeName cause 이름
-	 * @param causeTag cause 태그
+	 * @param causeName 게임 오버를 유발한 충돌 대상 이름
+	 * @param causeTag 게임 오버를 유발한 충돌 대상 태그
 	 */
 	void TriggerGameOver(std::wstring_view causeName, std::wstring_view causeTag);
 
 	/**
-	 * @brief head 변환.
+	 * @brief 플레이어 포탑 머리 변환.
 	 */
 	TUK::Transform* headTransform{ nullptr };
 
@@ -106,7 +110,7 @@ private:
 	float projectileLifetime{ 4.0f };
 
 	/**
-	 * @brief 지형 crash 여백.
+	 * @brief 지형 충돌 판정 시 허용하는 여유 높이.
 	 */
 	float terrainCrashMargin{ 0.25f };
 

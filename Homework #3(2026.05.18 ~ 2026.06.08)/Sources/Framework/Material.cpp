@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 머티리얼 리소스 파일 파싱과 렌더링 상수 제공 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Material.hpp"
 
 #include "Logger.hpp"

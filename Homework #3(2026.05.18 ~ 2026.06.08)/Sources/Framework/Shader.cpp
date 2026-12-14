@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief HLSL 셰이더 컴파일과 파이프라인 상태 생성 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Shader.hpp"
 
 #include <d3dcompiler.h>

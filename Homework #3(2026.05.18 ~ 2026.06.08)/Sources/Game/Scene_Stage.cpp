@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스테이지 장면이 공유하는 플레이어, 적, 지형, 조명 및 카메라 구성을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Stage.hpp"
 
 #include <algorithm>

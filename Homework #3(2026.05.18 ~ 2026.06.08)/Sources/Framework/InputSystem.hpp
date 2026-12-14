@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키보드·마우스 입력 상태를 프레임별로 수집하고 조회하는 `InputSystem`과 입력 코드 열거형을 선언합니다.
+ */
+
+#pragma once
 
 #include <array>
 #include <cstddef>
@@ -318,78 +323,78 @@ namespace TUK
 		~InputSystem() noexcept override = default;
 
 		/**
-		 * @brief `InputSystem`를 초기 상태로 되돌립니다.
+		 * @brief 모든 키·마우스 버튼 눌림 상태와 커서 위치 기록을 초기화합니다.
 		 */
 		void Reset();
 
 		/**
-		 * @brief `InputSystem`를 갱신합니다.
+		 * @brief 이전 입력 상태를 갱신하고 Win32 입력 장치의 현재 키·마우스 상태를 수집합니다.
 		 */
 		void Update();
 
 		/**
 		 * @brief 이번 갱신에서 해당 키를 처음 눌렀는지 확인합니다.
-		 * @param key 눌림 시작을 확인할 키
-		 * @return 이번 갱신에서 해당 입력이 눌렸는지 여부
+		 * @param[in] key 눌림 시작을 확인할 키 코드
+		 * @return 이번 갱신에서 해당 키가 눌렸는지 여부
 		 */
 		[[nodiscard]] bool IsKeyPressed(KeyCode key) const noexcept;
 
 		/**
 		 * @brief 지정한 키가 현재 눌려 있는지 확인합니다.
-		 * @param key 현재 눌림을 확인할 키
+		 * @param[in] key 현재 눌림을 확인할 키 코드
 		 * @return 지정한 키의 현재 눌림 여부
 		 */
 		[[nodiscard]] bool IsKeyDown(KeyCode key) const noexcept;
 
 		/**
-		 * @brief 키 위쪽 상태에 해당하는지 확인합니다.
-		 * @param key 키
+		 * @brief 지정한 키를 이번 갱신에서 뗐는지 확인합니다.
+		 * @param[in] key 해제 여부를 확인할 키 코드
 		 * @return 이번 입력 갱신의 지정 키 해제 여부
 		 */
 		[[nodiscard]] bool IsKeyUp(KeyCode key) const noexcept;
 
 		/**
-		 * @brief 이번 갱신에서 해당 버튼을 처음 눌렀는지 확인합니다.
-		 * @param button 눌림 시작을 확인할 마우스 버튼
-		 * @return 이번 갱신에서 해당 입력이 눌렸는지 여부
+		 * @brief 이번 갱신에서 해당 마우스 버튼을 처음 눌렀는지 확인합니다.
+		 * @param[in] button 눌림 시작을 확인할 마우스 버튼 코드
+		 * @return 이번 갱신에서 해당 버튼이 눌렸는지 여부
 		 */
 		[[nodiscard]] bool IsButtonPressed(ButtonCode button) const noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼이 현재 눌려 있는지 확인합니다.
-		 * @param button 현재 눌림을 확인할 마우스 버튼
+		 * @param[in] button 현재 눌림을 확인할 마우스 버튼 코드
 		 * @return 지정한 버튼의 현재 눌림 여부
 		 */
 		[[nodiscard]] bool IsButtonDown(ButtonCode button) const noexcept;
 
 		/**
 		 * @brief 지정한 마우스 버튼을 이번 갱신에서 뗐는지 확인합니다.
-		 * @param button 해제 여부를 확인할 마우스 버튼
-		 * @return 이번 갱신에서 해당 입력이 해제되었는지 여부
+		 * @param[in] button 해제 여부를 확인할 마우스 버튼 코드
+		 * @return 이번 갱신에서 해당 버튼이 해제되었는지 여부
 		 */
 		[[nodiscard]] bool IsButtonUp(ButtonCode button) const noexcept;
 
 		/**
-		 * @brief 마우스 위치 엑스축 성분을 반환합니다.
-		 * @return 마우스의 가로 위치
+		 * @brief 마우스 커서의 현재 X축 화면 좌표를 반환합니다.
+		 * @return 마우스 커서의 가로 위치
 		 */
 		[[nodiscard]] float GetMousePositionX() const noexcept;
 
 		/**
-		 * @brief 마우스 위치 와이축 성분을 반환합니다.
-		 * @return 마우스의 세로 위치
+		 * @brief 마우스 커서의 현재 Y축 화면 좌표를 반환합니다.
+		 * @return 마우스 커서의 세로 위치
 		 */
 		[[nodiscard]] float GetMousePositionY() const noexcept;
 
 		/**
-		 * @brief 마우스 위치를 반환합니다.
-		 * @return 마우스 위치 참조
+		 * @brief 마우스 커서의 현재 화면 위치 벡터를 반환합니다.
+		 * @return 마우스 커서 위치 상수 참조
 		 */
 		[[nodiscard]] const Vector2D& GetMousePosition() const noexcept;
 
 		/**
-		 * @brief 마우스 위치 변화량을 반환합니다.
-		 * @return 마우스 위치 변화량 참조
+		 * @brief 직전 프레임 대비 마우스 위치 변화량을 반환합니다.
+		 * @return 마우스 위치 변화량 상수 참조
 		 */
 		[[nodiscard]] const Vector2D& GetMousePositionDelta() const noexcept;
 
@@ -405,22 +410,22 @@ namespace TUK
 		static constexpr std::size_t ButtonCount{ 5 };
 
 		/**
-		 * @brief 이번 갱신에서 수집한 키별 눌림 상태.
+		 * @brief 이번 갱신에서 수집한 키별 눌림 상태 배열.
 		 */
 		std::array<bool, KeyCount> keyStates;
 
 		/**
-		 * @brief last 키 상태 목록.
+		 * @brief 직전 갱신에서 기록된 키별 눌림 상태 배열.
 		 */
 		std::array<bool, KeyCount> lastKeyStates;
 
 		/**
-		 * @brief 이번 갱신에서 수집한 마우스 버튼별 눌림 상태.
+		 * @brief 이번 갱신에서 수집한 마우스 버튼별 눌림 상태 배열.
 		 */
 		std::array<bool, ButtonCount> buttonStates;
 
 		/**
-		 * @brief last 버튼 상태 목록.
+		 * @brief 직전 갱신에서 기록된 마우스 버튼별 눌림 상태 배열.
 		 */
 		std::array<bool, ButtonCount> lastButtonStates;
 

@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 콘솔 로그 심각도 열거형과 서식화된 로그 출력 유틸리티를 선언합니다.
+ */
+
+#pragma once
 
 #include <chrono>
 #include <format>
@@ -41,6 +46,13 @@ namespace TUK
 			CRITICAL
 		};
 
+		/**
+		 * @brief 지정한 심각도와 서식 문자열로 타임스탬프가 포함된 로그를 콘솔에 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] level 로그 심각도 수준
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Log(Level level, std::wstring_view newFormat, Args&&... args)
 		{
@@ -69,30 +81,60 @@ namespace TUK
 				nullptr);
 		}
 
+		/**
+		 * @brief `TRACE` 수준의 세부 추적 로그를 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Trace(std::wstring_view newFormat, Args&&... args)
 		{
 			Log(Level::TRACE, newFormat, std::forward<Args>(args)...);
 		}
 
+		/**
+		 * @brief `INFO` 수준의 일반 정보 로그를 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Info(std::wstring_view newFormat, Args&&... args)
 		{
 			Log(Level::INFO, newFormat, std::forward<Args>(args)...);
 		}
 
+		/**
+		 * @brief `WARNING` 수준의 경고 로그를 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Warning(std::wstring_view newFormat, Args&&... args)
 		{
 			Log(Level::WARNING, newFormat, std::forward<Args>(args)...);
 		}
 
+		/**
+		 * @brief `ERROR_LEVEL` 수준의 오류 로그를 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Error(std::wstring_view newFormat, Args&&... args)
 		{
 			Log(Level::ERROR_LEVEL, newFormat, std::forward<Args>(args)...);
 		}
 
+		/**
+		 * @brief `CRITICAL` 수준의 치명적 오류 로그를 출력합니다.
+		 * @tparam Args 서식 문자열에 바인딩할 인자 형식 목록
+		 * @param[in] newFormat 출력할 와이드 서식 문자열 뷰
+		 * @param[in,out] args 서식 문자열 인자 목록
+		 */
 		template <class... Args>
 		void Critical(std::wstring_view newFormat, Args&&... args)
 		{

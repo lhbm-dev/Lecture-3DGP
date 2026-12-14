@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief RGB 색상 클래스의 연산과 보간 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "ColorRGB.hpp"
 
 #include "ColorRGBA.hpp"

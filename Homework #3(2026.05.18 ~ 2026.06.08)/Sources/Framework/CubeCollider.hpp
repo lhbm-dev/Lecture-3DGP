@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 방향성 상자 경계로 충돌 검사를 수행하는 `CubeCollider` 클래스를 선언합니다.
+ */
+
+#pragma once
 
 #include <DirectXCollision.h>
 
@@ -19,75 +24,75 @@ namespace TUK
 		~CubeCollider() override = default;
 
 		/**
-		 * @brief `Volume`를 반환합니다.
-		 * @return `Volume` 참조
+		 * @brief 월드 공간 방향성 경계 상자를 반환합니다.
+		 * @return 월드 공간 방향성 경계 상자 상수 참조
 		 */
 		[[nodiscard]] const DirectX::BoundingOrientedBox& GetVolume() const noexcept;
 
 		/**
-		 * @brief 크기를 반환합니다.
-		 * @return 크기
+		 * @brief 로컬 기준 전체 크기를 반환합니다.
+		 * @return 상자 충돌체의 각 축별 전체 크기
 		 */
 		[[nodiscard]] Vector3D GetSize() const noexcept;
 
 		/**
-		 * @brief 중심을 지정합니다.
-		 * @param[in] center 중심
+		 * @brief 로컬 기준 충돌 상자의 중심 오프셋을 설정합니다.
+		 * @param[in] center 로컬 중심 오프셋 벡터
 		 */
 		void SetCenter(const Vector3D& center) noexcept;
 
 		/**
-		 * @brief 크기를 지정합니다.
-		 * @param[in] size 크기
+		 * @brief 로컬 기준 충돌 상자의 각 축별 크기를 설정합니다.
+		 * @param[in] size 각 축별 전체 크기 벡터
 		 */
 		void SetSize(const Vector3D& size) noexcept;
 
 		/**
-		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] other 연산 또는 비교에 사용할 상대 값
+		 * @brief 지정한 충돌체가 해당 상자 영역과 겹치는지 확인합니다.
+		 * @param[in] other 교차 검사할 상대 충돌체 포인터
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const Collider* other) const override;
 
 		/**
-		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] other 연산 또는 비교에 사용할 상대 값
-		 * @return 지정한 대상과의 충돌 여부
+		 * @brief 구체 충돌체가 해당 상자 영역과 겹치는지 확인합니다.
+		 * @param[in] other 교차 검사할 구체 충돌체 포인터
+		 * @return 구체 충돌체와의 충돌 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const SphereCollider* other) const override;
 
 		/**
-		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] other 연산 또는 비교에 사용할 상대 값
-		 * @return 지정한 대상과의 충돌 여부
+		 * @brief 다른 육면체 충돌체가 해당 상자 영역과 겹치는지 확인합니다.
+		 * @param[in] other 교차 검사할 육면체 충돌체 포인터
+		 * @return 육면체 충돌체와의 충돌 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const CubeCollider* other) const override;
 
 		/**
-		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
+		 * @brief 지정한 광선이 해당 상자 영역과 교차하는지 검사합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
-		 * @param[in] rayDir 광선의 방향
-		 * @param distance 교차 지점까지 거리
-		 * @return 광선과 해당 충돌 영역의 교차 여부
+		 * @param[in] rayDir 광선의 정규화 방향 벡터
+		 * @param[out] distance 교차 지점까지의 거리
+		 * @return 광선과 상자 영역의 교차 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const Vector3D& rayOrigin, const Vector3D& rayDir, float& distance)
 			const override;
 
 		/**
-		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] frustum `frustum`
-		 * @return 지정한 대상과의 충돌 여부
+		 * @brief 지정한 시야 절두체가 해당 상자 영역과 겹치는지 확인합니다.
+		 * @param[in] frustum 교차 검사할 DirectXMath 시야 절두체
+		 * @return 절두체와의 교차 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const DirectX::BoundingFrustum& frustum) const override;
 
 		/**
-		 * @brief `BoundingVolume`를 반환합니다.
-		 * @return `BoundingVolume`
+		 * @brief 월드 공간 축 정렬 경계 상자를 반환합니다.
+		 * @return 축 정렬 경계 상자
 		 */
 		[[nodiscard]] DirectX::BoundingBox GetBoundingVolume() const override;
 
 		/**
-		 * @brief `Volume`를 갱신합니다.
+		 * @brief 소유 게임 오브젝트의 월드 변환에 맞춰 경계 상자를 갱신합니다.
 		 */
 		void UpdateVolume() override;
 

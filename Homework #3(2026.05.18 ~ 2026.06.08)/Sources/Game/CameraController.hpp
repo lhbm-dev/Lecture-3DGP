@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 대상 변환을 추적하고 시점 오프셋을 제어하는 카메라 제어기를 선언합니다.
+ */
+#pragma once
 
 #include <string>
 
@@ -22,7 +26,7 @@ public:
 
 	/**
 	 * @brief 대상을 지정합니다.
-	 * @param newTarget 대상
+	 * @param[in] newTarget 추적할 대상 변환
 	 */
 	void SetTarget(TUK::Transform* newTarget) noexcept;
 
@@ -63,14 +67,14 @@ public:
 	void SetSmoothTime(float smoothTime) noexcept;
 
 	/**
-	 * @brief `FirstPerson` 상태에 해당하는지 확인합니다.
-	 * @return 카메라의 일인칭 모드 사용 여부
+	 * @brief 1인칭 시점 모드가 활성화되어 있는지 확인합니다.
+	 * @return 카메라의 1인칭 모드 사용 여부
 	 */
 	[[nodiscard]] bool IsFirstPerson() const noexcept;
 
 	/**
-	 * @brief `FirstPerson`를 지정합니다.
-	 * @param newIsFirstPerson `isFirstPerson`
+	 * @brief 1인칭 시점 모드의 사용 여부를 지정합니다.
+	 * @param newIsFirstPerson 1인칭 시점 모드를 사용하려면 true
 	 */
 	void SetFirstPerson(bool newIsFirstPerson) noexcept;
 
@@ -119,7 +123,7 @@ private:
 	float followSmoothTime{ 0.1f };
 
 	/**
-	 * @brief `FirstPerson` 여부.
+	 * @brief 1인칭 시점 모드 활성화 여부.
 	 */
 	bool isFirstPerson{ false };
 };

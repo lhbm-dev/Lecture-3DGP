@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 지형 메시를 렌더링하는 지형 렌더러 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Component.hpp"
 
@@ -25,19 +29,19 @@ namespace TUK
 
 		/**
 		 * @brief 지형을 지정합니다.
-		 * @param newTerrain 지형
+		 * @param[in] newTerrain 렌더링할 지형 리소스
 		 */
 		void SetTerrain(Terrain* newTerrain) noexcept;
 
 		/**
-		 * @brief 해당 지형 렌더링에 사용하는 머터리얼을 반환합니다.
-		 * @return 해당 지형 렌더링에 사용하는 머터리얼을 가리키는 포인터
+		 * @brief 해당 지형 렌더링에 사용하는 머티리얼을 반환합니다.
+		 * @return 해당 지형 렌더링에 사용하는 머티리얼을 가리키는 포인터
 		 */
 		[[nodiscard]] Material* GetMaterial() const noexcept;
 
 		/**
-		 * @brief 머터리얼을 지정합니다.
-		 * @param newMaterial 머터리얼
+		 * @brief 머티리얼을 지정합니다.
+		 * @param[in] newMaterial 지형에 적용할 머티리얼
 		 */
 		void SetMaterial(Material* newMaterial) noexcept;
 
@@ -54,7 +58,7 @@ namespace TUK
 		Terrain* terrain{ nullptr };
 
 		/**
-		 * @brief 해당 지형을 그릴 때 사용하는 머터리얼.
+		 * @brief 해당 지형을 그릴 때 사용하는 머티리얼.
 		 */
 		Material* material{ nullptr };
 	};

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 계층형 3D 모델 리소스 파싱과 게임 객체 인스턴스화 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Model.hpp"
 
 #include "GameObject.hpp"
@@ -27,7 +31,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 경로가 바이너리 모델 확장자로 끝나는지 확인합니다.
 		 * @param value 확인할 경로 문자열
-		 * @return 경로가 소문자 확장자 `.bin`으로 끝나는지 여부
+		 * @return 경로가 소문자 확장자 .bin으로 끝나는지 여부
 		 */
 		[[nodiscard]] bool HasBinExtension(std::wstring_view value) noexcept
 		{

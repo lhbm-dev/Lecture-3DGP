@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 튜토리얼 스테이지 장면을 선언합니다.
+ */
+#pragma once
 
 #include "Scene_Stage.hpp"
 
@@ -25,8 +29,8 @@ protected:
 	[[nodiscard]] std::wstring_view GetTerrainPath() const noexcept override;
 
 	/**
-	 * @brief 지형 머터리얼 경로를 반환합니다.
-	 * @return 지형 머터리얼 경로
+	 * @brief 지형 머티리얼 경로를 반환합니다.
+	 * @return 지형 머티리얼 경로
 	 */
 	[[nodiscard]] std::wstring_view GetTerrainMaterialPath() const noexcept override;
 
@@ -73,8 +77,8 @@ protected:
 	[[nodiscard]] TUK::Vector3D GetLightDirection() const noexcept override;
 
 	/**
-	 * @brief sky 색상을 반환합니다.
-	 * @return sky 색상
+	 * @brief 하늘 배경 색상을 반환합니다.
+	 * @return 하늘 배경 색상
 	 */
 	[[nodiscard]] TUK::ColorRGBA GetSkyColor() const noexcept override;
 };

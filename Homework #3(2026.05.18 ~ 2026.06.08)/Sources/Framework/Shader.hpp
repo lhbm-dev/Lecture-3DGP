@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 셰이더 컴파일과 파이프라인 상태 객체를 관리하는 셰이더 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <expected>
 #include <string>
@@ -23,21 +27,21 @@ namespace TUK
 		~Shader() override;
 
 		/**
-		 * @brief `Shader`를 로드합니다.
+		 * @brief 셰이더 파일을 읽어 파이프라인에서 사용할 수 있도록 준비합니다.
 		 * @return 입력에서 셰이더 데이터를 읽어 초기화했는지 여부
 		 */
 		bool Load() override;
 
 		/**
-		 * @brief `Shader`를 언로드합니다.
+		 * @brief 컴파일된 셰이더 바이트코드와 파이프라인 상태를 해제합니다.
 		 */
 		void Unload() override;
 
 		/**
-		 * @brief `Shader`를 컴파일합니다.
-		 * @param newVsEntry `vsEntry`
-		 * @param newPsEntry `psEntry`
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 정점 및 픽셀 셰이더 진입점을 컴파일합니다.
+		 * @param newVsEntry 정점 셰이더 진입점 함수 이름
+		 * @param newPsEntry 픽셀 셰이더 진입점 함수 이름
+		 * @return 성공 시 빈 결과, 실패 시 오류 메시지
 		 */
 		std::expected<void, std::wstring> Compile(
 			std::wstring_view newVsEntry = L"VSMain",
@@ -45,8 +49,8 @@ namespace TUK
 
 		/**
 		 * @brief 파이프라인 상태를 생성합니다.
-		 * @param device 장치
-		 * @param rootSignature 루트 시그니처
+		 * @param[in] device 파이프라인 상태를 생성할 그래픽 장치
+		 * @param[in] rootSignature 셰이더가 사용할 루트 서명
 		 * @param renderTargetFormat 렌더링 대상 형식
 		 * @param depthStencilFormat 깊이·스텐실 형식
 		 * @return 셰이더에 대응하는 파이프라인 상태 생성 성공 여부
@@ -83,12 +87,12 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief `vsBlob`.
+		 * @brief 컴파일된 정점 셰이더 바이트코드.
 		 */
 		Microsoft::WRL::ComPtr<ID3DBlob> vsBlob;
 
 		/**
-		 * @brief `psBlob`.
+		 * @brief 컴파일된 픽셀 셰이더 바이트코드.
 		 */
 		Microsoft::WRL::ComPtr<ID3DBlob> psBlob;
 

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief DirectX 12 장치 초기화, 상수 업로드 및 프레임 렌더링 루프를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "RenderSystem.hpp"
 
 #include "Camera.hpp"

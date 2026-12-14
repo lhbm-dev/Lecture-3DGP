@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 지형 메시를 렌더 시스템에 제출해 그리는 렌더러 컴포넌트를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "TerrainRenderer.hpp"
 
 #include "Camera.hpp"

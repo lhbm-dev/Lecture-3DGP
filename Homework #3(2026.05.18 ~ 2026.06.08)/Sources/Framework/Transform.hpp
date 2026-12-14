@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 계층 구조와 위치·회전·스케일 변환을 관리하는 변환 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include <span>
 
@@ -117,14 +121,14 @@ namespace TUK
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
 		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] Transform* GetParent() noexcept;
 
 		/**
 		 * @brief 변환 계층에서 한 단계 위의 부모를 조회합니다.
 		 * @return 부모 변환을 가리키는 비소유 포인터
-		 * @retval 널 포인터 부모가 없는 경우
+		 * @retval nullptr 부모가 없는 경우
 		 */
 		[[nodiscard]] const Transform* GetParent() const noexcept;
 
@@ -141,8 +145,8 @@ namespace TUK
 		[[nodiscard]] std::span<Transform* const> GetChildren() const noexcept;
 
 		/**
-		 * @brief 기존 부모와의 연결을 끊고 새 부모의 자식 목록에 등록합니다. 부모가 `nullptr`이면 루트로 분리합니다.
-		 * @param newParent 새 부모 변환, 루트로 분리할 때는 널 포인터
+		 * @brief 기존 부모와의 연결을 끊고 새 부모의 자식 목록에 등록합니다. 부모가 nullptr이면 루트로 분리합니다.
+		 * @param[in] newParent 새 부모 변환, 루트로 분리할 때는 nullptr
 		 */
 		void SetParent(Transform* const newParent);
 

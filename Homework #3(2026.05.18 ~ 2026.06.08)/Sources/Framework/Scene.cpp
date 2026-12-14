@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 내 게임 객체 생성·제거와 갱신·렌더링 루프를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene.hpp"
 
 #include <cstdint>

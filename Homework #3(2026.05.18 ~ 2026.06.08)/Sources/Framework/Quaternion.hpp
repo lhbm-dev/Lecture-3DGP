@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 3차원 회전을 표현하는 사원수 클래스 `Quaternion`을 선언합니다.
+ */
+
+#pragma once
 
 #include <iostream>
 
@@ -19,16 +24,16 @@ namespace TUK
 	public:
 		Quaternion() noexcept;
 		/**
-		 * @brief `Quaternion` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 네 성분을 동일한 값으로 초기화합니다.
+		 * @param[in] value X·Y·Z·W 성분에 공통으로 설정할 값
 		 */
 		explicit Quaternion(float value) noexcept;
 		/**
-		 * @brief `Quaternion` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
+		 * @brief 지정한 X·Y·Z·W 성분으로 사원수를 초기화합니다.
+		 * @param[in] newX X 성분 값
+		 * @param[in] newY Y 성분 값
+		 * @param[in] newZ Z 성분 값
+		 * @param[in] newW W 성분 값
 		 */
 		Quaternion(float newX, float newY, float newZ, float newW) noexcept;
 
@@ -61,11 +66,11 @@ namespace TUK
 		void Normalize() noexcept;
 
 		/**
-		 * @brief `Quaternion`를 지정합니다.
-		 * @param newX X
-		 * @param newY Y
-		 * @param newZ Z
-		 * @param newW W
+		 * @brief 사원수의 네 성분을 한 번에 설정합니다.
+		 * @param[in] newX 설정할 X 성분 값
+		 * @param[in] newY 설정할 Y 성분 값
+		 * @param[in] newZ 설정할 Z 성분 값
+		 * @param[in] newW 설정할 W 성분 값
 		 */
 		void Set(float newX, float newY, float newZ, float newW) noexcept;
 
@@ -102,93 +107,93 @@ namespace TUK
 		[[nodiscard]] float GetSqrMagnitude() const noexcept;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 크기를 정규화한 사원수를 반환합니다.
+		 * @return 정규화된 사원수
 		 */
 		[[nodiscard]] Quaternion GetNormalized() const noexcept;
 
 		/**
-		 * @brief 각도 축 형식으로 변환합니다.
-		 * @param newAngleDegrees 각도 도 단위
-		 * @param newAxis 축
+		 * @brief 해당 회전을 회전 각도와 회전축 표현으로 변환합니다.
+		 * @param[out] newAngleDegrees 추출된 회전 각도 (도 단위)
+		 * @param[out] newAxis 추출된 회전축 단위 벡터
 		 */
 		void ToAngleAxis(float& newAngleDegrees, Vector3D& newAxis) const noexcept;
 
 		/**
-		 * @brief 정규화된 상태에 해당하는지 확인합니다.
-		 * @param epsilon 비교 시 허용할 오차
+		 * @brief 허용 오차 범위 내에서 단위 사원수인지 확인합니다.
+		 * @param[in] epsilon 비교 시 허용할 오차
 		 * @return 허용 오차를 적용한 정규화 여부
 		 */
 		[[nodiscard]] bool IsNormalized(float epsilon = Mathf::Epsilon) const noexcept;
 
 		/**
-		 * @brief 입력 또는 구성 성분이 유한한 값인지 확인합니다.
+		 * @brief 모든 성분이 유한한 값인지 확인합니다.
 		 * @return 모든 성분이 유한한지 여부
 		 */
 		[[nodiscard]] bool IsFinite() const noexcept;
 
 		/**
 		 * @brief 지정한 시작 방향에서 목표 방향으로 향하는 회전을 설정합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
+		 * @param[in] newFrom 회전 전의 시작 방향 벡터
+		 * @param[in] newTo 회전 후의 목표 방향 벡터
 		 */
 		void SetFromToRotation(const Vector3D& newFrom, const Vector3D& newTo) noexcept;
 
 		/**
-		 * @brief 시선 회전을 지정합니다.
-		 * @param[in] view 뷰
+		 * @brief 지정한 시선 방향을 바라보도록 회전을 설정합니다.
+		 * @param[in] view 바라볼 전방 방향 벡터
 		 */
 		void SetLookRotation(const Vector3D& view) noexcept;
 
 		/**
-		 * @brief 시선 회전을 지정합니다.
-		 * @param[in] view 뷰
-		 * @param[in] newUp 위쪽
+		 * @brief 지정한 시선 방향과 위쪽 기준 벡터로 회전을 설정합니다.
+		 * @param[in] view 바라볼 전방 방향 벡터
+		 * @param[in] newUp 기준 위쪽 방향 벡터
 		 */
 		void SetLookRotation(const Vector3D& view, const Vector3D& newUp) noexcept;
 
 		/**
-		 * @brief 변환을 적용하지 않는 항등 값을 반환합니다.
-		 * @return 항등
+		 * @brief 회전을 적용하지 않는 항등 사원수를 반환합니다.
+		 * @return 항등 사원수
 		 */
 		[[nodiscard]] static Quaternion GetIdentity() noexcept;
 
 		/**
-		 * @brief 지정한 회전을 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] quat `quat`
-		 * @return 다이렉트엑스 수학 연산에 사용할 회전 사원수
+		 * @brief 지정한 회전을 DirectXMath SIMD 벡터 형식으로 불러옵니다.
+		 * @param[in] quat 변환할 원본 회전 사원수
+		 * @return DirectXMath 연산에 사용할 회전 사원수
 		 */
 		[[nodiscard]] static DirectX::XMVECTOR Load(const Quaternion& quat) noexcept;
 
 		/**
-		 * @brief 지정한 다이렉트엑스 회전 사원수를 대상에 저장합니다.
-		 * @param newD `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath 회전 사원수를 대상에 저장합니다.
+		 * @param[out] newD 변환 결과를 저장할 회전 사원수
+		 * @param[in] s 저장할 DirectXMath 회전 사원수
 		 */
 		static void Store(Quaternion& newD, DirectX::XMVECTOR s) noexcept;
 
 		/**
-		 * @brief 두 입력 사이의 각도를 계산합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @return 두 입력 사이의 각도
+		 * @brief 두 회전 사이의 각도를 계산합니다.
+		 * @param[in] a 첫 번째 회전 사원수
+		 * @param[in] b 두 번째 회전 사원수
+		 * @return 두 회전 사이의 각도 (도 단위)
 		 */
 		[[nodiscard]] static float Angle(const Quaternion& a, const Quaternion& b) noexcept;
 
 		/**
 		 * @brief 지정한 축과 각도로 회전을 구성합니다.
-		 * @param newAngleDegrees 각도 도 단위
-		 * @param newAxis 축
-		 * @return 지정한 축과 각도로 표현한 회전
+		 * @param[in] newAngleDegrees 회전 각도 (도 단위)
+		 * @param[in] newAxis 기준 회전축 벡터
+		 * @return 지정한 축과 각도로 표현한 회전 사원수
 		 */
 		[[nodiscard]] static Quaternion AngleAxis(float newAngleDegrees, Vector3D newAxis) noexcept;
 
 		/**
 		 * @brief 오일러 각을 쿼터니언 회전으로 변환합니다.
-		 * @param xDegrees 도 단위의 엑스축 각도
-		 * @param yDegrees 도 단위의 와이축 각도
-		 * @param zDegrees 도 단위의 제트축 각도
-		 * @return 지정한 오일러 각으로 표현한 회전
+		 * @param[in] xDegrees 도 단위의 X축 회전각
+		 * @param[in] yDegrees 도 단위의 Y축 회전각
+		 * @param[in] zDegrees 도 단위의 Z축 회전각
+		 * @return 지정한 오일러 각으로 표현한 회전 사원수
 		 */
 		[[nodiscard]] static Quaternion Euler(float xDegrees, float yDegrees, float zDegrees) noexcept;
 
@@ -229,10 +234,10 @@ namespace TUK
 		[[nodiscard]] static float Dot(const Quaternion& a, const Quaternion& b) noexcept;
 
 		/**
-		 * @brief 허용 오차 안에서 비교 대상이 같은지 확인합니다.
+		 * @brief 허용 오차 안에서 두 사원수가 같은지 확인합니다.
 		 * @param[in] lhs 왼쪽 피연산자
 		 * @param[in] rhs 오른쪽 피연산자
-		 * @param epsilon 비교 시 허용할 오차
+		 * @param[in] epsilon 비교 시 허용할 오차
 		 * @return 두 입력의 허용 오차 내 일치 여부
 		 */
 		[[nodiscard]] static bool IsApproximately(
@@ -241,46 +246,46 @@ namespace TUK
 			float             epsilon = Mathf::Epsilon) noexcept;
 
 		/**
-		 * @brief 두 값 사이를 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 두 입력을 선형 보간한 값
+		 * @brief 두 사원수를 제한된 보간 계수로 선형 보간합니다.
+		 * @param[in] a 시작 회전 사원수
+		 * @param[in] b 끝 회전 사원수
+		 * @param[in] newT 보간 계수 (0.0~1.0 범위로 제한)
+		 * @return 두 사원수를 선형 보간한 결과
 		 */
 		[[nodiscard]] static Quaternion Lerp(const Quaternion& a, const Quaternion& b, float newT) noexcept;
 
 		/**
-		 * @brief 보간 계수를 제한하지 않고 두 값을 선형 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 보간 계수를 제한하지 않고 선형 보간한 값
+		 * @brief 보간 계수를 제한하지 않고 두 사원수를 선형 보간합니다.
+		 * @param[in] a 시작 회전 사원수
+		 * @param[in] b 끝 회전 사원수
+		 * @param[in] newT 보간 계수
+		 * @return 보간 계수를 제한하지 않고 선형 보간한 결과
 		 */
 		[[nodiscard]] static Quaternion LerpUnclamped(const Quaternion& a, const Quaternion& b, float newT) noexcept;
 
 		/**
-		 * @brief 두 방향 또는 회전 사이를 구면 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 두 입력을 구면 보간한 값
+		 * @brief 두 회전 사이를 제한된 보간 계수로 구면 선형 보간합니다.
+		 * @param[in] a 시작 회전 사원수
+		 * @param[in] b 끝 회전 사원수
+		 * @param[in] newT 보간 계수 (0.0~1.0 범위로 제한)
+		 * @return 두 회전을 구면 선형 보간한 결과
 		 */
 		[[nodiscard]] static Quaternion Slerp(const Quaternion& a, const Quaternion& b, float newT) noexcept;
 
 		/**
-		 * @brief 보간 계수를 제한하지 않고 구면 보간합니다.
-		 * @param[in] a 첫 번째 입력 값
-		 * @param[in] b 두 번째 입력 값
-		 * @param newT 보간 계수
-		 * @return 보간 계수를 제한하지 않고 구면 보간한 값
+		 * @brief 보간 계수를 제한하지 않고 두 회전을 구면 선형 보간합니다.
+		 * @param[in] a 시작 회전 사원수
+		 * @param[in] b 끝 회전 사원수
+		 * @param[in] newT 보간 계수
+		 * @return 보간 계수를 제한하지 않고 구면 선형 보간한 결과
 		 */
 		[[nodiscard]] static Quaternion SlerpUnclamped(const Quaternion& a, const Quaternion& b, float newT) noexcept;
 
 		/**
 		 * @brief 시작 방향을 목표 방향으로 옮기는 회전을 구합니다.
-		 * @param[in] fromDirection 시작 방향
-		 * @param[in] toDirection 목표 방향
-		 * @return 시작 방향을 목표 방향으로 옮기는 회전
+		 * @param[in] fromDirection 시작 방향 벡터
+		 * @param[in] toDirection 목표 방향 벡터
+		 * @return 시작 방향을 목표 방향으로 옮기는 회전 사원수
 		 */
 		[[nodiscard]] static Quaternion FromToRotation(
 			const Vector3D& fromDirection,
@@ -288,18 +293,18 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 전방과 위쪽 방향으로 회전을 구성합니다.
-		 * @param[in] newForward 전방
-		 * @param[in] newUp 위쪽
-		 * @return 지정한 전방과 위쪽 방향으로 구성한 회전
+		 * @param[in] newForward 바라볼 전방 방향 벡터
+		 * @param[in] newUp 기준 위쪽 방향 벡터
+		 * @return 지정한 전방과 위쪽 방향으로 구성한 회전 사원수
 		 */
 		[[nodiscard]] static Quaternion LookRotation(const Vector3D& newForward, const Vector3D& newUp) noexcept;
 
 		/**
-		 * @brief 지정한 최대 회전량 안에서 목표 회전에 접근합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
-		 * @param maxDegreesDelta 최댓값 도 단위 변화량
-		 * @return 지정한 최대 회전량으로 목표에 접근한 회전
+		 * @brief 지정한 최대 회전각 안에서 목표 회전에 접근합니다.
+		 * @param[in] newFrom 회전을 시작할 방향 사원수
+		 * @param[in] newTo 접근할 목표 회전 사원수
+		 * @param[in] maxDegreesDelta 이번 단계에서 허용할 최대 회전각 (도 단위)
+		 * @return 지정한 최대 회전량으로 목표에 접근한 회전 사원수
 		 */
 		[[nodiscard]] static Quaternion RotateTowards(
 			const Quaternion& newFrom,

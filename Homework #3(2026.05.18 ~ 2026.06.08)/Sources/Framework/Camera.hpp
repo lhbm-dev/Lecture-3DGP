@@ -1,4 +1,9 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 장면 렌더링 시점과 절두체 컬링을 담당하는 `Camera` 컴포넌트와 상수 레이아웃을 선언합니다.
+ */
+
+#pragma once
 
 #include <DirectXCollision.h>
 
@@ -18,22 +23,22 @@ namespace TUK
 
 	/**
 	 * @struct CameraConstants
-	 * @brief 카메라 행렬과 조명 값을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
+	 * @brief 카메라의 뷰·투영·뷰투영 행렬을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 	 */
 	struct alignas(256) CameraConstants final
 	{
 		/**
-		 * @brief 뷰 행렬.
+		 * @brief 뷰 변환 행렬.
 		 */
 		Matrix4x4 viewMatrix;
 
 		/**
-		 * @brief 투영 행렬.
+		 * @brief 투영 변환 행렬.
 		 */
 		Matrix4x4 projectionMatrix;
 
 		/**
-		 * @brief 뷰 투영 행렬.
+		 * @brief 뷰·투영 결합 행렬.
 		 */
 		Matrix4x4 viewProjectionMatrix;
 	};
@@ -88,97 +93,97 @@ namespace TUK
 		~Camera() override = default;
 
 		/**
-		 * @brief 근거리 클립 평면을 반환합니다.
-		 * @return 근거리 클립 평면
+		 * @brief 근거리 클리핑 평면 거리를 반환합니다.
+		 * @return 근거리 클리핑 평면 거리
 		 */
 		[[nodiscard]] float GetNearClipPlane() const;
 
 		/**
-		 * @brief 근거리 클립 평면을 지정합니다.
-		 * @param nearClipPlane 근거리 클립 평면
+		 * @brief 근거리 클리핑 평면 거리를 설정합니다.
+		 * @param[in] nearClipPlane 설정할 근거리 클리핑 평면 거리
 		 */
 		void SetNearClipPlane(float nearClipPlane);
 
 		/**
-		 * @brief 원거리 클립 평면을 반환합니다.
-		 * @return 원거리 클립 평면
+		 * @brief 원거리 클리핑 평면 거리를 반환합니다.
+		 * @return 원거리 클리핑 평면 거리
 		 */
 		[[nodiscard]] float GetFarClipPlane() const;
 
 		/**
-		 * @brief 원거리 클립 평면을 지정합니다.
-		 * @param farClipPlane 원거리 클립 평면
+		 * @brief 원거리 클리핑 평면 거리를 설정합니다.
+		 * @param[in] farClipPlane 설정할 원거리 클리핑 평면 거리
 		 */
 		void SetFarClipPlane(float farClipPlane);
 
 		/**
-		 * @brief 뷰포트를 반환합니다.
-		 * @return 뷰포트 참조
+		 * @brief 정규화된 뷰포트 사각형을 반환합니다.
+		 * @return 정규화된 뷰포트 사각형 상수 참조
 		 */
 		[[nodiscard]] const Vector4D& GetViewport() const;
 
 		/**
-		 * @brief 뷰포트를 지정합니다.
-		 * @param[in] newViewport 클립 공간을 화면 좌표에 매핑할 뷰포트
+		 * @brief 정규화된 뷰포트 사각형을 설정합니다.
+		 * @param[in] newViewport 클립 공간을 화면 좌표에 매핑할 정규화 뷰포트
 		 */
 		void SetViewport(const Vector4D& newViewport);
 
 		/**
 		 * @brief 투영 유형을 반환합니다.
-		 * @return 투영 유형
+		 * @return 설정된 투영 유형
 		 */
 		[[nodiscard]] ProjectionType GetProjectionType() const;
 
 		/**
-		 * @brief 투영 유형을 지정합니다.
-		 * @param newProjectionType 투영 유형
+		 * @brief 투영 유형을 설정합니다.
+		 * @param[in] newProjectionType 설정할 투영 유형
 		 */
 		void SetProjectionType(ProjectionType newProjectionType);
 
 		/**
-		 * @brief 시야각을 반환합니다.
-		 * @return 시야각
+		 * @brief 수직 시야각(도 단위)을 반환합니다.
+		 * @return 수직 시야각 (도 단위)
 		 */
 		[[nodiscard]] float GetFOV() const;
 
 		/**
-		 * @brief 시야각을 지정합니다.
-		 * @param newFov 시야각
+		 * @brief 수직 시야각(도 단위)을 설정합니다.
+		 * @param[in] newFov 설정할 수직 시야각 (도 단위)
 		 */
 		void SetFOV(float newFov);
 
 		/**
-		 * @brief 직교 크기를 반환합니다.
-		 * @return 직교 크기
+		 * @brief 직교 투영 절반 높이를 반환합니다.
+		 * @return 직교 투영 크기
 		 */
 		[[nodiscard]] float GetOrthographicSize() const;
 
 		/**
-		 * @brief 직교 크기를 지정합니다.
-		 * @param newOrthographicSize 직교 크기
+		 * @brief 직교 투영 절반 높이를 설정합니다.
+		 * @param[in] newOrthographicSize 설정할 직교 투영 크기
 		 */
 		void SetOrthographicSize(float newOrthographicSize);
 
 		/**
-		 * @brief 초기화 모드를 반환합니다.
-		 * @return 초기화 모드
+		 * @brief 렌더링 전 버퍼 초기화 모드를 반환합니다.
+		 * @return 설정된 버퍼 초기화 모드
 		 */
 		[[nodiscard]] ClearType GetClearMode() const;
 
 		/**
-		 * @brief 초기화 모드를 지정합니다.
-		 * @param clearMode 초기화 모드
+		 * @brief 렌더링 전 버퍼 초기화 모드를 설정합니다.
+		 * @param[in] clearMode 설정할 버퍼 초기화 모드
 		 */
 		void SetClearMode(ClearType clearMode);
 
 		/**
-		 * @brief 초기화에 사용되는 색상을 반환합니다.
-		 * @return 초기화에 사용되는 색상 참조
+		 * @brief 렌더 타깃을 비울 때 사용할 배경 색상을 반환합니다.
+		 * @return 초기화 배경 색상 상수 참조
 		 */
 		[[nodiscard]] const ColorRGBA& GetClearColor() const;
 
 		/**
-		 * @brief 초기화에 사용되는 색상을 지정합니다.
+		 * @brief 렌더 타깃을 비울 때 사용할 배경 색상을 설정합니다.
 		 * @param[in] newClearColor 렌더 타깃을 초기화할 색상
 		 */
 		void SetClearColor(const ColorRGBA& newClearColor);
@@ -202,43 +207,43 @@ namespace TUK
 		[[nodiscard]] Matrix4x4 GetViewProjectionMatrix() const;
 
 		/**
-		 * @brief `Frustum`를 반환합니다.
-		 * @return `Frustum` 참조
+		 * @brief 계산된 월드 공간 시야 절두체를 반환합니다.
+		 * @return 시야 절두체 객체 상수 참조
 		 */
 		[[nodiscard]] const DirectX::BoundingFrustum& GetFrustum() const;
 
 		/**
-		 * @brief `Frustum`를 갱신합니다.
+		 * @brief 현재 변환과 투영 설정에 맞춰 월드 공간 시야 절두체를 갱신합니다.
 		 */
 		void UpdateFrustum();
 
 		/**
-		 * @brief `InFrustum` 상태에 해당하는지 확인합니다.
-		 * @param[in] collider `collider`
-		 * @return 지정한 대상이 카메라 시야 범위에 걸치는지 여부
+		 * @brief 지정한 구체 충돌체가 현재 시야 절두체와 겹치는지 확인합니다.
+		 * @param[in] collider 교차 검사할 구체 충돌체 포인터
+		 * @return 시야 절두체 내부 또는 경계 교차 여부
 		 */
 		[[nodiscard]] bool IsInFrustum(const SphereCollider* collider) const;
 
 		/**
-		 * @brief `InFrustum` 상태에 해당하는지 확인합니다.
-		 * @param[in] collider `collider`
-		 * @return 지정한 대상이 카메라 시야 범위에 걸치는지 여부
+		 * @brief 지정한 육면체 충돌체가 현재 시야 절두체와 겹치는지 확인합니다.
+		 * @param[in] collider 교차 검사할 육면체 충돌체 포인터
+		 * @return 시야 절두체 내부 또는 경계 교차 여부
 		 */
 		[[nodiscard]] bool IsInFrustum(const CubeCollider* collider) const;
 
 		/**
-		 * @brief `InFrustum` 상태에 해당하는지 확인합니다.
-		 * @param[in] bounds 경계
+		 * @brief 지정한 로컬 경계 상자와 월드 행렬이 현재 시야 절두체와 겹치는지 확인합니다.
+		 * @param[in] bounds 로컬 공간 축 정렬 경계 상자
 		 * @param[in] worldMatrix 로컬 좌표를 월드 좌표로 변환하는 행렬
-		 * @return 지정한 대상이 카메라 시야 범위에 걸치는지 여부
+		 * @return 시야 절두체 내부 또는 경계 교차 여부
 		 */
 		[[nodiscard]] bool IsInFrustum(const DirectX::BoundingBox& bounds, const Matrix4x4& worldMatrix) const;
 
 		/**
-		 * @brief 화면 점 to 광선을 처리합니다.
-		 * @param[in] screenPoint 화면 점
-		 * @param rayOrigin 광선의 시작 위치
-		 * @param rayDir 광선의 방향
+		 * @brief 화면 좌표를 월드 공간의 3차원 피킹 광선으로 변환합니다.
+		 * @param[in] screenPoint 클라이언트 영역 기준 화면 좌표
+		 * @param[out] rayOrigin 계산된 광선의 시작 위치
+		 * @param[out] rayDir 계산된 광선의 정규화 방향 벡터
 		 */
 		void ScreenPointToRay(const Vector2D& screenPoint, Vector3D& rayOrigin, Vector3D& rayDir) const;
 
@@ -271,27 +276,27 @@ namespace TUK
 		float farPlane{ 100.0f };
 
 		/**
-		 * @brief 뷰포트 사각형.
+		 * @brief 정규화된 뷰포트 사각형 (x, y, 너비, 높이).
 		 */
 		Vector4D viewportRect{ 0.0f, 0.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief 투영 유형.
+		 * @brief 카메라 투영 방식.
 		 */
 		ProjectionType projectionType{ ProjectionType::PERSPECTIVE };
 
 		/**
-		 * @brief 시야각.
+		 * @brief 수직 시야각 (도 단위).
 		 */
 		float fov{ 60.0f };
 
 		/**
-		 * @brief 직교 크기.
+		 * @brief 직교 투영 시 화면 절반 높이.
 		 */
 		float orthographicSize{ 5.0f };
 
 		/**
-		 * @brief 초기화 유형.
+		 * @brief 렌더링 전 버퍼 초기화 방식.
 		 */
 		ClearType clearType{ ClearType::SOLID_COLOR };
 
@@ -301,7 +306,7 @@ namespace TUK
 		ColorRGBA clearColor{ ColorRGBA::GetBlue() };
 
 		/**
-		 * @brief `frustum`.
+		 * @brief 시야 컬링 판정에 사용하는 월드 공간 절두체.
 		 */
 		DirectX::BoundingFrustum frustum;
 	};

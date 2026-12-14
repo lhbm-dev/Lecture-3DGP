@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 높이 데이터로 지형 표면 정보를 구성하는 지형 리소스를 선언합니다.
+ */
+#pragma once
 
 #include <cstdint>
 #include <memory>
@@ -22,19 +26,19 @@ namespace TUK
 		~Terrain() override = default;
 
 		/**
-		 * @brief `Terrain`를 로드합니다.
+		 * @brief 높이맵 파일을 읽어 지형 메시와 표면 데이터를 구성합니다.
 		 * @return 입력에서 지형 데이터를 읽어 초기화했는지 여부
 		 */
 		bool Load() override;
 
 		/**
-		 * @brief `Terrain`를 언로드합니다.
+		 * @brief 로드한 지형 표본과 메시 데이터를 해제합니다.
 		 */
 		void Unload() override;
 
 		/**
-		 * @brief 메쉬를 반환합니다.
-		 * @return 메쉬 포인터
+		 * @brief 메시를 반환합니다.
+		 * @return 메시 포인터
 		 */
 		[[nodiscard]] Mesh* GetMesh() const noexcept;
 
@@ -88,15 +92,15 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 메쉬를 구성합니다.
+		 * @brief 높이 데이터를 바탕으로 지형 메시를 구성합니다.
 		 * @return 높이 데이터로 지형 메시를 생성했는지 여부
 		 */
 		[[nodiscard]] bool BuildMesh();
 
 		/**
-		 * @brief 샘플 높이를 처리합니다.
-		 * @param newX X
-		 * @param newZ Z
+		 * @brief 지정한 격자 지점의 지형 높이를 반환합니다.
+		 * @param newX 표본을 읽을 가로 격자 인덱스
+		 * @param newZ 표본을 읽을 깊이 격자 인덱스
 		 * @return 지정한 격자 지점의 지형 높이
 		 */
 		[[nodiscard]] float SampleHeight(uint32_t newX, uint32_t newZ) const noexcept;
@@ -131,17 +135,17 @@ namespace TUK
 		float heightScale{ 120.0f };
 
 		/**
-		 * @brief `is16Bit` 여부.
+		 * @brief 높이맵 표본이 16비트 정수 형식인지 여부.
 		 */
 		bool is16Bit{ false };
 
 		/**
-		 * @brief `samples` 목록.
+		 * @brief 격자 순서로 저장된 지형 높이 표본 목록.
 		 */
 		std::vector<uint16_t> samples;
 
 		/**
-		 * @brief 이 객체가 소유하는 메쉬.
+		 * @brief 해당 지형이 소유하는 지형 메시.
 		 */
 		std::unique_ptr<Mesh> mesh;
 	};

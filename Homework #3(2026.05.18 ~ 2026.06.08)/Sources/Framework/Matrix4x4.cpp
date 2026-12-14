@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 4x4 행렬의 변환 연산, 분해 및 뷰·투영 행렬 생성을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Matrix4x4.hpp"
 
 #include "Quaternion.hpp"

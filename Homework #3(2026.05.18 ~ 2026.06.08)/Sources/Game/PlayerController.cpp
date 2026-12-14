@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 입력 처리, 사격 및 지형·장애물 충돌 판정을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "PlayerController.hpp"
 
 #include "Framework/Framework.hpp"

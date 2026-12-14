@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면 메뉴 표시, 로고 폭발 및 스테이지 선택 입력 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "TitleController.hpp"
 
 #include <cmath>
