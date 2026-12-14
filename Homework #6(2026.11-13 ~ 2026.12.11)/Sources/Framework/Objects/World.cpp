@@ -18,8 +18,6 @@
 #include "../Graphics/MeshRenderer.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
 
-#include "../Math/BoundingFrustum.hpp"
-
 #include "Entity.hpp"
 #include "Transform.hpp"
 
@@ -236,7 +234,7 @@ namespace TUK
 				commandBuffer.ClearRenderTarget(color, clearRect);
 				commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
 
-				const BoundingFrustum  FRUSTUM(constants.view * constants.projection);
+				const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
 				const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
 				RenderEntities(&Entity::Render, systemContext);
 				renderFrustum = previousFrustum;

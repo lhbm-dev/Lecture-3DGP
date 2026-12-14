@@ -2,6 +2,7 @@
 #include "BillboardRenderer.hpp"
 
 #include <array>
+#include <cmath>
 
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/TextureAsset.hpp"
@@ -12,8 +13,14 @@
 #include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"
 
+#include "../Math/BoundingBox.hpp"
+#include "../Math/BoundingFrustum.hpp"
+#include "../Math/Vector3D.hpp"
+#include "../Math/Vector4D.hpp"
+
 #include "../Objects/Entity.hpp"
 #include "../Objects/Transform.hpp"
+#include "../Objects/World.hpp"
 
 #include "GPUCommandBuffer.hpp"
 #include "GPUConstants.hpp"
@@ -34,6 +41,19 @@ namespace TUK
 		}
 
 		const Matrix4x4<F32>& worldMatrix = GetTransform()->GetWorldMatrix();
+		const World*          world = GetWorld();
+		if (const BoundingFrustum* frustum = world ? world->GetRenderFrustum() : nullptr)
+		{
+			// 셰이더는 월드 행렬의 이동 성분을 중심으로 사용하고 뷰 공간에서 사각형을 펼칩니다.
+			const Vector4D<F32> CENTER_ROW = worldMatrix.GetRow(3);
+			const Vector3D<F32> CENTER{ CENTER_ROW.GetX(), CENTER_ROW.GetY(), CENTER_ROW.GetZ() };
+			const F32           RADIUS = std::hypot(size.GetX() * 0.5f, size.GetY() * 0.5f);
+			const BoundingBox   BOUNDS(CENTER, Vector3D<F32>{ RADIUS });
+			if (frustum->IsOutside(BOUNDS))
+			{
+				return;
+			}
+		}
 
 		RenderSubsystem* renderSubsystem = systemContext.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");

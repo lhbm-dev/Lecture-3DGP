@@ -65,4 +65,16 @@ namespace TUK
 			}
 		}
 	}
+
+	BoundingFrustum Camera::GetFrustum() const noexcept
+	{
+		return CreateFrustum(GetViewMatrix(), GetProjectionMatrix());
+	}
+
+	BoundingFrustum Camera::CreateFrustum(
+		const Matrix4x4<F32>& view,
+		const Matrix4x4<F32>& projection) noexcept
+	{
+		return BoundingFrustum(view * projection);
+	}
 }

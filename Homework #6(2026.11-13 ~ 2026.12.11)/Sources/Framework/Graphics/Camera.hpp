@@ -2,6 +2,7 @@
 
 #include "../Core/Types.hpp"
 
+#include "../Math/BoundingFrustum.hpp"
 #include "../Math/ColorRGBA.hpp"
 #include "../Math/Matrix4x4.hpp"
 
@@ -152,6 +153,23 @@ namespace TUK
 		 * @return 카메라 공간 좌표를 클립 공간으로 변환하는 행렬
 		 */
 		[[nodiscard]] Matrix4x4<F32> GetProjectionMatrix() const noexcept;
+
+		/**
+		 * @brief 현재 카메라 설정으로 월드 공간 프러스텀을 계산합니다.
+		 * @pre 뷰포트의 너비와 높이가 0보다 커야 합니다.
+		 * @return 현재 카메라의 월드 공간 프러스텀
+		 */
+		[[nodiscard]] BoundingFrustum GetFrustum() const noexcept;
+
+		/**
+		 * @brief 렌더링에 사용한 카메라 행렬로 월드 공간 프러스텀을 계산합니다.
+		 * @param view 월드 좌표를 뷰 좌표로 변환하는 행렬
+		 * @param projection 뷰 좌표를 Direct3D 클립 좌표로 변환하는 행렬
+		 * @return 지정한 카메라 행렬에 해당하는 월드 공간 프러스텀
+		 */
+		[[nodiscard]] static BoundingFrustum CreateFrustum(
+			const Matrix4x4<F32>& view,
+			const Matrix4x4<F32>& projection) noexcept;
 
 	private:
 		/**
