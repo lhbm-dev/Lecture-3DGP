@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 정점·인덱스 데이터와 DirectX 12 GPU 버퍼를 관리하는 메시 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <cstdint>
 #include <vector>
@@ -14,7 +18,7 @@ namespace TUK
 {
 	/**
 	 * @struct Vertex
-	 * @brief 메쉬의 정점 속성을 정의합니다.
+	 * @brief 메시의 정점 속성을 정의합니다.
 	 */
 	struct Vertex
 	{
@@ -40,37 +44,37 @@ namespace TUK
 		~Mesh() override;
 
 		/**
-		 * @brief `Mesh`를 로드합니다.
+		 * @brief 메시 리소스 파일을 읽어 정점·인덱스 데이터와 GPU 버퍼를 준비합니다.
 		 * @return 입력에서 메시 데이터를 읽어 초기화했는지 여부
 		 */
 		bool Load() override;
 
 		/**
-		 * @brief `Mesh`를 언로드합니다.
+		 * @brief 로드한 메시의 정점·인덱스 데이터와 GPU 버퍼를 해제합니다.
 		 */
 		void Unload() override;
 
 		/**
 		 * @brief 정점 목록을 지정합니다.
-		 * @param newVertices 정점 목록
+		 * @param[in] newVertices 정점 목록
 		 */
 		void SetVertices(std::vector<Vertex>&& newVertices);
 
 		/**
 		 * @brief 인덱스 목록을 지정합니다.
-		 * @param newIndices 정점을 연결하는 인덱스 목록
+		 * @param[in] newIndices 정점을 연결하는 인덱스 목록
 		 */
 		void SetIndices(std::vector<uint32_t>&& newIndices);
 
 		/**
 		 * @brief 정점 목록을 반환합니다.
-		 * @return 처리하거나 조회한 항목의 목록
+		 * @return 정점 목록 참조
 		 */
 		[[nodiscard]] const std::vector<Vertex>& GetVertices() const noexcept;
 
 		/**
 		 * @brief 인덱스 목록을 반환합니다.
-		 * @return 처리하거나 조회한 항목의 목록
+		 * @return 인덱스 목록 참조
 		 */
 		[[nodiscard]] const std::vector<uint32_t>& GetIndices() const noexcept;
 
@@ -123,25 +127,25 @@ namespace TUK
 		[[nodiscard]] bool HasGpuBuffers() const noexcept;
 
 		/**
-		 * @brief `Buffers`를 생성합니다.
-		 * @param newDevice 장치
+		 * @brief 정점 버퍼와 인덱스 버퍼 GPU 리소스를 생성합니다.
+		 * @param[in] newDevice GPU 버퍼를 생성할 그래픽 장치
 		 * @return 해당 메시의 그래픽 버퍼 생성 성공 여부
 		 */
 		bool CreateBuffers(ID3D12Device* newDevice);
 
 	private:
 		/**
-		 * @brief 태그를 읽습니다.
-		 * @param newFile 파일
-		 * @param[in] expectedTag 예상 태그
+		 * @brief 파일 스트림의 다음 토큰이 예상 태그와 일치하는지 확인합니다.
+		 * @param[in,out] newFile 읽을 입력 파일 스트림
+		 * @param[in] expectedTag 기대하는 태그 문자열
 		 * @return 파일에서 읽은 태그와 지정한 태그의 일치 여부
 		 */
 		bool ReadTag(std::ifstream& newFile, const std::string& expectedTag);
 
 		/**
-		 * @brief 벡터 3를 읽습니다.
-		 * @param newFile 파일
-		 * @param newVector 벡터
+		 * @brief 파일 스트림에서 3차원 벡터 값을 읽습니다.
+		 * @param[in,out] newFile 읽을 입력 파일 스트림
+		 * @param[out] newVector 읽은 값을 저장할 3차원 벡터
 		 */
 		void ReadVector3(std::ifstream& newFile, Vector3D& newVector);
 

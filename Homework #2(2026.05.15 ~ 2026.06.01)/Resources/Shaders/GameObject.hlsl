@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief 객체의 머터리얼과 기하 속성을 지 버퍼에 기록합니다.
+ * @brief 객체의 머티리얼과 기하 속성을 G-버퍼에 기록합니다.
  */
 
 #pragma pack_matrix(row_major)
@@ -54,19 +54,19 @@ struct VSOutput
 	float4 positionCS : SV_POSITION;
 
 	/**
-	 * @brief 법선 WS.
+	 * @brief 월드 공간 표면 법선 벡터.
 	 */
 	float3 normalWS : NORMAL;
 };
 
 /**
  * @struct GBufferOutput
- * @brief 지연 렌더링 지 버퍼에 기록할 렌더 타깃 출력을 정의합니다.
+ * @brief 지연 렌더링 G-버퍼에 기록할 렌더 타깃 출력을 정의합니다.
  */
 struct GBufferOutput
 {
 	/**
-	 * @brief `albedo`.
+	 * @brief 표면의 기본 알베도 색상.
 	 */
 	float4 albedo : SV_TARGET0;
 

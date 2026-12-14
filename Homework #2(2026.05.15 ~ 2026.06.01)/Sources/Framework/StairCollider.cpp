@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 계단 경사면 충돌체의 쐐기 경계 판정과 광선 교차 검사를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "StairCollider.hpp"
 
 #include "CubeCollider.hpp"

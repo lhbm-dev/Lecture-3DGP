@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 내 게임 객체 생성·제거와 배치 렌더링·광선 피킹 루프를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene.hpp"
 
 #include <unordered_map>
@@ -118,12 +122,12 @@ namespace TUK
 			struct BatchKey final
 			{
 				/**
-				 * @brief 메쉬.
+				 * @brief 메시.
 				 */
 				Mesh* mesh;
 
 				/**
-				 * @brief 머터리얼.
+				 * @brief 머티리얼.
 				 */
 				Material* material;
 

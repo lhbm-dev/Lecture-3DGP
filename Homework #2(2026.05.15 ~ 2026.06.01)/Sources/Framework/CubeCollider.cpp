@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 방향성 상자 충돌체의 경계 갱신과 교차 판정 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "CubeCollider.hpp"
 
 #include "GameObject.hpp"

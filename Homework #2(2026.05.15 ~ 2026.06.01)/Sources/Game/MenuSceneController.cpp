@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스테이지 선택 메뉴 화면의 마우스 피킹과 장면 전환 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "MenuSceneController.hpp"
 
 #include "Framework/Framework.hpp"

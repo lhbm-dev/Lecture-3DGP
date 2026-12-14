@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 장면 등록, 전환 및 프레임별 갱신·렌더링 호출을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "SceneSystem.hpp"
 
 #include "RenderSystem.hpp"

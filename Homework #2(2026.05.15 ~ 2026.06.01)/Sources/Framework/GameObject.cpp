@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 게임 객체의 컴포넌트 관리와 생명주기 갱신 전파를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "GameObject.hpp"
 
 #include "Component.hpp"

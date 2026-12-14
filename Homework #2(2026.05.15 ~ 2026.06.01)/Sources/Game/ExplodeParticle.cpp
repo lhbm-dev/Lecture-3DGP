@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 폭발 효과 파티클의 중력 가속 이동과 자동 소멸을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "ExplodeParticle.hpp"
 
 #include "Framework/Framework.hpp"

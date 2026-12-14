@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 4x4 행렬 연산과 공간·뷰·투영 변환 행렬 생성을 제공하는 행렬 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <cstddef>
 #include <iostream>
@@ -20,33 +24,33 @@ namespace TUK
 	public:
 		Matrix4x4() noexcept;
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 모든 원소를 동일한 값으로 채워 행렬을 초기화합니다.
+		 * @param value 각 원소에 저장할 값
 		 */
 		explicit Matrix4x4(float value) noexcept;
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] values `values`
+		 * @brief 연속된 16개 실수 배열에서 행렬 원소를 읽어 초기화합니다.
+		 * @param[in] values 행 우선 순서의 16개 행렬 원소 배열
 		 */
 		explicit Matrix4x4(const float values[16]) noexcept;
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param m00 `m00`
-		 * @param m01 `m01`
-		 * @param m02 `m02`
-		 * @param m03 `m03`
-		 * @param m10 `m10`
-		 * @param m11 `m11`
-		 * @param m12 `m12`
-		 * @param m13 `m13`
-		 * @param m20 `m20`
-		 * @param m21 `m21`
-		 * @param m22 `m22`
-		 * @param m23 `m23`
-		 * @param m30 `m30`
-		 * @param m31 `m31`
-		 * @param m32 `m32`
-		 * @param m33 `m33`
+		 * @brief 지정한 16개 원소 값으로 행렬을 초기화합니다.
+		 * @param m00 0행 0열 원소
+		 * @param m01 0행 1열 원소
+		 * @param m02 0행 2열 원소
+		 * @param m03 0행 3열 원소
+		 * @param m10 1행 0열 원소
+		 * @param m11 1행 1열 원소
+		 * @param m12 1행 2열 원소
+		 * @param m13 1행 3열 원소
+		 * @param m20 2행 0열 원소
+		 * @param m21 2행 1열 원소
+		 * @param m22 2행 2열 원소
+		 * @param m23 2행 3열 원소
+		 * @param m30 3행 0열 원소
+		 * @param m31 3행 1열 원소
+		 * @param m32 3행 2열 원소
+		 * @param m33 3행 3열 원소
 		 */
 		explicit Matrix4x4(
 			float m00,
@@ -66,8 +70,8 @@ namespace TUK
 			float m32,
 			float m33) noexcept;
 		/**
-		 * @brief `Matrix4x4` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param matrix 행렬
+		 * @brief DirectXMath SIMD 행렬의 원소로 행렬을 초기화합니다.
+		 * @param matrix 복사에 사용할 SIMD 행렬
 		 */
 		explicit Matrix4x4(DirectX::XMMATRIX matrix) noexcept;
 
@@ -109,7 +113,7 @@ namespace TUK
 
 		/**
 		 * @brief 해당 행렬의 역행렬을 구해 출력 인자에 저장합니다.
-		 * @param newResult 결과
+		 * @param[out] newResult 계산된 역행렬을 저장할 대상
 		 * @return 역행렬 계산 및 출력 인자 저장 성공 여부
 		 */
 		bool TryGetInverse(Matrix4x4& newResult) const noexcept;
@@ -245,14 +249,14 @@ namespace TUK
 		void SetTRS(const Vector3D& position, const Quaternion& newRotation, const Vector3D& newScale) noexcept;
 
 		/**
-		 * @brief 변환을 적용하지 않는 항등 값을 반환합니다.
-		 * @return 항등
+		 * @brief 변환을 적용하지 않는 항등 행렬을 반환합니다.
+		 * @return 항등 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 GetIdentity() noexcept;
 
 		/**
-		 * @brief 모든 성분이 0인 값을 반환합니다.
-		 * @return `Zero`
+		 * @brief 모든 성분이 0인 영행렬을 반환합니다.
+		 * @return 모든 성분이 0인 영행렬
 		 */
 		[[nodiscard]] static Matrix4x4 GetZero() noexcept;
 
@@ -291,16 +295,16 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시점에서 목표 위치를 바라보는 뷰 행렬을 만듭니다.
-		 * @param[in] from `from`
-		 * @param[in] to `to`
-		 * @param[in] up 위쪽
+		 * @param[in] from 카메라의 월드 공간 위치
+		 * @param[in] to 카메라가 바라보는 목표 위치
+		 * @param[in] up 위쪽 방향 기준 벡터
 		 * @return 지정한 시점과 시선으로 월드 좌표를 카메라 공간으로 옮기는 행렬
 		 */
 		[[nodiscard]] static Matrix4x4 LookAt(const Vector3D& from, const Vector3D& to, const Vector3D& up) noexcept;
 
 		/**
 		 * @brief 지정한 시야각과 절두체 범위에 대한 원근 투영 행렬을 구성합니다.
-		 * @param fovYDegrees 시야각 도 단위의 와이축 각도
+		 * @param fovYDegrees 도 단위의 수직(Y축) 시야각
 		 * @param aspect 종횡비
 		 * @param nearZ 카메라의 근평면 거리
 		 * @param farZ 카메라의 원평면 거리
@@ -356,23 +360,23 @@ namespace TUK
 
 		/**
 		 * @brief 3차원 아핀 변환의 역행렬을 구해 출력 인자에 저장합니다.
-		 * @param[in] input 입력
-		 * @param newResult 결과
+		 * @param[in] input 역행렬을 계산할 입력 아핀 변환 행렬
+		 * @param[out] newResult 계산된 역행렬을 저장할 대상
 		 * @return 지정한 행렬의 역행렬 계산 및 저장 성공 여부
 		 */
 		static bool TryInverse3DAffine(const Matrix4x4& input, Matrix4x4& newResult) noexcept;
 
 		/**
-		 * @brief 지정한 행렬을 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] matrix 행렬
-		 * @return 다이렉트엑스 수학 연산에 사용할 행렬
+		 * @brief 지정한 행렬을 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] matrix 변환할 4x4 행렬
+		 * @return DirectXMath SIMD 행렬
 		 */
 		[[nodiscard]] static DirectX::XMMATRIX Load(const Matrix4x4& matrix) noexcept;
 
 		/**
-		 * @brief `Matrix4x4`를 저장합니다.
-		 * @param newDestination 결과를 저장할 대상
-		 * @param newSource 연산에 사용할 원본 데이터
+		 * @brief DirectXMath SIMD 행렬의 원소를 대상 행렬에 저장합니다.
+		 * @param[out] newDestination 결과를 저장할 대상 행렬
+		 * @param newSource 저장할 DirectXMath SIMD 행렬
 		 */
 		static void Store(Matrix4x4& newDestination, DirectX::XMMATRIX newSource) noexcept;
 	};

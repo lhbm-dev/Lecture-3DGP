@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 스테이지 선택 메뉴 화면의 카메라, 조명 및 버튼 배치를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Menu.hpp"
 
 #include "Framework/Framework.hpp"

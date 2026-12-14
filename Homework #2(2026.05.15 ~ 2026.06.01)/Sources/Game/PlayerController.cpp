@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 플레이어 입력 처리, 점프, 사격 및 충돌 판정을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "PlayerController.hpp"
 
 #include <windows.h>

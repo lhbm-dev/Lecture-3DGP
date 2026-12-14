@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 방향성 상자 충돌체의 경계 계산과 교차 검사 기능을 선언합니다.
+ */
+#pragma once
 
 #include <DirectXCollision.h>
 
@@ -19,8 +23,8 @@ namespace TUK
 		~CubeCollider() override = default;
 
 		/**
-		 * @brief `Volume`를 반환합니다.
-		 * @return `Volume` 참조
+		 * @brief 월드 공간의 방향성 상자 충돌 경계를 반환합니다.
+		 * @return 월드 공간 방향성 경계 상자 참조
 		 */
 		[[nodiscard]] const DirectX::BoundingOrientedBox& GetVolume() const noexcept;
 
@@ -67,7 +71,7 @@ namespace TUK
 		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
 		 * @param[in] rayDir 광선의 방향
-		 * @param distance 교차 지점까지 거리
+		 * @param[out] distance 교차 지점까지의 거리
 		 * @return 광선과 해당 충돌 영역의 교차 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const Vector3D& rayOrigin, const Vector3D& rayDir, float& distance)
@@ -75,19 +79,19 @@ namespace TUK
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] frustum `frustum`
+		 * @param[in] frustum 교차 여부를 검사할 절두체
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const DirectX::BoundingFrustum& frustum) const override;
 
 		/**
-		 * @brief `BoundingVolume`를 반환합니다.
-		 * @return `BoundingVolume`
+		 * @brief 월드 공간의 축 정렬 경계 상자를 반환합니다.
+		 * @return 축 정렬 경계 상자
 		 */
 		[[nodiscard]] DirectX::BoundingBox GetBoundingVolume() const override;
 
 		/**
-		 * @brief `Volume`를 갱신합니다.
+		 * @brief 소유 객체의 변환을 반영해 방향성 상자 경계를 갱신합니다.
 		 */
 		void UpdateVolume() override;
 

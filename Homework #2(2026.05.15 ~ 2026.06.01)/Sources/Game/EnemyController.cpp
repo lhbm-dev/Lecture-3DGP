@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 적 객체의 추적 이동, 계단·장애물 충돌 및 피격 폭발 처리를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "EnemyController.hpp"
 
 #include "Framework/Framework.hpp"

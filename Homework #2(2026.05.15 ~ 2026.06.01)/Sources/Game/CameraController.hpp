@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 대상 변환을 추적하고 1인칭·3인칭 시점 오프셋을 제어하는 카메라 제어기를 선언합니다.
+ */
+#pragma once
 
 #include <string>
 
@@ -22,7 +26,7 @@ public:
 
 	/**
 	 * @brief 대상을 지정합니다.
-	 * @param newTarget 대상
+	 * @param[in] newTarget 추적할 대상 변환
 	 */
 	void SetTarget(TUK::Transform* newTarget) noexcept;
 
@@ -76,7 +80,7 @@ public:
 
 	/**
 	 * @brief 조준점 객체를 지정합니다.
-	 * @param crosshair `crosshair`
+	 * @param[in] crosshair 화면에 표시할 조준점 게임 객체
 	 */
 	void SetCrosshairObject(TUK::GameObject* crosshair) noexcept;
 
@@ -90,8 +94,8 @@ protected:
 private:
 	/**
 	 * @brief 대상을 결정합니다.
-	 * @return 처리 결과가 가리키는 대상의 포인터
-	 * @retval 널 포인터 요청 조건에 맞는 유효한 결과가 없는 경우
+	 * @return 추적할 대상의 변환 포인터
+	 * @retval nullptr 추적 대상을 찾지 못한 경우
 	 */
 	[[nodiscard]] TUK::Transform* ResolveTarget();
 
@@ -111,7 +115,7 @@ private:
 	std::wstring targetName;
 
 	/**
-	 * @brief 대상 태그 여부.
+	 * @brief 대상을 찾을 때 이름 대신 태그를 사용할지 여부.
 	 */
 	bool useTargetTag{ false };
 
@@ -136,7 +140,7 @@ private:
 	TUK::Vector3D followVelocity{ 0.0f, 0.0f, 0.0f };
 
 	/**
-	 * @brief `FirstPerson` 여부.
+	 * @brief 1인칭 시점 모드 활성화 여부.
 	 */
 	bool isFirstPerson{ false };
 

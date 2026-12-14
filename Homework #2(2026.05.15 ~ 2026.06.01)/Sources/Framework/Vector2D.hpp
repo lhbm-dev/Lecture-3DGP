@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 2차원 벡터 연산을 제공하는 2차원 벡터 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <iostream>
 
@@ -20,24 +24,24 @@ namespace TUK
 	public:
 		Vector2D() noexcept;
 		/**
-		 * @brief `Vector2D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 모든 성분을 동일한 값으로 채워 벡터를 초기화합니다.
+		 * @param value 각 성분에 저장할 값
 		 */
 		explicit Vector2D(float value) noexcept;
 		/**
-		 * @brief `Vector2D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newX X
-		 * @param newY Y
+		 * @brief 지정한 X, Y 성분으로 벡터를 초기화합니다.
+		 * @param newX X 성분 값
+		 * @param newY Y 성분 값
 		 */
 		Vector2D(float newX, float newY) noexcept;
 		/**
-		 * @brief `Vector2D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 3차원 벡터의 X, Y 성분으로 벡터를 초기화합니다.
+		 * @param[in] vector 복사에 사용할 3차원 벡터
 		 */
 		explicit Vector2D(const Vector3D& vector) noexcept;
 		/**
-		 * @brief `Vector2D` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 4차원 벡터의 X, Y 성분으로 벡터를 초기화합니다.
+		 * @param[in] vector 복사에 사용할 4차원 벡터
 		 */
 		explicit Vector2D(const Vector4D& vector) noexcept;
 
@@ -80,8 +84,8 @@ namespace TUK
 		[[nodiscard]] float GetSqrMagnitude() const noexcept;
 
 		/**
-		 * @brief 방향은 유지하고 길이를 정규화한 값을 반환합니다.
-		 * @return 정규화된
+		 * @brief 방향은 유지하고 길이를 1로 정규화한 벡터를 반환합니다.
+		 * @return 길이를 1로 정규화한 2차원 벡터
 		 */
 		[[nodiscard]] Vector2D GetNormalized() const noexcept;
 
@@ -123,26 +127,26 @@ namespace TUK
 		[[nodiscard]] static Vector2D GetOne() noexcept;
 
 		/**
-		 * @brief 위쪽을 반환합니다.
-		 * @return 위쪽
+		 * @brief 위쪽 단위 방향 벡터를 반환합니다.
+		 * @return 위쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector2D GetUp() noexcept;
 
 		/**
-		 * @brief 아래쪽을 반환합니다.
-		 * @return 아래쪽
+		 * @brief 아래쪽 단위 방향 벡터를 반환합니다.
+		 * @return 아래쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector2D GetDown() noexcept;
 
 		/**
-		 * @brief 왼쪽을 반환합니다.
-		 * @return 왼쪽
+		 * @brief 왼쪽 단위 방향 벡터를 반환합니다.
+		 * @return 왼쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector2D GetLeft() noexcept;
 
 		/**
-		 * @brief 오른쪽을 반환합니다.
-		 * @return 오른쪽
+		 * @brief 오른쪽 단위 방향 벡터를 반환합니다.
+		 * @return 오른쪽 단위 방향 벡터
 		 */
 		[[nodiscard]] static Vector2D GetRight() noexcept;
 
@@ -159,16 +163,16 @@ namespace TUK
 		[[nodiscard]] static Vector2D GetNegativeInfinity() noexcept;
 
 		/**
-		 * @brief 지정한 벡터를 다이렉트엑스 수학 연산에 사용할 형식으로 불러옵니다.
-		 * @param[in] vec `vec`
-		 * @return 다이렉트엑스 수학 연산에 사용할 벡터
+		 * @brief 지정한 벡터를 DirectXMath SIMD 연산용 형식으로 불러옵니다.
+		 * @param[in] vec 변환할 2차원 벡터
+		 * @return DirectXMath SIMD 벡터
 		 */
 		[[nodiscard]] static DirectX::XMVECTOR Load(const Vector2D& vec) noexcept;
 
 		/**
-		 * @brief 지정한 다이렉트엑스 벡터의 성분을 대상 벡터에 저장합니다.
-		 * @param d `d`
-		 * @param s `s`
+		 * @brief 지정한 DirectXMath SIMD 벡터의 X, Y 성분을 대상 벡터에 저장합니다.
+		 * @param[out] d 성분을 저장할 대상 벡터
+		 * @param s 저장할 DirectXMath SIMD 벡터
 		 */
 		static void Store(Vector2D& d, DirectX::XMVECTOR s) noexcept;
 
@@ -185,7 +189,7 @@ namespace TUK
 			float           epsilon = Mathf::Epsilon) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 큰 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 큰 값인 벡터
@@ -193,7 +197,7 @@ namespace TUK
 		[[nodiscard]] static Vector2D Max(const Vector2D& a, const Vector2D& b) noexcept;
 
 		/**
-		 * @brief 성분별로 비교할 두 번째 벡터
+		 * @brief 두 벡터의 각 성분 중 더 작은 값으로 새 벡터를 구성합니다.
 		 * @param[in] a 성분별로 비교할 첫 번째 벡터
 		 * @param[in] b 성분별로 비교할 두 번째 벡터
 		 * @return 각 성분이 두 입력의 해당 성분 중 더 작은 값인 벡터
@@ -210,8 +214,8 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 시작 방향에서 목표 방향까지 부호 있는 각도를 구합니다.
-		 * @param[in] newFrom `from`
-		 * @param[in] newTo `to`
+		 * @param[in] newFrom 기준이 되는 시작 방향 벡터
+		 * @param[in] newTo 각도를 측정할 목표 방향 벡터
 		 * @return 기준 방향에 따른 부호가 있는 각도
 		 */
 		[[nodiscard]] static float SignedAngle(const Vector2D& newFrom, const Vector2D& newTo) noexcept;
@@ -234,7 +238,7 @@ namespace TUK
 		[[nodiscard]] static Vector2D ClampMagnitude(const Vector2D& vector, float maxLength) noexcept;
 
 		/**
-		 * @brief 거리를 잴 두 번째 위치
+		 * @brief 두 위치 사이의 유클리드 거리를 계산합니다.
 		 * @param[in] a 거리를 잴 첫 번째 위치
 		 * @param[in] b 거리를 잴 두 번째 위치
 		 * @return 지정한 두 위치 사이의 유클리드 거리
@@ -257,14 +261,14 @@ namespace TUK
 		[[nodiscard]] static Vector2D Normalize(const Vector2D& value) noexcept;
 
 		/**
-		 * @brief `Perpendicular`를 처리합니다.
-		 * @param[in] vector 벡터
+		 * @brief 지정한 벡터를 반시계 방향으로 90도 회전한 수직 벡터를 반환합니다.
+		 * @param[in] vector 기준이 되는 2차원 벡터
 		 * @return 지정한 벡터에 수직인 벡터
 		 */
 		[[nodiscard]] static Vector2D Perpendicular(const Vector2D& vector) noexcept;
 
 		/**
-		 * @brief 내적을 계산할 두 번째 벡터
+		 * @brief 두 벡터의 내적을 계산합니다.
 		 * @param[in] a 내적을 계산할 첫 번째 벡터
 		 * @param[in] b 내적을 계산할 두 번째 벡터
 		 * @return 두 벡터의 대응 성분을 곱해 더한 값
@@ -339,7 +343,7 @@ namespace TUK
 		 * @brief 현재 값이 목표에 부드럽게 접근하도록 벡터와 보간 속도를 갱신합니다.
 		 * @param[in] current 현재 값
 		 * @param[in] newTarget 대상
-		 * @param currentVelocity 현재 속도 벡터
+		 * @param[in,out] currentVelocity 현재 속도 벡터
 		 * @param smoothTime 보간 시간
 		 * @param maxSpeed 최댓값 속도
 		 * @param deltaTime 이전 갱신 이후 경과 시간

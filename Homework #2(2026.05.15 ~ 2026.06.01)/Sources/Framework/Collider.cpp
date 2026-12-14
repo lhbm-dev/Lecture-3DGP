@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 충돌체 컴포넌트의 기본 동작과 물리 시스템 등록 해제를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Collider.hpp"
 
 #include "PhysicsSystem.hpp"

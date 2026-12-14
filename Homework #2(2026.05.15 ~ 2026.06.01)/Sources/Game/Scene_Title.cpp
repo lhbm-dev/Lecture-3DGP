@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 로고·시작 버튼 배치와 장면 전환 준비를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Title.hpp"
 
 #include "Framework/Framework.hpp"

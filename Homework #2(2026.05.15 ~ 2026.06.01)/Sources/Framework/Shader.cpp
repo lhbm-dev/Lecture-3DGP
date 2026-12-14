@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief HLSL 셰이더 컴파일과 바이트코드 해제를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Shader.hpp"
 
 #include <d3dcompiler.h>

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 활성 장면 전환과 프레임 갱신 및 렌더링을 관리하는 장면 시스템을 선언합니다.
+ */
+#pragma once
 
 #include <concepts>
 #include <memory>
@@ -22,7 +26,7 @@ namespace TUK
 		~SceneSystem() override = default;
 
 		/**
-		 * @brief `SceneSystem`를 갱신합니다.
+		 * @brief 현재 활성 장면을 갱신합니다.
 		 * @param deltaTime 이전 갱신 이후 경과 시간
 		 */
 		void Update(float deltaTime);
@@ -41,7 +45,7 @@ namespace TUK
 		/**
 		 * @brief 지정한 이름으로 장면을 등록합니다.
 		 * @param sceneName 장면을 등록할 이름
-		 * @param scene 해당 이름으로 등록할 장면
+		 * @param[in] scene 해당 이름으로 등록할 장면
 		 */
 		void AddScene(std::wstring_view sceneName, std::unique_ptr<Scene> scene);
 

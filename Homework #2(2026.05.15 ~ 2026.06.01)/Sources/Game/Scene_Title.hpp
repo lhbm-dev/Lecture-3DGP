@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 타이틀 화면의 표시 요소와 진입 구성을 담당하는 장면을 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief DirectX 12 지연 렌더링 장치, G-버퍼, 파이프라인 상태 및 상수 업로드를 관리하는 렌더 시스템을 선언합니다.
+ */
+#pragma once
 
 #include <array>
 #include <cstdint>
@@ -28,14 +32,14 @@ namespace TUK
 
 	/**
 	 * @class RenderSystem
-	 * @brief 다이렉트3디 12 렌더링 장치와 프레임 명령을 관리합니다.
+	 * @brief DirectX 12 렌더링 장치와 프레임 명령을 관리합니다.
 	 */
 	class RenderSystem final : public Singleton<RenderSystem>
 	{
 	public:
 		/**
 		 * @struct CameraConstants
-		 * @brief 카메라 행렬과 조명 값을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
+		 * @brief 카메라의 뷰 및 투영 행렬을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 		 */
 		struct alignas(256) CameraConstants final
 		{
@@ -62,12 +66,12 @@ namespace TUK
 			Vector4D ambientColor;
 
 			/**
-			 * @brief `lights`.
+			 * @brief 각 광원의 색상과 세기를 담은 배열.
 			 */
 			Vector4D lights[8];
 
 			/**
-			 * @brief 조명 dirs.
+			 * @brief 각 광원의 월드 공간 방향 벡터 배열.
 			 */
 			Vector4D lightDirs[8];
 
@@ -96,7 +100,7 @@ namespace TUK
 
 		/**
 		 * @struct MaterialConstants
-		 * @brief 표면 색상, 거칠기, 금속도와 텍스처 플래그를 셰이더에 전달합니다.
+		 * @brief 표면 색상을 셰이더에 전달하는 머티리얼 상수 레이아웃을 정의합니다.
 		 */
 		struct alignas(256) MaterialConstants final
 		{
@@ -139,7 +143,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 카메라를 이후 렌더링의 시점으로 설정합니다.
-		 * @param newCamera 뷰와 투영 행렬을 제공할 카메라
+		 * @param[in] newCamera 뷰와 투영 행렬을 제공할 카메라
 		 */
 		void SetCamera(Camera* newCamera);
 
@@ -151,7 +155,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 그래픽 파이프라인 상태를 이후 그리기 명령에 적용합니다.
-		 * @param pipelineState 이후 그리기 명령에 적용할 그래픽 파이프라인 상태
+		 * @param[in] pipelineState 이후 그리기 명령에 적용할 그래픽 파이프라인 상태
 		 */
 		void SetPipelineState(ID3D12PipelineState* pipelineState);
 
@@ -168,7 +172,7 @@ namespace TUK
 		void SetIndexBuffer(const D3D12_INDEX_BUFFER_VIEW& indexBufferView);
 
 		/**
-		 * @brief `IndexedInstanced` 렌더링 명령을 기록합니다.
+		 * @brief 인덱스 기반 인스턴싱 그리기 명령을 기록합니다.
 		 * @param indexCountPerInstance 인스턴스당 인덱스 수
 		 * @param instanceCount 인스턴스 개수
 		 * @param startIndexLocation 시작 인덱스 위치
@@ -196,12 +200,12 @@ namespace TUK
 			UINT startInstanceLocation);
 
 		/**
-		 * @brief `LightingPass`를 실행합니다.
+		 * @brief 지연 렌더링 G-버퍼를 읽어 전체 화면 조명 합성 패스를 실행합니다.
 		 */
 		void ExecuteLightingPass();
 
 		/**
-		 * @brief 렌더링 대상 to 뒤쪽 버퍼를 지정합니다.
+		 * @brief 현재 렌더 타깃을 활성 백 버퍼로 전환합니다.
 		 */
 		void SetRenderTargetToBackBuffer();
 
@@ -224,8 +228,8 @@ namespace TUK
 		[[nodiscard]] const D3D12_VIEWPORT& GetViewport() const noexcept;
 
 		/**
-		 * @brief 기본 루트 시그니처를 반환합니다.
-		 * @return 기본 루트 시그니처 포인터
+		 * @brief 기본 루트 서명을 반환합니다.
+		 * @return 기본 루트 서명 포인터
 		 */
 		[[nodiscard]] ID3D12RootSignature* GetDefaultRootSignature() const noexcept;
 
@@ -254,16 +258,16 @@ namespace TUK
 		void SetObjectConstants(const ObjectConstants& newData);
 
 		/**
-		 * @brief 머터리얼 상수를 지정합니다.
+		 * @brief 머티리얼 상수를 지정합니다.
 		 * @param[in] newData 데이터
 		 */
 		void SetMaterialConstants(const MaterialConstants& newData);
 
 		/**
-		 * @brief 메쉬 인스턴스 방식 렌더링 명령을 기록합니다.
-		 * @param mesh 메쉬
-		 * @param material 머터리얼
-		 * @param[in] worldMatrices 월드 행렬
+		 * @brief 메시 인스턴싱 렌더링 명령을 기록합니다.
+		 * @param[in] mesh 렌더링할 메시
+		 * @param[in] material 적용할 머티리얼
+		 * @param[in] worldMatrices 인스턴스별 월드 변환 행렬 목록
 		 */
 		void DrawMeshInstanced(Mesh* mesh, Material* material, std::span<const Matrix4x4> worldMatrices);
 
@@ -294,13 +298,13 @@ namespace TUK
 		std::expected<void, std::wstring> CreateDescriptorHeaps();
 
 		/**
-		 * @brief 녹색 버퍼를 생성합니다.
+		 * @brief 지연 렌더링에 사용할 G-버퍼 렌더 타깃 리소스를 생성합니다.
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		std::expected<void, std::wstring> CreateGBuffers();
 
 		/**
-		 * @brief 루트 시그니처를 생성합니다.
+		 * @brief 루트 서명을 생성합니다.
 		 * @return 성공 시 결과, 실패 시 오류 값
 		 */
 		std::expected<void, std::wstring> CreateRootSignature();
@@ -343,12 +347,12 @@ namespace TUK
 		void WaitForGpu();
 
 		/**
-		 * @brief 뒤쪽 버퍼 개수.
+		 * @brief 스왑 체인에서 사용하는 백 버퍼의 개수.
 		 */
 		static constexpr uint32_t BackBufferCount{ 2 };
 
 		/**
-		 * @brief 최댓값 상수 버퍼 크기.
+		 * @brief 프레임당 상수 버퍼의 최대 크기(8MB).
 		 */
 		static constexpr uint32_t MaxConstantBufferSize{ 1024 * 1024 * 8 }; // 8MB
 
@@ -408,7 +412,7 @@ namespace TUK
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> srvHeap;
 
 		/**
-		 * @brief 지 버퍼 렌더 타깃 뷰 힙.
+		 * @brief G-버퍼 렌더 타깃 뷰 힙.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> gbufferRtvHeap;
 
@@ -428,7 +432,7 @@ namespace TUK
 		uint32_t srvDescriptorSize{ 0 };
 
 		/**
-		 * @brief 지 버퍼 렌더 타깃 뷰 디스크립터 크기.
+		 * @brief G-버퍼 렌더 타깃 뷰 디스크립터 크기.
 		 */
 		uint32_t gbufferRtvDescriptorSize{ 0 };
 
@@ -443,17 +447,17 @@ namespace TUK
 		Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilBuffer;
 
 		/**
-		 * @brief `gbufferAlbedo`.
+		 * @brief G-버퍼 알베도 렌더 타깃 리소스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Resource> gbufferAlbedo;
 
 		/**
-		 * @brief 지 버퍼 법선.
+		 * @brief G-버퍼 법선 렌더 타깃 리소스.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12Resource> gbufferNormal;
 
 		/**
-		 * @brief 루트 시그니처.
+		 * @brief 루트 서명.
 		 */
 		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
 

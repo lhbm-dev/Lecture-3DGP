@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 공간 그리드 기반 충돌 검사와 광선 교차 판정 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "PhysicsSystem.hpp"
 
 #include "Collider.hpp"

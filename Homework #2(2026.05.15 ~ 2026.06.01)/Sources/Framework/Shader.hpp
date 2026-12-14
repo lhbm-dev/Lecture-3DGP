@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief HLSL 셰이더 컴파일과 바이트코드 접근 기능을 제공하는 셰이더 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <expected>
 #include <string>
@@ -23,21 +27,21 @@ namespace TUK
 		~Shader() override;
 
 		/**
-		 * @brief `Shader`를 로드합니다.
+		 * @brief 셰이더 파일을 읽어 정점 및 픽셀 셰이더를 컴파일합니다.
 		 * @return 입력에서 셰이더 데이터를 읽어 초기화했는지 여부
 		 */
 		bool Load() override;
 
 		/**
-		 * @brief `Shader`를 언로드합니다.
+		 * @brief 컴파일된 셰이더 바이트코드를 해제합니다.
 		 */
 		void Unload() override;
 
 		/**
-		 * @brief `Shader`를 컴파일합니다.
-		 * @param vsEntry `vsEntry`
-		 * @param psEntry `psEntry`
-		 * @return 성공 시 결과, 실패 시 오류 값
+		 * @brief 지정한 진입점 함수로 정점 및 픽셀 셰이더를 컴파일합니다.
+		 * @param vsEntry 정점 셰이더 진입점 함수 이름
+		 * @param psEntry 픽셀 셰이더 진입점 함수 이름
+		 * @return 성공 시 빈 결과, 실패 시 오류 메시지
 		 */
 		std::expected<void, std::wstring> Compile(
 			std::wstring_view vsEntry = L"VSMain",
@@ -57,12 +61,12 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief `vsBlob`.
+		 * @brief 컴파일된 정점 셰이더 바이트코드.
 		 */
 		Microsoft::WRL::ComPtr<ID3DBlob> vsBlob;
 
 		/**
-		 * @brief `psBlob`.
+		 * @brief 컴파일된 픽셀 셰이더 바이트코드.
 		 */
 		Microsoft::WRL::ComPtr<ID3DBlob> psBlob;
 	};

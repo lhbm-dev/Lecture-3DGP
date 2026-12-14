@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief DirectX 12 지연 렌더링 장치 초기화, G-버퍼 구성 및 인스턴싱 그리기 루프를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "RenderSystem.hpp"
 
 #include "Camera.hpp"

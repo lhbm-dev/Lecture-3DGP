@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 객체에 부착되는 컴포넌트 기반 클래스와 생명주기 인터페이스를 선언합니다.
+ */
+#pragma once
 
 namespace TUK
 {
@@ -31,7 +35,7 @@ namespace TUK
 
 		/**
 		 * @brief 소유자를 지정합니다.
-		 * @param newOwner 소유자
+		 * @param[in] newOwner 컴포넌트를 소유할 게임 객체
 		 */
 		void SetOwner(GameObject* newOwner) noexcept;
 
@@ -60,12 +64,12 @@ namespace TUK
 		void SetEnabled(bool newIsEnabled);
 
 		/**
-		 * @brief `Awake`를 처리합니다.
+		 * @brief 제거 요청되지 않은 상태에서 초기 준비 콜백(OnAwake)을 호출합니다.
 		 */
 		void Awake();
 
 		/**
-		 * @brief `Component`를 활성화합니다.
+		 * @brief 제거 요청되지 않은 상태에서 활성화 콜백(OnEnable)을 호출합니다.
 		 */
 		void Enable();
 
@@ -75,7 +79,7 @@ namespace TUK
 		void Start();
 
 		/**
-		 * @brief `Component`를 갱신합니다.
+		 * @brief 활성 상태일 때 일반 프레임 갱신 콜백(OnUpdate)을 호출합니다.
 		 * @param deltaTime 이전 갱신 이후 경과 시간
 		 */
 		void Update(float deltaTime);
@@ -93,35 +97,35 @@ namespace TUK
 		void LateUpdate(float deltaTime);
 
 		/**
-		 * @brief `Component`를 렌더링합니다.
+		 * @brief 활성 상태일 때 렌더링 단계 콜백을 순서대로 호출합니다.
 		 */
 		void Render();
 
 		/**
-		 * @brief `Component`를 비활성화합니다.
+		 * @brief 제거 요청되지 않은 상태에서 비활성화 콜백(OnDisable)을 호출합니다.
 		 */
 		void Disable();
 
 		/**
-		 * @brief `Component`를 제거합니다.
+		 * @brief 해당 컴포넌트의 제거를 표시하고 제거 콜백(OnDestroy)을 호출합니다.
 		 */
 		void Destroy();
 
 		/**
-		 * @brief `CollisionEnter`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 시작 시 대응 콜백(OnCollisionEnter)을 전달합니다.
+		 * @param[in] other 충돌한 상대 충돌체
 		 */
 		void CollisionEnter(Collider* other);
 
 		/**
-		 * @brief `CollisionStay`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 유지 중 대응 콜백(OnCollisionStay)을 전달합니다.
+		 * @param[in] other 충돌 중인 상대 충돌체
 		 */
 		void CollisionStay(Collider* other);
 
 		/**
-		 * @brief `CollisionExit`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 종료 시 대응 콜백(OnCollisionExit)을 전달합니다.
+		 * @param[in] other 분리가 일어난 상대 충돌체
 		 */
 		void CollisionExit(Collider* other);
 
@@ -185,20 +189,20 @@ namespace TUK
 		virtual void OnDestroy();
 
 		/**
-		 * @brief `CollisionEnter`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 처음 충돌할 때 호출됩니다.
+		 * @param[in] other 충돌한 상대 충돌체
 		 */
 		virtual void OnCollisionEnter(Collider* other);
 
 		/**
-		 * @brief `CollisionStay`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와 충돌이 유지되는 동안 호출됩니다.
+		 * @param[in] other 충돌 중인 상대 충돌체
 		 */
 		virtual void OnCollisionStay(Collider* other);
 
 		/**
-		 * @brief `CollisionExit`를 알리는 이벤트에 대응합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 다른 충돌체와의 충돌이 끝날 때 호출됩니다.
+		 * @param[in] other 분리가 일어난 상대 충돌체
 		 */
 		virtual void OnCollisionExit(Collider* other);
 

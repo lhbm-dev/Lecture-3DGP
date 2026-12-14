@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스테이지 선택 메뉴 화면의 마우스 피킹과 장면 전환 입력을 처리하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -20,7 +24,7 @@ public:
 
 	/**
 	 * @brief 카메라를 지정합니다.
-	 * @param newCamera 카메라
+	 * @param[in] newCamera 마우스 피킹 광선 생성에 사용할 카메라
 	 */
 	void SetCamera(TUK::Camera* newCamera) noexcept;
 

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 계단 경사면 충돌체의 쐐기 경계 계산과 교차 판정 기능을 선언합니다.
+ */
+#pragma once
 
 #include <DirectXCollision.h>
 
@@ -24,22 +28,22 @@ namespace TUK
 		enum class SlopeAxis
 		{
 			/**
-			 * @brief 양의 제트축 방향으로 높아지는 경사를 의미합니다.
+			 * @brief 양의 Z축 방향으로 높아지는 경사를 의미합니다.
 			 */
 			POSITIVE_Z,
 
 			/**
-			 * @brief 음의 제트축 방향으로 높아지는 경사를 의미합니다.
+			 * @brief 음의 Z축 방향으로 높아지는 경사를 의미합니다.
 			 */
 			NEGATIVE_Z,
 
 			/**
-			 * @brief 양의 엑스축 방향으로 높아지는 경사를 의미합니다.
+			 * @brief 양의 X축 방향으로 높아지는 경사를 의미합니다.
 			 */
 			POSITIVE_X,
 
 			/**
-			 * @brief 음의 엑스축 방향으로 높아지는 경사를 의미합니다.
+			 * @brief 음의 X축 방향으로 높아지는 경사를 의미합니다.
 			 */
 			NEGATIVE_X,
 		};
@@ -60,8 +64,8 @@ namespace TUK
 		void SetSize(const Vector3D& size) noexcept;
 
 		/**
-		 * @brief slope 축을 지정합니다.
-		 * @param axis 축
+		 * @brief 계단 높이가 증가하는 경사 방향 축을 지정합니다.
+		 * @param axis 계단 경사 방향 축
 		 */
 		void SetSlopeAxis(SlopeAxis axis) noexcept;
 
@@ -90,7 +94,7 @@ namespace TUK
 		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
 		 * @param[in] rayDir 광선의 방향
-		 * @param distance 교차 지점까지 거리
+		 * @param[out] distance 교차 지점까지의 거리
 		 * @return 광선과 해당 충돌 영역의 교차 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const Vector3D& rayOrigin, const Vector3D& rayDir, float& distance)
@@ -98,19 +102,19 @@ namespace TUK
 
 		/**
 		 * @brief 입력 검사 대상이 해당 충돌 영역과 겹치는지 확인합니다.
-		 * @param[in] frustum `frustum`
+		 * @param[in] frustum 교차 여부를 검사할 절두체
 		 * @return 지정한 대상과의 충돌 여부
 		 */
 		[[nodiscard]] bool IsIntersects(const DirectX::BoundingFrustum& frustum) const override;
 
 		/**
-		 * @brief `BoundingVolume`를 반환합니다.
-		 * @return `BoundingVolume`
+		 * @brief 월드 공간의 축 정렬 경계 상자를 반환합니다.
+		 * @return 축 정렬 경계 상자
 		 */
 		[[nodiscard]] DirectX::BoundingBox GetBoundingVolume() const override;
 
 		/**
-		 * @brief `Volume`를 갱신합니다.
+		 * @brief 소유 객체의 변환을 반영해 계단 충돌 경계를 갱신합니다.
 		 */
 		void UpdateVolume() override;
 
@@ -122,8 +126,8 @@ namespace TUK
 		void OnUpdate(float deltaTime) override;
 
 		/**
-		 * @brief 점 안쪽 쐐기 로컬 상태에 해당하는지 확인합니다.
-		 * @param[in] pointLocal 점 로컬
+		 * @brief 로컬 공간의 점이 계단 쐐기 영역 내부에 포함되는지 확인합니다.
+		 * @param[in] pointLocal 검사할 로컬 좌표계 위치
 		 * @return 지정한 로컬 위치의 계단 쐐기 내부 포함 여부
 		 */
 		[[nodiscard]] bool IsPointInsideWedgeLocal(const Vector3D& pointLocal) const;
@@ -140,7 +144,7 @@ namespace TUK
 		Vector3D localSize{ 1.0f, 1.0f, 1.0f };
 
 		/**
-		 * @brief slope 축.
+		 * @brief 계단 높이가 증가하는 경사 방향 축.
 		 */
 		SlopeAxis slopeAxis{ SlopeAxis::POSITIVE_Z };
 

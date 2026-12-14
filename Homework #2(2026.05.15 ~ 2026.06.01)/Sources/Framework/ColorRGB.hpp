@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 알파 채널이 없는 32비트 실수형 RGB 색상 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <DirectXMath.h>
 
@@ -19,30 +23,30 @@ namespace TUK
 	public:
 		ColorRGB() noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 세 성분을 동일한 값으로 채워 색상을 초기화합니다.
+		 * @param value 각 성분에 저장할 값
 		 */
 		explicit ColorRGB(float value) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param newR 적색
-		 * @param newG 녹색
-		 * @param newB 두 번째 입력 값
+		 * @brief 지정한 적색·녹색·청색 성분으로 색상을 초기화합니다.
+		 * @param newR 적색 성분
+		 * @param newG 녹색 성분
+		 * @param newB 청색 성분
 		 */
 		ColorRGB(float newR, float newG, float newB) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 3차원 벡터의 X, Y, Z 성분으로 색상을 초기화합니다.
+		 * @param[in] vector 복사에 사용할 3차원 벡터
 		 */
 		explicit ColorRGB(const Vector3D& vector) noexcept;
 		/**
-		 * @brief `ColorRGB` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 4차원 벡터의 X, Y, Z 성분으로 색상을 초기화합니다.
+		 * @param[in] vector 복사에 사용할 4차원 벡터
 		 */
 		explicit ColorRGB(const Vector4D& vector) noexcept;
 		/**
-		 * @brief 원본의 상태를 복사해 새 인스턴스를 초기화합니다.
-		 * @param[in] color 색상
+		 * @brief RGBA 색상의 적색·녹색·청색 성분으로 초기화합니다.
+		 * @param[in] color 복사에 사용할 RGBA 색상
 		 */
 		explicit ColorRGB(const ColorRGBA& color) noexcept;
 
@@ -101,14 +105,14 @@ namespace TUK
 		[[nodiscard]] static ColorRGB GetMagenta() noexcept;
 
 		/**
-		 * @brief `Gray`를 반환합니다.
-		 * @return `Gray`
+		 * @brief 중간 회색을 반환합니다.
+		 * @return 중간 회색
 		 */
 		[[nodiscard]] static ColorRGB GetGray() noexcept;
 
 		/**
-		 * @brief `Grey`를 반환합니다.
-		 * @return `Grey`
+		 * @brief 중간 회색을 반환합니다. (`GetGray`의 별칭입니다.)
+		 * @return 중간 회색
 		 */
 		[[nodiscard]] static ColorRGB GetGrey() noexcept;
 
@@ -145,36 +149,36 @@ namespace TUK
 		[[nodiscard]] float GetGrayscale() const noexcept;
 
 		/**
-		 * @brief 최댓값 색상 컴포넌트를 반환합니다.
-		 * @return 최댓값 색상 컴포넌트
+		 * @brief 가장 큰 색상 성분의 값을 반환합니다.
+		 * @return 적색·녹색·청색 중 최댓값
 		 */
 		[[nodiscard]] float GetMaxColorComponent() const noexcept;
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		[[nodiscard]] static ColorRGB HSVToRGB(float h, float s, float v) noexcept;
 
 		/**
 		 * @brief 색상·채도·명도 성분을 적색·녹색·청색 색상으로 변환합니다.
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
-		 * @param hdr `hdr`
+		 * @param h 색상 성분(0~1)
+		 * @param s 채도 성분(0~1)
+		 * @param v 명도 성분(0~1)
+		 * @param hdr HDR 범위 허용 여부
 		 * @return 색상·채도·명도 성분으로 계산한 적색·녹색·청색 색상
 		 */
 		[[nodiscard]] static ColorRGB HSVToRGB(float h, float s, float v, bool hdr) noexcept;
 
 		/**
 		 * @brief 적색·녹색·청색 성분을 색상·채도·명도 성분으로 변환합니다.
-		 * @param[in] rgbColor 적색·녹색·청색 색상
-		 * @param h `h`
-		 * @param s `s`
-		 * @param v `v`
+		 * @param[in] rgbColor 변환할 RGB 색상
+		 * @param[out] h 변환된 색상 성분
+		 * @param[out] s 변환된 채도 성분
+		 * @param[out] v 변환된 명도 성분
 		 */
 		static void RGBToHSV(const ColorRGB& rgbColor, float& h, float& s, float& v) noexcept;
 

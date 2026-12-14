@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 공간 분할 격자 기반 충돌 감지와 광선 교차 판정을 제공하는 물리 시스템을 선언합니다.
+ */
+#pragma once
 
 #include <memory>
 #include <set>
@@ -28,52 +32,52 @@ namespace TUK
 		~PhysicsSystem() override = default;
 
 		/**
-		 * @brief `PhysicsSystem`를 갱신합니다.
+		 * @brief 고정 시간 간격으로 충돌 검사를 수행하고 충돌 이벤트를 전달합니다.
 		 * @param fixedDeltaTime 고정 갱신 단계의 시간 간격
 		 */
 		void Update(float fixedDeltaTime);
 
 		/**
 		 * @brief 지정한 충돌체를 물리 검사에 참여하도록 등록합니다.
-		 * @param newCollider 물리 검사에 등록할 충돌체
+		 * @param[in] newCollider 물리 검사에 등록할 충돌체
 		 */
 		void RegisterCollider(Collider* newCollider);
 
 		/**
 		 * @brief 지정한 충돌체를 물리 검사에서 제외합니다.
-		 * @param newCollider 등록을 해제할 충돌체
+		 * @param[in] newCollider 등록을 해제할 충돌체
 		 */
 		void UnregisterCollider(Collider* newCollider);
 
 		/**
 		 * @brief 지정한 충돌체를 해당 물리 시스템에 추가합니다.
-		 * @param newCollider 충돌 검사 목록에 추가할 충돌체
+		 * @param[in] newCollider 충돌 검사 목록에 추가할 충돌체
 		 */
 		void AddCollider(Collider* newCollider);
 
 		/**
 		 * @brief 지정한 충돌체를 해당 물리 시스템에서 제거합니다.
-		 * @param newCollider 충돌 검사 목록에서 제거할 충돌체
+		 * @param[in] newCollider 충돌 검사 목록에서 제거할 충돌체
 		 */
 		void RemoveCollider(Collider* newCollider);
 
 		/**
 		 * @brief 지정한 충돌체가 정적 충돌체와 겹치는지 확인합니다.
-		 * @param newCollider 정적 충돌 여부를 확인할 충돌체
+		 * @param[in] newCollider 정적 충돌 여부를 확인할 충돌체
 		 * @return 지정한 충돌체와 정적 충돌체의 충돌 여부
 		 */
 		[[nodiscard]] bool CheckCollision(Collider* newCollider) const;
 
 		/**
 		 * @brief 지정한 충돌체가 정적 충돌체와 겹치는지 확인합니다.
-		 * @param newCollider 정적 충돌 여부를 확인할 충돌체
+		 * @param[in] newCollider 정적 충돌 여부를 확인할 충돌체
 		 * @return 지정한 충돌체와 정적 충돌체의 충돌 여부
 		 */
 		[[nodiscard]] bool IsCollidingWithStatic(Collider* newCollider) const;
 
 		/**
 		 * @brief 지정한 충돌체 주변에서 검사 후보인 정적 충돌체를 조회합니다.
-		 * @param newCollider 주변 정적 충돌체를 찾을 기준 충돌체
+		 * @param[in] newCollider 주변 정적 충돌체를 찾을 기준 충돌체
 		 * @return 지정한 충돌체 주변의 정적 충돌체 후보 목록
 		 */
 		[[nodiscard]] std::vector<Collider*> GetNearbyStaticColliders(Collider* newCollider) const;
@@ -85,7 +89,7 @@ namespace TUK
 		struct RaycastHit
 		{
 			/**
-			 * @brief `collider`.
+			 * @brief 광선과 교차한 충돌체.
 			 */
 			Collider* collider{ nullptr };
 
@@ -95,7 +99,7 @@ namespace TUK
 			GameObject* gameObject{ nullptr };
 
 			/**
-			 * @brief 점.
+			 * @brief 월드 공간의 교차 위치.
 			 */
 			Vector3D point{ Vector3D::GetZero() };
 
@@ -114,7 +118,7 @@ namespace TUK
 		 * @brief 시작점에서 지정한 방향으로 광선을 검사하고 교차 정보를 구합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
 		 * @param[in] rayDir 광선의 방향
-		 * @param newHitInfo 교차 정보
+		 * @param[out] newHitInfo 교차 정보를 저장할 구조체
 		 * @param maxDistance 검사할 최대 거리
 		 * @return 지정한 광선과 검사 범위 내 대상의 충돌 여부
 		 */
@@ -125,7 +129,7 @@ namespace TUK
 			float           maxDistance = 1000.0f) const;
 
 		/**
-		 * @brief 시작점에서 지정한 방향으로 광선을 검사하고 교차 정보를 구합니다.
+		 * @brief 시작점에서 지정한 방향으로 광선을 검사하고 교차 여부를 반환합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
 		 * @param[in] rayDir 광선의 방향
 		 * @param maxDistance 검사할 최대 거리
@@ -135,11 +139,12 @@ namespace TUK
 			const;
 
 		/**
-		 * @brief 시작점에서 지정한 방향으로 광선을 검사하고 교차 정보를 구합니다.
+		 * @brief 시작점에서 지정한 방향으로 광선을 검사하고 가장 가까운 게임 객체를 반환합니다.
 		 * @param[in] rayOrigin 광선의 시작 위치
 		 * @param[in] rayDir 광선의 방향
-		 * @param newDistance 교차 지점까지 거리
-		 * @return 처리 결과가 가리키는 대상의 포인터
+		 * @param[out] newDistance 가장 가까운 교차 지점까지의 거리를 저장할 포인터
+		 * @return 광선과 교차한 게임 객체 포인터
+		 * @retval nullptr 교차한 대상이 없는 경우
 		 */
 		[[nodiscard]] GameObject* Raycast(
 			const Vector3D& rayOrigin,
@@ -160,13 +165,13 @@ namespace TUK
 		void RegisterStaticObjectsToGrid();
 
 		/**
-		 * @brief `PhysicsSystem`를 초기화합니다.
+		 * @brief 등록된 모든 충돌체와 충돌 기록, 공간 분할 격자를 초기화합니다.
 		 */
 		void Clear();
 
 	private:
 		/**
-		 * @brief `ProcessPhysics`를 처리합니다.
+		 * @brief 등록된 충돌체 간의 겹침을 검사하고 충돌 시작·유지·종료 이벤트를 전달합니다.
 		 * @param fixedDeltaTime 고정 갱신 단계의 시간 간격
 		 */
 		void ProcessPhysics(float fixedDeltaTime);
@@ -183,7 +188,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 충돌체가 포함된 충돌 기록을 지웁니다.
-		 * @param newCollider 충돌 기록에서 제거할 충돌체
+		 * @param[in] newCollider 충돌 기록에서 제거할 충돌체
 		 */
 		void RemoveColliderFromCollisionHistory(Collider* newCollider);
 
@@ -195,12 +200,12 @@ namespace TUK
 		struct ColliderPair
 		{
 			/**
-			 * @brief `c1`.
+			 * @brief 충돌 쌍의 첫 번째 충돌체.
 			 */
 			Collider* c1;
 
 			/**
-			 * @brief `c2`.
+			 * @brief 충돌 쌍의 두 번째 충돌체.
 			 */
 			Collider* c2;
 
@@ -232,22 +237,22 @@ namespace TUK
 		};
 
 		/**
-		 * @brief `colliders` 목록.
+		 * @brief 물리 시스템에 등록된 전체 충돌체 목록.
 		 */
 		std::vector<Collider*> colliders;
 
 		/**
-		 * @brief 대기 중 add 충돌체 목록.
+		 * @brief 물리 처리 중 추가가 예약된 충돌체 목록.
 		 */
 		std::vector<Collider*> pendingAddColliders;
 
 		/**
-		 * @brief 대기 중 제거 충돌체 목록.
+		 * @brief 물리 처리 중 제거가 예약된 충돌체 목록.
 		 */
 		std::vector<Collider*> pendingRemoveColliders;
 
 		/**
-		 * @brief 이전 충돌.
+		 * @brief 이전 고정 갱신 단계에서 충돌 중이던 충돌체 쌍 집합.
 		 */
 		std::set<ColliderPair> previousCollisions;
 
@@ -277,12 +282,12 @@ namespace TUK
 		int gridHeight{ 20 };
 
 		/**
-		 * @brief 격자 초기화됨 여부.
+		 * @brief 공간 분할 격자가 초기화되었는지 여부.
 		 */
 		bool isGridInitialized{ false };
 
 		/**
-		 * @brief `ProcessingPhysics` 여부.
+		 * @brief 현재 물리 충돌 판정 루프가 실행 중인지 여부.
 		 */
 		bool isProcessingPhysics{ false };
 	};

@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 키보드·마우스 입력 코드 열거형과 프레임별 입력 상태 시스템을 선언합니다.
+ */
+#pragma once
 
 #include <array>
 #include <cstddef>
@@ -305,12 +309,12 @@ namespace TUK
 		~InputSystem() override = default;
 
 		/**
-		 * @brief `InputSystem`를 초기 상태로 되돌립니다.
+		 * @brief 입력 상태와 커서 잠금 정보를 초기 상태로 되돌립니다.
 		 */
 		void Reset();
 
 		/**
-		 * @brief `InputSystem`를 갱신합니다.
+		 * @brief 현재 프레임의 키보드 및 마우스 입력 상태를 갱신합니다.
 		 */
 		void Update();
 
@@ -370,7 +374,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 마우스 커서의 잠금을 설정합니다.
-		 * @param isLocked 커서를 잠그려면 참, 잠금을 풀려면 거짓
+		 * @param isLocked 커서를 잠그려면 true, 잠금을 풀려면 false
 		 */
 		void SetCursorLock(bool isLocked);
 
@@ -422,7 +426,7 @@ namespace TUK
 		Vector2D prevMousePosition{ 0.0f, 0.0f };
 
 		/**
-		 * @brief `CursorLocked` 여부.
+		 * @brief 마우스 커서 잠금 활성화 여부.
 		 */
 		bool isCursorLocked{ false };
 	};

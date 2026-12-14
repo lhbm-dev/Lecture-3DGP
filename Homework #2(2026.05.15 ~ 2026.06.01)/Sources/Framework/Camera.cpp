@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 카메라의 뷰·투영 행렬 계산과 시야 절두체 판정·광선 생성 기능을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Camera.hpp"
 
 #include "CubeCollider.hpp"

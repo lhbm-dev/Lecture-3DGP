@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 알파 채널을 포함한 32비트 실수형 RGBA 색상 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <iostream>
 
@@ -21,38 +25,38 @@ namespace TUK
 	public:
 		ColorRGBA() noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param value 값
+		 * @brief 네 성분을 동일한 값으로 채워 색상을 초기화합니다.
+		 * @param value 각 성분에 저장할 값
 		 */
 		explicit ColorRGBA(float value) noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param r 적색
-		 * @param g 녹색
-		 * @param b 두 번째 입력 값
-		 * @param a 첫 번째 입력 값
+		 * @brief 지정한 적색·녹색·청색·알파 성분으로 색상을 초기화합니다.
+		 * @param r 적색 성분
+		 * @param g 녹색 성분
+		 * @param b 청색 성분
+		 * @param a 알파 성분
 		 */
 		ColorRGBA(float r, float g, float b, float a = 1.0f) noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] values `values`
+		 * @brief 연속된 4개 실수 배열에서 RGBA 성분을 읽어 색상을 초기화합니다.
+		 * @param[in] values RGBA 네 성분이 담긴 실수 배열
 		 */
 		explicit ColorRGBA(const float* values) noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] rgb `rgb`
-		 * @param a 첫 번째 입력 값
+		 * @brief RGB 색상과 알파 값으로 RGBA 색상을 초기화합니다.
+		 * @param[in] rgb 복사에 사용할 RGB 색상
+		 * @param a 알파 성분
 		 */
 		ColorRGBA(const ColorRGB& rgb, float a = 1.0f) noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
-		 * @param alpha 알파
+		 * @brief 3차원 벡터와 알파 값으로 RGBA 색상을 초기화합니다.
+		 * @param[in] vector RGB 성분으로 사용할 3차원 벡터
+		 * @param alpha 알파 성분
 		 */
 		explicit ColorRGBA(const Vector3D& vector, float alpha = 1.0f) noexcept;
 		/**
-		 * @brief `ColorRGBA` 인스턴스의 상태를 주어진 값으로 초기화합니다.
-		 * @param[in] vector 벡터
+		 * @brief 4차원 벡터의 네 성분으로 색상을 초기화합니다.
+		 * @param[in] vector 복사에 사용할 4차원 벡터
 		 */
 		ColorRGBA(const Vector4D& vector) noexcept;
 
@@ -185,16 +189,16 @@ namespace TUK
 		[[nodiscard]] bool IsOpaque(float epsilon = Mathf::Epsilon) const noexcept;
 
 		/**
-		 * @brief `ColorRGBA`를 로드합니다.
-		 * @param[in] color 색상
-		 * @return 지정한 색상의 성분을 담은 벡터
+		 * @brief 지정한 색상을 DirectXMath SIMD 연산용 벡터로 불러옵니다.
+		 * @param[in] color 변환할 색상
+		 * @return 지정한 색상의 성분을 담은 SIMD 벡터
 		 */
 		static DirectX::XMVECTOR Load(const ColorRGBA& color) noexcept;
 
 		/**
-		 * @brief `ColorRGBA`를 저장합니다.
-		 * @param destination 결과를 저장할 대상
-		 * @param source 연산에 사용할 원본 데이터
+		 * @brief DirectXMath SIMD 벡터의 네 성분을 대상 색상에 저장합니다.
+		 * @param[out] destination 결과를 저장할 대상 색상
+		 * @param source 저장할 SIMD 벡터
 		 */
 		static void Store(ColorRGBA& destination, DirectX::XMVECTOR source) noexcept;
 

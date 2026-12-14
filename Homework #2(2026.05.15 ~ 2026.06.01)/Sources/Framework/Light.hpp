@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 장면 조명 계산에 필요한 광원 컴포넌트를 선언합니다.
+ */
+#pragma once
 #include "ColorRGBA.hpp"
 #include "Component.hpp"
 

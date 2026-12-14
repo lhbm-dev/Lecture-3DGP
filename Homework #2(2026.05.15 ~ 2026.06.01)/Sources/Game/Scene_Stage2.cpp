@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 두 번째 스테이지 장면의 바이너리 맵 파싱과 객체 배치를 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Scene_Stage2.hpp"
 
 #include "Framework/Framework.hpp"

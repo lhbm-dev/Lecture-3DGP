@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 투영 행렬 계산과 시야 절두체 컬링을 제공하는 카메라 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include <DirectXCollision.h>
 
@@ -178,35 +182,35 @@ namespace TUK
 		[[nodiscard]] Matrix4x4 GetViewProjectionMatrix() const;
 
 		/**
-		 * @brief `Frustum`를 반환합니다.
-		 * @return `Frustum` 참조
+		 * @brief 월드 공간의 시야 절두체를 반환합니다.
+		 * @return 월드 공간 시야 절두체 참조
 		 */
 		[[nodiscard]] const DirectX::BoundingFrustum& GetFrustum() const;
 
 		/**
-		 * @brief `Frustum`를 갱신합니다.
+		 * @brief 카메라의 현재 변환과 투영 설정을 반영해 시야 절두체를 갱신합니다.
 		 */
 		void UpdateFrustum();
 
 		/**
-		 * @brief `InFrustum` 상태에 해당하는지 확인합니다.
-		 * @param[in] collider `collider`
+		 * @brief 지정한 구형 충돌체가 카메라 시야 절두체와 교차하는지 확인합니다.
+		 * @param[in] collider 검사할 구형 충돌체
 		 * @return 지정한 대상이 카메라 시야 범위에 걸치는지 여부
 		 */
 		[[nodiscard]] bool IsInFrustum(const SphereCollider* collider) const;
 
 		/**
-		 * @brief `InFrustum` 상태에 해당하는지 확인합니다.
-		 * @param[in] collider `collider`
+		 * @brief 지정한 상자형 충돌체가 카메라 시야 절두체와 교차하는지 확인합니다.
+		 * @param[in] collider 검사할 상자형 충돌체
 		 * @return 지정한 대상이 카메라 시야 범위에 걸치는지 여부
 		 */
 		[[nodiscard]] bool IsInFrustum(const CubeCollider* collider) const;
 
 		/**
-		 * @brief 화면 점 to 광선을 처리합니다.
-		 * @param[in] screenPoint 화면 점
-		 * @param rayOrigin 광선의 시작 위치
-		 * @param rayDir 광선의 방향
+		 * @brief 화면 좌표를 월드 공간 광선으로 변환합니다.
+		 * @param[in] screenPoint 변환할 화면 좌표
+		 * @param[out] rayOrigin 광선의 시작 위치
+		 * @param[out] rayDir 광선의 방향 벡터
 		 */
 		void ScreenPointToRay(const Vector2D& screenPoint, Vector3D& rayOrigin, Vector3D& rayDir) const;
 
@@ -262,7 +266,7 @@ namespace TUK
 		ColorRGBA clearColor{ ColorRGBA::GetBlue() };
 
 		/**
-		 * @brief `frustum`.
+		 * @brief 카메라의 월드 공간 시야 절두체.
 		 */
 		DirectX::BoundingFrustum frustum;
 	};

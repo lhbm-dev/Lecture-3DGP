@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 스테이지 내 잔여 적 수 확인과 클리어 장면 전환을 처리하는 컴포넌트를 선언합니다.
+ */
+#pragma once
 
 #include "Framework/Framework.hpp"
 
@@ -26,7 +30,7 @@ protected:
 
 private:
 	/**
-	 * @brief 개수 생존 적을 처리합니다.
+	 * @brief 현재 장면에 살아 남아 있는 적의 수를 셉니다.
 	 * @return 해당 스테이지에 남아 있는 적의 수
 	 */
 	[[nodiscard]] int CountAliveEnemies() const;
@@ -37,7 +41,7 @@ private:
 	int initialEnemyCount{ 0 };
 
 	/**
-	 * @brief `clearTriggered` 여부.
+	 * @brief 스테이지 클리어 처리가 이미 실행되었는지 여부.
 	 */
 	bool clearTriggered{ false };
 };

@@ -1,4 +1,8 @@
-﻿#include "Precompiled.hpp"
+﻿/**
+ * @file
+ * @brief 계층적 위치·회전·스케일 변환과 월드 행렬 캐시 갱신을 정의합니다.
+ */
+#include "Precompiled.hpp"
 #include "Transform.hpp"
 
 #include "Matrix4x4.hpp"

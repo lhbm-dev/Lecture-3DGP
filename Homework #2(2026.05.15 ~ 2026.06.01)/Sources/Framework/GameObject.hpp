@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿/**
+ * @file
+ * @brief 게임 객체의 컴포넌트 소유와 생명주기 갱신·충돌 전파를 담당하는 클래스를 선언합니다.
+ */
+#pragma once
 
 #include <memory>
 #include <string>
@@ -26,19 +30,19 @@ namespace TUK
 		GameObject& operator=(const GameObject&) = delete;
 
 		/**
-		 * @brief `GameObject`를 갱신합니다.
+		 * @brief 활성화된 모든 컴포넌트의 프레임 갱신을 실행합니다.
 		 * @param deltaTime 이전 갱신 이후 경과 시간
 		 */
 		void Update(float deltaTime);
 
 		/**
-		 * @brief 고정 시간 간격으로 갱신합니다.
+		 * @brief 활성화된 모든 컴포넌트의 고정 시간 간격 갱신을 실행합니다.
 		 * @param fixedDeltaTime 고정 갱신 단계의 시간 간격
 		 */
 		void FixedUpdate(float fixedDeltaTime);
 
 		/**
-		 * @brief `GameObject`를 렌더링합니다.
+		 * @brief 활성화된 모든 컴포넌트의 렌더링 단계를 실행합니다.
 		 */
 		void Render();
 
@@ -48,20 +52,20 @@ namespace TUK
 		void Destroy();
 
 		/**
-		 * @brief `NotifyCollisionEnter`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 시작 시 모든 활성 컴포넌트에 이벤트를 전달합니다.
+		 * @param[in] other 충돌한 상대 충돌체
 		 */
 		void NotifyCollisionEnter(Collider* other);
 
 		/**
-		 * @brief `NotifyCollisionStay`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 유지 중 모든 활성 컴포넌트에 이벤트를 전달합니다.
+		 * @param[in] other 충돌 중인 상대 충돌체
 		 */
 		void NotifyCollisionStay(Collider* other);
 
 		/**
-		 * @brief `NotifyCollisionExit`를 처리합니다.
-		 * @param other 연산 또는 비교에 사용할 상대 값
+		 * @brief 충돌 종료 시 모든 활성 컴포넌트에 이벤트를 전달합니다.
+		 * @param[in] other 분리가 일어난 상대 충돌체
 		 */
 		void NotifyCollisionExit(Collider* other);
 
@@ -79,7 +83,7 @@ namespace TUK
 		 * @brief 요청한 타입으로 변환 가능한 첫 컴포넌트를 찾습니다.
 		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
 		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <class TComponent>
 		TComponent* GetComponent();
@@ -88,7 +92,7 @@ namespace TUK
 		 * @brief 요청한 타입으로 변환 가능한 첫 컴포넌트를 찾습니다.
 		 * @tparam TComponent 부착하거나 조회할 컴포넌트 타입
 		 * @return 객체가 소유하는 컴포넌트를 가리키는 비소유 포인터
-		 * @retval 널 포인터 일치하는 컴포넌트가 없는 경우
+		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
 		template <class TComponent>
 		const TComponent* GetComponent() const;
@@ -132,7 +136,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 값에 따라 해당 객체의 활성 상태를 설정합니다.
-		 * @param newIsActive 활성화하려면 참, 비활성화하려면 거짓
+		 * @param newIsActive 활성화하려면 true, 비활성화하려면 false
 		 */
 		void SetActive(bool newIsActive);
 
