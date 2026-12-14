@@ -31,20 +31,9 @@ namespace TUK
 		static constexpr USize CORNER_COUNT = DirectX::BoundingBox::CORNER_COUNT;
 
 		BoundingBox() noexcept;
-
-		/**
-		 * @brief 지정한 중심 좌표와 축별 반길이로 축 정렬 경계 상자를 초기화합니다.
-		 * @param[in] center 경계 상자의 중심 좌표
-		 * @param[in] extents 중심에서 각 면까지의 축별 반길이
-		 */
 		BoundingBox(const Vector3D<F32>& center, const Vector3D<F32>& extents) noexcept;
 
 		BoundingBox(const BoundingBox& other) noexcept = default;
-
-		/**
-		 * @brief DirectXMath 축 정렬 경계 상자로부터 인스턴스를 초기화합니다.
-		 * @param[in] source 복사할 DirectXMath 경계 상자
-		 */
 		explicit BoundingBox(const DirectX::BoundingBox& source) noexcept;
 		BoundingBox& operator=(const BoundingBox& other) noexcept = default;
 

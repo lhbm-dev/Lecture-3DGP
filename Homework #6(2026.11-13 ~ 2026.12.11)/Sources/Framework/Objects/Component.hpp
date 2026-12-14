@@ -29,10 +29,6 @@ namespace TUK
 	class Component
 	{
 	public:
-		/**
-		 * @brief 지정한 소유 엔티티에 연결된 컴포넌트를 초기화합니다.
-		 * @param[in] entity 해당 컴포넌트를 소유할 엔티티
-		 */
 		explicit Component(Entity* entity) noexcept;
 		virtual ~Component() noexcept = default;
 

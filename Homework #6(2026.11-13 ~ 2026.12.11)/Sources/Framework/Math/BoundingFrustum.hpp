@@ -23,10 +23,6 @@ namespace TUK
 	class BoundingFrustum
 	{
 	public:
-		/**
-		 * @brief 월드 좌표를 Direct3D 클립 좌표로 변환하는 행렬에서 여섯 경계 평면을 추출합니다.
-		 * @param[in] viewProjection 행 벡터 규약의 뷰 행렬과 투영 행렬의 곱
-		 */
 		explicit BoundingFrustum(const Matrix4x4<F32>& viewProjection) noexcept;
 
 		/**

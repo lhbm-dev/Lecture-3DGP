@@ -55,10 +55,6 @@ namespace TUK
 	class GPUDevice
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 렌더링 자원과 명령 큐를 관리하는 GPU 장치를 초기화합니다.
-		 * @param[in] createInfo GPU 장치 구성에 필요한 Direct3D 12 객체 생성 정보
-		 */
 		explicit GPUDevice(GPUDeviceCreateInfo&& createInfo) noexcept;
 
 		GPUDevice(const GPUDevice&) = delete;

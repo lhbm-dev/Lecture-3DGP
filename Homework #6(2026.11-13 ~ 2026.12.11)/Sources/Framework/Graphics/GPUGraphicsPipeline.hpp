@@ -19,10 +19,6 @@ namespace TUK
 	class GPUGraphicsPipeline
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 파이프라인 상태로 해당 그래픽 파이프라인을 생성합니다.
-		 * @param[in] pipelineState 소유할 Direct3D 12 파이프라인 상태 객체
-		 */
 		explicit GPUGraphicsPipeline(Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState) noexcept;
 
 		GPUGraphicsPipeline(const GPUGraphicsPipeline&) = delete;

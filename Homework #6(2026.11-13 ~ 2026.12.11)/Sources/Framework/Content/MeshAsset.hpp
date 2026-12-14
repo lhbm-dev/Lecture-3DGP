@@ -25,11 +25,6 @@ namespace TUK
 	class MeshAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 파일 경로와 GPU 메시로 해당 메시 에셋을 생성합니다.
-		 * @param[in] path 메시 에셋의 원본 파일 경로
-		 * @param[in] mesh 소유할 GPU 메시
-		 */
 		explicit MeshAsset(std::filesystem::path path, GPUMesh&& mesh) noexcept;
 
 		/**

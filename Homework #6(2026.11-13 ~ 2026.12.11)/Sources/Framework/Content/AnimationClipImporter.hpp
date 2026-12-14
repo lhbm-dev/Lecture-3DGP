@@ -17,10 +17,6 @@ namespace TUK
 	class AnimationClipImporter final : public AssetImporter<AnimationClip>
 	{
 	public:
-		/**
-		 * @brief 지정한 에셋 서브시스템과 연결된 애니메이션 클립 임포터를 생성합니다.
-		 * @param[in] owner 해당 임포터를 관리하는 에셋 서브시스템
-		 */
 		explicit AnimationClipImporter(AssetSubsystem* owner) noexcept;
 
 		/**

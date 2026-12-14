@@ -21,11 +21,6 @@ namespace TUK
 	class ShaderAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 파일 경로와 컴파일된 GPU 셰이더로 해당 셰이더 에셋을 생성합니다.
-		 * @param[in] path 셰이더 에셋의 원본 파일 경로
-		 * @param[in] compiledShader 소유할 컴파일된 GPU 셰이더
-		 */
 		explicit ShaderAsset(std::filesystem::path path, GPUShader&& compiledShader) noexcept;
 
 		/**

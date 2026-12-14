@@ -25,48 +25,12 @@ namespace TUK
 	{
 	public:
 		Vector2D() noexcept;
-
-		/**
-		 * @brief 두 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X와 Y 성분에 공통으로 지정할 값
-		 */
 		explicit Vector2D(TScalar scalar) noexcept;
-
-		/**
-		 * @brief 지정한 X, Y 성분으로 2차원 벡터를 초기화합니다.
-		 * @param[in] x X 축 성분 값
-		 * @param[in] y Y 축 성분 값
-		 */
 		Vector2D(TScalar x, TScalar y) noexcept;
-
-		/**
-		 * @brief 3차원 벡터의 X, Y 성분으로 2차원 벡터를 초기화합니다.
-		 * @param[in] vector X와 Y 성분을 복사할 3차원 벡터
-		 */
 		explicit Vector2D(const Vector3D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 X, Y 성분으로 2차원 벡터를 초기화합니다.
-		 * @param[in] vector X와 Y 성분을 복사할 4차원 벡터
-		 */
 		explicit Vector2D(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터의 앞 두 성분으로 2차원 벡터를 초기화합니다.
-		 * @param[in] vector X와 Y 성분을 담은 SIMD 벡터
-		 */
 		explicit Vector2D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 2성분 실수 구조체로 2차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 2성분 실수 구조체
-		 */
 		explicit Vector2D(const DirectX::XMFLOAT2& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 2성분 정수 구조체로 2차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 2성분 정수 구조체
-		 */
 		explicit Vector2D(const DirectX::XMINT2& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Vector2D(const Vector2D& other) noexcept = default;

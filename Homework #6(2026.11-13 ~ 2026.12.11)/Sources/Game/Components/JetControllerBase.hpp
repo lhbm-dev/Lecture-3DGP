@@ -108,13 +108,6 @@ protected:
 		ENEMY
 	};
 
-	/**
-	 * @brief 제트기별 기본 속도와 총구 위치를 적용합니다.
-	 * @param[in] owner 제트기 엔티티
-	 * @param[in] initialMoveSpeed 기본 이동 속도
-	 * @param[in] initialRotationSpeed 기본 회전 속도
-	 * @param[in] initialMuzzleOffset 기체 로컬 좌표의 총구 오프셋
-	 */
 	JetControllerBase(
 		TUK::Entity*                   owner,
 		TUK::F32                       initialMoveSpeed,

@@ -32,10 +32,6 @@ namespace TUK
 		{
 		};
 
-		/**
-		 * @brief 지정한 Win32 창 핸들을 소유하는 디스플레이 인스턴스를 초기화합니다.
-		 * @param[in] windowHandle 해당 디스플레이가 관리할 Win32 창 핸들
-		 */
 		explicit Display(HWND windowHandle) noexcept;
 		~Display() noexcept;
 

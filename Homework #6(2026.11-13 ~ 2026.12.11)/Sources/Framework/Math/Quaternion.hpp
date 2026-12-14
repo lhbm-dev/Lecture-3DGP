@@ -21,38 +21,10 @@ namespace TUK
 	{
 	public:
 		Quaternion() noexcept;
-
-		/**
-		 * @brief 모든 성분을 동일한 값으로 초기화합니다.
-		 * @param[in] value X, Y, Z, W 성분에 공통으로 지정할 값
-		 */
 		explicit Quaternion(TScalar value) noexcept;
-
-		/**
-		 * @brief 지정한 네 성분으로 쿼터니언을 초기화합니다.
-		 * @param[in] x 허수부 X 성분
-		 * @param[in] y 허수부 Y 성분
-		 * @param[in] z 허수부 Z 성분
-		 * @param[in] w 실수부 W 성분
-		 */
 		Quaternion(TScalar x, TScalar y, TScalar z, TScalar w) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터로 쿼터니언을 초기화합니다.
-		 * @param[in] quaternion 복사할 SIMD 쿼터니언 벡터
-		 */
 		explicit Quaternion(DirectX::XMVECTOR quaternion) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 4성분 실수 구조체로 쿼터니언을 초기화합니다.
-		 * @param[in] source 복사할 4성분 실수 구조체
-		 */
 		explicit Quaternion(const DirectX::XMFLOAT4& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 4성분 정수 구조체로 쿼터니언을 초기화합니다.
-		 * @param[in] source 복사할 4성분 정수 구조체
-		 */
 		explicit Quaternion(const DirectX::XMINT4& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Quaternion(const Quaternion& other) noexcept = default;

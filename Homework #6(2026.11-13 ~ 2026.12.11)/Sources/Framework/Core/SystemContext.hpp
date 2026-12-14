@@ -18,12 +18,6 @@ namespace TUK
 	{
 	public:
 		SystemContext() = delete;
-
-		/**
-		 * @brief 지정한 엔진과 앱을 참조하는 실행 컨텍스트를 초기화합니다.
-		 * @param[in] engine 현재 실행을 구동하는 엔진
-		 * @param[in] app 현재 엔진이 구동하는 앱
-		 */
 		SystemContext(Engine& engine, App& app) noexcept;
 		~SystemContext() noexcept = default;
 

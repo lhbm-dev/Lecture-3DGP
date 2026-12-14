@@ -26,55 +26,13 @@ namespace TUK
 	{
 	public:
 		ColorRGB() noexcept;
-
-		/**
-		 * @brief 모든 색상 채널을 동일한 값으로 초기화합니다.
-		 * @param[in] value 적색·녹색·청색 채널에 공통으로 지정할 값
-		 */
 		explicit ColorRGB(TScalar value) noexcept;
-
-		/**
-		 * @brief 지정한 적색·녹색·청색 채널 값으로 색상을 초기화합니다.
-		 * @param[in] r 적색 채널 값
-		 * @param[in] g 녹색 채널 값
-		 * @param[in] b 청색 채널 값
-		 */
 		ColorRGB(TScalar r, TScalar g, TScalar b) noexcept;
-
-		/**
-		 * @brief 3차원 벡터의 각 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 채널로 사용할 3차원 벡터
-		 */
 		explicit ColorRGB(const Vector3D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 앞 세 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 채널로 사용할 4차원 벡터
-		 */
 		explicit ColorRGB(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief 알파 채널을 제외한 색상 성분으로 색상을 초기화합니다.
-		 * @param[in] color 적색·녹색·청색 채널을 복사할 원본 색상
-		 */
 		explicit ColorRGB(const ColorRGBA<TScalar>& color) noexcept;
-
-		/**
-		 * @brief SIMD 벡터의 앞 세 성분으로 색상을 초기화합니다.
-		 * @param[in] vector 적색·녹색·청색 채널을 담은 SIMD 벡터
-		 */
 		explicit ColorRGB(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 3성분 실수 구조체로 색상을 초기화합니다.
-		 * @param[in] source 적색·녹색·청색 채널을 담은 원본 구조체
-		 */
 		explicit ColorRGB(const DirectX::XMFLOAT3& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 3성분 정수 구조체로 색상을 초기화합니다.
-		 * @param[in] source 적색·녹색·청색 채널을 담은 원본 구조체
-		 */
 		explicit ColorRGB(const DirectX::XMINT3& source) noexcept requires std::same_as<TScalar, I32>;
 
 		ColorRGB(const ColorRGB& color) noexcept = default;

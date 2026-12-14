@@ -18,10 +18,6 @@ namespace TUK
 	class GPUComputePipeline
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 컴퓨트 파이프라인 상태 객체로 인스턴스를 초기화합니다.
-		 * @param[in] pipelineState 소유권을 이전할 Direct3D 12 파이프라인 상태 객체
-		 */
 		explicit GPUComputePipeline(Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState) noexcept;
 
 		GPUComputePipeline(const GPUComputePipeline&) = delete;

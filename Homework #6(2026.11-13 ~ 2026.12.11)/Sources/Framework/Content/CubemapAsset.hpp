@@ -18,11 +18,6 @@ namespace TUK
 	class CubemapAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 파일 경로와 큐브맵 텍스처로 해당 에셋을 생성합니다.
-		 * @param[in] path 큐브맵 에셋의 원본 파일 경로
-		 * @param[in] cubeTexture 소유할 6면 큐브맵 GPU 텍스처
-		 */
 		explicit CubemapAsset(std::filesystem::path path, GPUTexture2D&& cubeTexture) noexcept;
 
 		/**

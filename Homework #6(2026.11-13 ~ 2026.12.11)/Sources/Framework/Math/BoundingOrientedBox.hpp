@@ -31,24 +31,12 @@ namespace TUK
 		static constexpr USize CORNER_COUNT = DirectX::BoundingOrientedBox::CORNER_COUNT;
 
 		BoundingOrientedBox() noexcept;
-
-		/**
-		 * @brief 지정한 중심 좌표, 축별 반길이 및 회전으로 방향성 경계 상자를 초기화합니다.
-		 * @param[in] center 경계 상자의 중심 좌표
-		 * @param[in] extents 중심에서 각 면까지의 로컬 축별 반길이
-		 * @param[in] orientation 경계 상자의 로컬 축 방향을 정하는 회전
-		 */
 		BoundingOrientedBox(
 			const Vector3D<F32>&   center,
 			const Vector3D<F32>&   extents,
 			const Quaternion<F32>& orientation) noexcept;
 
 		BoundingOrientedBox(const BoundingOrientedBox& other) noexcept = default;
-
-		/**
-		 * @brief DirectXMath 방향성 경계 상자로부터 인스턴스를 초기화합니다.
-		 * @param[in] source 복사할 DirectXMath 방향성 경계 상자
-		 */
 		explicit BoundingOrientedBox(const DirectX::BoundingOrientedBox& source) noexcept;
 		BoundingOrientedBox& operator=(const BoundingOrientedBox& other) noexcept = default;
 

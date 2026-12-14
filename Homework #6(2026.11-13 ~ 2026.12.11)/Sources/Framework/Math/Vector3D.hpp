@@ -25,50 +25,12 @@ namespace TUK
 	{
 	public:
 		Vector3D() noexcept;
-
-		/**
-		 * @brief 세 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X, Y, Z 성분에 공통으로 지정할 값
-		 */
 		explicit Vector3D(TScalar scalar) noexcept;
-
-		/**
-		 * @brief 지정한 X, Y, Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] x X 축 성분 값
-		 * @param[in] y Y 축 성분 값
-		 * @param[in] z Z 축 성분 값
-		 */
 		Vector3D(TScalar x, TScalar y, TScalar z) noexcept;
-
-		/**
-		 * @brief 2차원 벡터와 지정한 Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector X와 Y 성분을 복사할 2차원 벡터
-		 * @param[in] z Z 축 성분 값
-		 */
 		explicit Vector3D(const Vector2D<TScalar>& vector, TScalar z = TScalar{}) noexcept;
-
-		/**
-		 * @brief 4차원 벡터의 X, Y, Z 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector 앞 세 성분을 복사할 4차원 벡터
-		 */
 		explicit Vector3D(const Vector4D<TScalar>& vector) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터의 앞 세 성분으로 3차원 벡터를 초기화합니다.
-		 * @param[in] vector X, Y, Z 성분을 담은 SIMD 벡터
-		 */
 		explicit Vector3D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 3성분 실수 구조체로 3차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 3성분 실수 구조체
-		 */
 		explicit Vector3D(const DirectX::XMFLOAT3& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 3성분 정수 구조체로 3차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 3성분 정수 구조체
-		 */
 		explicit Vector3D(const DirectX::XMINT3& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Vector3D(const Vector3D& other) noexcept = default;

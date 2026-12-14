@@ -25,53 +25,12 @@ namespace TUK
 	{
 	public:
 		Vector4D() noexcept;
-
-		/**
-		 * @brief 네 성분을 동일한 스칼라 값으로 초기화합니다.
-		 * @param[in] scalar X, Y, Z, W 성분에 공통으로 지정할 값
-		 */
 		explicit Vector4D(TScalar scalar) noexcept;
-
-		/**
-		 * @brief 지정한 X, Y, Z, W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] x X 축 성분 값
-		 * @param[in] y Y 축 성분 값
-		 * @param[in] z Z 축 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		Vector4D(TScalar x, TScalar y, TScalar z, TScalar w) noexcept;
-
-		/**
-		 * @brief 2차원 벡터와 지정한 Z, W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X와 Y 성분을 복사할 2차원 벡터
-		 * @param[in] z Z 축 성분 값
-		 * @param[in] w W 성분 값
-		 */
 		explicit Vector4D(const Vector2D<TScalar>& vector, TScalar z = TScalar{}, TScalar w = TScalar{}) noexcept;
-
-		/**
-		 * @brief 3차원 벡터와 지정한 W 성분으로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector X, Y, Z 성분을 복사할 3차원 벡터
-		 * @param[in] w W 성분 값
-		 */
 		explicit Vector4D(const Vector3D<TScalar>& vector, TScalar w = TScalar{}) noexcept;
-
-		/**
-		 * @brief DirectXMath SIMD 벡터로 4차원 벡터를 초기화합니다.
-		 * @param[in] vector 네 성분을 담은 SIMD 벡터
-		 */
 		explicit Vector4D(DirectX::XMVECTOR vector) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 4성분 실수 구조체로 4차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 4성분 실수 구조체
-		 */
 		explicit Vector4D(const DirectX::XMFLOAT4& source) noexcept requires std::same_as<TScalar, F32>;
-
-		/**
-		 * @brief DirectXMath 4성분 정수 구조체로 4차원 벡터를 초기화합니다.
-		 * @param[in] source 복사할 4성분 정수 구조체
-		 */
 		explicit Vector4D(const DirectX::XMINT4& source) noexcept requires std::same_as<TScalar, I32>;
 
 		Vector4D(const Vector4D& other) noexcept = default;

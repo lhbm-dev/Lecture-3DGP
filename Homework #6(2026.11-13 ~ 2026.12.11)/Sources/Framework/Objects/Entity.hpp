@@ -25,25 +25,8 @@ namespace TUK
 		friend class Component;
 
 	public:
-		/**
-		 * @brief 지정한 월드에 소속된 기본 이름의 엔티티를 초기화합니다.
-		 * @param[in] world 해당 엔티티가 소속될 월드
-		 */
 		explicit Entity(World* world) noexcept;
-
-		/**
-		 * @brief 지정한 월드와 이름으로 엔티티를 초기화합니다.
-		 * @param[in] world 해당 엔티티가 소속될 월드
-		 * @param[in] name 해당 엔티티에 부여할 이름
-		 */
 		explicit Entity(World* world, std::string_view name) noexcept;
-
-		/**
-		 * @brief 지정한 월드, 이름 및 태그로 엔티티를 초기화합니다.
-		 * @param[in] world 해당 엔티티가 소속될 월드
-		 * @param[in] name 해당 엔티티에 부여할 이름
-		 * @param[in] tag 해당 엔티티에 부여할 분류 태그
-		 */
 		explicit Entity(World* world, std::string_view name, std::string_view tag) noexcept;
 		virtual ~Entity() noexcept;
 

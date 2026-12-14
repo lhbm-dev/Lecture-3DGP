@@ -17,10 +17,6 @@
 class EnemyJetController final : public JetControllerBase
 {
 public:
-	/**
-	 * @brief 지정한 엔티티에 연결된 적 전투기 제어 컴포넌트를 생성합니다.
-	 * @param[in] owner 해당 컴포넌트를 소유할 엔티티
-	 */
 	explicit EnemyJetController(TUK::Entity* owner) noexcept;
 
 	/**

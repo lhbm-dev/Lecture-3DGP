@@ -61,11 +61,6 @@ namespace TUK
 		static constexpr U32 ALL = 0xFFFFFFFFu;
 
 		constexpr LayerMask() noexcept = default;
-
-		/**
-		 * @brief 지정한 32비트 마스크 값으로 레이어 필터를 초기화합니다.
-		 * @param[in] bitmask 포함할 레이어 비트가 설정된 32비트 마스크 값
-		 */
 		constexpr explicit LayerMask(U32 bitmask) noexcept;
 
 		/**

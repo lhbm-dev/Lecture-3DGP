@@ -35,10 +35,6 @@ namespace TUK
 	class GPUBuffer : public GPUResource
 	{
 	public:
-		/**
-		 * @brief 지정한 생성 정보로 GPU 버퍼의 리소스와 힙 유형을 초기화합니다.
-		 * @param[in] createInfo 버퍼의 리소스와 힙 유형을 담은 생성 정보
-		 */
 		explicit GPUBuffer(GPUBufferCreateInfo&& createInfo) noexcept;
 
 		GPUBuffer(const GPUBuffer&) = delete;

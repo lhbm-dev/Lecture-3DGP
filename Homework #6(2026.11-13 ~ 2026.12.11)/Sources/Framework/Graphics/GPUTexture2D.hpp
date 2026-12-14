@@ -16,10 +16,6 @@ namespace TUK
 	class GPUTexture2D : public GPUResource
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 리소스로 해당 2차원 텍스처를 생성합니다.
-		 * @param[in] d3dResource 소유할 2차원 텍스처 Direct3D 12 리소스
-		 */
 		explicit GPUTexture2D(Microsoft::WRL::ComPtr<ID3D12Resource> d3dResource) noexcept;
 
 		GPUTexture2D(const GPUTexture2D&) = delete;

@@ -18,11 +18,6 @@ namespace TUK
 	class TextureAsset final : public Asset
 	{
 	public:
-		/**
-		 * @brief 지정한 원본 파일 경로와 2차원 GPU 텍스처로 해당 에셋을 생성합니다.
-		 * @param[in] path 텍스처 에셋의 원본 파일 경로
-		 * @param[in] gpuTexture 소유할 2차원 GPU 텍스처
-		 */
 		explicit TextureAsset(std::filesystem::path path, GPUTexture2D&& gpuTexture) noexcept;
 
 		/**

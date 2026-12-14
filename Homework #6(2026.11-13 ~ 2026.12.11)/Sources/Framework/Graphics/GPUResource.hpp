@@ -30,10 +30,6 @@ namespace TUK
 		[[nodiscard]] ID3D12Resource& GetD3DResource() const noexcept;
 
 	protected:
-		/**
-		 * @brief 지정한 Direct3D 12 리소스를 관리할 그래픽 자원을 생성합니다.
-		 * @param[in] resource 해당 그래픽 자원이 소유할 Direct3D 12 리소스
-		 */
 		explicit GPUResource(Microsoft::WRL::ComPtr<ID3D12Resource>&& resource) noexcept;
 		~GPUResource() noexcept = default;
 

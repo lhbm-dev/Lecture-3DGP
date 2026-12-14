@@ -21,10 +21,6 @@ namespace TUK
 	class GPUFence
 	{
 	public:
-		/**
-		 * @brief 지정한 Direct3D 12 펜스 객체로 동기화 인스턴스를 초기화합니다.
-		 * @param[in] fence 소유권을 이전할 Direct3D 12 펜스 객체
-		 */
 		explicit GPUFence(Microsoft::WRL::ComPtr<ID3D12Fence> fence) noexcept;
 
 		GPUFence(const GPUFence&) = delete;

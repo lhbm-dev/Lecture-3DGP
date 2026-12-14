@@ -72,15 +72,6 @@ namespace TUK
 	class AnimationClip final : public Asset
 	{
 	public:
-		/**
-		 * @brief 재생 가능한 변환 트랙을 클립으로 구성합니다.
-		 * @param[in] path 원본 에셋 경로
-		 * @param[in] name 에셋에 저장된 클립 이름
-		 * @param[in] duration 클립의 전체 재생 길이(초)
-		 * @param[in] sourceSampleRate 원본의 초당 샘플 수
-		 * @param[in] transformTracks 클립이 소유할 변환 트랙
-		 * @pre 키는 유한한 값을 가지며 각 트랙의 키 시각은 클립 길이 안에서 오름차순으로 정렬되어 있어야 합니다.
-		 */
 		explicit AnimationClip(
 			std::filesystem::path         path,
 			std::string                   name,
