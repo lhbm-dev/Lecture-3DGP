@@ -28,10 +28,6 @@ namespace TUK
 		 */
 		static constexpr U32 MAX_DEPTH = 128;
 
-		/**
-		 * @brief 지정한 입력 파일 스트림을 대상으로 크기와 읽기 범위를 초기화합니다.
-		 * @param[in,out] inputStream 바이너리 데이터를 읽을 입력 파일 스트림
-		 */
 		explicit BinaryReader(std::ifstream& inputStream) noexcept;
 		~BinaryReader() noexcept = default;
 
