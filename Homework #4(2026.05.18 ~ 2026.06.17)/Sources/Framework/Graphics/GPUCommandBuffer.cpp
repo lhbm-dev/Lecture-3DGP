@@ -154,6 +154,7 @@ namespace TUK
 		{
 			return std::unexpected("D3D12 Command Allocator Reset???ㅽ뙣?덉뒿?덈떎.");
 		}
+
 		if (FAILED(d3dCommandList->Reset(d3dCommandAllocator.Get(), nullptr)))
 		{
 			return std::unexpected("D3D12 Command List Reset???ㅽ뙣?덉뒿?덈떎.");
@@ -173,6 +174,7 @@ namespace TUK
 		{
 			return std::unexpected("D3D12 Command List Close failed.");
 		}
+
 		ID3D12CommandList* commandLists[] = { d3dCommandList.Get() };
 		device->GetD3DCommandQueue().ExecuteCommandLists(1, commandLists);
 		return {};
@@ -200,6 +202,7 @@ namespace TUK
 		{
 			return std::unexpected(allocation.error());
 		}
+
 		SetGPUCameraConstantBuffer(*allocation->first, allocation->second);
 		SetViewport(camera.GetViewport());
 		SetScissorRect(camera.GetScissorRect());
@@ -218,6 +221,7 @@ namespace TUK
 		{
 			return std::unexpected("癒명꽣由ъ뼹??PSO? ?뚮뜑 ?源??щ㎎???쇱튂?섏? ?딆뒿?덈떎.");
 		}
+
 		const ColorRGBA<F32>& baseColor = material.GetBaseColor();
 		const ColorRGBA<F32>& emissiveColor = material.GetEmissiveColor();
 		MaterialConstants     constants{};
@@ -233,6 +237,7 @@ namespace TUK
 		{
 			return std::unexpected(allocation.error());
 		}
+
 		SetGPUMaterialConstantBuffer(*allocation->first, allocation->second);
 		SetGPUGraphicsPipelineState(material.GetGraphicsPipelineState());
 		return {};
@@ -252,6 +257,7 @@ namespace TUK
 		{
 			return std::unexpected(allocation.error());
 		}
+
 		SetGPUObjectConstantBuffer(*allocation->first, allocation->second);
 		return {};
 	}
@@ -412,6 +418,7 @@ namespace TUK
 			{
 				return std::unexpected(page.error());
 			}
+
 			constantBufferPages.emplace_back(std::move(*page));
 		}
 

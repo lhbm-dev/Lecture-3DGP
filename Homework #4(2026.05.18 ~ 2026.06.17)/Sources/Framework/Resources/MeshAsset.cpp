@@ -172,6 +172,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				parsedBoundsCenter = (boundsMin + boundsMax) * 0.5f;
 				parsedBoundsExtents = (boundsMax - boundsMin) * 0.5f;
 			}
@@ -250,6 +251,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				parsedSubMeshes.clear();
 				parsedSubMeshes.resize(subMeshCount);
 			}

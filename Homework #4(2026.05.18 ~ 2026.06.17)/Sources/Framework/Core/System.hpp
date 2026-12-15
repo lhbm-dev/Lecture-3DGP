@@ -152,14 +152,14 @@ namespace TUK
 		return subsystems |
 			   std::views::filter(
 				   [](const auto& subsystem)
-		{
-			return dynamic_cast<TSubsystem*>(subsystem.get()) != nullptr;
-		}) |
+				   {
+					   return dynamic_cast<TSubsystem*>(subsystem.get()) != nullptr;
+				   }) |
 			   std::views::transform(
 				   [](const auto& subsystem) -> TSubsystem&
-		{
-			return static_cast<TSubsystem&>(*subsystem);
-		});
+				   {
+					   return static_cast<TSubsystem&>(*subsystem);
+				   });
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -168,13 +168,13 @@ namespace TUK
 		return subsystems |
 			   std::views::filter(
 				   [](const auto& subsystem)
-		{
-			return dynamic_cast<TSubsystem*>(subsystem.get()) != nullptr;
-		}) |
+				   {
+					   return dynamic_cast<TSubsystem*>(subsystem.get()) != nullptr;
+				   }) |
 			   std::views::transform(
 				   [](const auto& subsystem) -> const TSubsystem&
-		{
-			return static_cast<const TSubsystem&>(*subsystem);
-		});
+				   {
+					   return static_cast<const TSubsystem&>(*subsystem);
+				   });
 	}
 }

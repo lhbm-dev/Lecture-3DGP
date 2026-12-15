@@ -148,6 +148,7 @@ void World_Stage::OnEnter()
 		case Stage::MENU: EnterMenu(); break;
 		default: EnterLevel(); break;
 	}
+
 	lastUpdate = std::chrono::steady_clock::now();
 }
 
@@ -172,6 +173,7 @@ void World_Stage::EnterMenu()
 		{
 			return;
 		}
+
 		const Point halfExtents(
 			meshHalfWidth * MENU_SCALE + 0.16f,
 			MENU_SCALE * 0.5f + 0.12f,
@@ -201,6 +203,7 @@ void World_Stage::EnterLevel()
 	{
 		return;
 	}
+
 	playerRenderer = player->GetComponent<MeshRenderer>();
 	shieldMaterial = assets->LoadAsset<MaterialAsset>("Resources/Materials/ArenaShield.bin");
 	const I32 enemyCount = tankLevel ? 12 : (stage == Stage::TUTORIAL ? 3 : 8);
@@ -215,6 +218,7 @@ void World_Stage::EnterLevel()
 			enemies.push_back({ enemy, position, 2.0f + 0.25f * i });
 		}
 	}
+
 	if (tankLevel)
 	{
 		obstacles.reserve(64);
@@ -236,6 +240,7 @@ void World_Stage::EnterLevel()
 	{
 		(void)SpawnModel("ArenaGoal", Point(0.0f, GroundAt(0.0f, 72.0f) + 6.0f, 72.0f), Point(7.0f, 1.0f, 7.0f));
 	}
+
 	UpdateCamera();
 }
 
@@ -268,10 +273,12 @@ void World_Stage::UpdateTitle(const InputProvider* provider, F32 seconds)
 	{
 		title->GetComponent<Transform>()->SetLocalRotation(Quaternion<F32>::Euler(0.0f, angle, 0.0f));
 	}
+
 	if (name)
 	{
 		name->GetComponent<Transform>()->SetLocalRotation(Quaternion<F32>::Euler(0.0f, -angle, 0.0f));
 	}
+
 	if (explosionTime >= 0.0f)
 	{
 		UpdateEffects(seconds);
@@ -280,6 +287,7 @@ void World_Stage::UpdateTitle(const InputProvider* provider, F32 seconds)
 		{
 			RequestStage(Stage::MENU);
 		}
+
 		return;
 	}
 
@@ -287,6 +295,7 @@ void World_Stage::UpdateTitle(const InputProvider* provider, F32 seconds)
 	{
 		return;
 	}
+
 	const auto pointer = GetOrthographicPointer(*provider, viewWidth, viewHeight);
 	if (name && std::abs(pointer.GetX()) < NAME_HIT_HALF_WIDTH && std::abs(pointer.GetY() - NAME_Y) < 0.44f)
 	{
@@ -304,10 +313,12 @@ void World_Stage::UpdateMenu(const InputProvider* provider, F32 seconds)
 		choices[*selectedChoice].entity->GetComponent<Transform>()->SetLocalRotation(
 			Quaternion<F32>::Euler(0.0f, menuRotation, 0.0f));
 	}
+
 	if (!provider || !provider->IsMouseButtonPressed(ButtonCode::LEFT))
 	{
 		return;
 	}
+
 	const auto hit = PickMenuChoice(*provider);
 	if (!hit)
 	{
@@ -323,6 +334,7 @@ void World_Stage::UpdateMenu(const InputProvider* provider, F32 seconds)
 				choices[*selectedChoice].entity->GetComponent<Transform>()->SetLocalRotation(
 					Quaternion<F32>::Euler(0.0f, 0.0f, 0.0f));
 			}
+
 			if (selectedChoice != hit)
 			{
 				selectedChoice = hit;
@@ -345,6 +357,7 @@ std::optional<USize> World_Stage::PickMenuChoice(const InputProvider& provider) 
 	{
 		return std::nullopt;
 	}
+
 	const auto            pointer = GetOrthographicPointer(provider, viewWidth, viewHeight);
 	const Quaternion<F32> rotation = camera->GetWorldRotation();
 	const Point           origin = camera->GetWorldPosition() + rotation * Point(pointer.GetX(), pointer.GetY(), 0.0f);
@@ -353,6 +366,7 @@ std::optional<USize> World_Stage::PickMenuChoice(const InputProvider& provider) 
 	{
 		return std::nullopt;
 	}
+
 	const Point direction = forward.GetNormalized();
 	const auto  rayOrigin = DirectX::XMVectorSet(origin.GetX(), origin.GetY(), origin.GetZ(), 0.0f);
 	const auto  rayDirection = DirectX::XMVectorSet(direction.GetX(), direction.GetY(), direction.GetZ(), 0.0f);
@@ -376,6 +390,7 @@ std::optional<USize> World_Stage::PickMenuChoice(const InputProvider& provider) 
 			nearestDistance = distance;
 		}
 	}
+
 	return nearest;
 }
 
@@ -386,11 +401,13 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		RequestStage(Stage::MENU);
 		return;
 	}
+
 	if (stage == Stage::LEVEL_1 && provider.IsKeyPressed(KeyCode::N))
 	{
 		RequestStage(Stage::LEVEL_2);
 		return;
 	}
+
 	if (!player || won)
 	{
 		return;
@@ -402,15 +419,18 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		ShowWin();
 		return;
 	}
+
 	if (tankLevel && provider.IsKeyPressed(KeyCode::A))
 	{
 		autoFire = !autoFire;
 	}
+
 	if (tankLevel && provider.IsKeyPressed(KeyCode::S))
 	{
 		shield = !shield;
 		UpdateShield();
 	}
+
 	if (stage == Stage::LEVEL_3 && provider.IsKeyPressed(KeyCode::V))
 	{
 		firstPerson = !firstPerson;
@@ -425,6 +445,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 	{
 		yaw += static_cast<F32>(provider.GetMousePositionDelta().GetX()) * 0.18f;
 	}
+
 	const auto  rotation = Quaternion<F32>::Euler(0.0f, yaw, 0.0f);
 	const Point forward = rotation * Point::GetForward();
 	const Point right = rotation * Point::GetRight();
@@ -449,6 +470,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 	{
 		car->SetWorldPosition(next);
 	}
+
 	car->SetWorldRotation(rotation);
 	UpdateCamera();
 
@@ -464,6 +486,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 	{
 		selectedEnemy = PickEnemy(provider);
 	}
+
 	if (tankLevel && autoFire && selectedEnemy < enemies.size() && enemies[selectedEnemy].entity &&
 		fireCooldown <= 0.0f)
 	{
@@ -471,6 +494,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		Fire(muzzle, enemies[selectedEnemy].position + Point(0.0f, 1.0f, 0.0f) - muzzle, false);
 		fireCooldown = 0.5f;
 	}
+
 	if (!tankLevel && provider.IsMouseButtonPressed(ButtonCode::LEFT) && fireCooldown <= 0.0f)
 	{
 		const USize picked = PickEnemy(provider);
@@ -479,6 +503,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		Fire(origin + forward * 2.0f, direction, false);
 		fireCooldown = 0.2f;
 	}
+
 	for (Enemy& enemy : enemies)
 	{
 		if (enemy.entity && (origin - enemy.position).GetLengthSquared() < 55.0f * 55.0f)
@@ -492,6 +517,7 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 			}
 		}
 	}
+
 	UpdateProjectiles(seconds);
 	UpdateEffects(seconds);
 
@@ -504,9 +530,9 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		std::ranges::none_of(
 			enemies,
 			[](const Enemy& e)
-	{
-		return e.entity;
-	}))
+			{
+				return e.entity;
+			}))
 	{
 		ShowWin();
 	}
@@ -520,6 +546,7 @@ void World_Stage::UpdateProjectiles(F32 seconds)
 		{
 			continue;
 		}
+
 		Transform*  transform = bullet.entity->GetComponent<Transform>();
 		const Point next = transform->GetWorldPosition() + bullet.velocity * seconds;
 		transform->SetWorldPosition(next);
@@ -533,6 +560,7 @@ void World_Stage::UpdateProjectiles(F32 seconds)
 				{
 					--playerHealth;
 				}
+
 				bullet.timeLeft = 0.0f;
 			}
 		}
@@ -550,23 +578,26 @@ void World_Stage::UpdateProjectiles(F32 seconds)
 					{
 						selectedEnemy = NO_ENEMY;
 					}
+
 					bullet.timeLeft = 0.0f;
 					break;
 				}
 			}
 		}
+
 		if (bullet.timeLeft <= 0.0f || next.GetY() < GroundAt(next.GetX(), next.GetZ()) || IsGroundBlocked(next))
 		{
 			bullet.entity->Destroy();
 			bullet.entity = nullptr;
 		}
 	}
+
 	std::erase_if(
 		projectiles,
 		[](const MovingObject& item)
-	{
-		return !item.entity;
-	});
+		{
+			return !item.entity;
+		});
 }
 
 void World_Stage::UpdateEffects(F32 seconds)
@@ -580,6 +611,7 @@ void World_Stage::UpdateEffects(F32 seconds)
 			bit.entity = nullptr;
 			continue;
 		}
+
 		Transform* transform = bit.entity->GetComponent<Transform>();
 		transform->SetWorldPosition(transform->GetWorldPosition() + bit.velocity * seconds);
 		bit.velocity -= Point(0.0f, 5.0f, 0.0f) * seconds;
@@ -589,12 +621,13 @@ void World_Stage::UpdateEffects(F32 seconds)
 			transform->SetLocalScale(Point(size, size, size));
 		}
 	}
+
 	std::erase_if(
 		effects,
 		[](const MovingObject& item)
-	{
-		return !item.entity;
-	});
+		{
+			return !item.entity;
+		});
 }
 
 void World_Stage::UpdateCamera()
@@ -621,6 +654,7 @@ void World_Stage::UpdateShield()
 	{
 		return;
 	}
+
 	if (shield && shieldMaterial)
 	{
 		playerRenderer->SetMaterial(*shieldMaterial);
@@ -647,8 +681,10 @@ void World_Stage::SpawnBurst(const Point& position, bool isTitle)
 				effects.push_back({ shard, velocity, 0.8f, false });
 			}
 		}
+
 		return;
 	}
+
 	for (I32 i = 0; i < 20; ++i)
 	{
 		const F32   angle = static_cast<F32>(i) / 20.0f * 2.0f * std::numbers::pi_v<F32>;
@@ -676,6 +712,7 @@ void World_Stage::Fire(const Point& origin, const Point& direction, bool targets
 	{
 		return;
 	}
+
 	if (Entity* entity = SpawnModel("ArenaBurst", origin, Point(0.33f, 0.33f, 0.52f)))
 	{
 		projectiles.push_back(
@@ -707,6 +744,7 @@ Entity* World_Stage::SpawnModel(std::string_view asset, const Point& position, c
 		std::cerr << "Could not load model: " << asset << std::endl;
 		return nullptr;
 	}
+
 	Entity&    entity = Instantiate(asset, "Stage");
 	Transform* transform = entity.AddComponent<Transform>();
 	transform->SetLocalPosition(position);
@@ -731,6 +769,7 @@ USize World_Stage::PickEnemy(const InputProvider& provider) const
 		{
 			continue;
 		}
+
 		const Point offset = enemies[i].position + Point(0.0f, 1.0f, 0.0f) - eye;
 		const F32   along = offset.Dot(ray);
 		if (along > 0.0f && along < best && (offset - ray * along).GetLengthSquared() < 12.25f)
@@ -739,6 +778,7 @@ USize World_Stage::PickEnemy(const InputProvider& provider) const
 			selected = i;
 		}
 	}
+
 	return selected;
 }
 
@@ -753,10 +793,10 @@ bool World_Stage::IsGroundBlocked(const Point& point) const noexcept
 	return std::ranges::any_of(
 		obstacles,
 		[&point](const Point& center)
-	{
-		return std::abs(point.GetX() - center.GetX()) < 2.1f && std::abs(point.GetZ() - center.GetZ()) < 2.1f &&
-			   point.GetY() < center.GetY() + 1.7f;
-	});
+		{
+			return std::abs(point.GetX() - center.GetX()) < 2.1f && std::abs(point.GetZ() - center.GetZ()) < 2.1f &&
+				   point.GetY() < center.GetY() + 1.7f;
+		});
 }
 
 bool World_Stage::IsTankLevel() const noexcept

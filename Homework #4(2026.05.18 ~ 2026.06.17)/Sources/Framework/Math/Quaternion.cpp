@@ -66,6 +66,7 @@ namespace TUK
 	TScalar Quaternion<TScalar>::operator[](size_t index) const noexcept
 	{
 		assert(index < 4);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -79,6 +80,7 @@ namespace TUK
 	TScalar& Quaternion<TScalar>::operator[](size_t index) noexcept
 	{
 		assert(index < 4);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -207,11 +209,13 @@ namespace TUK
 		if constexpr (std::same_as<TScalar, I32>)
 		{
 			assert(_scalar != TScalar{});
+
 			return Quaternion<TScalar>(value.x / _scalar, value.y / _scalar, value.z / _scalar, value.w / _scalar);
 		}
 		else
 		{
 			assert(_scalar != 0.0f);
+
 			Quaternion<TScalar> result{};
 			Store(result, DirectX::XMVectorDivide(Load(*this), DirectX::XMVectorReplicate(_scalar)));
 			return result;
@@ -244,10 +248,12 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const auto order = value.y <=> other.GetY(); order != 0)
 		{
 			return order;
 		}
+
 		if (const auto order = value.z <=> other.GetZ(); order != 0)
 		{
 			return order;
@@ -332,6 +338,7 @@ namespace TUK
 			yaw = std::atan2(-matrix._13, matrix._11);
 			roll = 0.0f;
 		}
+
 		return Vector3D<F32>(pitch, yaw, roll) * (180.0f / std::numbers::pi_v<F32>);
 	}
 

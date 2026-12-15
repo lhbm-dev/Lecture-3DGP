@@ -25,6 +25,7 @@ namespace TUK
 			std::cerr << "Render Subsystem Startup ?ㅽ뙣: " << newDevice.error() << std::endl;
 			return SystemStatus::FAILURE;
 		}
+
 		device = std::move(*newDevice);
 
 		auto newCommandBuffer = GPUCommandBuffer::Create(*device);
@@ -33,6 +34,7 @@ namespace TUK
 			std::cerr << "Render Subsystem Startup ?ㅽ뙣: " << newCommandBuffer.error() << std::endl;
 			return SystemStatus::FAILURE;
 		}
+
 		commandBuffer = std::move(*newCommandBuffer);
 
 		auto newFence = GPUFence::Create(*device);
@@ -41,6 +43,7 @@ namespace TUK
 			std::cerr << "Render Subsystem Startup ?ㅽ뙣: " << newFence.error() << std::endl;
 			return SystemStatus::FAILURE;
 		}
+
 		fence = std::move(*newFence);
 
 		return SystemStatus::CONTINUE;

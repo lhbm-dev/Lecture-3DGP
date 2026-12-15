@@ -154,19 +154,21 @@ namespace TUK
 	template <class TInstance>
 	void RenderSubsystem::AddListener(TInstance* listener, void (TInstance::*callback)(GPUCommandBuffer&))
 	{
-		AddListener([listener, callback](GPUCommandBuffer& commandBuffer)
-		{
-			(listener->*callback)(commandBuffer);
-		});
+		AddListener(
+			[listener, callback](GPUCommandBuffer& commandBuffer)
+			{
+				(listener->*callback)(commandBuffer);
+			});
 	}
 
 	template <class TInstance>
 	void RenderSubsystem::AddListener(const TInstance* listener, void (TInstance::*callback)(GPUCommandBuffer&) const)
 	{
-		AddListener([listener, callback](GPUCommandBuffer& commandBuffer)
-		{
-			(listener->*callback)(commandBuffer);
-		});
+		AddListener(
+			[listener, callback](GPUCommandBuffer& commandBuffer)
+			{
+				(listener->*callback)(commandBuffer);
+			});
 	}
 
 	inline GPUDevice& RenderSubsystem::GetDevice() noexcept

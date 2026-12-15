@@ -314,6 +314,7 @@ namespace TUK
 	inline const GPUGraphicsPipelineState& MaterialAsset::GetGraphicsPipelineState() const noexcept
 	{
 		assert(graphicsPipelineState);
+
 		return *graphicsPipelineState;
 	}
 

@@ -142,8 +142,10 @@ namespace TUK
 				combined = combined.parent_path() / combined.stem().stem();
 				combined.replace_extension(".hlsl");
 			}
+
 			material.shaderPath = combined.generic_string();
 		}
+
 		return material;
 	}
 
@@ -220,6 +222,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				hasShaderTag = true;
 				break;
 			}
@@ -268,6 +271,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				hasGlossiness = true;
 			}
 			else if (tag == "<Smoothness>:")
@@ -276,6 +280,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				hasSmoothness = true;
 			}
 			else if (tag == "<Metallic>:")
@@ -305,6 +310,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				hasRoughness = true;
 			}
 			else if (tag == "<CullMode>:" || tag == "<FillMode>:")
@@ -321,6 +327,7 @@ namespace TUK
 					{
 						return false;
 					}
+
 					parsedCullMode = static_cast<D3D12_CULL_MODE>(value);
 				}
 				else
@@ -329,6 +336,7 @@ namespace TUK
 					{
 						return false;
 					}
+
 					parsedFillMode = static_cast<D3D12_FILL_MODE>(value);
 				}
 			}

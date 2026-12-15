@@ -46,6 +46,7 @@ namespace TUK
 	Matrix4x4<F32> Camera::GetProjectionMatrix() const noexcept
 	{
 		assert(viewport.Width > 0.0f && viewport.Height > 0.0f);
+
 		const F32 aspectRatio = viewport.Width / viewport.Height;
 
 		switch (projectionType)

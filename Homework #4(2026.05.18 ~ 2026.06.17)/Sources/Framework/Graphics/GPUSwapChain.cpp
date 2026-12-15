@@ -105,6 +105,7 @@ namespace TUK
 		{
 			return std::unexpected("Could not allocate the depth buffer.");
 		}
+
 		d3dDevice.CreateDepthStencilView(depthStencil.Get(), nullptr, dsvHeap->GetCPUDescriptorHandleForHeapStart());
 
 		return GPUSwapChain(

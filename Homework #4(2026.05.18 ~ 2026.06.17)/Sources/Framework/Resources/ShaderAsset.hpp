@@ -75,6 +75,7 @@ namespace TUK
 	inline const GPUShader& ShaderAsset::GetShader() const noexcept
 	{
 		assert(shader);
+
 		return *shader;
 	}
 
@@ -83,6 +84,7 @@ namespace TUK
 		, sourcePath(std::move(sourcePath))
 	{
 	}
+
 	inline const std::filesystem::path& ShaderAsset::GetSourcePath() const noexcept
 	{
 		return sourcePath;

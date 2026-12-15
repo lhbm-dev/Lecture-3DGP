@@ -41,11 +41,13 @@ namespace TUK
 		{
 			return std::unexpected("MaterialAssetLoader requires a .bin file.");
 		}
+
 		std::ifstream file(path, std::ios::binary);
 		if (!file)
 		{
 			return std::unexpected("Cannot open material: " + path.generic_string());
 		}
+
 		const std::string bytes{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
 		auto              material = std::make_unique<MaterialAsset>();
 		Asset&            asset = *material;
@@ -53,6 +55,7 @@ namespace TUK
 		{
 			return std::unexpected("Cannot deserialize or upload material: " + path.generic_string());
 		}
+
 		return material;
 	}
 }

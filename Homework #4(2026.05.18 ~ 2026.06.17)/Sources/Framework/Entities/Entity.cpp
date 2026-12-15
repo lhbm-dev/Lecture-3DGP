@@ -21,9 +21,9 @@ namespace TUK
 		const auto destroyedCount = std::ranges::count_if(
 			components,
 			[](const auto& component)
-		{
-			return component->IsDestroyed();
-		});
+			{
+				return component->IsDestroyed();
+			});
 		if (destroyedCount == 0)
 		{
 			return;
@@ -35,9 +35,9 @@ namespace TUK
 		std::erase_if(
 			componentsByType,
 			[](const auto& entry)
-		{
-			return entry.second->IsDestroyed();
-		});
+			{
+				return entry.second->IsDestroyed();
+			});
 
 		USize remainingCount = 0;
 		for (USize index = 0; index < components.size(); ++index)
@@ -52,9 +52,11 @@ namespace TUK
 				{
 					components[remainingCount] = std::move(components[index]);
 				}
+
 				++remainingCount;
 			}
 		}
+
 		components.resize(remainingCount);
 
 		// 같은 타입이 여러 개라면 남아 있는 마지막 컴포넌트를 조회 대상으로 사용한다.
@@ -69,6 +71,7 @@ namespace TUK
 			{
 				component->OnDisable();
 			}
+
 			component->OnDestroy();
 		}
 	}
@@ -92,6 +95,7 @@ namespace TUK
 			{
 				component->OnDisable();
 			}
+
 			component->OnDestroy();
 		}
 	}

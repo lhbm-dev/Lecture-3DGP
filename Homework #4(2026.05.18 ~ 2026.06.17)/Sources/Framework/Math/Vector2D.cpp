@@ -88,6 +88,7 @@ namespace TUK
 	TScalar Vector2D<TScalar>::operator[](USize index) const noexcept
 	{
 		assert(index < 2);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -99,6 +100,7 @@ namespace TUK
 	TScalar& Vector2D<TScalar>::operator[](USize index) noexcept
 	{
 		assert(index < 2);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -188,6 +190,7 @@ namespace TUK
 	Vector2D<TScalar> Vector2D<TScalar>::operator/(TScalar scalar) const noexcept
 	{
 		assert(scalar != TScalar{});
+
 		if constexpr (std::same_as<TScalar, F32>)
 		{
 			Vector2D result;
@@ -226,6 +229,7 @@ namespace TUK
 		{
 			return order;
 		}
+
 		return GetY() <=> other.GetY();
 	}
 
@@ -294,6 +298,7 @@ namespace TUK
 	bool Vector2D<TScalar>::IsZero(F32 epsilon) const noexcept
 	{
 		assert(epsilon >= 0.0f);
+
 		return std::abs(static_cast<F64>(GetX())) <= epsilon && std::abs(static_cast<F64>(GetY())) <= epsilon;
 	}
 

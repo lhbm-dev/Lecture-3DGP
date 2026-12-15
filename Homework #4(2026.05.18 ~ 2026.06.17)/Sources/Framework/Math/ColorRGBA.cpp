@@ -43,6 +43,7 @@ namespace TUK
 			  static_cast<TScalar>(std::same_as<TScalar, I32> ? 255 : 1))
 	{
 		assert(values);
+
 		value = decltype(value)(values);
 	}
 
@@ -218,11 +219,13 @@ namespace TUK
 		if constexpr (std::same_as<TScalar, I32>)
 		{
 			assert(scalar != TScalar{});
+
 			return ColorRGBA<TScalar>(value.x / scalar, value.y / scalar, value.z / scalar, value.w / scalar);
 		}
 		else
 		{
 			assert(scalar != 0.0f);
+
 			ColorRGBA<TScalar> result{};
 			Store(result, DirectX::XMVectorScale(Load(*this), 1.0f / scalar));
 			return result;

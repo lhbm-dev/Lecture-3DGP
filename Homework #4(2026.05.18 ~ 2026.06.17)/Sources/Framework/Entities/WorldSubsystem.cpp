@@ -63,6 +63,7 @@ namespace TUK
 			exitingWorld->SetEntered(false);
 			exitingWorld->OnExit();
 		}
+
 		exitingWorld->ClearEntities();
 	}
 
@@ -187,12 +188,14 @@ namespace TUK
 		{
 			return SystemStatus::SUCCESS;
 		}
+
 		if (nextWorld)
 		{
 			World* destination = std::exchange(nextWorld, nullptr);
 			ExitWorld();
 			currentWorld = destination;
 		}
+
 		if (!currentWorld)
 		{
 			return SystemStatus::FAILURE;

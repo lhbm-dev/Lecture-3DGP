@@ -73,12 +73,14 @@ namespace TUK
 	inline IDxcBlob& GPUShader::GetDXCBlob() const noexcept
 	{
 		assert(dxcBlob);
+
 		return *dxcBlob.Get();
 	}
 
 	inline D3D12_SHADER_BYTECODE GPUShader::GetD3DBytecode() const noexcept
 	{
 		assert(dxcBlob);
+
 		return CD3DX12_SHADER_BYTECODE(dxcBlob->GetBufferPointer(), dxcBlob->GetBufferSize());
 	}
 

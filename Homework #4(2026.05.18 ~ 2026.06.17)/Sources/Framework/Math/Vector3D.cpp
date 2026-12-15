@@ -95,6 +95,7 @@ namespace TUK
 	TScalar Vector3D<TScalar>::operator[](USize index) const noexcept
 	{
 		assert(index < 3);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -107,6 +108,7 @@ namespace TUK
 	TScalar& Vector3D<TScalar>::operator[](USize index) noexcept
 	{
 		assert(index < 3);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -197,6 +199,7 @@ namespace TUK
 	Vector3D<TScalar> Vector3D<TScalar>::operator/(TScalar scalar) const noexcept
 	{
 		assert(scalar != TScalar{});
+
 		if constexpr (std::same_as<TScalar, F32>)
 		{
 			Vector3D result;
@@ -235,10 +238,12 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const auto order = GetY() <=> other.GetY(); order != 0)
 		{
 			return order;
 		}
+
 		return GetZ() <=> other.GetZ();
 	}
 
@@ -320,6 +325,7 @@ namespace TUK
 	bool Vector3D<TScalar>::IsZero(F32 epsilon) const noexcept
 	{
 		assert(epsilon >= 0.0f);
+
 		return std::abs(static_cast<F64>(GetX())) <= epsilon && std::abs(static_cast<F64>(GetY())) <= epsilon &&
 			   std::abs(static_cast<F64>(GetZ())) <= epsilon;
 	}

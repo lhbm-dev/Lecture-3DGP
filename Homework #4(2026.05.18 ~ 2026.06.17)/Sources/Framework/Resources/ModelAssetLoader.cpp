@@ -44,11 +44,13 @@ namespace TUK
 		{
 			return std::unexpected("ModelAssetLoader requires a .bin model file.");
 		}
+
 		std::ifstream file(path, std::ios::binary);
 		if (!file)
 		{
 			return std::unexpected("Cannot open model: " + path.generic_string());
 		}
+
 		const std::string bytes{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
 		auto              model = std::make_unique<ModelAsset>();
 		Asset&            asset = *model;
@@ -56,6 +58,7 @@ namespace TUK
 		{
 			return std::unexpected("Cannot deserialize or upload model: " + path.generic_string());
 		}
+
 		return model;
 	}
 }

@@ -109,9 +109,9 @@ namespace TUK
 		const auto destroyedCount = std::ranges::count_if(
 			entities,
 			[](const auto& entity)
-		{
-			return entity->IsDestroyed();
-		});
+			{
+				return entity->IsDestroyed();
+			});
 		if (destroyedCount == 0)
 		{
 			return;
@@ -133,9 +133,11 @@ namespace TUK
 				{
 					entities[remainingCount] = std::move(entities[index]);
 				}
+
 				++remainingCount;
 			}
 		}
+
 		entities.resize(remainingCount);
 	}
 

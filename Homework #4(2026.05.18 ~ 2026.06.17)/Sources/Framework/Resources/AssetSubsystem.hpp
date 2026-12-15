@@ -190,6 +190,7 @@ namespace TUK
 		assets.emplace_back(std::move(*asset));
 		return result;
 	}
+
 	template <std::derived_from<Asset> TAsset, class... TArgs>
 	TAsset* AssetSubsystem::CreateAsset(TArgs&&... args)
 	{

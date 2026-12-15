@@ -45,6 +45,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			return value.find('\0') == std::string::npos;
 		}
 
@@ -61,6 +62,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			return count <= MAX_ELEMENT_COUNT;
 		}
 
@@ -74,10 +76,12 @@ namespace TUK
 			{
 				resource = modelPath.parent_path().parent_path() / directory / resource;
 			}
+
 			if (resource.extension() != ".bin")
 			{
 				resource += ".bin";
 			}
+
 			return resource.lexically_normal();
 		}
 	}
@@ -123,6 +127,7 @@ namespace TUK
 		{
 			return {};
 		}
+
 		return stream.str();
 	}
 
@@ -184,6 +189,7 @@ namespace TUK
 			{
 				modelMatrix *= nodeMatrices[static_cast<USize>(parentIndex)];
 			}
+
 			nodeMatrices.emplace_back(modelMatrix);
 
 			ModelNode node{};
@@ -204,6 +210,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				node.renderers.push_back(ModelRendererReference{ meshName, materialName });
 				parsedReferences.push_back(ModelReference{ std::move(meshName), std::move(materialName), modelMatrix });
 			}
@@ -232,29 +239,34 @@ namespace TUK
 			{
 				continue;
 			}
+
 			std::ifstream file(BuildResourcePath(path, "Meshes", reference.meshName), std::ios::binary);
 			if (!file)
 			{
 				return false;
 			}
+
 			const std::string bytes{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
 			MeshAsset         meshAsset;
 			if (file.bad() || !meshAsset.Deserialize(bytes))
 			{
 				return false;
 			}
+
 			const auto* material =
 				assets.LoadAsset<MaterialAsset>(BuildResourcePath(path, "Materials", reference.materialName));
 			if (!material)
 			{
 				return false;
 			}
+
 			auto vertices = GPUBuffer::CreateUpload(device, std::as_bytes(meshAsset.GetVertices()));
 			auto indices = GPUBuffer::CreateUpload(device, std::as_bytes(meshAsset.GetIndices()));
 			if (!vertices || !indices)
 			{
 				return false;
 			}
+
 			auto mesh = GPUMesh::Create(
 				std::move(*vertices),
 				sizeof(DirectX::VertexPositionNormalColor),
@@ -265,8 +277,10 @@ namespace TUK
 			{
 				return false;
 			}
+
 			newParts.push_back(ModelPart{ std::move(*mesh), material, reference.localToModel });
 		}
+
 		parts = std::move(newParts);
 		return true;
 	}

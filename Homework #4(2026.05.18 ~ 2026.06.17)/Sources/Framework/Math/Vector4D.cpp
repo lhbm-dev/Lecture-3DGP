@@ -88,6 +88,7 @@ namespace TUK
 	TScalar Vector4D<TScalar>::operator[](USize index) const noexcept
 	{
 		assert(index < 4);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -101,6 +102,7 @@ namespace TUK
 	TScalar& Vector4D<TScalar>::operator[](USize index) noexcept
 	{
 		assert(index < 4);
+
 		switch (index)
 		{
 			case 0: return value.x;
@@ -192,6 +194,7 @@ namespace TUK
 	Vector4D<TScalar> Vector4D<TScalar>::operator/(TScalar scalar) const noexcept
 	{
 		assert(scalar != TScalar{});
+
 		if constexpr (std::same_as<TScalar, F32>)
 		{
 			Vector4D result;
@@ -230,14 +233,17 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const auto order = GetY() <=> other.GetY(); order != 0)
 		{
 			return order;
 		}
+
 		if (const auto order = GetZ() <=> other.GetZ(); order != 0)
 		{
 			return order;
 		}
+
 		return GetW() <=> other.GetW();
 	}
 
@@ -332,6 +338,7 @@ namespace TUK
 	bool Vector4D<TScalar>::IsZero(F32 epsilon) const noexcept
 	{
 		assert(epsilon >= 0.0f);
+
 		return std::abs(static_cast<F64>(GetX())) <= epsilon && std::abs(static_cast<F64>(GetY())) <= epsilon &&
 			   std::abs(static_cast<F64>(GetZ())) <= epsilon && std::abs(static_cast<F64>(GetW())) <= epsilon;
 	}

@@ -22,6 +22,7 @@ namespace TUK
 		{
 			return { static_cast<I32>(size.right - size.left), static_cast<I32>(size.bottom - size.top) };
 		}
+
 		return {};
 	}
 
@@ -87,6 +88,7 @@ namespace TUK
 			activeDisplay = nullptr;
 			hasMouseHistory = false;
 		}
+
 		providers.erase(&display);
 	}
 
@@ -117,6 +119,7 @@ namespace TUK
 			{
 				activeDisplay = nullptr;
 			}
+
 			return;
 		}
 
@@ -136,6 +139,7 @@ namespace TUK
 			{
 				provider.Reset();
 			}
+
 			hasMouseHistory = false;
 		}
 	}
@@ -159,6 +163,7 @@ namespace TUK
 			{
 				provider.AddMousePositionDelta(current - lastMousePosition);
 			}
+
 			lastMousePosition = current;
 			hasMouseHistory = true;
 		}
@@ -166,6 +171,7 @@ namespace TUK
 		{
 			hasMouseHistory = false;
 		}
+
 		provider.SetMouseButton(ButtonCode::LEFT, (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0);
 		provider.SetMouseButton(ButtonCode::RIGHT, (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
 		provider.SetMouseButton(ButtonCode::MIDDLE, (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0);

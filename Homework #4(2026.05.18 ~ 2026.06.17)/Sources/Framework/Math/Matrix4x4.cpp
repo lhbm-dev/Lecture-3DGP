@@ -37,6 +37,7 @@ namespace TUK
 		: value{}
 	{
 		assert(values);
+
 		for (USize index = 0; index < 16; ++index)
 		{
 			(*this)[index] = values[index];
@@ -107,6 +108,7 @@ namespace TUK
 	TScalar Matrix4x4<TScalar>::operator[](size_t index) const noexcept
 	{
 		assert(index < 16);
+
 		if constexpr (std::same_as<TScalar, I32>)
 		{
 			return value[index];
@@ -121,6 +123,7 @@ namespace TUK
 	TScalar& Matrix4x4<TScalar>::operator[](size_t index) noexcept
 	{
 		assert(index < 16);
+
 		if constexpr (std::same_as<TScalar, I32>)
 		{
 			return value[index];
@@ -151,6 +154,7 @@ namespace TUK
 					}
 				}
 			}
+
 			return result;
 		}
 	}
@@ -184,6 +188,7 @@ namespace TUK
 				return order;
 			}
 		}
+
 		return std::partial_ordering::equivalent;
 	}
 
@@ -191,6 +196,7 @@ namespace TUK
 	Vector4D<TScalar> Matrix4x4<TScalar>::GetRow(USize index) const noexcept
 	{
 		assert(index < 4);
+
 		const auto base = index * 4;
 		return Vector4D<TScalar>((*this)[base], (*this)[base + 1], (*this)[base + 2], (*this)[base + 3]);
 	}
@@ -199,6 +205,7 @@ namespace TUK
 	void Matrix4x4<TScalar>::SetRow(USize index, const Vector4D<TScalar>& row) noexcept
 	{
 		assert(index < 4);
+
 		for (USize column = 0; column < 4; ++column)
 		{
 			(*this)[index * 4 + column] = row[column];
@@ -209,6 +216,7 @@ namespace TUK
 	Vector4D<TScalar> Matrix4x4<TScalar>::GetColumn(USize index) const noexcept
 	{
 		assert(index < 4);
+
 		return Vector4D<TScalar>((*this)[index], (*this)[index + 4], (*this)[index + 8], (*this)[index + 12]);
 	}
 
@@ -216,6 +224,7 @@ namespace TUK
 	void Matrix4x4<TScalar>::SetColumn(USize index, const Vector4D<TScalar>& column) noexcept
 	{
 		assert(index < 4);
+
 		for (USize row = 0; row < 4; ++row)
 		{
 			(*this)[row * 4 + index] = column[row];
@@ -245,6 +254,7 @@ namespace TUK
 					result[row * 4 + column] = (*this)[column * 4 + row];
 				}
 			}
+
 			return result;
 		}
 	}
@@ -256,6 +266,7 @@ namespace TUK
 		const auto        inverse = DirectX::XMMatrixInverse(&determinant, Load(*this));
 		const F32         scalar = DirectX::XMVectorGetX(determinant);
 		assert(std::isfinite(scalar) && scalar != 0.0f);
+
 		return Matrix4x4<TScalar>(inverse);
 	}
 
@@ -386,6 +397,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		DirectX::XMFLOAT4X4 stored;
 		DirectX::XMStoreFloat4x4(&stored, inverse);
 		for (USize row = 0; row < 4; ++row)
@@ -398,6 +410,7 @@ namespace TUK
 				}
 			}
 		}
+
 		result.value = stored;
 		return true;
 	}
@@ -419,6 +432,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		Vector3D<F32>::Store(position, transVec);
 		Quaternion<TScalar>::Store(rotation, rotVec);
 		Vector3D<F32>::Store(scale, scaleVec);
@@ -435,6 +449,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		for (USize index = 0; index < 16; ++index)
 		{
 			if (!std::isfinite((*this)[index]))
@@ -442,6 +457,7 @@ namespace TUK
 				return false;
 			}
 		}
+
 		DirectX::XMVECTOR scale;
 		DirectX::XMVECTOR rotation;
 		DirectX::XMVECTOR translation;
@@ -487,6 +503,7 @@ namespace TUK
 		F32                       epsilon) noexcept
 	{
 		assert(epsilon >= 0.0f);
+
 		for (USize index = 0; index < 16; ++index)
 		{
 			if (!(std::abs(static_cast<F64>(lhs[index]) - static_cast<F64>(rhs[index])) <= epsilon))
@@ -494,6 +511,7 @@ namespace TUK
 				return false;
 			}
 		}
+
 		return true;
 	}
 
@@ -600,6 +618,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		return input.TryGetInverse(result);
 	}
 
