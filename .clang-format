@@ -4,8 +4,7 @@ Language: Cpp
 BasedOnStyle: LLVM
 Standard: Latest
 
-DeriveLineEnding: false
-UseCRLF: false
+LineEnding: LF
 UseTab: ForContinuationAndIndentation
 IndentWidth: 4
 TabWidth: 4
