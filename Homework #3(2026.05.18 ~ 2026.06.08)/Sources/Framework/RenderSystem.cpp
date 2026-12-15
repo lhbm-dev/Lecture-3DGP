@@ -323,12 +323,15 @@ namespace TUK
 		Material*                  newMaterial,
 		std::span<const Matrix4x4> newWorldMatrices)
 	{
-		if (newMesh == nullptr || newMaterial == nullptr || device == nullptr || commandList == nullptr ||
-			graphicsRootSignature == nullptr)
+		if (newMesh == nullptr || newMaterial == nullptr)
 		{
-			Logger::Error(
-				L"DrawMeshInstanced failed: mesh, material, device, command list, or root signature is not "
-				L"initialized.");
+			Logger::Error(L"DrawMeshInstanced failed: mesh or material is null.");
+			return;
+		}
+
+		if (device == nullptr || commandList == nullptr || graphicsRootSignature == nullptr)
+		{
+			Logger::Error(L"DrawMeshInstanced failed: device, command list, or root signature is not initialized.");
 			return;
 		}
 

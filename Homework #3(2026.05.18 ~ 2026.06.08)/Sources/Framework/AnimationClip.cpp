@@ -87,8 +87,9 @@ namespace TUK
 			for (uint32_t k{ 0 }; k < keyCount; ++k)
 			{
 				KeyframeData key{};
-				if (!ReadValue(file, key.time) || !ReadValue(file, key.position) || !ReadValue(file, key.rotation) ||
-					!ReadValue(file, key.scale))
+				const bool   readSuccess{ ReadValue(file, key.time) && ReadValue(file, key.position) &&
+										  ReadValue(file, key.rotation) && ReadValue(file, key.scale) };
+				if (!readSuccess)
 				{
 					Logger::Critical(
 						L"[Animation] Load failed: cannot read keyframe data. path={}, node={}",

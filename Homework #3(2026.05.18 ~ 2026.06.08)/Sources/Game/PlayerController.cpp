@@ -173,52 +173,56 @@ void PlayerController::OnUpdate()
 	}
 
 	fireTimer += deltaTime;
-	if (InputSystem::GetInstance().IsButtonDown(ButtonCode::LEFT) && fireTimer >= fireCooldown)
+	if (!InputSystem::GetInstance().IsButtonDown(ButtonCode::LEFT) || fireTimer < fireCooldown)
 	{
-		Scene* const scene{ owner->GetScene() };
-		if (scene != nullptr)
-		{
-			const Vector3D projectileDirection{ (rotation * Vector3D::GetForward()).GetNormalized() };
-
-			const Vector3D baseSpawnPos{ headTransform != nullptr ? headTransform->GetWorldPosition()
-																  : transform->GetWorldPosition() };
-			const Vector3D spawnPosition{ baseSpawnPos + projectileDirection * 5.0f };
-
-			GameObject* const projectile{ scene->Instantiate(spawnPosition, rotation) };
-			projectile->SetName(L"PlayerProjectile");
-			projectile->SetTag(L"PlayerProjectile");
-
-			Mesh* const     mesh{ ResourceSystem::GetInstance().GetResource<Mesh>(
-				L"Resources/Meshes/PlayerProjectile.bin") };
-			Material* const material{ ResourceSystem::GetInstance().GetResource<Material>(
-				L"Resources/Materials/PlayerProjectile.bin") };
-
-			MeshRenderer* const meshRenderer{ projectile->AddComponent<MeshRenderer>() };
-			meshRenderer->SetMesh(mesh);
-			meshRenderer->SetMaterial(material);
-
-			Transform* const projectileTransform{ projectile->GetComponent<Transform>() };
-			if (projectileTransform != nullptr)
-			{
-				projectileTransform->SetLocalScale(Vector3D{ 4.0f, 4.0f, 4.0f });
-			}
-
-			PlayerProjectile* const projectileLogic{ projectile->AddComponent<PlayerProjectile>() };
-			projectileLogic->SetDirection(projectileDirection);
-			projectileLogic->SetSpeed(projectileSpeed);
-			projectileLogic->SetLifeTime(projectileLifetime);
-
-			SphereCollider* const projectileCollider{ projectile->AddComponent<SphereCollider>() };
-			if (projectileCollider != nullptr)
-			{
-				projectileCollider->SetRadius(0.2f);
-				projectileCollider->SetStatic(false);
-				projectileCollider->UpdateVolume();
-			}
-		}
-
-		fireTimer = 0.0f;
+		return;
 	}
+
+	Scene* const scene{ owner->GetScene() };
+	if (scene == nullptr)
+	{
+		fireTimer = 0.0f;
+		return;
+	}
+
+	const Vector3D projectileDirection{ (rotation * Vector3D::GetForward()).GetNormalized() };
+
+	const Vector3D baseSpawnPos{ headTransform != nullptr ? headTransform->GetWorldPosition()
+														  : transform->GetWorldPosition() };
+	const Vector3D spawnPosition{ baseSpawnPos + projectileDirection * 5.0f };
+
+	GameObject* const projectile{ scene->Instantiate(spawnPosition, rotation) };
+	projectile->SetName(L"PlayerProjectile");
+	projectile->SetTag(L"PlayerProjectile");
+
+	Mesh* const     mesh{ ResourceSystem::GetInstance().GetResource<Mesh>(L"Resources/Meshes/PlayerProjectile.bin") };
+	Material* const material{ ResourceSystem::GetInstance().GetResource<Material>(
+		L"Resources/Materials/PlayerProjectile.bin") };
+
+	MeshRenderer* const meshRenderer{ projectile->AddComponent<MeshRenderer>() };
+	meshRenderer->SetMesh(mesh);
+	meshRenderer->SetMaterial(material);
+
+	Transform* const projectileTransform{ projectile->GetComponent<Transform>() };
+	if (projectileTransform != nullptr)
+	{
+		projectileTransform->SetLocalScale(Vector3D{ 4.0f, 4.0f, 4.0f });
+	}
+
+	PlayerProjectile* const projectileLogic{ projectile->AddComponent<PlayerProjectile>() };
+	projectileLogic->SetDirection(projectileDirection);
+	projectileLogic->SetSpeed(projectileSpeed);
+	projectileLogic->SetLifeTime(projectileLifetime);
+
+	SphereCollider* const projectileCollider{ projectile->AddComponent<SphereCollider>() };
+	if (projectileCollider != nullptr)
+	{
+		projectileCollider->SetRadius(0.2f);
+		projectileCollider->SetStatic(false);
+		projectileCollider->UpdateVolume();
+	}
+
+	fireTimer = 0.0f;
 }
 
 bool PlayerController::IsColliding(bool ignoreFloor)

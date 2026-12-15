@@ -109,7 +109,12 @@ void EnemyController::OnUpdate()
 void EnemyController::OnCollisionEnter(Collider* other)
 {
 	GameObject* const owner{ GetOwner() };
-	if (owner == nullptr || owner->IsDestroyed() || other == nullptr || other->GetOwner() == nullptr)
+	if (owner == nullptr || owner->IsDestroyed())
+	{
+		return;
+	}
+
+	if (other == nullptr || other->GetOwner() == nullptr)
 	{
 		return;
 	}
@@ -125,7 +130,9 @@ void EnemyController::OnCollisionEnter(Collider* other)
 
 void EnemyController::AcquirePlayerTarget()
 {
-	if (playerTarget != nullptr && playerTarget->GetOwner() != nullptr && !playerTarget->GetOwner()->IsDestroyed())
+	const bool hasAliveTarget{ playerTarget != nullptr && playerTarget->GetOwner() != nullptr &&
+							   !playerTarget->GetOwner()->IsDestroyed() };
+	if (hasAliveTarget)
 	{
 		return;
 	}

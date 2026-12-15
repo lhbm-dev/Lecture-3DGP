@@ -62,12 +62,17 @@ void PlayerProjectile::OnUpdate()
 void PlayerProjectile::OnCollisionEnter(Collider* other)
 {
 	GameObject* const owner{ GetOwner() };
-	if (owner == nullptr || other == nullptr || other->GetOwner() == nullptr)
+	if (owner == nullptr || other == nullptr)
 	{
 		return;
 	}
 
-	GameObject* const   otherOwner{ other->GetOwner() };
+	GameObject* const otherOwner{ other->GetOwner() };
+	if (otherOwner == nullptr)
+	{
+		return;
+	}
+
 	const std::wstring& otherName{ otherOwner->GetName() };
 	const std::wstring& otherTag{ otherOwner->GetTag() };
 
@@ -76,24 +81,29 @@ void PlayerProjectile::OnCollisionEnter(Collider* other)
 								otherName.find(L"Floor") != std::wstring::npos ||
 								otherName.find(L"Stair") != std::wstring::npos };
 
-	if (isWorldGeometry || otherTag == L"Enemy")
+	if (!isWorldGeometry && otherTag != L"Enemy")
 	{
-		if (Scene* const scene{ owner->GetScene() })
-		{
-			if (otherTag == L"Enemy")
-			{
-				if (EnemyController* const enemyController{ otherOwner->GetComponent<EnemyController>() };
-					enemyController != nullptr)
-				{
-					enemyController->Die();
-				}
-				else
-				{
-					scene->Destroy(otherOwner);
-				}
-			}
+		return;
+	}
 
-			scene->Destroy(owner);
+	Scene* const scene{ owner->GetScene() };
+	if (scene == nullptr)
+	{
+		return;
+	}
+
+	if (otherTag == L"Enemy")
+	{
+		if (EnemyController* const enemyController{ otherOwner->GetComponent<EnemyController>() };
+			enemyController != nullptr)
+		{
+			enemyController->Die();
+		}
+		else
+		{
+			scene->Destroy(otherOwner);
 		}
 	}
+
+	scene->Destroy(owner);
 }
