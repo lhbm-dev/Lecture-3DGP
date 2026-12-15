@@ -177,6 +177,11 @@ namespace TUK
 		d3dCommandList->SetPipelineState(&pipeline.GetD3DPipelineState());
 	}
 
+	void GPUCommandBuffer::BindTerrainHeights(const GPUBuffer& buffer) noexcept
+	{
+		d3dCommandList->SetGraphicsRootShaderResourceView(TERRAIN_HEIGHT_ROOT_SLOT, buffer.GetGPUVirtualAddress());
+	}
+
 	void GPUCommandBuffer::SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY primitive) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");

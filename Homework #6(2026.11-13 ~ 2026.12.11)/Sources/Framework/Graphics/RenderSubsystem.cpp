@@ -81,7 +81,7 @@ namespace TUK
 			ID3D12Device& d3dDevice)
 		{
 			constexpr U32                                                       CONSTANT_BUFFER_SLOT_COUNT = 3;
-			std::array<CD3DX12_ROOT_PARAMETER1, CONSTANT_BUFFER_SLOT_COUNT + 2> parameters{};
+			std::array<CD3DX12_ROOT_PARAMETER1, CONSTANT_BUFFER_SLOT_COUNT + 3> parameters{};
 			for (U32 index = 0; index < CONSTANT_BUFFER_SLOT_COUNT; ++index)
 			{
 				parameters[index].InitAsConstantBufferView(
@@ -101,6 +101,12 @@ namespace TUK
 				CONSTANT_BUFFER_SLOT_COUNT,
 				0,
 				D3D12_SHADER_VISIBILITY_PIXEL);
+
+			parameters[GPUCommandBuffer::TERRAIN_HEIGHT_ROOT_SLOT].InitAsShaderResourceView(
+				GPUCommandBuffer::TEXTURE_SLOT_COUNT,
+				0,
+				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC,
+				D3D12_SHADER_VISIBILITY_DOMAIN);
 
 			const auto samplers = CreateSharedSamplers();
 

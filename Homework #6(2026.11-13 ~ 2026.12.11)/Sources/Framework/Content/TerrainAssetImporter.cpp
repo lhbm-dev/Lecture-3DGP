@@ -104,6 +104,7 @@ namespace TUK
 		 * @param[in] cellSize 인접 격자점 사이의 간격
 		 * @param[in] heightScale 정규화 높이를 로컬 높이로 변환할 배율
 		 * @param[in] uvTiling 텍스처 좌표의 가로·세로 반복 배율
+		 * @param[in] sampleStep 인접 제어점 사이의 원본 격자 간격
 		 * @param[out] outVertices 생성한 지형 정점을 저장할 목록
 		 * @param[out] outIndices 생성한 삼각형 인덱스를 저장할 목록
 		 */
@@ -114,63 +115,70 @@ namespace TUK
 			F32                      cellSize,
 			F32                      heightScale,
 			const Vector2D<F32>&     uvTiling,
+			U32                      sampleStep,
 			std::vector<MeshVertex>& outVertices,
 			std::vector<U32>&        outIndices)
 		{
-			const USize vertexCount = static_cast<USize>(width) * height;
-			const USize indexCount = static_cast<USize>(width - 1) * (height - 1) * 6;
+			const U32   MESH_WIDTH = (width - 2) / sampleStep + 2;
+			const U32   MESH_HEIGHT = (height - 2) / sampleStep + 2;
+			const USize VERTEX_COUNT = static_cast<USize>(MESH_WIDTH) * MESH_HEIGHT;
+			const USize INDEX_COUNT = static_cast<USize>(MESH_WIDTH - 1) * (MESH_HEIGHT - 1) * 6;
 
-			outVertices.resize(vertexCount);
+			outVertices.resize(VERTEX_COUNT);
 			outIndices.clear();
-			outIndices.reserve(indexCount);
+			outIndices.reserve(INDEX_COUNT);
 
 			const F32 halfWidth = static_cast<F32>(width - 1) * cellSize * 0.5f;
 			const F32 halfDepth = static_cast<F32>(height - 1) * cellSize * 0.5f;
 			const F32 invMaxX = 1.0f / static_cast<F32>(width - 1);
 			const F32 invMaxZ = 1.0f / static_cast<F32>(height - 1);
 
-			for (U32 z = 0; z < height; ++z)
+			for (U32 meshZ = 0; meshZ < MESH_HEIGHT; ++meshZ)
 			{
-				for (U32 x = 0; x < width; ++x)
+				const U32 Z = std::min(meshZ * sampleStep, height - 1);
+				for (U32 meshX = 0; meshX < MESH_WIDTH; ++meshX)
 				{
-					const USize         index = static_cast<USize>(z) * width + x;
-					const F32           posX = static_cast<F32>(x) * cellSize - halfWidth;
-					const F32           posY = normalizedHeights[index] * heightScale;
-					const F32           posZ = static_cast<F32>(z) * cellSize - halfDepth;
+					const U32           X = std::min(meshX * sampleStep, width - 1);
+					const USize         SAMPLE_INDEX = static_cast<USize>(Z) * width + X;
+					const USize         VERTEX_INDEX = static_cast<USize>(meshZ) * MESH_WIDTH + meshX;
+					const F32           posX = static_cast<F32>(X) * cellSize - halfWidth;
+					const F32           posY = normalizedHeights[SAMPLE_INDEX] * heightScale;
+					const F32           posZ = static_cast<F32>(Z) * cellSize - halfDepth;
 					const Vector3D<F32> normal = TerrainAsset::CalculateGridNormal(
 						normalizedHeights,
 						width,
 						height,
-						x,
-						z,
+						X,
+						Z,
 						cellSize,
 						heightScale);
 
-					outVertices[index] = MeshVertex{ .position = Vector3D<F32>{ posX, posY, posZ },
-													 .normal = normal,
-													 .color = ColorRGBA<F32>::GetWhite(),
-													 .textureCoordinate = Vector2D<F32>{
-														 static_cast<F32>(x) * invMaxX * uvTiling.GetX(),
-														 static_cast<F32>(z) * invMaxZ * uvTiling.GetY() } };
+					outVertices[VERTEX_INDEX] =
+						MeshVertex{ .position = Vector3D<F32>{ posX, posY, posZ },
+									.normal = normal,
+									.color = ColorRGBA<F32>::GetWhite(),
+									.textureCoordinate = Vector2D<F32>{
+										static_cast<F32>(X) * invMaxX * uvTiling.GetX(),
+										static_cast<F32>(Z) * invMaxZ * uvTiling.GetY() } };
 				}
 			}
 
-			for (U32 z = 0; z < height - 1; ++z)
+			for (U32 z = 0; z < MESH_HEIGHT - 1; ++z)
 			{
-				for (U32 x = 0; x < width - 1; ++x)
+				for (U32 x = 0; x < MESH_WIDTH - 1; ++x)
 				{
-					const U32 topLeft = z * width + x;
-					const U32 topRight = topLeft + 1;
-					const U32 bottomLeft = (z + 1) * width + x;
-					const U32 bottomRight = bottomLeft + 1;
+					const U32 TOP_LEFT = z * MESH_WIDTH + x;
+					const U32 TOP_RIGHT = TOP_LEFT + 1;
+					const U32 BOTTOM_LEFT = TOP_LEFT + MESH_WIDTH;
+					const U32 BOTTOM_RIGHT = BOTTOM_LEFT + 1;
 
-					outIndices.emplace_back(topLeft);
-					outIndices.emplace_back(bottomLeft);
-					outIndices.emplace_back(topRight);
+					outIndices.emplace_back(TOP_LEFT);
+					outIndices.emplace_back(BOTTOM_LEFT);
+					outIndices.emplace_back(TOP_RIGHT);
 
-					outIndices.emplace_back(topRight);
-					outIndices.emplace_back(bottomLeft);
-					outIndices.emplace_back(bottomRight);
+					outIndices.emplace_back(TOP_RIGHT);
+					outIndices.emplace_back(BOTTOM_LEFT);
+					outIndices.emplace_back(BOTTOM_RIGHT);
 				}
 			}
 		}
@@ -255,6 +263,7 @@ namespace TUK
 			settings.cellSize,
 			settings.heightScale,
 			settings.uvTiling,
+			1,
 			vertices,
 			indices);
 
@@ -269,6 +278,35 @@ namespace TUK
 			return std::unexpected(gpuMesh.error());
 		}
 
+		constexpr U32 PATCH_STEP = 4;
+		BuildTerrainMeshData(
+			*normalizedHeights,
+			width,
+			height,
+			settings.cellSize,
+			settings.heightScale,
+			settings.uvTiling,
+			PATCH_STEP,
+			vertices,
+			indices);
+
+		auto patchMesh = device.CreateMesh(
+			std::as_bytes(std::span<const MeshVertex>(vertices)),
+			sizeof(MeshVertex),
+			std::as_bytes(std::span<const U32>(indices)),
+			DXGI_FORMAT_R32_UINT,
+			D3D_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST);
+		if (!patchMesh)
+		{
+			return std::unexpected(patchMesh.error());
+		}
+
+		auto heightBuffer = device.CreateUploadBuffer(std::as_bytes(std::span<const F32>(*normalizedHeights)));
+		if (!heightBuffer)
+		{
+			return std::unexpected(heightBuffer.error());
+		}
+
 		return std::make_unique<TerrainAsset>(
 			path,
 			width,
@@ -278,6 +316,8 @@ namespace TUK
 			settings.heightScale,
 			settings.uvTiling,
 			std::move(*normalizedHeights),
-			std::move(*gpuMesh));
+			std::move(*gpuMesh),
+			std::move(*patchMesh),
+			std::move(*heightBuffer));
 	}
 }

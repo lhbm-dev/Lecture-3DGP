@@ -7,6 +7,7 @@
 
 #include "../Core/Types.hpp"
 
+#include "../Graphics/GPUBuffer.hpp"
 #include "../Graphics/GPUMesh.hpp"
 
 #include "../Math/Vector2D.hpp"
@@ -32,7 +33,9 @@ namespace TUK
 			F32                   elevationScale,
 			const Vector2D<F32>&  textureTiling,
 			std::vector<F32>&&    heightSamples,
-			GPUMesh&&             mesh) noexcept;
+			GPUMesh&&             mesh,
+			GPUMesh&&             patchMesh,
+			GPUBuffer&&           heightBuffer) noexcept;
 
 		/**
 		 * @brief 지형 높이 격자의 가로 방향 표본 수를 반환합니다.
@@ -138,6 +141,18 @@ namespace TUK
 		 */
 		[[nodiscard]] const GPUMesh& GetGPUMesh() const noexcept;
 
+		/**
+		 * @brief 지형 테셀레이션에 사용할 저밀도 패치 메시를 반환합니다.
+		 * @return 지형의 패치 메시 참조
+		 */
+		[[nodiscard]] const GPUMesh& GetPatchMesh() const noexcept;
+
+		/**
+		 * @brief 도메인 셰이더에서 읽을 정규화 높이 버퍼를 반환합니다.
+		 * @return 원본 지형 격자 순서로 배열된 높이 버퍼 참조
+		 */
+		[[nodiscard]] const GPUBuffer& GetHeightBuffer() const noexcept;
+
 	private:
 		/**
 		 * @brief 해당 지형 높이 데이터의 가로 표본 수.
@@ -178,6 +193,16 @@ namespace TUK
 		 * @brief 지형 렌더링에 사용할 GPU 메시.
 		 */
 		GPUMesh gpuMesh;
+
+		/**
+		 * @brief 지형 테셀레이션의 제어점과 패치 인덱스.
+		 */
+		GPUMesh gpuPatchMesh;
+
+		/**
+		 * @brief 도메인 셰이더가 읽을 원본 높이 표본.
+		 */
+		GPUBuffer gpuHeightBuffer;
 	};
 
 	inline TerrainAsset::TerrainAsset(
@@ -189,7 +214,9 @@ namespace TUK
 		F32                   elevationScale,
 		const Vector2D<F32>&  textureTiling,
 		std::vector<F32>&&    heightSamples,
-		GPUMesh&&             mesh) noexcept
+		GPUMesh&&             mesh,
+		GPUMesh&&             patchMesh,
+		GPUBuffer&&           heightBuffer) noexcept
 		: Asset(std::move(path))
 		, width(gridWidth)
 		, height(gridHeight)
@@ -199,6 +226,8 @@ namespace TUK
 		, uvTiling(textureTiling)
 		, normalizedHeights(std::move(heightSamples))
 		, gpuMesh(std::move(mesh))
+		, gpuPatchMesh(std::move(patchMesh))
+		, gpuHeightBuffer(std::move(heightBuffer))
 	{
 	}
 
@@ -260,5 +289,15 @@ namespace TUK
 	inline const GPUMesh& TerrainAsset::GetGPUMesh() const noexcept
 	{
 		return gpuMesh;
+	}
+
+	inline const GPUMesh& TerrainAsset::GetPatchMesh() const noexcept
+	{
+		return gpuPatchMesh;
+	}
+
+	inline const GPUBuffer& TerrainAsset::GetHeightBuffer() const noexcept
+	{
+		return gpuHeightBuffer;
 	}
 }

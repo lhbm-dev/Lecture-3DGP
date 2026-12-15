@@ -82,6 +82,11 @@ namespace TUK
 		 * @brief 지정한 UV 띠에 적용할 U 방향 오프셋.
 		 */
 		F32 textureScrollOffset = 0.0f;
+
+		/**
+		 * @brief 원본 지형의 가로·세로 표본 수, 셀 크기와 높이 배율.
+		 */
+		alignas(16) Vector4D<F32> terrainGrid{};
 	};
 
 	/**

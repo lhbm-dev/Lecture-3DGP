@@ -932,6 +932,15 @@
     <CustomBuild Include="Content\Shaders\Skybox.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TriangleTessellation.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\MeshDomain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TerrainDomain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\Standard.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
@@ -1088,6 +1097,9 @@
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\TextUI.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\T_34TrackTessellated.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\Track.tukmat">
@@ -4435,6 +4447,15 @@
     </None>
     <None Include="Content\Textures\ForrestGround\forrest_ground_01_rough_4k.dds">
       <Filter>Content\Textures\ForrestGround</Filter>
+    </None>
+    <None Include="Content\Shaders\StandardVertex.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+    <None Include="Content\Shaders\TessellationPatch.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+    <None Include="Content\Materials\ForrestGroundTessellated.tukmat">
+      <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\ForrestGround.tukmat">
       <Filter>Content\Materials</Filter>

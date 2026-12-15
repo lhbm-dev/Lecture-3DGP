@@ -470,9 +470,35 @@
     <CustomBuild Include="Content\Shaders\Standard.hlsl">
       <FileType>Document</FileType>
       <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\StandardVertex.hlsli;%(AdditionalInputs)</AdditionalInputs>
       <Message>Compiling %(Filename)%(Extension)</Message>
       <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
     </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\TriangleTessellation.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T vs_6_0 -E TessellationVS $src -Fo (Join-Path $outDir '%(Filename).vert.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; &amp; $dxc -nologo -T hs_6_0 -E TessellationHS $src -Fo (Join-Path $outDir '%(Filename).hull.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $meta = Get-Content -LiteralPath $src | ForEach-Object { if ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $Matches[1] + '=' + $Matches[2] } }; [System.IO.File]::WriteAllLines((Join-Path $outDir '%(Filename).meta'), [string[]]@($meta), [System.Text.UTF8Encoding]::new($false));"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\StandardVertex.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).hull.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\MeshDomain.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T ds_6_0 -E MeshDS $src -Fo (Join-Path $outDir '%(Filename).domain.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\StandardVertex.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).domain.cso</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TerrainDomain.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T ds_6_0 -E TerrainDS $src -Fo (Join-Path $outDir '%(Filename).domain.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\StandardVertex.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).domain.cso</Outputs>
+    </CustomBuild>
+    <None Include="Content\Shaders\StandardVertex.hlsli" />
+    <None Include="Content\Shaders\TessellationPatch.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="Content\Shaders\Skybox.hlsl">
@@ -583,6 +609,7 @@
     <None Include="Content\Materials\T_34_76(1942).tukmat" />
     <None Include="Content\Materials\Terrain.tukmat" />
     <None Include="Content\Materials\Track.tukmat" />
+    <None Include="Content\Materials\T_34TrackTessellated.tukmat" />
     <None Include="Content\Materials\Vickers_MK_E_Type_B.tukmat" />
     <None Include="Content\Meshes\Carro_Armato_L6_40\Carro_Armato_L6_40_Gun.tukmesh" />
     <None Include="Content\Meshes\Carro_Armato_L6_40\Carro_Armato_L6_40_Hull.tukmesh" />
@@ -1696,6 +1723,7 @@
     <None Include="Content\Textures\ForrestGround\forrest_ground_01_nor_gl_4k.dds" />
     <None Include="Content\Textures\ForrestGround\forrest_ground_01_rough_4k.dds" />
     <None Include="Content\Materials\ForrestGround.tukmat" />
+    <None Include="Content\Materials\ForrestGroundTessellated.tukmat" />
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_diff_4k.dds" />
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_nor_gl_4k.dds" />
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_rough_4k.dds" />

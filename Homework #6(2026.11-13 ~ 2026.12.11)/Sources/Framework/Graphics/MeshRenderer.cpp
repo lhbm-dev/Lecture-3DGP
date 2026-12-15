@@ -44,14 +44,16 @@ namespace TUK
 		 * @param[in] gpuMesh 그릴 메시의 정점과 인덱스 데이터
 		 * @param[in] material 그리기에 사용할 파이프라인, 상수와 텍스처
 		 * @param[in] color 머티리얼의 기본색에 곱할 색
-		 * @param[in] objectConstants 월드 행렬과 텍스처 스크롤 설정
+		 * @param[in] objectConstants 월드 행렬, 텍스처 스크롤과 지형 격자 설정
+		 * @param[in] tessellatedTerrain 높이 표본을 바인딩할 지형, 일반 메시를 그리면 널 값
 		 */
 		void DrawMesh(
 			GPUCommandBuffer&      commandBuffer,
 			const GPUMesh&         gpuMesh,
 			const MaterialAsset&   material,
 			const ColorRGBA<F32>&  color,
-			const ObjectConstants& objectConstants)
+			const ObjectConstants& objectConstants,
+			const TerrainAsset*    tessellatedTerrain)
 		{
 			if (material.GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 			{
@@ -94,6 +96,11 @@ namespace TUK
 				return;
 			}
 
+			if (tessellatedTerrain)
+			{
+				commandBuffer.BindTerrainHeights(tessellatedTerrain->GetHeightBuffer());
+			}
+
 			commandBuffer.SetGPUGraphicsPipeline(material.GetGPUGraphicsPipeline());
 			commandBuffer.SetPrimitiveTopology(material.GetPrimitive());
 			commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
@@ -118,14 +125,21 @@ namespace TUK
 		const Entity* owner = GetOwner();
 		ASSERT_FMT(owner, "렌더러의 소유 엔티티를 찾을 수 없습니다.");
 
-		const GPUMesh* gpuMesh = nullptr;
+		const GPUMesh*      gpuMesh = nullptr;
+		const TerrainAsset* tessellatedTerrain = nullptr;
 		if (mesh)
 		{
 			gpuMesh = &mesh->GetGPUMesh();
 		}
 		else if (const Terrain* terrain = owner->GetComponent<Terrain>(); terrain && terrain->IsValid())
 		{
-			gpuMesh = &terrain->GetTerrain()->GetGPUMesh();
+			const TerrainAsset* terrainAsset = terrain->GetTerrain();
+			gpuMesh = &terrainAsset->GetGPUMesh();
+			if (material->GetPrimitive() == D3D_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST)
+			{
+				tessellatedTerrain = terrainAsset;
+				gpuMesh = &terrainAsset->GetPatchMesh();
+			}
 		}
 
 		if (!gpuMesh)
@@ -146,10 +160,20 @@ namespace TUK
 			}
 		}
 
-		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		const ObjectConstants objectConstants{ .world = worldMatrix,
-											   .textureScrollBands = textureScrollBands,
-											   .textureScrollOffset = textureScrollOffset };
-		DrawMesh(commandBuffer, *gpuMesh, *material, color, objectConstants);
+		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		ObjectConstants   objectConstants{ .world = worldMatrix,
+										   .textureScrollBands = textureScrollBands,
+										   .textureScrollOffset = textureScrollOffset };
+
+		if (tessellatedTerrain)
+		{
+			objectConstants.terrainGrid = Vector4D<F32>{
+				static_cast<F32>(tessellatedTerrain->GetWidth()),
+				static_cast<F32>(tessellatedTerrain->GetHeight()),
+				tessellatedTerrain->GetCellSize(),
+				tessellatedTerrain->GetHeightScale() };
+		}
+
+		DrawMesh(commandBuffer, *gpuMesh, *material, color, objectConstants, tessellatedTerrain);
 	}
 }

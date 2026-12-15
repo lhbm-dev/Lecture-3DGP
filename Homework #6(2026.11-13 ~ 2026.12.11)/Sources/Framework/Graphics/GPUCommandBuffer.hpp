@@ -63,6 +63,11 @@ namespace TUK
 		 */
 		static constexpr U32 ROOT_CONSTANT_COUNT = 4;
 
+		/**
+		 * @brief 도메인 셰이더에 제공할 지형 높이 버퍼의 루트 파라미터 슬롯.
+		 */
+		static constexpr U32 TERRAIN_HEIGHT_ROOT_SLOT = 5;
+
 		explicit GPUCommandBuffer(GPUCommandBufferCreateInfo&& createInfo) noexcept;
 
 		GPUCommandBuffer(const GPUCommandBuffer&) = delete;
@@ -125,6 +130,12 @@ namespace TUK
 		 * @param[in] pipeline 이후 그리기 명령에 사용할 그래픽 파이프라인
 		 */
 		void SetGPUGraphicsPipeline(const GPUGraphicsPipeline& pipeline) noexcept;
+
+		/**
+		 * @brief 테셀레이션된 지형에 사용할 높이 표본을 바인딩합니다.
+		 * @param[in] buffer 원본 지형 격자 순서로 정렬한 높이 표본 버퍼
+		 */
+		void BindTerrainHeights(const GPUBuffer& buffer) noexcept;
 
 		/**
 		 * @brief 지정한 텍스처 목록을 픽셀 셰이더 슬롯에 바인딩합니다.
