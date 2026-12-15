@@ -2,6 +2,7 @@
  * @file
  * @brief 메시와 머티리얼을 사용해 객체를 그리는 렌더링 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Component.hpp"

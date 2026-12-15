@@ -2,6 +2,7 @@
  * @file
  * @brief 조명 컴포넌트의 광원 속성 접근과 장면 등록 해제를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Light.hpp"
 

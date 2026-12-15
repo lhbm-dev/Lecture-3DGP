@@ -2,6 +2,7 @@
  * @file
  * @brief 타이틀 화면의 시작 버튼 클릭 감지와 메뉴 장면 전환을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "TitleSceneController.hpp"
 

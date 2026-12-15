@@ -2,6 +2,7 @@
  * @file
  * @brief DirectX 12 지연 렌더링 장치 초기화, G-버퍼 구성 및 인스턴싱 그리기 루프를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "RenderSystem.hpp"
 
@@ -88,6 +89,7 @@ namespace TUK
 			constantBuffer->Unmap(0, nullptr);
 			mappedConstantData = nullptr;
 		}
+
 		if (mappedInstanceData != nullptr)
 		{
 			instanceUploadBuffer->Unmap(0, nullptr);
@@ -112,6 +114,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		if (FAILED(commandList->Reset(commandAllocators[frameIndex].Get(), gameObjectPipelineState.Get())))
 		{
 			return false;
@@ -193,10 +196,12 @@ namespace TUK
 		{
 			return;
 		}
+
 		if (FAILED(swapChain->Present(1, 0)))
 		{
 			return;
 		}
+
 		MoveToNextFrame();
 	}
 
@@ -277,6 +282,7 @@ namespace TUK
 			{
 				continue;
 			}
+
 			if (activeCount >= 8)
 			{
 				break;
@@ -342,6 +348,7 @@ namespace TUK
 			clearColor[2] = cameraClear.z;
 			clearColor[3] = cameraClear.w;
 		}
+
 		commandList->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
 
 		commandList->SetPipelineState(lightingPipelineState.Get());
@@ -395,26 +402,32 @@ namespace TUK
 	{
 		return device.Get();
 	}
+
 	ID3D12GraphicsCommandList* RenderSystem::GetCommandList() const noexcept
 	{
 		return commandList.Get();
 	}
+
 	const D3D12_VIEWPORT& RenderSystem::GetViewport() const noexcept
 	{
 		return viewport;
 	}
+
 	ID3D12RootSignature* RenderSystem::GetDefaultRootSignature() const noexcept
 	{
 		return rootSignature.Get();
 	}
+
 	ID3D12PipelineState* RenderSystem::GetDefaultPipelineState() const noexcept
 	{
 		return gameObjectPipelineState.Get();
 	}
+
 	ID3D12PipelineState* RenderSystem::GetUIPipelineState() const noexcept
 	{
 		return uiObjectPipelineState.Get();
 	}
+
 	ID3D12PipelineState* RenderSystem::GetLightingPipelineState() const noexcept
 	{
 		return lightingPipelineState.Get();
@@ -667,6 +680,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to cast Swap Chain.");
 		}
+
 		frameIndex = swapChain->GetCurrentBackBufferIndex();
 
 		return {};
@@ -681,6 +695,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create RTV Heap.");
 		}
+
 		rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle{ rtvHeap->GetCPUDescriptorHandleForHeapStart() };
@@ -690,6 +705,7 @@ namespace TUK
 			{
 				return std::unexpected<std::wstring>(L"Failed to get buffer.");
 			}
+
 			device->CreateRenderTargetView(renderTargets[i].Get(), nullptr, rtvHandle);
 			rtvHandle.ptr += rtvDescriptorSize;
 		}
@@ -701,6 +717,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create DSV Heap.");
 		}
+
 		dsvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
 		D3D12_RESOURCE_DESC dsDesc{};
@@ -730,6 +747,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create Depth Buffer.");
 		}
+
 		device->CreateDepthStencilView(
 			depthStencilBuffer.Get(),
 			nullptr,
@@ -747,6 +765,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create GBuffer RTV Heap.");
 		}
+
 		gbufferRtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
 		D3D12_DESCRIPTOR_HEAP_DESC srvDesc{};
@@ -757,6 +776,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create SRV Heap.");
 		}
+
 		srvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 		D3D12_RESOURCE_DESC texDesc{};
@@ -789,6 +809,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create Albedo GBuffer.");
 		}
+
 		if (FAILED(device->CreateCommittedResource(
 				&heapProps,
 				D3D12_HEAP_FLAG_NONE,
@@ -862,6 +883,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to serialize Root Signature.");
 		}
+
 		if (FAILED(device->CreateRootSignature(
 				0,
 				signature->GetBufferPointer(),
@@ -1042,6 +1064,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create Fence.");
 		}
+
 		fenceValues[0] = 0;
 		fenceValues[1] = 0;
 		fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
@@ -1049,6 +1072,7 @@ namespace TUK
 		{
 			return std::unexpected<std::wstring>(L"Failed to create Fence Event.");
 		}
+
 		return {};
 	}
 
@@ -1058,6 +1082,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		const uint64_t currentFenceValue{ fenceValues[frameIndex] };
 		commandQueue->Signal(fence.Get(), currentFenceValue);
 		frameIndex = swapChain->GetCurrentBackBufferIndex();
@@ -1066,6 +1091,7 @@ namespace TUK
 			fence->SetEventOnCompletion(fenceValues[frameIndex], fenceEvent);
 			WaitForSingleObjectEx(fenceEvent, INFINITE, FALSE);
 		}
+
 		fenceValues[frameIndex] = currentFenceValue + 1;
 	}
 
@@ -1075,6 +1101,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		const uint64_t current{ fenceValues[frameIndex] };
 		commandQueue->Signal(fence.Get(), current);
 		fence->SetEventOnCompletion(current, fenceEvent);

@@ -2,6 +2,7 @@
  * @file
  * @brief 메시 정점·인덱스 데이터 로드와 DirectX 12 GPU 버퍼 관리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Mesh.hpp"
 
@@ -31,6 +32,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		ReadVector3(file, boundsMin);
 		ReadVector3(file, boundsMax);
 
@@ -38,6 +40,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		uint32_t positionCount{ 0 };
 		if (!static_cast<bool>(file.read(reinterpret_cast<char*>(&positionCount), sizeof(uint32_t))))
 		{
@@ -54,6 +57,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		uint32_t normalCount{ 0 };
 		if (!static_cast<bool>(file.read(reinterpret_cast<char*>(&normalCount), sizeof(uint32_t))))
 		{
@@ -70,17 +74,20 @@ namespace TUK
 		{
 			return false;
 		}
+
 		uint32_t texCoordCount{ 0 };
 		if (!static_cast<bool>(file.read(reinterpret_cast<char*>(&texCoordCount), sizeof(uint32_t))))
 		{
 			return false;
 		}
+
 		file.seekg(sizeof(float) * 2 * texCoordCount, std::ios::cur);
 
 		if (!ReadTag(file, "<Indices>:"))
 		{
 			return false;
 		}
+
 		uint32_t indexCount{ 0 };
 		if (!static_cast<bool>(file.read(reinterpret_cast<char*>(&indexCount), sizeof(uint32_t))))
 		{
@@ -107,6 +114,7 @@ namespace TUK
 			// 리소스를 미리 읽는 경로에서는 렌더링 시스템 초기화 전에 그래픽 장치를 사용할 수 없을 수 있습니다.
 			return true;
 		}
+
 		return CreateBuffers(device);
 	}
 
@@ -229,6 +237,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			std::memcpy(mappedData, vertices.data(), bufferSize);
 			vertexBuffer->Unmap(0, nullptr);
 
@@ -270,6 +279,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			std::memcpy(mappedData, indices.data(), bufferSize);
 			indexBuffer->Unmap(0, nullptr);
 

@@ -81,6 +81,7 @@ wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR 
 
 #if defined(_DEBUG)
 	assert(AllocConsole());
+
 	FILE* consoleStream{ nullptr };
 	freopen_s(&consoleStream, "CONOUT$", "w", stdout);
 	freopen_s(&consoleStream, "CONOUT$", "w", stderr);
@@ -137,6 +138,7 @@ wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR 
 		Logger::Critical(L"[Init] RenderSystem.Initialize failed: {}", renderInitResult.error());
 		return -1;
 	}
+
 	Logger::Info(L"[Init] RenderSystem.Initialize success");
 
 	if (IsWindowVisible(mainWindow) == false)
@@ -171,6 +173,7 @@ wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR 
 				isRunning = false;
 				break;
 			}
+
 			TranslateMessage(&msg);
 			DispatchMessageW(&msg);
 		}
@@ -216,6 +219,7 @@ wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR 
 	{
 		DestroyWindow(mainWindow);
 	}
+
 	UnregisterClassW(wndClass.lpszClassName, wndClass.hInstance);
 
 	return static_cast<INT>(msg.wParam);

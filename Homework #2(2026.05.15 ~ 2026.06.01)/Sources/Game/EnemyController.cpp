@@ -2,6 +2,7 @@
  * @file
  * @brief 적 객체의 추적 이동, 계단·장애물 충돌 및 피격 폭발 처리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "EnemyController.hpp"
 
@@ -70,11 +71,13 @@ void EnemyController::OnUpdate(float deltaTime)
 						break;
 					}
 				}
+
 				if (!climbed)
 				{
 					transform->SetWorldPosition(currentPos);
 				}
 			}
+
 			currentPos = transform->GetWorldPosition();
 		}
 
@@ -96,6 +99,7 @@ void EnemyController::OnUpdate(float deltaTime)
 						break;
 					}
 				}
+
 				if (!climbed)
 				{
 					transform->SetWorldPosition(currentPos);
@@ -124,6 +128,7 @@ void EnemyController::OnUpdate(float deltaTime)
 			{
 				isGrounded = true;
 			}
+
 			verticalVelocity = 0.0f;
 			break;
 		}
@@ -173,9 +178,11 @@ bool EnemyController::IsColliding(bool ignoreFloor)
 			{
 				continue;
 			}
+
 			return true;
 		}
 	}
+
 	return false;
 }
 

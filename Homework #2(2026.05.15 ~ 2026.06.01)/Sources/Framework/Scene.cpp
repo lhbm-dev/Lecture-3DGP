@@ -2,6 +2,7 @@
  * @file
  * @brief 장면 내 게임 객체 생성·제거와 배치 렌더링·광선 피킹 루프를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene.hpp"
 
@@ -86,6 +87,7 @@ namespace TUK
 			{
 				continue;
 			}
+
 			go->FixedUpdate(fixedDeltaTime);
 		}
 	}
@@ -256,6 +258,7 @@ namespace TUK
 			transform->SetWorldPosition(position);
 			transform->SetWorldRotation(rotation);
 		}
+
 		return newObject;
 	}
 
@@ -281,6 +284,7 @@ namespace TUK
 		{
 			transform->SetParent(parent);
 		}
+
 		return newObject;
 	}
 
@@ -296,6 +300,7 @@ namespace TUK
 		{
 			transform->SetParent(parent);
 		}
+
 		return newObject;
 	}
 
@@ -354,14 +359,15 @@ namespace TUK
 		std::vector<std::unique_ptr<GameObject>>::iterator found{ std::ranges::find_if(
 			gameObjects,
 			[name](const std::unique_ptr<GameObject>& go)
-		{
-			return go->GetName() == name;
-		}) };
+			{
+				return go->GetName() == name;
+			}) };
 
 		if (found != gameObjects.end())
 		{
 			return found->get();
 		}
+
 		return nullptr;
 	}
 
@@ -370,14 +376,15 @@ namespace TUK
 		std::vector<std::unique_ptr<GameObject>>::iterator found{ std::ranges::find_if(
 			gameObjects,
 			[tag](const std::unique_ptr<GameObject>& go)
-		{
-			return go->GetTag() == tag;
-		}) };
+			{
+				return go->GetTag() == tag;
+			}) };
 
 		if (found != gameObjects.end())
 		{
 			return found->get();
 		}
+
 		return nullptr;
 	}
 
@@ -445,9 +452,9 @@ namespace TUK
 					cameras.begin(),
 					cameras.end(),
 					[gameObject](Camera* camera)
-			{
-				return camera == nullptr || camera->GetOwner() == gameObject;
-			}),
+					{
+						return camera == nullptr || camera->GetOwner() == gameObject;
+					}),
 				cameras.end());
 
 			lights.erase(
@@ -455,18 +462,18 @@ namespace TUK
 					lights.begin(),
 					lights.end(),
 					[gameObject](Light* light)
-			{
-				return light == nullptr || light->GetOwner() == gameObject;
-			}),
+					{
+						return light == nullptr || light->GetOwner() == gameObject;
+					}),
 				lights.end());
 		}
 
 		std::erase_if(
 			gameObjects,
 			[](const std::unique_ptr<GameObject>& go)
-		{
-			return go == nullptr || go->IsDestroyed();
-		});
+			{
+				return go == nullptr || go->IsDestroyed();
+			});
 
 		destroyQueue.clear();
 	}

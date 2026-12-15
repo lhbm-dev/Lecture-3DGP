@@ -2,6 +2,7 @@
  * @file
  * @brief 계단 경사면 충돌체의 쐐기 경계 판정과 광선 교차 검사를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "StairCollider.hpp"
 
@@ -34,10 +35,12 @@ namespace TUK
 		{
 			return IsIntersects(sphere);
 		}
+
 		if (const CubeCollider* cube{ dynamic_cast<const CubeCollider*>(other) })
 		{
 			return IsIntersects(cube);
 		}
+
 		return false;
 	}
 
@@ -159,10 +162,12 @@ namespace TUK
 		{
 			return false;
 		}
+
 		if (pointLocal.z < min.z - epsilon || pointLocal.z > max.z + epsilon)
 		{
 			return false;
 		}
+
 		if (pointLocal.y < min.y - epsilon || pointLocal.y > max.y + epsilon)
 		{
 			return false;

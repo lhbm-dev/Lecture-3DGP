@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체의 컴포넌트 소유와 생명주기 갱신·충돌 전파를 담당하는 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <memory>
@@ -212,6 +213,7 @@ namespace TUK
 				return casted;
 			}
 		}
+
 		return nullptr;
 	}
 
@@ -225,6 +227,7 @@ namespace TUK
 				return casted;
 			}
 		}
+
 		return nullptr;
 	}
 
@@ -234,8 +237,8 @@ namespace TUK
 		std::erase_if(
 			components,
 			[](const std::unique_ptr<Component>& component)
-		{
-			return dynamic_cast<TComponent*>(component.get()) != nullptr;
-		});
+			{
+				return dynamic_cast<TComponent*>(component.get()) != nullptr;
+			});
 	}
 }

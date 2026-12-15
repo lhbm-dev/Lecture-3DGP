@@ -2,6 +2,7 @@
  * @file
  * @brief 첫 번째 스테이지 장면의 바이너리 맵 파싱과 객체 배치를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Stage1.hpp"
 
@@ -215,6 +216,7 @@ void Scene_Stage1::BuildSceneObjects(std::wstring_view mapPath)
 					collider->SetSize(size);
 					collider->SetStatic(true);
 				}
+
 				collider->UpdateVolume();
 			}
 		}

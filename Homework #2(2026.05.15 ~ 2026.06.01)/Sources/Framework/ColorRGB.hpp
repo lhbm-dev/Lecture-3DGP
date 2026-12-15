@@ -2,6 +2,7 @@
  * @file
  * @brief 알파 채널이 없는 32비트 실수형 RGB 색상 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <DirectXMath.h>

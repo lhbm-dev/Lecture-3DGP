@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체 컴포넌트의 기본 생명주기 훅과 충돌 이벤트 전달을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Component.hpp"
 
@@ -45,6 +46,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		isEnabled = newIsEnabled;
 
 		if ((owner != nullptr) && owner->IsActive())

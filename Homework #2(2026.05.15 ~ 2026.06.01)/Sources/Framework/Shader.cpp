@@ -2,6 +2,7 @@
  * @file
  * @brief HLSL 셰이더 컴파일과 바이트코드 해제를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Shader.hpp"
 
@@ -24,6 +25,7 @@ namespace TUK
 			Logger::Critical(L"[Shader] Compile failed: {}", result.error());
 			return false;
 		}
+
 		return true;
 	}
 
@@ -62,6 +64,7 @@ namespace TUK
 				const std::string errorText(errorChars, errorBlob->GetBufferSize());
 				return std::unexpected<std::wstring>(std::wstring(errorText.begin(), errorText.end()));
 			}
+
 			return std::unexpected<std::wstring>(L"Failed to compile Vertex Shader: " + path);
 		}
 
@@ -85,6 +88,7 @@ namespace TUK
 				const std::string errorText(errorChars, errorBlob->GetBufferSize());
 				return std::unexpected<std::wstring>(std::wstring(errorText.begin(), errorText.end()));
 			}
+
 			return std::unexpected<std::wstring>(L"Failed to compile Pixel Shader: " + path);
 		}
 

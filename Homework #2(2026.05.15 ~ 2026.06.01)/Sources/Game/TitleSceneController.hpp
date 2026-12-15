@@ -2,6 +2,7 @@
  * @file
  * @brief 타이틀 화면의 시작 입력과 메뉴 장면 진입을 처리하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"

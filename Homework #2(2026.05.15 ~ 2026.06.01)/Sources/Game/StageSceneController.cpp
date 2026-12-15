@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 내 잔여 적 확인과 클리어 시 장면 전환 처리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "StageSceneController.hpp"
 
@@ -57,14 +58,17 @@ int StageSceneController::CountAliveEnemies() const
 		{
 			continue;
 		}
+
 		if (go->IsDestroyed() || !go->IsActive())
 		{
 			continue;
 		}
+
 		if (go->GetTag() == L"Enemy")
 		{
 			++count;
 		}
 	}
+
 	return count;
 }

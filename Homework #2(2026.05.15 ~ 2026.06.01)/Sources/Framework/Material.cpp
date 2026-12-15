@@ -2,6 +2,7 @@
  * @file
  * @brief 머티리얼 리소스 파일 파싱과 셰이더·색상 속성 관리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Material.hpp"
 

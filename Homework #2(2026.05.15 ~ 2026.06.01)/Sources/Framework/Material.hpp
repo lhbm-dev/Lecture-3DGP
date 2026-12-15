@@ -2,6 +2,7 @@
  * @file
  * @brief 메시 렌더링에 적용할 셰이더와 표면 속성을 관리하는 머티리얼 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <string_view>

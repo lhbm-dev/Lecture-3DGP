@@ -2,6 +2,7 @@
  * @file
  * @brief 로그 심각도 열거형과 서식 문자열 기반 콘솔 출력 함수를 선언합니다.
  */
+
 #pragma once
 
 #include <chrono>

@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 선택 메뉴 화면의 마우스 피킹과 장면 전환 처리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "MenuSceneController.hpp"
 
@@ -32,6 +33,7 @@ void MenuSceneController::OnUpdate(float deltaTime)
 			{
 				SceneSystem::GetInstance().LoadScene(L"Stage 1");
 			}
+
 			// Stage Night
 			else if (hitObject->GetName() == L"Night")
 			{

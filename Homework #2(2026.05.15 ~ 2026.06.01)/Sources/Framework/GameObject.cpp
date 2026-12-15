@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체의 컴포넌트 관리와 생명주기 갱신 전파를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "GameObject.hpp"
 
@@ -40,6 +41,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		isActive = newIsActive;
 
 		for (const std::unique_ptr<Component>& component : components)
@@ -66,6 +68,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		isDestroyed = true;
 
 		for (const std::unique_ptr<Component>& component : components)

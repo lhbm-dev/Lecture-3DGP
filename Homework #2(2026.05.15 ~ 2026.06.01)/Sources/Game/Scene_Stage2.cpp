@@ -2,6 +2,7 @@
  * @file
  * @brief 두 번째 스테이지 장면의 바이너리 맵 파싱과 객체 배치를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Stage2.hpp"
 
@@ -117,6 +118,7 @@ void Scene_Stage2::BuildSceneObjects(std::wstring_view mapPath)
 		Logger::Error(L"[StageLoad] maxPossibleObjects is 0. map='{}'", std::wstring(mapPath));
 		return;
 	}
+
 	if (objectCount > maxPossibleObjects)
 	{
 		Logger::Warning(
@@ -126,6 +128,7 @@ void Scene_Stage2::BuildSceneObjects(std::wstring_view mapPath)
 			std::wstring(mapPath));
 		objectCount = maxPossibleObjects;
 	}
+
 	Logger::Trace(L"[StageLoad] Begin map='{}' objectCount={}", std::wstring(mapPath), objectCount);
 
 	Mesh*     defaultMesh{ ResourceSystem::GetInstance().GetResource<Mesh>(L"Resources/Meshes/Cube.bin") };
@@ -242,6 +245,7 @@ void Scene_Stage2::BuildSceneObjects(std::wstring_view mapPath)
 					collider->SetSize(size);
 					collider->SetStatic(isStaticCollider);
 				}
+
 				collider->UpdateVolume();
 			}
 		}
@@ -266,6 +270,7 @@ void Scene_Stage2::BuildSceneObjects(std::wstring_view mapPath)
 			}
 		}
 	}
+
 	Logger::Info(L"[StageLoad] End map='{}' processed={}", std::wstring(mapPath), objectCount);
 }
 

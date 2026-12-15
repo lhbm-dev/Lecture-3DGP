@@ -2,6 +2,7 @@
  * @file
  * @brief 공간 분할 격자 기반 충돌 감지와 광선 교차 판정을 제공하는 물리 시스템을 선언합니다.
  */
+
 #pragma once
 
 #include <memory>
@@ -215,6 +216,7 @@ namespace TUK
 				{
 					return c1 < other.c1;
 				}
+
 				return c2 < other.c2;
 			}
 		};

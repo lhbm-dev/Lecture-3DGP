@@ -2,6 +2,7 @@
  * @file
  * @brief 3차원 회전을 표현하고 보간·합성하는 사원수 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <iostream>

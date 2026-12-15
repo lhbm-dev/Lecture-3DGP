@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 선택 메뉴 화면의 표시 요소와 조작 대상을 구성하는 장면을 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"

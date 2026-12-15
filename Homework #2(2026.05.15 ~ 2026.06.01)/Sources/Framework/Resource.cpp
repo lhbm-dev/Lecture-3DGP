@@ -2,6 +2,7 @@
  * @file
  * @brief 리소스 베이스 클래스의 경로와 이름 접근 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Resource.hpp"
 

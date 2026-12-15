@@ -2,6 +2,7 @@
  * @file
  * @brief 플레이어 입력 처리, 점프, 사격 및 충돌 판정을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "PlayerController.hpp"
 
@@ -41,6 +42,7 @@ void PlayerController::OnUpdate(float deltaTime)
 	{
 		yawInput -= 1.0f;
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::D))
 	{
 		yawInput += 1.0f;
@@ -56,6 +58,7 @@ void PlayerController::OnUpdate(float deltaTime)
 	{
 		moveDelta += forward * (moveSpeed * deltaTime);
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::S))
 	{
 		moveDelta -= forward * (moveSpeed * deltaTime);
@@ -88,6 +91,7 @@ void PlayerController::OnUpdate(float deltaTime)
 				transform->SetWorldPosition(currentPos);
 			}
 		}
+
 		currentPos = transform->GetWorldPosition();
 	}
 
@@ -115,6 +119,7 @@ void PlayerController::OnUpdate(float deltaTime)
 				transform->SetWorldPosition(currentPos);
 			}
 		}
+
 		currentPos = transform->GetWorldPosition();
 	}
 
@@ -159,6 +164,7 @@ void PlayerController::OnUpdate(float deltaTime)
 				projectileCollider->UpdateVolume();
 			}
 		}
+
 		fireTimer = 0.0f;
 	}
 
@@ -186,12 +192,14 @@ void PlayerController::OnUpdate(float deltaTime)
 			{
 				isGrounded = true;
 			}
+
 			verticalVelocity = 0.0f;
 			break;
 		}
 
 		remainingY -= stepY;
 	}
+
 	if (!blockedOnY)
 	{
 		isGrounded = false;
@@ -224,9 +232,11 @@ bool PlayerController::IsColliding(bool ignoreFloor)
 			{
 				continue;
 			}
+
 			return true;
 		}
 	}
+
 	return false;
 }
 

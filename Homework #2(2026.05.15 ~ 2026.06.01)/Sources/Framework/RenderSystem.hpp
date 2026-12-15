@@ -2,6 +2,7 @@
  * @file
  * @brief DirectX 12 지연 렌더링 장치, G-버퍼, 파이프라인 상태 및 상수 업로드를 관리하는 렌더 시스템을 선언합니다.
  */
+
 #pragma once
 
 #include <array>

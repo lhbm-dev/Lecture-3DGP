@@ -2,6 +2,7 @@
  * @file
  * @brief 타이틀 화면의 로고·시작 버튼 배치와 장면 전환 준비를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Title.hpp"
 
@@ -84,6 +85,7 @@ void Scene_Title::OnLoad()
 			buttonCollider->SetCenter(Vector3D::GetZero());
 			buttonCollider->SetSize(Vector3D{ 4.0f, 2.0f, 0.5f });
 		}
+
 		buttonCollider->SetStatic(true);
 		buttonCollider->UpdateVolume();
 	}

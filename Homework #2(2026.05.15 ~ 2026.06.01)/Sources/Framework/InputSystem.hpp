@@ -2,6 +2,7 @@
  * @file
  * @brief 키보드·마우스 입력 코드 열거형과 프레임별 입력 상태 시스템을 선언합니다.
  */
+
 #pragma once
 
 #include <array>

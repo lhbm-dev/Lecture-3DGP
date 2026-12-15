@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 내 잔여 적 수 확인과 클리어 장면 전환을 처리하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"

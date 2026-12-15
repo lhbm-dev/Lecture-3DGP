@@ -2,6 +2,7 @@
  * @file
  * @brief 활성 장면 전환과 프레임 갱신 및 렌더링을 관리하는 장면 시스템을 선언합니다.
  */
+
 #pragma once
 
 #include <concepts>

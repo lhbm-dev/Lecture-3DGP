@@ -2,6 +2,7 @@
  * @file
  * @brief 적 게임 객체의 추적 이동, 중력 적용 및 피격 폭발 처리를 담당하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"

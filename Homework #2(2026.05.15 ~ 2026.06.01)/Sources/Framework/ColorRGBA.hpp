@@ -2,6 +2,7 @@
  * @file
  * @brief 알파 채널을 포함한 32비트 실수형 RGBA 색상 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <iostream>

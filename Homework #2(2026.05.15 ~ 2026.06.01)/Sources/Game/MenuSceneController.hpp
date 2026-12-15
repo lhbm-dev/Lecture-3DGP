@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 선택 메뉴 화면의 마우스 피킹과 장면 전환 입력을 처리하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"
