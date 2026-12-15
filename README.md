@@ -57,7 +57,7 @@ Win32 GDI 기반 소프트웨어 렌더러와 컴포넌트 기반 프레임워�
 | 언어 표준 | C++20 (`/std:c++20`), C17 (`/std:c17`) |
 | Windows SDK | Windows 10 SDK (`10.0`) |
 | 디버깅 작업 디렉터리 | `$(ProjectDir)` |
-| 솔루션 | [`Lecture_3DGP.slnx`](./Lecture_3DGP.slnx) |
+| 솔루션 | [`Lecture-3DGP.slnx`](./Lecture-3DGP.slnx) |
 
 ## 디렉터리 및 파일 구조
 
