@@ -62,15 +62,18 @@ bool isRunning{ false };
  * @brief 과제 앱을 실행합니다.
  * @param hInstance 운영체제가 전달한 실행 인스턴스 핸들
  * @param hPrevInstance 이전 인스턴스 핸들(사용하지 않음)
- * @param pCmdLine 운영체제가 전달한 명령줄 인수
+ * @param lpCmdLine 운영체제가 전달한 명령줄 인수
  * @param nCmdShow 운영체제가 지정한 초기 창 표시 상태
  * @return 초기화 실패 시 -1, 정상 종료 시 0
  */
-INT APIENTRY
-wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR pCmdLine, _In_ INT nCmdShow)
+INT APIENTRY wWinMain(
+	_In_ HINSTANCE     hInstance,
+	_In_opt_ HINSTANCE hPrevInstance,
+	_In_ LPWSTR        lpCmdLine,
+	_In_ INT           nCmdShow)
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
-	UNREFERENCED_PARAMETER(pCmdLine);
+	UNREFERENCED_PARAMETER(lpCmdLine);
 
 #if defined(_DEBUG)
 	assert(::AllocConsole());
