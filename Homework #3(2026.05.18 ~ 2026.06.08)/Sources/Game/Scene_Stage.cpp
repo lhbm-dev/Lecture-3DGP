@@ -2,6 +2,7 @@
  * @file
  * @brief 스테이지 장면이 공유하는 플레이어, 적, 지형, 조명 및 카메라 구성을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Stage.hpp"
 
@@ -458,11 +459,11 @@ std::vector<Vector3D> Scene_Stage::GenerateEnemySpawnPositions(
 		rejectedCandidates.begin(),
 		rejectedCandidates.end(),
 		[&playerPosition](const Vector3D& left, const Vector3D& right)
-	{
-		const Vector3D leftOffset{ left.x - playerPosition.x, 0.0f, left.z - playerPosition.z };
-		const Vector3D rightOffset{ right.x - playerPosition.x, 0.0f, right.z - playerPosition.z };
-		return leftOffset.GetSqrMagnitude() > rightOffset.GetSqrMagnitude();
-	});
+		{
+			const Vector3D leftOffset{ left.x - playerPosition.x, 0.0f, left.z - playerPosition.z };
+			const Vector3D rightOffset{ right.x - playerPosition.x, 0.0f, right.z - playerPosition.z };
+			return leftOffset.GetSqrMagnitude() > rightOffset.GetSqrMagnitude();
+		});
 
 	for (const Vector3D& candidate : rejectedCandidates)
 	{

@@ -2,6 +2,7 @@
  * @file
  * @brief 리소스 베이스 클래스와 파일 직렬화 보조 인터페이스를 선언합니다.
  */
+
 #pragma once
 
 #include <fstream>

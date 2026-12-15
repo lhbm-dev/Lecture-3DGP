@@ -2,6 +2,7 @@
  * @file
  * @brief 리소스 베이스 클래스의 경로 접근과 파일 스트림 파싱 도우미를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Resource.hpp"
 

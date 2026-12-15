@@ -2,6 +2,7 @@
  * @file
  * @brief 공간 그리드 기반 충돌 검사와 광선 교차 판정 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "PhysicsSystem.hpp"
 
@@ -37,12 +38,14 @@ namespace TUK
 	void PhysicsSystem::AddCollider(Collider* newCollider)
 	{
 		assert(newCollider != nullptr);
+
 		pendingAddColliders.emplace_back(newCollider);
 	}
 
 	void PhysicsSystem::RemoveCollider(Collider* newCollider)
 	{
 		assert(newCollider != nullptr);
+
 		pendingRemoveColliders.emplace_back(newCollider);
 	}
 
@@ -154,6 +157,7 @@ namespace TUK
 			{
 				*newDistance = std::numeric_limits<float>::max();
 			}
+
 			return nullptr;
 		}
 
@@ -161,6 +165,7 @@ namespace TUK
 		{
 			*newDistance = hitInfo.distance;
 		}
+
 		return hitInfo.gameObject;
 	}
 
@@ -200,9 +205,11 @@ namespace TUK
 					{
 						needsGridUpdate = true;
 					}
+
 					colliders.emplace_back(collider);
 				}
 			}
+
 			pendingAddColliders.clear();
 		}
 
@@ -222,10 +229,12 @@ namespace TUK
 					{
 						needsGridUpdate = true;
 					}
+
 					colliders.erase(it);
 					RemoveColliderFromCollisionHistory(collider);
 				}
 			}
+
 			pendingRemoveColliders.clear();
 		}
 
@@ -245,9 +254,9 @@ namespace TUK
 		std::erase_if(
 			previousCollisions,
 			[newCollider](const ColliderPair& pair)
-		{
-			return pair.c1 == newCollider || pair.c2 == newCollider;
-		});
+			{
+				return pair.c1 == newCollider || pair.c2 == newCollider;
+			});
 	}
 
 	void PhysicsSystem::ProcessPhysics()
@@ -309,6 +318,7 @@ namespace TUK
 			{
 				continue;
 			}
+
 			const DirectX::BoundingBox aabb{ col1->GetBoundingVolume() };
 
 			const int minX{ static_cast<int>((aabb.Center.x - aabb.Extents.x - gridOrigin.x) / cellSize) };
@@ -328,21 +338,25 @@ namespace TUK
 							{
 								continue;
 							}
+
 							if (reinterpret_cast<uintptr_t>(col1) <= reinterpret_cast<uintptr_t>(col2))
 							{
 								continue;
 							}
+
 							if (col1->IsIntersects(col2))
 							{
 								currentCollisions.insert({ col1, col2 });
 							}
 						}
+
 						for (Collider* col2 : grid[z][x].staticColliders)
 						{
 							if (col2 == nullptr)
 							{
 								continue;
 							}
+
 							if (col1->IsIntersects(col2))
 							{
 								const uintptr_t ptr1{ reinterpret_cast<uintptr_t>(col1) };
@@ -551,6 +565,7 @@ namespace TUK
 							{
 								continue;
 							}
+
 							result.emplace_back(staticCol);
 						}
 					}
@@ -572,10 +587,12 @@ namespace TUK
 				{
 					continue;
 				}
+
 				if (!staticCol->IsStatic())
 				{
 					continue;
 				}
+
 				result.emplace_back(staticCol);
 			}
 		}

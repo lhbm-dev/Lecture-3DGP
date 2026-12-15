@@ -130,6 +130,7 @@ wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR 
 		Logger::Critical(L"RenderSystem initialization failed. Exiting program.");
 		return -1;
 	}
+
 	Logger::Info(L"RenderSystem initialization completed.");
 
 	Logger::Info(L"ResourceSystem initialization started.");

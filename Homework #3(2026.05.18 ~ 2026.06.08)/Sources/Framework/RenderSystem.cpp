@@ -2,6 +2,7 @@
  * @file
  * @brief DirectX 12 장치 초기화, 상수 업로드 및 프레임 렌더링 루프를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "RenderSystem.hpp"
 
@@ -28,36 +29,43 @@ namespace TUK
 			Logger::Critical(L"Initialization failed: stopped while creating the device.");
 			return false;
 		}
+
 		if (!CreateGraphicsRootSignature())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating the root signature.");
 			return false;
 		}
+
 		if (!CreateCommandObjects())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating command objects.");
 			return false;
 		}
+
 		if (!CreateSwapChain(window))
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating the swap chain.");
 			return false;
 		}
+
 		if (!CreateRenderTargetViews())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating render target views.");
 			return false;
 		}
+
 		if (!CreateDepthStencilView())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating the depth stencil view.");
 			return false;
 		}
+
 		if (!CreateFence())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating the fence.");
 			return false;
 		}
+
 		if (!CreateConstantBuffers())
 		{
 			Logger::Critical(L"Initialization failed: stopped while creating constant buffers.");
@@ -125,6 +133,7 @@ namespace TUK
 		{
 			commandAllocator.Reset();
 		}
+
 		commandQueue.Reset();
 
 		graphicsRootSignature.Reset();
@@ -394,14 +403,14 @@ namespace TUK
 		std::ranges::sort(
 			renderRequests,
 			[](const RenderRequest& lhs, const RenderRequest& rhs)
-		{
-			if (lhs.mesh != rhs.mesh)
 			{
-				return std::less<Mesh*>{}(lhs.mesh, rhs.mesh);
-			}
+				if (lhs.mesh != rhs.mesh)
+				{
+					return std::less<Mesh*>{}(lhs.mesh, rhs.mesh);
+				}
 
-			return std::less<Material*>{}(lhs.material, rhs.material);
-		});
+				return std::less<Material*>{}(lhs.material, rhs.material);
+			});
 
 		for (std::size_t beginIndex{ 0 }; beginIndex < renderRequests.size();)
 		{
@@ -540,6 +549,7 @@ namespace TUK
 			{
 				Logger::Critical(L"Failed to serialize graphics root signature.");
 			}
+
 			return false;
 		}
 
@@ -682,6 +692,7 @@ namespace TUK
 			Logger::Critical(L"Failed to create RTV heap.");
 			return false;
 		}
+
 		rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle{ rtvHeap->GetCPUDescriptorHandleForHeapStart() };
@@ -718,6 +729,7 @@ namespace TUK
 			Logger::Critical(L"Failed to create DSV heap.");
 			return false;
 		}
+
 		dsvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
 		D3D12_RESOURCE_DESC depthResourceDesc{};

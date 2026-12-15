@@ -2,6 +2,7 @@
  * @file
  * @brief 프레임 경과 시간과 시간 배율을 관리하는 시간 시스템을 선언합니다.
  */
+
 #pragma once
 
 #define WIN32_LEAN_AND_MEAN

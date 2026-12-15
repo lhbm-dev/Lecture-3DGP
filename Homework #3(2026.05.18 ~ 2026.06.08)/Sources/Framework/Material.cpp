@@ -2,6 +2,7 @@
  * @file
  * @brief 머티리얼 리소스 파일 파싱과 렌더링 상수 제공 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Material.hpp"
 
@@ -75,6 +76,7 @@ namespace TUK
 					Logger::Critical(L"[Material] Load failed: cannot read Glossiness. path={}", path);
 					return false;
 				}
+
 				hasGlossiness = true;
 			}
 			else if (tag == "<Smoothness>:")
@@ -84,6 +86,7 @@ namespace TUK
 					Logger::Critical(L"[Material] Load failed: cannot read Smoothness. path={}", path);
 					return false;
 				}
+
 				hasSmoothness = true;
 			}
 			else if (tag == "<Metallic>:")
@@ -117,6 +120,7 @@ namespace TUK
 					Logger::Critical(L"[Material] Load failed: cannot read Roughness. path={}", path);
 					return false;
 				}
+
 				hasRoughness = true;
 			}
 			else if (tag == "<Shader>:")

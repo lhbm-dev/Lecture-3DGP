@@ -2,6 +2,7 @@
  * @file
  * @brief 애니메이션 클립의 파일 로드와 키프레임 보간 평가 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "AnimationClip.hpp"
 
@@ -95,6 +96,7 @@ namespace TUK
 						track.nodeName);
 					return false;
 				}
+
 				track.keyframes.emplace_back(key);
 			}
 

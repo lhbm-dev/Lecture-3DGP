@@ -2,6 +2,7 @@
  * @file
  * @brief 2차원 벡터 연산을 제공하는 2차원 벡터 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <iostream>

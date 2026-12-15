@@ -2,6 +2,7 @@
  * @file
  * @brief 메시 정점·인덱스 데이터 로드와 DirectX 12 GPU 버퍼 관리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Mesh.hpp"
 
@@ -139,6 +140,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				if (!ReadValue(file, indexCount))
 				{
 					return false;
@@ -395,6 +397,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			std::memcpy(mappedData, vertices.data(), bufferSize);
 			vertexBuffer->Unmap(0, nullptr);
 
@@ -436,6 +439,7 @@ namespace TUK
 			{
 				return false;
 			}
+
 			std::memcpy(mappedData, indices.data(), bufferSize);
 			indexBuffer->Unmap(0, nullptr);
 

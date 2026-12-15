@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체의 컴포넌트 관리와 생명주기 갱신 전파를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "GameObject.hpp"
 
@@ -40,6 +41,7 @@ namespace TUK
 		{
 			return;
 		}
+
 		isActive = newIsActive;
 
 		for (const std::unique_ptr<Component>& component : components)
@@ -270,15 +272,15 @@ namespace TUK
 				std::erase_if(
 					components,
 					[componentToRemove](const std::unique_ptr<Component>& component)
-				{
-					if (component.get() != componentToRemove)
 					{
-						return false;
-					}
+						if (component.get() != componentToRemove)
+						{
+							return false;
+						}
 
-					component->Destroy();
-					return true;
-				});
+						component->Destroy();
+						return true;
+					});
 			}
 
 			removeComponents.clear();
@@ -301,6 +303,7 @@ namespace TUK
 			addedComponents.emplace_back(component.get());
 			components.emplace_back(std::move(component));
 		}
+
 		addComponents.clear();
 
 		for (Component* const component : addedComponents)

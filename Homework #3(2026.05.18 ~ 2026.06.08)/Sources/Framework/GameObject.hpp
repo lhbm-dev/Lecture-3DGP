@@ -293,6 +293,7 @@ namespace TUK
 		}
 
 		assert(false && "Required component missing!");
+
 		return nullptr;
 	}
 
@@ -321,6 +322,7 @@ namespace TUK
 		}
 
 		assert(false && "Required component missing!");
+
 		return nullptr;
 	}
 
@@ -340,6 +342,7 @@ namespace TUK
 				{
 					*newComponent = casted;
 				}
+
 				return true;
 			}
 		}
@@ -352,6 +355,7 @@ namespace TUK
 				{
 					*newComponent = casted;
 				}
+
 				return true;
 			}
 		}
@@ -360,6 +364,7 @@ namespace TUK
 		{
 			*newComponent = nullptr;
 		}
+
 		return false;
 	}
 
@@ -379,6 +384,7 @@ namespace TUK
 				{
 					*newComponent = casted;
 				}
+
 				return true;
 			}
 		}
@@ -391,6 +397,7 @@ namespace TUK
 				{
 					*newComponent = casted;
 				}
+
 				return true;
 			}
 		}
@@ -399,6 +406,7 @@ namespace TUK
 		{
 			*newComponent = nullptr;
 		}
+
 		return false;
 	}
 
@@ -408,15 +416,15 @@ namespace TUK
 		std::erase_if(
 			addComponents,
 			[](const std::unique_ptr<Component>& component)
-		{
-			if (dynamic_cast<TComponent*>(component.get()) == nullptr)
 			{
-				return false;
-			}
+				if (dynamic_cast<TComponent*>(component.get()) == nullptr)
+				{
+					return false;
+				}
 
-			component->Destroy();
-			return true;
-		});
+				component->Destroy();
+				return true;
+			});
 
 		for (const std::unique_ptr<Component>& component : components)
 		{

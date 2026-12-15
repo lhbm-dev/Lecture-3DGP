@@ -2,6 +2,7 @@
  * @file
  * @brief 높이 데이터로 지형 표면 정보를 구성하는 지형 리소스를 선언합니다.
  */
+
 #pragma once
 
 #include <cstdint>

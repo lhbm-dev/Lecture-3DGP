@@ -2,6 +2,7 @@
  * @file
  * @brief 플레이어 입력 처리, 사격 및 지형·장애물 충돌 판정을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "PlayerController.hpp"
 
@@ -39,6 +40,7 @@ void PlayerController::OnStart()
 				return found;
 			}
 		}
+
 		return nullptr;
 	};
 
@@ -66,6 +68,7 @@ void PlayerController::OnUpdate()
 	{
 		yawInput -= 1.0f;
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::D))
 	{
 		yawInput += 1.0f;
@@ -82,14 +85,17 @@ void PlayerController::OnUpdate()
 	{
 		moveDelta += forward * (moveSpeed * deltaTime);
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::S))
 	{
 		moveDelta -= forward * (moveSpeed * deltaTime);
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::SPACE))
 	{
 		moveDelta.y += altitudeSpeed * deltaTime;
 	}
+
 	if (InputSystem::GetInstance().IsKeyDown(KeyCode::LEFT_SHIFT))
 	{
 		moveDelta.y -= altitudeSpeed * deltaTime;
@@ -122,6 +128,7 @@ void PlayerController::OnUpdate()
 				transform->SetWorldPosition(currentPos);
 			}
 		}
+
 		currentPos = transform->GetWorldPosition();
 	}
 
@@ -149,6 +156,7 @@ void PlayerController::OnUpdate()
 				transform->SetWorldPosition(currentPos);
 			}
 		}
+
 		currentPos = transform->GetWorldPosition();
 	}
 
@@ -208,6 +216,7 @@ void PlayerController::OnUpdate()
 				projectileCollider->UpdateVolume();
 			}
 		}
+
 		fireTimer = 0.0f;
 	}
 }
@@ -243,9 +252,11 @@ bool PlayerController::IsColliding(bool ignoreFloor)
 			{
 				continue;
 			}
+
 			return true;
 		}
 	}
+
 	return false;
 }
 

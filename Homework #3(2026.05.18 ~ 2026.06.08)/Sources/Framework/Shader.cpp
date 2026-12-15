@@ -2,6 +2,7 @@
  * @file
  * @brief HLSL 셰이더 컴파일과 파이프라인 상태 생성 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Shader.hpp"
 
@@ -25,6 +26,7 @@ namespace TUK
 			Logger::Critical(L"Compile failed: {}", result.error());
 			return false;
 		}
+
 		return true;
 	}
 
@@ -48,18 +50,18 @@ namespace TUK
 			newVsEntry,
 			vsEntry.begin(),
 			[](wchar_t character)
-		{
-			return static_cast<char>(character);
-		});
+			{
+				return static_cast<char>(character);
+			});
 
 		std::string psEntry(newPsEntry.size(), '\0');
 		std::ranges::transform(
 			newPsEntry,
 			psEntry.begin(),
 			[](wchar_t character)
-		{
-			return static_cast<char>(character);
-		});
+			{
+				return static_cast<char>(character);
+			});
 
 		// Vertex Shader
 		HRESULT hr = D3DCompileFromFile(
@@ -81,6 +83,7 @@ namespace TUK
 				const std::string errorText(errorChars, errorBlob->GetBufferSize());
 				return std::unexpected<std::wstring>(std::wstring(errorText.begin(), errorText.end()));
 			}
+
 			return std::unexpected<std::wstring>(L"Failed to compile Vertex Shader: " + path);
 		}
 
@@ -104,6 +107,7 @@ namespace TUK
 				const std::string errorText(errorChars, errorBlob->GetBufferSize());
 				return std::unexpected<std::wstring>(std::wstring(errorText.begin(), errorText.end()));
 			}
+
 			return std::unexpected<std::wstring>(L"Failed to compile Pixel Shader: " + path);
 		}
 

@@ -2,6 +2,7 @@
  * @file
  * @brief 구형 충돌 영역과 교차 판정 기능을 제공하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include <DirectXCollision.h>

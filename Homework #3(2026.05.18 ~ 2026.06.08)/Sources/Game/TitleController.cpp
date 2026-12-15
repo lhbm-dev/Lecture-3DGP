@@ -2,6 +2,7 @@
  * @file
  * @brief 타이틀 화면 메뉴 표시, 로고 폭발 및 스테이지 선택 입력 처리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "TitleController.hpp"
 
@@ -181,22 +182,27 @@ void TitleController::RevealMenuButtons()
 	{
 		tutorialButtonObject->SetActive(true);
 	}
+
 	if (level1ButtonObject != nullptr)
 	{
 		level1ButtonObject->SetActive(true);
 	}
+
 	if (level2ButtonObject != nullptr)
 	{
 		level2ButtonObject->SetActive(true);
 	}
+
 	if (level3ButtonObject != nullptr)
 	{
 		level3ButtonObject->SetActive(true);
 	}
+
 	if (startButtonObject != nullptr)
 	{
 		startButtonObject->SetActive(true);
 	}
+
 	if (endButtonObject != nullptr)
 	{
 		endButtonObject->SetActive(true);
@@ -209,22 +215,27 @@ void TitleController::HideMenuButtons()
 	{
 		tutorialButtonObject->SetActive(false);
 	}
+
 	if (level1ButtonObject != nullptr)
 	{
 		level1ButtonObject->SetActive(false);
 	}
+
 	if (level2ButtonObject != nullptr)
 	{
 		level2ButtonObject->SetActive(false);
 	}
+
 	if (level3ButtonObject != nullptr)
 	{
 		level3ButtonObject->SetActive(false);
 	}
+
 	if (startButtonObject != nullptr)
 	{
 		startButtonObject->SetActive(false);
 	}
+
 	if (endButtonObject != nullptr)
 	{
 		endButtonObject->SetActive(false);

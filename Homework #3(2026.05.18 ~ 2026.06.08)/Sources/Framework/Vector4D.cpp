@@ -2,6 +2,7 @@
  * @file
  * @brief 4차원 벡터의 산술 연산, 투영 및 보간 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Vector4D.hpp"
 
@@ -131,14 +132,17 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const std::partial_ordering order{ y <=> other.y }; order != 0)
 		{
 			return order;
 		}
+
 		if (const std::partial_ordering order{ z <=> other.z }; order != 0)
 		{
 			return order;
 		}
+
 		return w <=> other.w;
 	}
 

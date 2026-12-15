@@ -2,6 +2,7 @@
  * @file
  * @brief 장면 내 게임 객체 생성·제거와 갱신·렌더링 루프를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene.hpp"
 
@@ -158,6 +159,7 @@ namespace TUK
 			lightData.lightDirection = lights.front()->GetLightDirection();
 			lightData.lightColor = lights.front()->GetColor();
 		}
+
 		RenderSystem::GetInstance().SetLightConstants(lightData);
 
 		const std::size_t gameObjectCount{ gameObjects.size() };
@@ -223,6 +225,7 @@ namespace TUK
 			transform->SetWorldPosition(position);
 			transform->SetWorldRotation(rotation);
 		}
+
 		return newObject;
 	}
 
@@ -248,6 +251,7 @@ namespace TUK
 		{
 			transform->SetParent(parent);
 		}
+
 		return newObject;
 	}
 
@@ -263,6 +267,7 @@ namespace TUK
 		{
 			transform->SetParent(parent);
 		}
+
 		return newObject;
 	}
 
@@ -488,9 +493,9 @@ namespace TUK
 		std::vector<std::unique_ptr<GameObject>>::iterator result{ std::ranges::find_if(
 			gameObjects,
 			[name](const std::unique_ptr<GameObject>& go)
-		{
-			return go->GetName() == name;
-		}) };
+			{
+				return go->GetName() == name;
+			}) };
 
 		if (result != gameObjects.end())
 		{
@@ -504,10 +509,11 @@ namespace TUK
 	{
 		std::vector<GameObject*> results;
 		for (const std::unique_ptr<GameObject>& gameObject :
-			 gameObjects | std::views::filter([name](const std::unique_ptr<GameObject>& go)
-		{
-			return go != nullptr && !go->IsDestroyed() && go->GetName() == name;
-		}))
+			 gameObjects | std::views::filter(
+							   [name](const std::unique_ptr<GameObject>& go)
+							   {
+								   return go != nullptr && !go->IsDestroyed() && go->GetName() == name;
+							   }))
 		{
 			results.emplace_back(gameObject.get());
 		}
@@ -519,10 +525,11 @@ namespace TUK
 	{
 		std::vector<const GameObject*> results;
 		for (const std::unique_ptr<GameObject>& gameObject :
-			 gameObjects | std::views::filter([name](const std::unique_ptr<GameObject>& go)
-		{
-			return go != nullptr && !go->IsDestroyed() && go->GetName() == name;
-		}))
+			 gameObjects | std::views::filter(
+							   [name](const std::unique_ptr<GameObject>& go)
+							   {
+								   return go != nullptr && !go->IsDestroyed() && go->GetName() == name;
+							   }))
 		{
 			results.emplace_back(gameObject.get());
 		}
@@ -535,14 +542,15 @@ namespace TUK
 		std::vector<std::unique_ptr<GameObject>>::iterator found{ std::ranges::find_if(
 			gameObjects,
 			[tag](const std::unique_ptr<GameObject>& go)
-		{
-			return go->GetTag() == tag;
-		}) };
+			{
+				return go->GetTag() == tag;
+			}) };
 
 		if (found != gameObjects.end())
 		{
 			return found->get();
 		}
+
 		return nullptr;
 	}
 
@@ -550,10 +558,11 @@ namespace TUK
 	{
 		std::vector<GameObject*> results;
 		for (const std::unique_ptr<GameObject>& gameObject :
-			 gameObjects | std::views::filter([tag](const std::unique_ptr<GameObject>& go)
-		{
-			return go != nullptr && !go->IsDestroyed() && go->GetTag() == tag;
-		}))
+			 gameObjects | std::views::filter(
+							   [tag](const std::unique_ptr<GameObject>& go)
+							   {
+								   return go != nullptr && !go->IsDestroyed() && go->GetTag() == tag;
+							   }))
 		{
 			results.emplace_back(gameObject.get());
 		}
@@ -565,10 +574,11 @@ namespace TUK
 	{
 		std::vector<const GameObject*> results;
 		for (const std::unique_ptr<GameObject>& gameObject :
-			 gameObjects | std::views::filter([tag](const std::unique_ptr<GameObject>& go)
-		{
-			return go != nullptr && !go->IsDestroyed() && go->GetTag() == tag;
-		}))
+			 gameObjects | std::views::filter(
+							   [tag](const std::unique_ptr<GameObject>& go)
+							   {
+								   return go != nullptr && !go->IsDestroyed() && go->GetTag() == tag;
+							   }))
 		{
 			results.emplace_back(gameObject.get());
 		}
@@ -666,16 +676,16 @@ namespace TUK
 		std::erase_if(
 			gameObjects,
 			[](const std::unique_ptr<GameObject>& gameObject)
-		{
-			return gameObject == nullptr || gameObject->IsDestroyPending() || gameObject->IsDestroyed();
-		});
+			{
+				return gameObject == nullptr || gameObject->IsDestroyPending() || gameObject->IsDestroyed();
+			});
 
 		std::erase_if(
 			addObjects,
 			[](const std::unique_ptr<GameObject>& gameObject)
-		{
-			return gameObject == nullptr || gameObject->IsDestroyPending() || gameObject->IsDestroyed();
-		});
+			{
+				return gameObject == nullptr || gameObject->IsDestroyPending() || gameObject->IsDestroyed();
+			});
 
 		destroyObjects.clear();
 	}

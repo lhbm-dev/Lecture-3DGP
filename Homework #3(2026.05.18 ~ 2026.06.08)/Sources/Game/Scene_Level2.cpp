@@ -2,6 +2,7 @@
  * @file
  * @brief 두 번째 스테이지 장면의 지형 및 적 생성 설정을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Level2.hpp"
 

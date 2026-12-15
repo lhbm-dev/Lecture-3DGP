@@ -2,6 +2,7 @@
  * @file
  * @brief 사원수 회전 연산, 오일러 각 변환 및 구면 보간 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Quaternion.hpp"
 
@@ -151,10 +152,12 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const std::partial_ordering order{ y <=> other.y }; order != 0)
 		{
 			return order;
 		}
+
 		if (const std::partial_ordering order{ z <=> other.z }; order != 0)
 		{
 			return order;
