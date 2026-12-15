@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체의 컴포넌트 갱신·렌더링 및 수명 관리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Object.hpp"
 

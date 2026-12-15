@@ -2,6 +2,7 @@
  * @file
  * @brief Win32/GDI 기반 소프트웨어 래스터화 및 텍스트 출력을 담당하는 정적 렌더러 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include <cstddef>

@@ -2,6 +2,7 @@
  * @file
  * @brief 객체의 변환을 적용해 메시를 그리는 렌더링 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "ColorRGBA.hpp"

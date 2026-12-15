@@ -2,6 +2,7 @@
  * @file
  * @brief 렌더링에 사용할 정점과 인덱스 데이터를 관리하는 메시 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include "ColorRGB.hpp"

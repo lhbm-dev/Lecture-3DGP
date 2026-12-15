@@ -2,6 +2,7 @@
  * @file
  * @brief 메시와 색상을 렌더러 대기열에 등록해 그리는 컴포넌트를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "MeshRenderer.hpp"
 
@@ -66,6 +67,7 @@ namespace TUK
 				{
 					objectCollider = owner->GetComponent<CollisionBox>();
 				}
+
 				if (objectCollider && !frustum->Intersects(*objectCollider))
 				{
 					return;

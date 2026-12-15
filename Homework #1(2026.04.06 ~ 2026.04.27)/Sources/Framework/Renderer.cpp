@@ -2,6 +2,7 @@
  * @file
  * @brief Win32/GDI 백 버퍼 관리와 삼각형·선·텍스트 소프트웨어 래스터화를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Renderer.hpp"
 

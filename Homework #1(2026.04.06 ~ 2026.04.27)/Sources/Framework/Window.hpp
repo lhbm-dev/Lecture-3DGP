@@ -2,6 +2,7 @@
  * @file
  * @brief Win32 창 생성, 메시지 루프 처리 및 창 속성 관리를 담당하는 정적 창 클래스를 선언합니다.
  */
+
 #pragma once
 
 namespace TUK

@@ -2,6 +2,7 @@
  * @file
  * @brief 게임 객체의 컴포넌트 소유와 생명주기 관리를 담당하는 객체 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include "Component.hpp"

@@ -2,6 +2,7 @@
  * @file
  * @brief 플레이 장면의 객체 배치, 점수 갱신 및 카메라 투영 전환을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene_Game.hpp"
 
@@ -117,6 +118,7 @@ void Scene_Game::ToggleCameraProjection()
 		orthographicsCamera->SetOrthographicSize(8.0f);
 		ApplyCameraSettings(orthographicsCamera);
 	}
+
 	isOrthographicCameraActive = true;
 }
 

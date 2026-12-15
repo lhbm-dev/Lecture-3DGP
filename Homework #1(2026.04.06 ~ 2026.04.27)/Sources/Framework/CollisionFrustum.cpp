@@ -2,6 +2,7 @@
  * @file
  * @brief 시야 절두체 충돌체의 월드 절두체 및 경계 상자 갱신을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "CollisionFrustum.hpp"
 
@@ -47,6 +48,7 @@ namespace TUK
 		{
 			camera = owner->GetComponent<OrthographicsCamera>();
 		}
+
 		if (!camera)
 		{
 			bounds = DirectX::BoundingFrustum();

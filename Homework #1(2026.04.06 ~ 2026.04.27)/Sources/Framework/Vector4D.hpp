@@ -2,6 +2,7 @@
  * @file
  * @brief 4차원 벡터 연산을 제공하는 4차원 벡터 구조체를 선언합니다.
  */
+
 #pragma once
 
 #include "Math.hpp"

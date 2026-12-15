@@ -2,6 +2,7 @@
  * @file
  * @brief 플레이 영역 내에 회전 장애물을 주기적으로 생성하는 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include <random>

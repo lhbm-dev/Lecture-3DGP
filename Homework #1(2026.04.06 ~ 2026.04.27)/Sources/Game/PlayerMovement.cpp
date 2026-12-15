@@ -2,6 +2,7 @@
  * @file
  * @brief 플레이어 이동·회전 입력 처리와 탄환 발사 제어를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "PlayerMovement.hpp"
 
@@ -42,10 +43,12 @@ void PlayerMovement::OnUpdate()
 	{
 		yawInput -= 1.0f;
 	}
+
 	if (Input::IsKeyHeld(VK_RIGHT))
 	{
 		yawInput += 1.0f;
 	}
+
 	if (std::abs(yawInput) > Mathf::EPSILON)
 	{
 		const Quaternion deltaRotation = Quaternion::Euler(0.0f, yawInput * rotationSpeed * deltaTime, 0.0f);
@@ -61,16 +64,19 @@ void PlayerMovement::OnUpdate()
 	{
 		moveInput += 1.0f;
 	}
+
 	if (Input::IsKeyHeld(VK_DOWN))
 	{
 		moveInput -= 1.0f;
 	}
+
 	movement += forward * (moveInput * moveSpeed * deltaTime);
 
 	if (Input::IsKeyHeld(VK_SPACE))
 	{
 		movement += Vector3D::GetUp() * (moveSpeed * deltaTime);
 	}
+
 	if (Input::IsKeyHeld(VK_CONTROL))
 	{
 		movement += Vector3D::GetDown() * (moveSpeed * deltaTime);

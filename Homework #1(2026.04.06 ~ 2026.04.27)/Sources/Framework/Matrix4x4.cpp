@@ -2,6 +2,7 @@
  * @file
  * @brief 4x4 행렬의 아핀 변환, 역행렬 계산 및 뷰·투영 행렬 생성을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Matrix4x4.hpp"
 
@@ -324,6 +325,7 @@ namespace TUK
 				return false;
 			}
 		}
+
 		return true;
 	}
 

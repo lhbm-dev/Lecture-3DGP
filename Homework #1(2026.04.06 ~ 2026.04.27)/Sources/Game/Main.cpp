@@ -74,6 +74,7 @@ WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR l
 			Logger::Critical("렌더러 초기화에 실패했습니다! 오류 코드: %d", GetLastError());
 			return -1;
 		}
+
 		Renderer::SetPolygonMode(Renderer::PolygonMode::SOLID);
 
 		Logger::Info("렌더러 초기화가 완료되었습니다.");

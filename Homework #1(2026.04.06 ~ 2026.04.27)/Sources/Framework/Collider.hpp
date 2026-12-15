@@ -2,6 +2,7 @@
  * @file
  * @brief 충돌체 컴포넌트의 공통 교차 검사 인터페이스를 선언합니다.
  */
+
 #pragma once
 
 #include "Component.hpp"

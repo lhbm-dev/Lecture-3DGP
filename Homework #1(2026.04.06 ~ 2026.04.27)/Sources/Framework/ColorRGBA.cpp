@@ -2,6 +2,7 @@
  * @file
  * @brief RGBA 색상 구조체의 연산자와 색 공간·보간 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "ColorRGBA.hpp"
 

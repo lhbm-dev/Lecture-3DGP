@@ -2,6 +2,7 @@
  * @file
  * @brief RGB 색상 구조체의 연산자와 색 공간 변환 기능을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "ColorRGB.hpp"
 

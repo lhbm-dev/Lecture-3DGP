@@ -2,6 +2,7 @@
  * @file
  * @brief 무작위 방향으로 이동하며 회전하는 장애물 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "Framework/Framework.hpp"

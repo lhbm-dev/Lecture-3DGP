@@ -2,6 +2,7 @@
  * @file
  * @brief 장면 내 객체와 카메라 등록, 갱신 및 렌더링 루프를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Scene.hpp"
 
@@ -55,9 +56,9 @@ namespace TUK
 				objects.begin(),
 				objects.end(),
 				[inputObject](const std::unique_ptr<Object>& object)
-		{
-			return object.get() == inputObject;
-		}),
+				{
+					return object.get() == inputObject;
+				}),
 			objects.end());
 	}
 

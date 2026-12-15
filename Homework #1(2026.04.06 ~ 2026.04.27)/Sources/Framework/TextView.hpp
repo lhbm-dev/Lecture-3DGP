@@ -2,6 +2,7 @@
  * @file
  * @brief 화면에 표시할 문자열과 글꼴·그림자 속성을 관리하는 텍스트 뷰 컴포넌트를 선언합니다.
  */
+
 #pragma once
 
 #include "ColorRGBA.hpp"

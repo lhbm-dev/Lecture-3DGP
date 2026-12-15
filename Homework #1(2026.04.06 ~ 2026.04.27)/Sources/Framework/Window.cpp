@@ -2,6 +2,7 @@
  * @file
  * @brief Win32 창 생성, 메시지 디스패치 및 창 상태 관리를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Window.hpp"
 
@@ -249,6 +250,7 @@ namespace TUK
 			}
 			default:;
 		}
+
 		return DefWindowProcW(newHWnd, uMsg, wParam, lParam);
 	}
 

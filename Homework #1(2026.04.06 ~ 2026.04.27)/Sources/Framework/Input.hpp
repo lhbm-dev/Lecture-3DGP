@@ -2,6 +2,7 @@
  * @file
  * @brief 키보드·마우스 버튼 입력 상태와 마우스 좌표를 관리하는 정적 입력 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include "Vector2D.hpp"

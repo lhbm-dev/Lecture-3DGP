@@ -2,6 +2,7 @@
  * @file
  * @brief GDI 글꼴 생성과 그림자 포함 화면 텍스트 출력 명령 제출을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "TextView.hpp"
 

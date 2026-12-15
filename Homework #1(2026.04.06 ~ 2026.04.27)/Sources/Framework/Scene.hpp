@@ -2,6 +2,7 @@
  * @file
  * @brief 장면의 객체·카메라 수명과 갱신·렌더링 순서를 관리하는 장면 클래스를 선언합니다.
  */
+
 #pragma once
 
 #include "Object.hpp"

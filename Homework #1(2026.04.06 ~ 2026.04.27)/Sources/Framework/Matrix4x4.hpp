@@ -2,6 +2,7 @@
  * @file
  * @brief 4x4 행렬 연산과 공간·뷰·투영 변환 행렬 생성을 제공하는 행렬 구조체를 선언합니다.
  */
+
 #pragma once
 
 #include "Math.hpp"
@@ -11,6 +12,7 @@ namespace TUK
 	struct Quaternion;
 	struct Vector3D;
 	struct Vector4D;
+
 	/**
 	 * @struct Matrix4x4
 	 * @brief 4차원 행렬 연산과 공간 변환 기능을 제공합니다.

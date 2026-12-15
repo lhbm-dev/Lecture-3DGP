@@ -2,6 +2,7 @@
  * @file
  * @brief 고해상도 시계 기반 프레임 경과 시간과 FPS 집계를 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "Timer.hpp"
 

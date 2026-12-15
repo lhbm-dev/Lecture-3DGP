@@ -2,6 +2,7 @@
  * @file
  * @brief 콘솔 창에 심각도별 진단 로그를 출력하는 정적 로거 클래스를 선언합니다.
  */
+
 #pragma once
 
 namespace TUK

@@ -2,6 +2,7 @@
  * @file
  * @brief 장애물의 회전·무작위 이동 및 피격 시 폭발 입자 생성을 정의합니다.
  */
+
 #include "Precompiled.hpp"
 #include "RotatingObstacle.hpp"
 
@@ -76,6 +77,7 @@ namespace
 			{
 				direction = Vector3D::GetUp();
 			}
+
 			direction.Normalize();
 
 			Particle* particle = particleObject->AddComponent<Particle>();
@@ -173,6 +175,7 @@ void RotatingObstacle::OnUpdate()
 	{
 		obstacleCollider = owner->GetComponent<CollisionBox>();
 	}
+
 	Object* hitBullet = nullptr;
 	for (const std::unique_ptr<Object>& object : scene->GetObjects())
 	{
