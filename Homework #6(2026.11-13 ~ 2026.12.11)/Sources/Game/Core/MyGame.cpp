@@ -70,8 +70,8 @@ SystemStatus MyGame::Startup(SystemContext& context)
 	DisplaySubsystem* displaySubsystem = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displaySubsystem, "디스플레이 서브시스템이 nullptr입니다.");
 
-	TCHAR caption[256]{};
-	LoadString(GetModuleHandle(nullptr), IDS_WNDCAPTION, caption, 256);
+	WCHAR caption[256]{};
+	LoadStringW(GetModuleHandleW(nullptr), IDS_WNDCAPTION, caption, static_cast<I32>(std::size(caption)));
 
 	DisplayOptions options{};
 	options.caption = caption;
