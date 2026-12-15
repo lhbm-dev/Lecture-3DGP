@@ -38,8 +38,8 @@ namespace TUK
 		 */
 		[[nodiscard]] static std::expected<GPUShader, std::string> Create(
 			const std::filesystem::path& path,
-			LPCTSTR                      target,
-			LPCTSTR                      entryPoint);
+			LPCWSTR                      target,
+			LPCWSTR                      entryPoint);
 
 		~GPUShader() noexcept = default;
 

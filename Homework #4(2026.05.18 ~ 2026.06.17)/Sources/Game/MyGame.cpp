@@ -68,7 +68,7 @@ SystemStatus MyGame::Startup()
 	/**
 	 * @brief 과제 창의 제목 표시줄에 표시할 이름.
 	 */
-	constexpr TCHAR CAPTION[] = TEXT("Homework #4(2026.05.18 ~ 2026.06.17)");
+	constexpr WCHAR CAPTION[] = L"Homework #4(2026.05.18 ~ 2026.06.17)";
 
 	DisplayOptions options{};
 	options.caption = CAPTION;

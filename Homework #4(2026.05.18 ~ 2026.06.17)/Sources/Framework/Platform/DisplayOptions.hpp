@@ -26,7 +26,7 @@ namespace TUK
 		/**
 		 * @brief 초기 창 제목 문자열.
 		 */
-		LPCTSTR caption;
+		LPCWSTR caption;
 
 		/**
 		 * @brief 초기 창 좌상단 위치.

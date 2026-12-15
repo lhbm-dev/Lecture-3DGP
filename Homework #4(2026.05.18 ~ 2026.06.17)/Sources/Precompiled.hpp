@@ -43,7 +43,6 @@
 #include <stdfloat>
 #include <string>
 #include <string_view>
-#include <tchar.h>
 #include <tuple>
 #include <type_traits>
 #include <typeindex>

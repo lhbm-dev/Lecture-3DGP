@@ -21,39 +21,39 @@ namespace TUK
 			return std::unexpected("ShaderAssetLoader requires an .hlsl file.");
 		}
 
-		LPCTSTR target = nullptr;
+		LPCWSTR target = nullptr;
 
 		const std::string stageExtension = path.stem().extension().string();
 		if (stageExtension == ".vert")
 		{
-			target = TEXT("vs_6_0");
+			target = L"vs_6_0";
 		}
 		else if (stageExtension == ".tesc")
 		{
-			target = TEXT("hs_6_0");
+			target = L"hs_6_0";
 		}
 		else if (stageExtension == ".tese")
 		{
-			target = TEXT("ds_6_0");
+			target = L"ds_6_0";
 		}
 		else if (stageExtension == ".geom")
 		{
-			target = TEXT("gs_6_0");
+			target = L"gs_6_0";
 		}
 		else if (stageExtension == ".frag")
 		{
-			target = TEXT("ps_6_0");
+			target = L"ps_6_0";
 		}
 		else if (stageExtension == ".comp")
 		{
-			target = TEXT("cs_6_0");
+			target = L"cs_6_0";
 		}
 		else
 		{
 			return std::unexpected("Unsupported shader stage extension: " + stageExtension);
 		}
 
-		auto shader = GPUShader::Create(path, target, TEXT("main"));
+		auto shader = GPUShader::Create(path, target, L"main");
 		if (!shader)
 		{
 			return std::unexpected(shader.error());

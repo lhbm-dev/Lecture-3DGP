@@ -15,8 +15,8 @@ namespace TUK
 {
 	std::expected<GPUShader, std::string> GPUShader::Create(
 		const std::filesystem::path& path,
-		LPCTSTR                      target,
-		LPCTSTR                      entryPoint)
+		LPCWSTR                      target,
+		LPCWSTR                      entryPoint)
 	{
 		ComPtr<IDxcUtils> utils;
 		if (FAILED(DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(utils.GetAddressOf()))))
@@ -44,11 +44,9 @@ namespace TUK
 				std::format("셰이더 파일 읽기 실패: {}, HRESULT: 0x{:08X}", path.string(), static_cast<U32>(result)));
 		}
 
-		const std::filesystem::path includeDirectory = path.has_parent_path() ? path.parent_path() : TEXT(".");
-		LPCTSTR                     arguments[] = {
-			path.c_str(), TEXT("-E"),  entryPoint,  TEXT("-T"),  target, TEXT("-I"), includeDirectory.c_str(),
-			TEXT("-Ges"), TEXT("-WX"), TEXT("-HV"), TEXT("2018")
-		};
+		const std::filesystem::path includeDirectory = path.has_parent_path() ? path.parent_path() : L".";
+		LPCWSTR arguments[] = { path.c_str(), L"-E",  entryPoint, L"-T",  target, L"-I", includeDirectory.c_str(),
+								L"-Ges",      L"-WX", L"-HV",     L"2018" };
 
 		BOOL   knownEncoding = FALSE;
 		UINT32 codePage = DXC_CP_UTF8;
