@@ -51,11 +51,12 @@ void World_LevelBase::OnEnter(SystemContext& context)
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
-		cancelListenerId = cancelAction->OnStarted().AddListener([this](const InputActionContext&)
-		{
-			WorldSubsystem* worlds = GetWorldSubsystem();
-			static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
-		});
+		cancelListenerId = cancelAction->OnStarted().AddListener(
+			[this](const InputActionContext&)
+			{
+				WorldSubsystem* worlds = GetWorldSubsystem();
+				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+			});
 	}
 }
 
@@ -63,6 +64,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 {
 	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
 	input->UpdateCursorClip(context);
 
 	if (isGameOver || (!hasPlayerDied && enemyCount != 0))
@@ -90,6 +92,7 @@ void World_LevelBase::OnExit(SystemContext& context)
 {
 	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
 	input->EnableCursorBlock(context, false);
 
 	if (cancelListenerId != -1)
@@ -98,6 +101,7 @@ void World_LevelBase::OnExit(SystemContext& context)
 		{
 			cancelAction->OnStarted().RemoveListener(cancelListenerId);
 		}
+
 		cancelListenerId = -1;
 	}
 
@@ -130,6 +134,7 @@ Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noex
 	{
 		spawn.SetY(terrain->SampleHeightAtWorldPosition(spawn));
 	}
+
 	return spawn;
 }
 
@@ -144,6 +149,7 @@ PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& conte
 	const Vector2D<I32> clientSize = display->GetClientSize();
 	InputSubsystem*     input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
 	input->SetCursorBoundary(context, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
 	input->EnableCursorBlock(context, true);
 
@@ -291,26 +297,29 @@ void World_LevelBase::BindHealthEvents()
 				hpTextView->SetText(std::format("HP: {}/{}", health->GetHealth(), health->GetMaxHealth()));
 			}
 
-			health->OnValueChanged().AddListener([this](I32 current, I32 max)
-			{
-				if (hpTextView)
+			health->OnValueChanged().AddListener(
+				[this](I32 current, I32 max)
 				{
-					hpTextView->SetText(std::format("HP: {}/{}", current, max));
-				}
-			});
-			health->OnDead().AddListener([this, entity]()
-			{
-				entity->Destroy();
-				OnPlayerDead();
-			});
+					if (hpTextView)
+					{
+						hpTextView->SetText(std::format("HP: {}/{}", current, max));
+					}
+				});
+			health->OnDead().AddListener(
+				[this, entity]()
+				{
+					entity->Destroy();
+					OnPlayerDead();
+				});
 		}
 		else if (entity->CompareTag("Enemy"))
 		{
-			health->OnDead().AddListener([this, entity]()
-			{
-				entity->Destroy();
-				OnEnemyDead();
-			});
+			health->OnDead().AddListener(
+				[this, entity]()
+				{
+					entity->Destroy();
+					OnEnemyDead();
+				});
 		}
 	}
 }

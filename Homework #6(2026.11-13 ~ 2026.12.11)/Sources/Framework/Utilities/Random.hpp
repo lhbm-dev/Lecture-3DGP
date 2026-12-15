@@ -96,6 +96,7 @@ namespace TUK
 		{
 			const std::span values{ items };
 			ASSERT_FMT(std::in_range<I32>(values.size()), "원본 크기가 int 범위를 초과했습니다.");
+
 			return values[RandRange(static_cast<I32>(values.size()))];
 		}
 
@@ -118,6 +119,7 @@ namespace TUK
 			{
 				result.push_back(Choice(items));
 			}
+
 			return result;
 		}
 
@@ -144,9 +146,11 @@ namespace TUK
 			{
 				const F64 value = static_cast<F64>(weight);
 				ASSERT_FMT(std::isfinite(value) && value >= 0.0, "가중치는 유한한 0 이상의 값이어야 합니다.");
+
 				total += value;
 				cumulative.push_back(total);
 			}
+
 			ASSERT_FMT(std::isfinite(total) && total > 0.0, "가중치의 합은 유한한 양수여야 합니다.");
 
 			std::vector<std::ranges::range_value_t<TItems>> result;
@@ -158,6 +162,7 @@ namespace TUK
 				const auto found = std::upper_bound(cumulative.begin(), cumulative.end(), target);
 				result.push_back(values[static_cast<USize>(found - cumulative.begin())]);
 			}
+
 			return result;
 		}
 
@@ -182,6 +187,7 @@ namespace TUK
 			}
 
 			ASSERT_FMT(std::in_range<I32>(values.size()), "원본 크기가 int 범위를 초과했습니다.");
+
 			std::vector<USize> indices(values.size());
 			std::iota(indices.begin(), indices.end(), USize{ 0 });
 			result.reserve(count);
@@ -192,6 +198,7 @@ namespace TUK
 				indices[index] = indices.back();
 				indices.pop_back();
 			}
+
 			return result;
 		}
 
@@ -206,6 +213,7 @@ namespace TUK
 		{
 			std::span values{ items };
 			ASSERT_FMT(std::in_range<I32>(values.size()), "원본 크기가 int 범위를 초과했습니다.");
+
 			for (USize remaining = values.size(); remaining > 1; --remaining)
 			{
 				const USize index = RandRange(static_cast<I32>(remaining));

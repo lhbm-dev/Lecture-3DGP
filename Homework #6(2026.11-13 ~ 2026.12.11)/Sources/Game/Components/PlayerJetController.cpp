@@ -55,9 +55,9 @@ void PlayerJetController::OnUpdate(SystemContext& context)
 										 travelDistance,
 										 LayerMask(LayerMask::ALL),
 										 [](const Collider* collider)
-		{
-			return !collider->IsTrigger() && collider->CompareTag("Terrain");
-		}))
+										 {
+											 return !collider->IsTrigger() && collider->CompareTag("Terrain");
+										 }))
 		{
 			CrashIntoTerrain();
 			return;
@@ -109,6 +109,7 @@ void PlayerJetController::CrashIntoTerrain()
 {
 	Entity* owner = GetOwner();
 	LOG_INFO("LevelJet 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
+
 	if (HealthComponent* health = GetComponent<HealthComponent>())
 	{
 		health->Kill();

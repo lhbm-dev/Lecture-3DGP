@@ -38,9 +38,9 @@ namespace TUK
 		{
 			std::visit(
 				[this](const auto& value)
-			{
-				DispatchEvent(value);
-			},
+				{
+					DispatchEvent(value);
+				},
 				event);
 		}
 
@@ -59,9 +59,9 @@ namespace TUK
 		readBuffer.clear();
 		std::apply(
 			[](auto&... eventListeners)
-		{
-			(eventListeners.Clear(), ...);
-		},
+			{
+				(eventListeners.Clear(), ...);
+			},
 			listeners);
 	}
 }

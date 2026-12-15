@@ -75,6 +75,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		if (duration <= 0.0f)
 		{
 			position = 0.0;
@@ -90,6 +91,7 @@ namespace TUK
 			{
 				position += length;
 			}
+
 			return false;
 		}
 

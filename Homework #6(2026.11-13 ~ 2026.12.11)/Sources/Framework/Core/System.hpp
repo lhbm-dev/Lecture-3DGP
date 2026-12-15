@@ -247,6 +247,7 @@ namespace TUK
 		{
 			plugin->OnUninstall(context);
 		}
+
 		plugins.clear();
 		pluginsByType.clear();
 
@@ -258,6 +259,7 @@ namespace TUK
 			{
 				result->second.Broadcast(pointer);
 			}
+
 			pointer->OnShutdown(context);
 		}
 
@@ -265,10 +267,12 @@ namespace TUK
 		{
 			delegate.Clear();
 		}
+
 		for (auto& [type, delegate] : onSubsystemRemoved)
 		{
 			delegate.Clear();
 		}
+
 		onSubsystemAdded.clear();
 		onSubsystemRemoved.clear();
 		subsystems.clear();
@@ -317,9 +321,9 @@ namespace TUK
 		std::erase_if(
 			plugins,
 			[pointer](const std::unique_ptr<PluginBase>& plugin)
-		{
-			return plugin.get() == pointer;
-		});
+			{
+				return plugin.get() == pointer;
+			});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -368,6 +372,7 @@ namespace TUK
 		{
 			found->second.Broadcast(pointer);
 		}
+
 		return pointer;
 	}
 
@@ -387,15 +392,16 @@ namespace TUK
 		{
 			found->second.Broadcast(pointer);
 		}
+
 		pointer->OnShutdown(context);
 
 		subsystemsByType.erase(result);
 		std::erase_if(
 			subsystems,
 			[pointer](const std::unique_ptr<TSubsystem>& subsystem)
-		{
-			return subsystem.get() == pointer;
-		});
+			{
+				return subsystem.get() == pointer;
+			});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -469,9 +475,9 @@ namespace TUK
 	{
 		return subsystems | std::views::transform(
 								[](const auto& subsystem) -> TSubsystem*
-		{
-			return subsystem.get();
-		});
+								{
+									return subsystem.get();
+								});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -479,9 +485,9 @@ namespace TUK
 	{
 		return subsystems | std::views::transform(
 								[](const auto& subsystem) -> const TSubsystem*
-		{
-			return subsystem.get();
-		});
+								{
+									return subsystem.get();
+								});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -490,12 +496,12 @@ namespace TUK
 	{
 		return onSubsystemAdded[std::type_index(typeid(TResult))].AddListener(
 			[callback = std::move(callback)](TSubsystem* subsystem)
-		{
-			if (callback)
 			{
-				callback(static_cast<TResult*>(subsystem));
-			}
-		});
+				if (callback)
+				{
+					callback(static_cast<TResult*>(subsystem));
+				}
+			});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
@@ -513,12 +519,12 @@ namespace TUK
 	{
 		return onSubsystemRemoved[std::type_index(typeid(TResult))].AddListener(
 			[callback = std::move(callback)](TSubsystem* subsystem)
-		{
-			if (callback)
 			{
-				callback(static_cast<TResult*>(subsystem));
-			}
-		});
+				if (callback)
+				{
+					callback(static_cast<TResult*>(subsystem));
+				}
+			});
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>

@@ -135,20 +135,20 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	{
 		playerController->OnReloadTimeChanged().AddListener(
 			[reloadHud, previousTenths = 0](F32 remainingSeconds) mutable
-		{
-			constexpr F32 TENTHS_PER_SECOND = 10.0f;
-			const I32     remainingTenths = static_cast<I32>(std::ceil(remainingSeconds * TENTHS_PER_SECOND));
-			if (remainingTenths == previousTenths)
 			{
-				return;
-			}
+				constexpr F32 TENTHS_PER_SECOND = 10.0f;
+				const I32     remainingTenths = static_cast<I32>(std::ceil(remainingSeconds * TENTHS_PER_SECOND));
+				if (remainingTenths == previousTenths)
+				{
+					return;
+				}
 
-			previousTenths = remainingTenths;
-			reloadHud->SetText(
-				remainingTenths == 0
-					? "RELOAD: READY"
-					: std::format("RELOAD: {:.1f}s", static_cast<F32>(remainingTenths) / TENTHS_PER_SECOND));
-		});
+				previousTenths = remainingTenths;
+				reloadHud->SetText(
+					remainingTenths == 0
+						? "RELOAD: READY"
+						: std::format("RELOAD: {:.1f}s", static_cast<F32>(remainingTenths) / TENTHS_PER_SECOND));
+			});
 	}
 
 	std::array<Vector3D<F32>, ENEMY_TANK_COUNT> enemyPositions{};
@@ -156,6 +156,7 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	{
 		enemyPositions[static_cast<USize>(index)] = GetEnemySpawnPosition(terrain, index, ENEMY_TANK_COUNT, 0.0f);
 	}
+
 	SpawnEnemyTanks(*this, assets, enemyPositions);
 	return ENEMY_TANK_COUNT;
 }

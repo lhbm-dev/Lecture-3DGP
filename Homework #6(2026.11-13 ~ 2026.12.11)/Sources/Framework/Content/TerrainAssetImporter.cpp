@@ -195,6 +195,7 @@ namespace TUK
 		{
 			return std::unexpected("지형 높이맵 파일이 비어 있습니다: " + path.generic_string());
 		}
+
 		file.seekg(0, std::ios::beg);
 
 		constexpr U64         HEADER_SIZE = 3 * sizeof(U32) + 4 * sizeof(F32);
@@ -219,6 +220,7 @@ namespace TUK
 		{
 			return std::unexpected("지형 헤더의 설정값이 유효하지 않습니다: " + path.generic_string());
 		}
+
 		settings.uvTiling = Vector2D<F32>{ uvTilingX, uvTilingY };
 
 		const U32  width = settings.width;

@@ -50,10 +50,11 @@ namespace TUK
 		view.TextureCube.MipLevels = description.MipLevels;
 
 		const TextureSlots textures{ &texture };
-		const auto         bound = commandBuffer.SetGraphicsConstants(constants).and_then([&]()
-		{
-			return commandBuffer.BindTextures(textures, &view);
-		});
+		const auto         bound = commandBuffer.SetGraphicsConstants(constants).and_then(
+			[&]()
+			{
+				return commandBuffer.BindTextures(textures, &view);
+			});
 		if (!bound)
 		{
 			LOG_ERROR("스카이박스 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());

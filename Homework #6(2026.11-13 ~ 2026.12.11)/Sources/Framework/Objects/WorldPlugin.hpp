@@ -58,12 +58,13 @@ namespace TUK
 
 		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
 		{
-			renderWorldListenerId = renderSubsystem->OnRender().AddListener([worldSubsystem](SystemContext& context)
-			{
-				worldSubsystem->PreRender(context);
-				worldSubsystem->Render(context);
-				worldSubsystem->PostRender(context);
-			});
+			renderWorldListenerId = renderSubsystem->OnRender().AddListener(
+				[worldSubsystem](SystemContext& context)
+				{
+					worldSubsystem->PreRender(context);
+					worldSubsystem->Render(context);
+					worldSubsystem->PostRender(context);
+				});
 		}
 
 		return SystemStatus::CONTINUE;
@@ -81,6 +82,7 @@ namespace TUK
 		{
 			renderSubsystem->OnRender().RemoveListener(renderWorldListenerId);
 		}
+
 		renderWorldListenerId = 0;
 	}
 }

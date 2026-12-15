@@ -71,6 +71,7 @@ void MyWorldSubsystem::OnFadeCovered()
 	{
 		LOG_ERROR("페이드 후 월드 전환을 예약하지 못했습니다.");
 	}
+
 	worldTransition.Close();
 }
 

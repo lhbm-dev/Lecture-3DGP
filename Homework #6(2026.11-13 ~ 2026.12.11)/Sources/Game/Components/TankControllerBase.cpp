@@ -225,6 +225,7 @@ void TankControllerBase::AimTowards(const Vector3D<F32>* point, F32 yawStep, F32
 						 ? yaw
 						 : std::atan2(localTarget.GetX(), localTarget.GetZ()) * RADIANS_TO_DEGREES;
 	}
+
 	const F32 yawError = std::remainder(desiredYaw - yaw, 360.0f);
 	SetTurretYaw(std::remainder(yaw + std::clamp(yawError, -yawStep, yawStep), 360.0f));
 
@@ -238,6 +239,7 @@ void TankControllerBase::AimTowards(const Vector3D<F32>* point, F32 yawStep, F32
 			std::atan2(-localTarget.GetY(), std::hypot(localTarget.GetX(), localTarget.GetZ())) * RADIANS_TO_DEGREES;
 		desiredPitch = std::clamp(desiredPitch, MIN_PITCH, maxDepression);
 	}
+
 	SetGunPitch(pitch + std::clamp(desiredPitch - pitch, -pitchStep, pitchStep));
 }
 
@@ -339,12 +341,12 @@ void TankControllerBase::BindTreads(const Transform& hull)
 				TREAD_TRACK,
 				1.0f,
 				[bands = layout.scrollBands](Entity* target, F32 offset)
-			{
-				if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
 				{
-					targetRenderer->SetTextureScroll(bands, offset);
-				}
-			});
+					if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
+					{
+						targetRenderer->SetTextureScroll(bands, offset);
+					}
+				});
 			binding.lateralOffset = localX * hullScale.GetX();
 			binding.signedLoopLength = loopLength;
 			break;

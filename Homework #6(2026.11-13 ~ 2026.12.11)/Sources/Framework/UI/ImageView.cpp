@@ -52,7 +52,9 @@ namespace TUK
 			return;
 		}
 
-		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{ &texture->GetGPUTexture2D() };
+		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
+			&texture->GetGPUTexture2D()
+		};
 		if (auto result = commandBuffer.BindTextures(textures); !result)
 		{
 			LOG_ERROR("UI 이미지 텍스처를 바인딩하지 못했습니다: {}", result.error());

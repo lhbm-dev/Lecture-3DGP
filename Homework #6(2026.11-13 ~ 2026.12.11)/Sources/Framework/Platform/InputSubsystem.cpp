@@ -103,6 +103,7 @@ namespace TUK
 		{
 			it->second = std::make_unique<InputAction>(key);
 		}
+
 		return it->second.get();
 	}
 
@@ -163,6 +164,7 @@ namespace TUK
 			{
 				activeDisplay = nullptr;
 			}
+
 			return;
 		}
 
@@ -243,6 +245,7 @@ namespace TUK
 		{
 			action->Reset();
 		}
+
 		provider.Reset();
 		needsInputSync = true;
 		hasMouseHistory = false;

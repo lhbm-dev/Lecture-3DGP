@@ -103,11 +103,12 @@ void World_LevelClear::OnEnter(SystemContext& context)
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
-		returnListenerId = cancelAction->OnStarted().AddListener([this](const InputActionContext&)
-		{
-			WorldSubsystem* worlds = GetWorldSubsystem();
-			static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
-		});
+		returnListenerId = cancelAction->OnStarted().AddListener(
+			[this](const InputActionContext&)
+			{
+				WorldSubsystem* worlds = GetWorldSubsystem();
+				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+			});
 	}
 }
 

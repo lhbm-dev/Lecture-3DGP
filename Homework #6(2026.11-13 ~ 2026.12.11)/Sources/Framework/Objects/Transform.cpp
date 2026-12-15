@@ -41,6 +41,7 @@ namespace TUK
 		{
 			std::abort();
 		}
+
 		localPosition = position;
 		UpdateMatrices();
 	}
@@ -57,6 +58,7 @@ namespace TUK
 		{
 			std::abort();
 		}
+
 		localRotation = rotation.GetNormalized();
 		UpdateMatrices();
 	}
@@ -72,6 +74,7 @@ namespace TUK
 		{
 			std::abort();
 		}
+
 		localScale = scale;
 		UpdateMatrices();
 	}
@@ -91,11 +94,13 @@ namespace TUK
 				std::abort();
 			}
 		}
+
 		if (std::abs(matrix[3]) > TOLERANCE || std::abs(matrix[7]) > TOLERANCE || std::abs(matrix[11]) > TOLERANCE ||
 			std::abs(matrix[15] - 1.0f) > TOLERANCE)
 		{
 			std::abort();
 		}
+
 		Vector3D<F32>   position{};
 		Quaternion<F32> rotation{};
 		Vector3D<F32>   scale{};
@@ -103,6 +108,7 @@ namespace TUK
 		{
 			std::abort();
 		}
+
 		const Matrix4x4<F32> recomposed = Matrix4x4<F32>::TRS(position, rotation, scale);
 		for (USize index = 0; index < 16; ++index)
 		{
@@ -112,6 +118,7 @@ namespace TUK
 				std::abort();
 			}
 		}
+
 		localPosition = position;
 		localRotation = rotation;
 		localScale = scale;
@@ -132,6 +139,7 @@ namespace TUK
 			{
 				std::abort();
 			}
+
 			SetLocalPosition(inverse.MultiplyPoint3x4(position));
 		}
 		else
@@ -163,6 +171,7 @@ namespace TUK
 		{
 			return localScale;
 		}
+
 		const Vector3D<F32> parentScale = parent->GetWorldScale();
 		return Vector3D<F32>(
 			localScale.GetX() * parentScale.GetX(),
@@ -180,6 +189,7 @@ namespace TUK
 			{
 				std::abort();
 			}
+
 			SetLocalScale(
 				Vector3D<F32>(
 					scale.GetX() / parentScale.GetX(),
@@ -206,6 +216,7 @@ namespace TUK
 			{
 				std::abort();
 			}
+
 			SetLocalMatrix(matrix * inverse);
 		}
 		else
@@ -333,6 +344,7 @@ namespace TUK
 			{
 				break;
 			}
+
 			path.remove_prefix(separator + 1);
 		}
 
@@ -377,6 +389,7 @@ namespace TUK
 			{
 				break;
 			}
+
 			path.remove_prefix(separator + 1);
 		}
 
@@ -409,9 +422,11 @@ namespace TUK
 		{
 			return;
 		}
+
 		ASSERT_FMT(
 			!nextParent || (nextParent->GetWorld() == GetWorld() && !nextParent->GetOwner()->IsDestroyed()),
 			"부모 Transform은 같은 월드에 속한 살아 있는 엔티티여야 합니다.");
+
 		for (const Transform* ancestor = nextParent; ancestor; ancestor = ancestor->parent)
 		{
 			if (ancestor == this)
@@ -419,14 +434,17 @@ namespace TUK
 				std::abort();
 			}
 		}
+
 		if (nextParent)
 		{
 			nextParent->children.push_back(this);
 		}
+
 		if (parent)
 		{
 			std::erase(parent->children, this);
 		}
+
 		parent = nextParent;
 		UpdateMatrices();
 	}

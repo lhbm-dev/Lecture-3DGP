@@ -55,15 +55,15 @@ namespace TUK
 		{
 			enterWorldListenerId = worldSubsystem->OnEnterWorld().AddListener(
 				std::bind_front(&AssetSubsystem::OnWorldEntered, assetSubsystem));
-			exitWorldListenerId =
-				worldSubsystem->OnExitWorld().AddListener([worldSubsystem, assetSubsystem](const World* world)
-			{
-				// 유지된 컴포넌트는 다음 월드에서도 이전에 로드한 에셋을 참조합니다.
-				if (!worldSubsystem->IsTransferringPersistentEntities())
+			exitWorldListenerId = worldSubsystem->OnExitWorld().AddListener(
+				[worldSubsystem, assetSubsystem](const World* world)
 				{
-					assetSubsystem->OnWorldExited(world);
-				}
-			});
+					// 유지된 컴포넌트는 다음 월드에서도 이전에 로드한 에셋을 참조합니다.
+					if (!worldSubsystem->IsTransferringPersistentEntities())
+					{
+						assetSubsystem->OnWorldExited(world);
+					}
+				});
 		}
 
 		return SystemStatus::CONTINUE;
@@ -77,6 +77,7 @@ namespace TUK
 			{
 				worldSubsystem->OnEnterWorld().RemoveListener(enterWorldListenerId);
 			}
+
 			if (exitWorldListenerId != 0)
 			{
 				worldSubsystem->OnExitWorld().RemoveListener(exitWorldListenerId);

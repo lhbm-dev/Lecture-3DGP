@@ -67,6 +67,7 @@ namespace TUK
 	bool Random::Chance(F64 probability)
 	{
 		ASSERT_FMT(probability >= 0.0 && probability <= 1.0, "확률은 0 이상 1 이하여야 합니다.");
+
 		return Random() < probability;
 	}
 

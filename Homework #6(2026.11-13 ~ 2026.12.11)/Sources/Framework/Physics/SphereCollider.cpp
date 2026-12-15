@@ -57,10 +57,12 @@ namespace TUK
 					{
 						offset = Vector3D<F32>{ 0.0f, x, y };
 					}
+
 					vertices[(plane * SEGMENT_COUNT + segment) * 2 + end] = center + offset;
 				}
 			}
 		}
+
 		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
@@ -77,6 +79,7 @@ namespace TUK
 	void SphereCollider::SetCenter(const Vector3D<F32>& value) noexcept
 	{
 		ASSERT_FMT(value.IsFinite(), "콜라이더 중심 좌표는 유한한 값이어야 합니다.");
+
 		sphere.SetCenter(value);
 	}
 
@@ -89,12 +92,14 @@ namespace TUK
 	{
 		ASSERT_FMT(std::isfinite(value), "구 반지름은 유한한 값이어야 합니다.");
 		ASSERT_FMT(value >= 0.0f, "구 반지름은 0 이상이어야 합니다.");
+
 		sphere.SetRadius(value);
 	}
 
 	BoundingSphere SphereCollider::GetWorldSphere() const noexcept
 	{
 		ASSERT_FMT(IsValid(), "콜라이더 형상 또는 Transform이 유효하지 않습니다.");
+
 		const auto                         world = GetWorldMatrix();
 		const std::array<Vector3D<F32>, 3> axes{ world.MultiplyVector(Vector3D<F32>{ 1.0f, 0.0f, 0.0f }),
 												 world.MultiplyVector(Vector3D<F32>{ 0.0f, 1.0f, 0.0f }),
@@ -108,6 +113,7 @@ namespace TUK
 			{
 				rowSum += std::abs(Vector3D<F32>::Dot(axis, other));
 			}
+
 			scaleSquared = std::max(scaleSquared, rowSum);
 		}
 

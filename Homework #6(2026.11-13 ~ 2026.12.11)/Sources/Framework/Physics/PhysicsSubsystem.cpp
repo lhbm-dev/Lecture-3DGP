@@ -71,9 +71,9 @@ namespace TUK
 		std::erase_if(
 			activePairs,
 			[collider](const auto& entry)
-		{
-			return entry.first.first == collider || entry.first.second == collider;
-		});
+			{
+				return entry.first.first == collider || entry.first.second == collider;
+			});
 	}
 
 	void PhysicsSubsystem::SetLayerCollision(U8 layerA, U8 layerB, bool enabled) noexcept
@@ -200,9 +200,9 @@ namespace TUK
 		std::ranges::sort(
 			hits,
 			[](const RaycastHit& left, const RaycastHit& right) noexcept
-		{
-			return left.distance < right.distance;
-		});
+			{
+				return left.distance < right.distance;
+			});
 		return hits;
 	}
 
@@ -338,10 +338,12 @@ namespace TUK
 				{
 					continue;
 				}
+
 				if (!CanLayersCollide(firstOwner->GetLayer(), secondOwner->GetLayer()))
 				{
 					continue;
 				}
+
 				if (!first->Intersects(second))
 				{
 					continue;
@@ -470,10 +472,12 @@ namespace TUK
 			{
 				break;
 			}
+
 			if (phase != EContactPhase::EXIT && (!selfCollider->IsQueryEnabled() || !otherCollider->IsQueryEnabled()))
 			{
 				break;
 			}
+
 			if (!component->IsEnabled() || component->IsDestroyed())
 			{
 				continue;

@@ -49,6 +49,7 @@ namespace TUK
 					return camera;
 				}
 			}
+
 			return nullptr;
 		}
 
@@ -121,6 +122,7 @@ namespace TUK
 			{
 				onExit.Broadcast();
 			}
+
 			return;
 		}
 

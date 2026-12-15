@@ -49,6 +49,7 @@ namespace TUK
 			{
 				eventSubsystem->RemoveListener<DisplayCreateEvent>(displayCreateListenerId);
 			}
+
 			if (displayCloseListenerId != 0)
 			{
 				eventSubsystem->RemoveListener<DisplayCloseEvent>(displayCloseListenerId);

@@ -76,9 +76,7 @@ namespace TUK
 		return CreateFrustum(GetViewMatrix(), GetProjectionMatrix());
 	}
 
-	BoundingFrustum Camera::CreateFrustum(
-		const Matrix4x4<F32>& view,
-		const Matrix4x4<F32>& projection) noexcept
+	BoundingFrustum Camera::CreateFrustum(const Matrix4x4<F32>& view, const Matrix4x4<F32>& projection) noexcept
 	{
 		return BoundingFrustum(view * projection);
 	}

@@ -22,6 +22,7 @@ void PlayerTankController::OnStart(SystemContext& context)
 {
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
 	projectileMesh = assets->LoadAsset<MeshAsset>("Content/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh");
 	projectileMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Bullets_M.tukmat");
 
@@ -66,6 +67,7 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 	{
 		yawRotation *= Quaternion<F32>::Euler(0.0f, static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity, 0.0f);
 	}
+
 	yawRotation.Normalize();
 
 	const F32             speedMultiplier = input->IsKeyHeld(KeyCode::LEFT_SHIFT) ? boostMultiplier : 1.0f;

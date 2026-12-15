@@ -132,6 +132,7 @@ namespace TUK
 	inline IDXGISwapChain4& GPUSwapChain::GetDXGISwapChain() const noexcept
 	{
 		ASSERT_FMT(dxgiSwapChain.Get(), "dxgiSwapChain이 nullptr입니다.");
+
 		return *dxgiSwapChain.Get();
 	}
 }

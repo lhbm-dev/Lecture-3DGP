@@ -86,13 +86,14 @@ namespace TUK
 		const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
 							   .and_then(
 								   [&]()
-		{
-			return commandBuffer.SetGraphicsConstants(constants);
-		})
-							   .and_then([&]()
-		{
-			return commandBuffer.BindTextures(textures);
-		});
+								   {
+									   return commandBuffer.SetGraphicsConstants(constants);
+								   })
+							   .and_then(
+								   [&]()
+								   {
+									   return commandBuffer.BindTextures(textures);
+								   });
 		if (!bound)
 		{
 			LOG_ERROR("빌보드 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());

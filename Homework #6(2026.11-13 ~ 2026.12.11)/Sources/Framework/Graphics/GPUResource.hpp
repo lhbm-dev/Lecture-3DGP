@@ -55,6 +55,7 @@ namespace TUK
 	inline ID3D12Resource& GPUResource::GetD3DResource() const noexcept
 	{
 		ASSERT_FMT(d3dResource.Get(), "d3dResource가 nullptr입니다.");
+
 		return *d3dResource.Get();
 	}
 

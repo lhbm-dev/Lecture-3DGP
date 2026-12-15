@@ -26,6 +26,7 @@ void PlayerCameraController::OnStart(SystemContext& context)
 {
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
 	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/Crosshairs/Outline/crosshair-010.dds");
 	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
 }
@@ -125,13 +126,14 @@ void PlayerCameraController::OnPostRender(SystemContext& context)
 	const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
 						   .and_then(
 							   [&]()
-	{
-		return commandBuffer.SetGraphicsConstants(uiConstants);
-	})
-						   .and_then([&]()
-	{
-		return commandBuffer.BindTextures(textures);
-	});
+							   {
+								   return commandBuffer.SetGraphicsConstants(uiConstants);
+							   })
+						   .and_then(
+							   [&]()
+							   {
+								   return commandBuffer.BindTextures(textures);
+							   });
 	if (!bound)
 	{
 		LOG_ERROR("조준선 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());

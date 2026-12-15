@@ -128,6 +128,7 @@ USize World_LevelJet::CreateLevel(SystemContext& context, AssetSubsystem* assets
 		enemyPositions[static_cast<USize>(index)] =
 			GetEnemySpawnPosition(terrain, index, ENEMY_JET_COUNT, FLIGHT_ALTITUDE);
 	}
+
 	SpawnEnemyJets(*this, assets, enemyPositions);
 	return ENEMY_JET_COUNT;
 }

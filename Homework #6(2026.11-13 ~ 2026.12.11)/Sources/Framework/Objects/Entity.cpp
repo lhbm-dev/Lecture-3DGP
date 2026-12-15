@@ -39,6 +39,7 @@ namespace TUK
 	SystemContext& Entity::GetSystemContext() const noexcept
 	{
 		ASSERT_FMT(world, "Entity has no world.");
+
 		return world->GetSystemContext();
 	}
 
@@ -85,6 +86,7 @@ namespace TUK
 	SystemContext& Component::GetSystemContext() const noexcept
 	{
 		ASSERT_FMT(owner, "Component has no owner.");
+
 		return owner->GetSystemContext();
 	}
 
@@ -181,9 +183,9 @@ namespace TUK
 		const auto destroyedCount = std::ranges::count_if(
 			components,
 			[](const auto& component)
-		{
-			return component->IsDestroyed();
-		});
+			{
+				return component->IsDestroyed();
+			});
 		if (destroyedCount == 0)
 		{
 			return;
@@ -194,9 +196,9 @@ namespace TUK
 		std::erase_if(
 			componentsByType,
 			[](const auto& entry)
-		{
-			return entry.second->IsDestroyed();
-		});
+			{
+				return entry.second->IsDestroyed();
+			});
 
 		USize remainingCount = 0;
 		for (USize index = 0; index < components.size(); ++index)
@@ -211,9 +213,11 @@ namespace TUK
 				{
 					components[remainingCount] = std::move(components[index]);
 				}
+
 				++remainingCount;
 			}
 		}
+
 		components.resize(remainingCount);
 
 		for (const auto& component : components)
@@ -227,6 +231,7 @@ namespace TUK
 			{
 				component->OnDisable(GetSystemContext());
 			}
+
 			component->OnDestroy(GetSystemContext());
 		}
 	}
@@ -250,12 +255,15 @@ namespace TUK
 			{
 				component->Destroy();
 			}
+
 			if (wasEnabled)
 			{
 				component->OnDisable(GetSystemContext());
 			}
+
 			component->OnDestroy(GetSystemContext());
 		}
+
 		transform = nullptr;
 	}
 }

@@ -75,6 +75,7 @@ namespace TUK
 	inline AssetSubsystem* AssetImporter<Asset>::GetOwner() const noexcept
 	{
 		ASSERT_FMT(owner, "에셋 임포터 소유자가 nullptr입니다.");
+
 		return owner;
 	}
 }

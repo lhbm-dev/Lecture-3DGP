@@ -34,6 +34,7 @@ namespace TUK
 		{
 			return std::unexpected("D3D12 명령 할당자 초기화에 실패했습니다.");
 		}
+
 		if (FAILED(d3dCommandList->Reset(d3dCommandAllocator.Get(), nullptr)))
 		{
 			return std::unexpected("D3D12 명령 리스트 초기화에 실패했습니다.");
@@ -59,6 +60,7 @@ namespace TUK
 		{
 			return std::unexpected("D3D12 명령 리스트 닫기에 실패했습니다.");
 		}
+
 		ID3D12CommandList* commandLists[] = { d3dCommandList.Get() };
 		device->GetD3DCommandQueue().ExecuteCommandLists(1, commandLists);
 		return {};
@@ -108,6 +110,7 @@ namespace TUK
 		D3D12_RESOURCE_STATES stateAfter)
 	{
 		ASSERT_FMT(buffer.GetD3DHeapType() == D3D12_HEAP_TYPE_DEFAULT, "buffer는 DEFAULT 힙에 있어야 합니다.");
+
 		TransitionResource(buffer, stateBefore, stateAfter);
 	}
 
@@ -170,18 +173,21 @@ namespace TUK
 	void GPUCommandBuffer::SetGPUGraphicsPipeline(const GPUGraphicsPipeline& pipeline) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->SetPipelineState(&pipeline.GetD3DPipelineState());
 	}
 
 	void GPUCommandBuffer::SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY primitive) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->IASetPrimitiveTopology(primitive);
 	}
 
 	void GPUCommandBuffer::SetViewport(const D3D12_VIEWPORT& viewport) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		activeViewport = viewport;
 		d3dCommandList->RSSetViewports(1, &viewport);
 	}
@@ -189,18 +195,21 @@ namespace TUK
 	void GPUCommandBuffer::SetScissorRect(const D3D12_RECT& scissorRect) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->RSSetScissorRects(1, &scissorRect);
 	}
 
 	void GPUCommandBuffer::SetVertexBuffer(U32 slot, const D3D12_VERTEX_BUFFER_VIEW& view) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->IASetVertexBuffers(slot, 1, &view);
 	}
 
 	void GPUCommandBuffer::SetIndexBuffer(const D3D12_INDEX_BUFFER_VIEW& view) noexcept
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->IASetIndexBuffer(&view);
 	}
 
@@ -221,6 +230,7 @@ namespace TUK
 		U32 firstInstance)
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList->DrawInstanced(vertexCountPerInstance, instanceCount, firstVertex, firstInstance);
 	}
 
@@ -232,6 +242,7 @@ namespace TUK
 		U32 firstInstance)
 	{
 		ASSERT_FMT(d3dCommandList.Get(), "d3dCommandList가 nullptr입니다.");
+
 		d3dCommandList
 			->DrawIndexedInstanced(indexCountPerInstance, instanceCount, firstIndex, baseVertex, firstInstance);
 	}
@@ -239,12 +250,14 @@ namespace TUK
 	void GPUCommandBuffer::ClearRenderTarget(const F32 (&color)[4], const D3D12_RECT& rect) noexcept
 	{
 		ASSERT_FMT(activeRTV.ptr, "렌더 타깃이 설정되지 않았습니다.");
+
 		d3dCommandList->ClearRenderTargetView(activeRTV, color, 1, &rect);
 	}
 
 	void GPUCommandBuffer::ClearDepthStencil(F32 depth, const D3D12_RECT& rect) noexcept
 	{
 		ASSERT_FMT(activeDSV.ptr, "깊이 버퍼가 설정되지 않았습니다.");
+
 		d3dCommandList->ClearDepthStencilView(activeDSV, D3D12_CLEAR_FLAG_DEPTH, depth, 0, 1, &rect);
 	}
 
@@ -285,6 +298,7 @@ namespace TUK
 			{
 				return std::unexpected("텍스처 디스크립터 힙 생성에 실패했습니다.");
 			}
+
 			textureDescriptorPages.push_back(std::move(heap));
 		}
 

@@ -505,18 +505,18 @@ namespace TUK
 	{
 		return objects | std::views::transform(
 							 [](const std::unique_ptr<Entity>& entityPtr) -> Entity*
-		{
-			return entityPtr.get();
-		});
+							 {
+								 return entityPtr.get();
+							 });
 	}
 
 	inline auto World::GetEntities() const noexcept
 	{
 		return objects | std::views::transform(
 							 [](const std::unique_ptr<Entity>& entityPtr) -> const Entity*
-		{
-			return entityPtr.get();
-		});
+							 {
+								 return entityPtr.get();
+							 });
 	}
 
 	inline std::span<Camera* const> World::GetCameras() noexcept

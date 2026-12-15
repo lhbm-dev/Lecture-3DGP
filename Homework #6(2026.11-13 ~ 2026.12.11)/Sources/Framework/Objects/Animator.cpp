@@ -40,6 +40,7 @@ namespace TUK
 			{
 				return keys.front();
 			}
+
 			if (next == keys.end())
 			{
 				return keys.back();
@@ -273,12 +274,15 @@ namespace TUK
 				{
 					continue;
 				}
+
 				if (match)
 				{
 					return nullptr;
 				}
+
 				match = child;
 			}
+
 			if (!match)
 			{
 				return nullptr;
@@ -289,6 +293,7 @@ namespace TUK
 			{
 				break;
 			}
+
 			path.remove_prefix(separator + 1);
 		}
 

@@ -84,17 +84,17 @@ namespace
 			EXPLOSION_FRAME_TRACK,
 			EXPLOSION_DURATION,
 			[](Entity* target, F32 frame)
-		{
-			if (BillboardRenderer* targetBillboard = target->GetComponent<BillboardRenderer>())
 			{
-				const U32 frameIndex = std::min(static_cast<U32>(std::max(0.0f, frame)), EXPLOSION_FRAME_COUNT - 1);
-				targetBillboard->SetFrameIndex(frameIndex);
-			}
-		},
+				if (BillboardRenderer* targetBillboard = target->GetComponent<BillboardRenderer>())
+				{
+					const U32 frameIndex = std::min(static_cast<U32>(std::max(0.0f, frame)), EXPLOSION_FRAME_COUNT - 1);
+					targetBillboard->SetFrameIndex(frameIndex);
+				}
+			},
 			[](Entity* target)
-		{
-			target->Destroy();
-		});
+			{
+				target->Destroy();
+			});
 	}
 }
 
@@ -144,10 +144,10 @@ void ProjectileController::OnUpdate(SystemContext& context)
 			stepDistance,
 			LayerMask(LayerMask::ALL),
 			[this](const Collider* collider)
-		{
-			const Entity* hitEntity = collider->GetOwner();
-			return hitEntity->CompareTag(targetTag) || hitEntity->CompareTag("Terrain");
-		}));
+			{
+				const Entity* hitEntity = collider->GetOwner();
+				return hitEntity->CompareTag(targetTag) || hitEntity->CompareTag("Terrain");
+			}));
 	}
 
 	if (nearestHit.entity)

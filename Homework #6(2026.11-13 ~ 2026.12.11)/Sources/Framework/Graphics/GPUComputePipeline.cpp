@@ -19,6 +19,7 @@ namespace TUK
 	ID3D12PipelineState& GPUComputePipeline::GetD3DPipelineState() const noexcept
 	{
 		ASSERT_FMT(d3dPipelineState.Get(), "d3dPipelineState가 nullptr입니다.");
+
 		return *d3dPipelineState.Get();
 	}
 }

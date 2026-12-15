@@ -54,6 +54,7 @@ namespace TUK
 	void BoxCollider::SetCenter(const Vector3D<F32>& value) noexcept
 	{
 		ASSERT_FMT(value.IsFinite(), "콜라이더 중심 좌표는 유한한 값이어야 합니다.");
+
 		box.SetCenter(value);
 	}
 
@@ -68,6 +69,7 @@ namespace TUK
 		ASSERT_FMT(
 			value.GetX() >= 0.0f && value.GetY() >= 0.0f && value.GetZ() >= 0.0f,
 			"박스 크기는 0 이상이어야 합니다.");
+
 		box.SetExtents(value * 0.5f);
 	}
 
@@ -79,6 +81,7 @@ namespace TUK
 	BoundingOrientedBox BoxCollider::GetWorldBox() const noexcept
 	{
 		ASSERT_FMT(IsValid(), "콜라이더 형상 또는 Transform이 유효하지 않습니다.");
+
 		return box.GetTransformed(GetWorldMatrix());
 	}
 

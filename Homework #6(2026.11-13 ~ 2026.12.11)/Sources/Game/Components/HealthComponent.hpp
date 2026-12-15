@@ -139,6 +139,7 @@ inline void HealthComponent::InitializeHealth(TUK::I32 initialMaxHealth) noexcep
 	}
 
 	ASSERT_FMT(initialMaxHealth > 0, "초기 최대 체력은 양수여야 합니다.");
+
 	isInitialized = true;
 	ApplyHealth(initialMaxHealth, initialMaxHealth);
 }
@@ -221,5 +222,6 @@ inline void HealthComponent::ApplyHealth(TUK::I32 nextHealth, TUK::I32 nextMaxHe
 	{
 		onDead.Broadcast();
 	}
+
 	isNotifying = false;
 }

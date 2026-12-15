@@ -53,14 +53,17 @@ namespace TUK
 			{
 				eventSubsystem->RemoveListener<InputActivationEvent>(inputActivationListenerId);
 			}
+
 			if (displayCreateListenerId != 0)
 			{
 				eventSubsystem->RemoveListener<DisplayCreateEvent>(displayCreateListenerId);
 			}
+
 			if (displayCloseListenerId != 0)
 			{
 				eventSubsystem->RemoveListener<DisplayCloseEvent>(displayCloseListenerId);
 			}
+
 			if (displayFocusListenerId != 0)
 			{
 				eventSubsystem->RemoveListener<DisplayFocusEvent>(displayFocusListenerId);

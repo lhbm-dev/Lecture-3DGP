@@ -99,6 +99,7 @@ namespace TUK
 		{
 			return nullptr;
 		}
+
 		return found->second;
 	}
 
@@ -119,6 +120,7 @@ namespace TUK
 			objectConstants.world[0] /= scaleX;
 			objectConstants.world[1] /= scaleX;
 		}
+
 		if (scaleY > MIN_SCALE)
 		{
 			objectConstants.world[4] /= scaleY;
@@ -135,7 +137,9 @@ namespace TUK
 			return;
 		}
 
-		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{ &texture->GetGPUTexture2D() };
+		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
+			&texture->GetGPUTexture2D()
+		};
 		if (auto result = commandBuffer.BindTextures(textures); !result)
 		{
 			LOG_ERROR("UI 텍스트 텍스처를 바인딩하지 못했습니다: {}", result.error());
@@ -169,10 +173,12 @@ namespace TUK
 				{
 					break;
 				}
+
 				if (codePoint == U'\r')
 				{
 					continue;
 				}
+
 				if (const FontCharacterData* character = GetCharacter(codePoint))
 				{
 					lineWidth += character->advance * scale;
@@ -195,6 +201,7 @@ namespace TUK
 			{
 				continue;
 			}
+
 			if (codePoint == U'\n')
 			{
 				cursorX = getLineStartX(index);

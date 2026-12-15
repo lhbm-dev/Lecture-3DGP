@@ -40,6 +40,7 @@ void Transition::OnPlayingUpdate(SystemContext& context)
 
 			playback.Advance(static_cast<F64>(deltaTime) / openDuration, 1.0f, EAnimationLoopMode::ONCE);
 			ApplyProgress(playback.GetPosition());
+
 			if (GetProgress() >= 1.0f)
 			{
 				OpenComplete();
@@ -56,6 +57,7 @@ void Transition::OnPlayingUpdate(SystemContext& context)
 
 			playback.Advance(-static_cast<F64>(deltaTime) / closeDuration, 1.0f, EAnimationLoopMode::ONCE);
 			ApplyProgress(playback.GetPosition());
+
 			if (GetProgress() <= 0.0f)
 			{
 				CloseComplete();

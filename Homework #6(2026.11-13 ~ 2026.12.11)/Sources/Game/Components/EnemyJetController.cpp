@@ -50,6 +50,7 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 		{
 			targetRotation = ProjectileController::ComputeAimRotation(direction.GetNormalized());
 		}
+
 		directionChangeTimeRemaining = 0.0f;
 	}
 	else

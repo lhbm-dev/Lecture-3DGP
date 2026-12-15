@@ -99,12 +99,8 @@ namespace TUK
 
 	void Logger::Log(Category level, std::string_view message, const std::source_location& location)
 	{
-		const std::string line = std::format(
-			"[{}] {} ({}:{})\n",
-			GetCategoryName(level),
-			message,
-			location.file_name(),
-			location.line());
+		const std::string line =
+			std::format("[{}] {} ({}:{})\n", GetCategoryName(level), message, location.file_name(), location.line());
 
 		std::osyncstream(std::clog) << line << std::flush;
 

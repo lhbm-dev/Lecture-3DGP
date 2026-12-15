@@ -56,6 +56,7 @@ namespace TUK
 		{
 			return h00 + (h10 - h00) * tx + (h01 - h00) * tz;
 		}
+
 		return h11 + (h01 - h11) * (1.0f - tx) + (h10 - h11) * (1.0f - tz);
 	}
 

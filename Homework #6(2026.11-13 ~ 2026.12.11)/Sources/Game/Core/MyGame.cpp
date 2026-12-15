@@ -46,11 +46,13 @@ SystemStatus MyGame::Startup(SystemContext& context)
 
 	InputSubsystem* inputSubsystem = GetSubsystem<InputSubsystem>();
 	ASSERT_FMT(inputSubsystem, "입력 서브시스템이 nullptr입니다.");
+
 	if (InputAction* moveAction = inputSubsystem->AddAction("Move"))
 	{
 		moveAction->AddVector2DBinding(KeyCode::UP, KeyCode::DOWN, KeyCode::LEFT, KeyCode::RIGHT);
 		moveAction->AddVector2DBinding(KeyCode::W, KeyCode::S, KeyCode::A, KeyCode::D);
 	}
+
 	if (InputAction* cancelAction = inputSubsystem->AddAction("Cancel"))
 	{
 		cancelAction->AddButtonBinding(KeyCode::ESCAPE);
@@ -58,6 +60,7 @@ SystemStatus MyGame::Startup(SystemContext& context)
 
 	MyWorldSubsystem* worldSubsystem = GetSubsystem<MyWorldSubsystem>();
 	ASSERT_FMT(worldSubsystem, "월드 서브시스템이 nullptr입니다.");
+
 	worldSubsystem->AddWorld(std::make_unique<World_Title>());
 	worldSubsystem->AddWorld(std::make_unique<World_LevelJet>());
 	worldSubsystem->AddWorld(std::make_unique<World_LevelTank>());

@@ -74,6 +74,7 @@ namespace TUK
 	void BoundingSphere::SetRadius(F32 radius) noexcept
 	{
 		ASSERT_FMT(radius >= 0.0f, "radius는 0 이상이어야 합니다.");
+
 		value.Radius = radius;
 	}
 

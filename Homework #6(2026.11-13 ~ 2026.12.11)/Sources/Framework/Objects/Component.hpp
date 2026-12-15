@@ -442,12 +442,14 @@ namespace TUK
 	inline const Entity* Component::GetOwner() const noexcept
 	{
 		ASSERT_FMT(owner, "컴포넌트 소유자가 nullptr입니다.");
+
 		return owner;
 	}
 
 	inline Entity* Component::GetOwner() noexcept
 	{
 		ASSERT_FMT(owner, "컴포넌트 소유자가 nullptr입니다.");
+
 		return owner;
 	}
 
@@ -488,5 +490,4 @@ namespace TUK
 	{
 		return isDestroyed;
 	}
-
 }

@@ -444,30 +444,35 @@ namespace TUK
 	inline void Entity::SetLayer(U8 value) noexcept
 	{
 		ASSERT_FMT(value < 32, "물리 레이어 번호는 0 이상 31 이하이어야 합니다.");
+
 		layer = value;
 	}
 
 	inline const World* Entity::GetWorld() const noexcept
 	{
 		ASSERT_FMT(world, "엔티티의 월드가 nullptr입니다.");
+
 		return world;
 	}
 
 	inline World* Entity::GetWorld() noexcept
 	{
 		ASSERT_FMT(world, "엔티티의 월드가 nullptr입니다.");
+
 		return world;
 	}
 
 	inline const Transform* Entity::GetTransform() const noexcept
 	{
 		ASSERT_FMT(transform, "엔티티의 Transform이 nullptr입니다.");
+
 		return transform;
 	}
 
 	inline Transform* Entity::GetTransform() noexcept
 	{
 		ASSERT_FMT(transform, "엔티티의 Transform이 nullptr입니다.");
+
 		return transform;
 	}
 
@@ -500,6 +505,7 @@ namespace TUK
 	TComponent* Entity::AddComponent()
 	{
 		ASSERT_FMT(!isDestroyed, "파괴된 엔티티에 컴포넌트를 추가할 수 없습니다.");
+
 		const std::type_index typeIndex(typeid(TComponent));
 		if constexpr (std::same_as<TComponent, Transform>)
 		{
@@ -595,18 +601,18 @@ namespace TUK
 	{
 		return components | std::views::transform(
 								[](const std::unique_ptr<Component>& componentPtr) -> Component*
-		{
-			return componentPtr.get();
-		});
+								{
+									return componentPtr.get();
+								});
 	}
 
 	inline auto Entity::GetComponents() const noexcept
 	{
 		return components | std::views::transform(
 								[](const std::unique_ptr<Component>& componentPtr) -> const Component*
-		{
-			return componentPtr.get();
-		});
+								{
+									return componentPtr.get();
+								});
 	}
 
 	template <std::derived_from<Component> TComponent>

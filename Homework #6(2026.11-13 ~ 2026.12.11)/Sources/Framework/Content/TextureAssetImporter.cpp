@@ -22,9 +22,9 @@ namespace TUK
 			extension,
 			extension.begin(),
 			[](U8 character)
-		{
-			return static_cast<char>(std::tolower(character));
-		});
+			{
+				return static_cast<char>(std::tolower(character));
+			});
 
 		if (extension != ".dds")
 		{
@@ -56,6 +56,7 @@ namespace TUK
 		{
 			return std::unexpected("DDS 파일에 일반 2D 텍스처가 필요합니다.");
 		}
+
 		if (subresources.empty())
 		{
 			return std::unexpected("이미지에 텍스처 서브리소스가 없습니다.");
@@ -76,6 +77,7 @@ namespace TUK
 		{
 			return std::unexpected("이미지 업로드 명령 할당자 생성에 실패했습니다.");
 		}
+
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commands;
 		if (FAILED(d3dDevice.CreateCommandList(
 				0,
@@ -86,6 +88,7 @@ namespace TUK
 		{
 			return std::unexpected("이미지 업로드 명령 리스트 생성에 실패했습니다.");
 		}
+
 		Microsoft::WRL::ComPtr<ID3D12Fence> fence;
 		if (FAILED(d3dDevice.CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(fence.GetAddressOf()))))
 		{
@@ -103,6 +106,7 @@ namespace TUK
 		{
 			return std::unexpected("업로드 버퍼로 이미지 데이터를 복사하지 못했습니다.");
 		}
+
 		const auto barrier = CD3DX12_RESOURCE_BARRIER::Transition(
 			d3dResource.Get(),
 			D3D12_RESOURCE_STATE_COPY_DEST,
@@ -124,9 +128,11 @@ namespace TUK
 			{
 				return std::unexpected("이미지 업로드 중 디바이스가 제거되었습니다.");
 			}
+
 			LOG_ERROR("이미지 업로드를 동기화할 수 없어 GPU 리소스의 수명을 보장할 수 없습니다.");
 			std::abort();
 		}
+
 		if (fence->GetCompletedValue() == std::numeric_limits<UINT64>::max())
 		{
 			return std::unexpected("이미지 업로드 중 디바이스가 제거되었습니다.");

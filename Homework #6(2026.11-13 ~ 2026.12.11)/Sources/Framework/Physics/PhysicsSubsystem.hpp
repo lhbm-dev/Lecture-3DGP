@@ -323,10 +323,12 @@ namespace TUK
 		{
 			return less(first, other.first) ? std::strong_ordering::less : std::strong_ordering::greater;
 		}
+
 		if (second != other.second)
 		{
 			return less(second, other.second) ? std::strong_ordering::less : std::strong_ordering::greater;
 		}
+
 		return std::strong_ordering::equal;
 	}
 }

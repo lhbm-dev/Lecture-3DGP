@@ -52,6 +52,7 @@ namespace TUK
 		{
 			ExitCurrentWorld();
 		}
+
 		nextWorld = nullptr;
 	}
 
@@ -107,8 +108,10 @@ namespace TUK
 				{
 					persistentEntities = currentWorld->ExtractPersistentEntities();
 				}
+
 				ExitCurrentWorld(!persistentEntities.empty());
 			}
+
 			currentWorld = std::exchange(nextWorld, nullptr);
 		}
 
@@ -132,6 +135,7 @@ namespace TUK
 				{
 					onEnterWorld.Broadcast(enteringWorld);
 				}
+
 				NotifyIfWorldExited(enteringWorld);
 			}
 		}
@@ -142,6 +146,7 @@ namespace TUK
 			updatingWorld->EarlyUpdate();
 			NotifyIfWorldExited(updatingWorld);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -153,6 +158,7 @@ namespace TUK
 			updatingWorld->FixedUpdate();
 			NotifyIfWorldExited(updatingWorld);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -164,6 +170,7 @@ namespace TUK
 			updatingWorld->Update();
 			NotifyIfWorldExited(updatingWorld);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -175,6 +182,7 @@ namespace TUK
 			updatingWorld->LateUpdate();
 			NotifyIfWorldExited(updatingWorld);
 		}
+
 		return currentWorld || nextWorld ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
 	}
 

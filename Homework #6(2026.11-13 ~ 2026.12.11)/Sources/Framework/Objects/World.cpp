@@ -94,6 +94,7 @@ namespace TUK
 		{
 			ClearEntities();
 		}
+
 		isRunningPhase = false;
 	}
 
@@ -118,17 +119,19 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this, &context]()
-		{
-			this->context = &context;
-			isEntered = true;
-			OnEnter(GetSystemContext());
-		});
+		RunPhase(
+			[this, &context]()
+			{
+				this->context = &context;
+				isEntered = true;
+				OnEnter(GetSystemContext());
+			});
 	}
 
 	SystemContext& World::GetSystemContext() const noexcept
 	{
 		ASSERT_FMT(context, "World has no system context.");
+
 		return *context;
 	}
 
@@ -136,10 +139,11 @@ namespace TUK
 	{
 		if (isEntered)
 		{
-			RunPhase([this]()
-			{
-				DestroyEntities();
-			});
+			RunPhase(
+				[this]()
+				{
+					DestroyEntities();
+				});
 		}
 	}
 
@@ -162,10 +166,11 @@ namespace TUK
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &context]()
-			{
-				RenderEntities(&Entity::PreRender, context);
-			});
+			RunPhase(
+				[this, &context]()
+				{
+					RenderEntities(&Entity::PreRender, context);
+				});
 		}
 	}
 
@@ -176,78 +181,80 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this, &context]()
-		{
-			RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-			ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
-
-			GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-			// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
-			const auto cameras = activeCameras;
-			for (const Camera* activeCamera : cameras)
+		RunPhase(
+			[this, &context]()
 			{
-				ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
+				RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+				ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
-				if (!isEntered)
+				GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+				// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
+				const auto cameras = activeCameras;
+				for (const Camera* activeCamera : cameras)
 				{
-					break;
-				}
+					ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
 
-				if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
-				{
-					continue;
-				}
+					if (!isEntered)
+					{
+						break;
+					}
 
-				const Entity* owner = activeCamera->GetOwner();
-				ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
+					if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
+					{
+						continue;
+					}
 
-				if (!owner->IsEnabled() || owner->IsDestroyed())
-				{
-					continue;
-				}
+					const Entity* owner = activeCamera->GetOwner();
+					ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
 
-				if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
-				{
-					LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
-					continue;
-				}
+					if (!owner->IsEnabled() || owner->IsDestroyed())
+					{
+						continue;
+					}
 
-				const auto& viewport = activeCamera->GetViewport();
-				const auto& scissor = activeCamera->GetScissorRect();
-				if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
-				{
-					continue;
-				}
+					if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
+					{
+						LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
+						continue;
+					}
 
-				const D3D12_RECT clearRect = ComputeClearRect(viewport, scissor, commandBuffer.GetActiveTargetBounds());
-				if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
-				{
-					continue;
-				}
+					const auto& viewport = activeCamera->GetViewport();
+					const auto& scissor = activeCamera->GetScissorRect();
+					if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
+					{
+						continue;
+					}
 
-				const CameraConstants constants = BuildCameraConstants(*activeCamera, GetMainLight());
-				if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
-				{
-					LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
-					continue;
-				}
+					const D3D12_RECT clearRect =
+						ComputeClearRect(viewport, scissor, commandBuffer.GetActiveTargetBounds());
+					if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
+					{
+						continue;
+					}
 
-				commandBuffer.SetViewport(viewport);
-				commandBuffer.SetScissorRect(scissor);
-				const auto& clearColor = activeCamera->GetClearColor();
-				const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
-				commandBuffer.ClearRenderTarget(color, clearRect);
-				commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
+					const CameraConstants constants = BuildCameraConstants(*activeCamera, GetMainLight());
+					if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
+					{
+						LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
+						continue;
+					}
 
-				const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
-				const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
-				RenderEntities(&Entity::Render, context);
-				renderFrustum = previousFrustum;
+					commandBuffer.SetViewport(viewport);
+					commandBuffer.SetScissorRect(scissor);
+					const auto& clearColor = activeCamera->GetClearColor();
+					const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
+					commandBuffer.ClearRenderTarget(color, clearRect);
+					commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
+
+					const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
+					const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
+					RenderEntities(&Entity::Render, context);
+					renderFrustum = previousFrustum;
 #ifdef _DEBUG
-				RenderEntities(&Entity::DrawGizmos, context);
+					RenderEntities(&Entity::DrawGizmos, context);
 #endif
-			}
-		});
+				}
+			});
 	}
 
 	const BoundingFrustum* World::GetRenderFrustum() const noexcept
@@ -259,10 +266,11 @@ namespace TUK
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &context]()
-			{
-				RenderEntities(&Entity::PostRender, context);
-			});
+			RunPhase(
+				[this, &context]()
+				{
+					RenderEntities(&Entity::PostRender, context);
+				});
 		}
 	}
 
@@ -297,34 +305,39 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this, worldCallback, entityCallback]()
-		{
-			DestroyEntities();
-			if (!isEntered)
+		RunPhase(
+			[this, worldCallback, entityCallback]()
 			{
-				return;
-			}
-			(this->*worldCallback)(GetSystemContext());
-			ForEachEntity([entityCallback](Entity& entity)
-			{
-				(entity.*entityCallback)();
+				DestroyEntities();
+				if (!isEntered)
+				{
+					return;
+				}
+
+				(this->*worldCallback)(GetSystemContext());
+				ForEachEntity(
+					[entityCallback](Entity& entity)
+					{
+						(entity.*entityCallback)();
+					});
 			});
-		});
 	}
 
 	void World::RenderEntities(RenderCallback callback, SystemContext& context)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
-		ForEachEntity([callback, &context](Entity& entity)
-		{
-			(entity.*callback)(context);
-		});
+		ForEachEntity(
+			[callback, &context](Entity& entity)
+			{
+				(entity.*callback)(context);
+			});
 	}
 
 	Entity* World::Instantiate()
 	{
 		ASSERT_FMT(isEntered, "진입하지 않은 월드에는 엔티티를 추가할 수 없습니다.");
+
 		auto    entity = std::make_unique<Entity>(this);
 		Entity* result = entity.get();
 		objects.push_back(std::move(entity));
@@ -384,6 +397,7 @@ namespace TUK
 		{
 			entity->GetTransform()->SetLocalPosition(position);
 		}
+
 		return entity;
 	}
 
@@ -394,6 +408,7 @@ namespace TUK
 		{
 			entity->GetTransform()->SetLocalRotation(rotation);
 		}
+
 		return entity;
 	}
 
@@ -452,6 +467,7 @@ namespace TUK
 			nodeObjects[index] = entity;
 			nodeTransforms[index] = transform;
 		}
+
 		return nodeObjects.front();
 	}
 
@@ -468,6 +484,7 @@ namespace TUK
 			transform->SetLocalPosition(position);
 			transform->SetLocalRotation(rotation);
 		}
+
 		return entity;
 	}
 
@@ -488,9 +505,9 @@ namespace TUK
 		const auto destroyedCount = std::ranges::count_if(
 			objects,
 			[](const auto& entity)
-		{
-			return entity->IsDestroyed();
-		});
+			{
+				return entity->IsDestroyed();
+			});
 		if (destroyedCount == 0)
 		{
 			return;
@@ -512,9 +529,11 @@ namespace TUK
 				{
 					objects[remainingCount] = std::move(objects[index]);
 				}
+
 				++remainingCount;
 			}
 		}
+
 		objects.resize(remainingCount);
 	}
 
@@ -534,6 +553,7 @@ namespace TUK
 		{
 			entity->Destroy();
 		}
+
 		for (auto& entity : removing | std::views::reverse)
 		{
 			entity.reset();
@@ -622,6 +642,7 @@ namespace TUK
 					return true;
 				}
 			}
+
 			return false;
 		};
 
@@ -651,20 +672,22 @@ namespace TUK
 				{
 					RemoveCamera(camera);
 				}
+
 				if (auto* light = dynamic_cast<DirectionalLight*>(component))
 				{
 					RemoveDirectionalLight(light);
 				}
 			}
+
 			extracted.push_back(std::move(entity));
 		}
 
 		std::erase_if(
 			objects,
 			[](const auto& entity)
-		{
-			return !entity;
-		});
+			{
+				return !entity;
+			});
 		return extracted;
 	}
 
@@ -684,10 +707,12 @@ namespace TUK
 				{
 					continue;
 				}
+
 				if (auto* camera = dynamic_cast<Camera*>(component))
 				{
 					AddCamera(camera);
 				}
+
 				if (auto* light = dynamic_cast<DirectionalLight*>(component))
 				{
 					AddDirectionalLight(light);

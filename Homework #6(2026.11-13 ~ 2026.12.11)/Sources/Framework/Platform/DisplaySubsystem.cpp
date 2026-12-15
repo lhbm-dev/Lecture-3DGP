@@ -105,6 +105,7 @@ namespace TUK
 				{
 					eventSubsystem->PushEvent(InputActivationEvent{ display, static_cast<bool>(wParam) });
 				}
+
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
 			case WM_CREATE:
@@ -113,6 +114,7 @@ namespace TUK
 				{
 					eventSubsystem->PushEvent(DisplayCreateEvent{ display });
 				}
+
 				return 0;
 			}
 			case WM_SIZE:
@@ -122,6 +124,7 @@ namespace TUK
 					eventSubsystem->PushEvent(
 						DisplayResizeEvent{ display, Vector2D<I32>{ LOWORD(lParam), HIWORD(lParam) } });
 				}
+
 				return 0;
 			}
 			case WM_MOVE:
@@ -131,6 +134,7 @@ namespace TUK
 					eventSubsystem->PushEvent(
 						DisplayMoveEvent{ display, Vector2D<I32>{ GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) } });
 				}
+
 				return 0;
 			}
 			case WM_SETFOCUS: [[fallthrough]];
@@ -140,6 +144,7 @@ namespace TUK
 				{
 					eventSubsystem->PushEvent(DisplayFocusEvent{ display, message == WM_SETFOCUS });
 				}
+
 				return 0;
 			}
 			case WM_CLOSE:
@@ -149,6 +154,7 @@ namespace TUK
 				{
 					eventSubsystem->PushEvent(DisplayCloseEvent{ display });
 				}
+
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
 			case WM_DESTROY:
@@ -157,6 +163,7 @@ namespace TUK
 				{
 					eventSubsystem->PushEvent(DisplayDestroyEvent{ display->GetID() });
 				}
+
 				return 0;
 			}
 			case WM_NCDESTROY:
@@ -213,13 +220,14 @@ namespace TUK
 		const USize removed = std::erase_if(
 			displays,
 			[](const std::unique_ptr<Display>& display)
-		{
-			return display->ShouldClose();
-		});
+			{
+				return display->ShouldClose();
+			});
 		if (removed != 0 && displays.empty())
 		{
 			return SystemStatus::SUCCESS;
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -231,6 +239,7 @@ namespace TUK
 			UnregisterClass(wndClassName, instance);
 			wndClass = 0;
 		}
+
 		instance = nullptr;
 	}
 
@@ -276,9 +285,9 @@ namespace TUK
 		std::erase_if(
 			displays,
 			[display](const std::unique_ptr<Display>& item)
-		{
-			return item.get() == display;
-		});
+			{
+				return item.get() == display;
+			});
 	}
 
 	USize DisplaySubsystem::GetDisplayCount() const noexcept
@@ -301,9 +310,9 @@ namespace TUK
 		const auto result = std::ranges::find_if(
 			displays,
 			[hWnd](const auto& display)
-		{
-			return display->GetHWND() == hWnd;
-		});
+			{
+				return display->GetHWND() == hWnd;
+			});
 		return result != displays.end() ? result->get() : nullptr;
 	}
 
@@ -312,9 +321,9 @@ namespace TUK
 		const auto result = std::ranges::find_if(
 			displays,
 			[hWnd](const auto& display)
-		{
-			return display->GetHWND() == hWnd;
-		});
+			{
+				return display->GetHWND() == hWnd;
+			});
 		return result != displays.end() ? result->get() : nullptr;
 	}
 
@@ -323,9 +332,9 @@ namespace TUK
 		const auto result = std::ranges::find_if(
 			displays,
 			[id](const auto& display)
-		{
-			return display->GetID() == id;
-		});
+			{
+				return display->GetID() == id;
+			});
 		return result != displays.end() ? result->get() : nullptr;
 	}
 
@@ -334,9 +343,9 @@ namespace TUK
 		const auto result = std::ranges::find_if(
 			displays,
 			[id](const auto& display)
-		{
-			return display->GetID() == id;
-		});
+			{
+				return display->GetID() == id;
+			});
 		return result != displays.end() ? result->get() : nullptr;
 	}
 
@@ -350,9 +359,9 @@ namespace TUK
 		return std::ranges::any_of(
 			displays,
 			[display](const auto& item)
-		{
-			return item.get() == display;
-		});
+			{
+				return item.get() == display;
+			});
 	}
 
 	bool DisplaySubsystem::IsDisplayValid(HWND hWnd) const noexcept

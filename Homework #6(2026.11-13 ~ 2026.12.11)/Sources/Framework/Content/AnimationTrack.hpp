@@ -90,9 +90,10 @@ namespace TUK
 			   std::ranges::all_of(
 				   keys,
 				   [](const FloatKey& key)
-		{
-			return std::isfinite(key.time) && std::isfinite(key.value);
-		}) && std::ranges::is_sorted(keys, {}, &FloatKey::time);
+				   {
+					   return std::isfinite(key.time) && std::isfinite(key.value);
+				   }) &&
+			   std::ranges::is_sorted(keys, {}, &FloatKey::time);
 	}
 
 	inline F32 FloatTrack::Sample(F32 time) const noexcept
@@ -107,6 +108,7 @@ namespace TUK
 		{
 			return keys.front().value;
 		}
+
 		if (next == keys.end())
 		{
 			return keys.back().value;

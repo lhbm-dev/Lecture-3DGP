@@ -80,13 +80,14 @@ namespace TUK
 			const auto bound = commandBuffer.SetGraphicsConstants(constants)
 								   .and_then(
 									   [&]()
-			{
-				return commandBuffer.BindTextures(textures);
-			})
-								   .and_then([&]()
-			{
-				return commandBuffer.SetGraphicsConstants(objectConstants);
-			});
+									   {
+										   return commandBuffer.BindTextures(textures);
+									   })
+								   .and_then(
+									   [&]()
+									   {
+										   return commandBuffer.SetGraphicsConstants(objectConstants);
+									   });
 			if (!bound)
 			{
 				LOG_ERROR("메시 렌더링 상태를 바인딩하지 못했습니다: {}", bound.error());
