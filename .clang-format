@@ -63,6 +63,8 @@ AlignConsecutiveDeclarations:
   AcrossComments: false
   AlignFunctionDeclarations: false
 
+AttributeMacros: [APIENTRY]
+
 PointerAlignment: Left
 ReferenceAlignment: Pointer
 Cpp11BracedListStyle: false
