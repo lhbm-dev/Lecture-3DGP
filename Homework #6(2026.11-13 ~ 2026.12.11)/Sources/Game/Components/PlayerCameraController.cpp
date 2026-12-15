@@ -20,6 +20,16 @@ namespace
 	 * @brief 조준선 그리기에 바인딩할 GPU 텍스처 슬롯 배열.
 	 */
 	using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
+
+	/**
+	 * @brief 트랜스폼과 소유 엔티티가 모두 파괴되지 않은 유효 상태인지 확인합니다.
+	 * @param[in] candidate 검사할 트랜스폼
+	 * @return 트랜스폼과 소유 엔티티가 모두 유효한지 여부
+	 */
+	[[nodiscard]] bool IsAliveTransform(const Transform* candidate) noexcept
+	{
+		return candidate && !candidate->IsDestroyed() && !candidate->GetOwner()->IsDestroyed();
+	}
 }
 
 void PlayerCameraController::OnStart(SystemContext& context)
@@ -33,7 +43,7 @@ void PlayerCameraController::OnStart(SystemContext& context)
 
 void PlayerCameraController::OnLateUpdate(SystemContext& context)
 {
-	if (!target || target->IsDestroyed() || target->GetOwner()->IsDestroyed())
+	if (!IsAliveTransform(target))
 	{
 		return;
 	}
@@ -54,8 +64,9 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 
 	if (isFirstPerson)
 	{
-		if (firstPersonTarget && firstPersonTarget != cameraTransform && !firstPersonTarget->IsDestroyed() &&
-			!firstPersonTarget->GetOwner()->IsDestroyed())
+		const bool hasValidFirstPersonTarget =
+			firstPersonTarget != cameraTransform && IsAliveTransform(firstPersonTarget);
+		if (hasValidFirstPersonTarget)
 		{
 			cameraTransform->SetWorldPosition(firstPersonTarget->TransformPoint(firstPersonTargetOffset));
 			cameraTransform->SetWorldRotation(firstPersonTarget->GetWorldRotation());
@@ -98,7 +109,12 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 
 void PlayerCameraController::OnPostRender(SystemContext& context)
 {
-	if (!isFirstPerson || !target || !crosshairTexture || !crosshairMaterial)
+	if (!isFirstPerson)
+	{
+		return;
+	}
+
+	if (!target || !crosshairTexture || !crosshairMaterial)
 	{
 		return;
 	}

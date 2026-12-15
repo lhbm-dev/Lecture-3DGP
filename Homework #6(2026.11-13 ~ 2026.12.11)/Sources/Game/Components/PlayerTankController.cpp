@@ -28,7 +28,8 @@ void PlayerTankController::OnStart(SystemContext& context)
 
 	Transform* transform = GetTransform();
 	BindTankModel(*transform);
-	if (const Transform* barrel = GetBarrel(); cameraController && barrel)
+	const Transform* barrel = GetBarrel();
+	if (cameraController && barrel)
 	{
 		const Vector3D<F32> cameraOffset =
 			ToBarrelLocal(muzzleOffset) + Vector3D<F32>::GetForward() * FIRST_PERSON_MUZZLE_CLEARANCE;
@@ -111,7 +112,12 @@ void PlayerTankController::OnLateUpdate(SystemContext& context)
 
 void PlayerTankController::Fire()
 {
-	if (reloadTimeRemaining > 0.0f || !projectileMesh || !projectileMaterial)
+	if (reloadTimeRemaining > 0.0f)
+	{
+		return;
+	}
+
+	if (!projectileMesh || !projectileMaterial)
 	{
 		return;
 	}

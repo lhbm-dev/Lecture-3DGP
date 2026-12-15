@@ -102,8 +102,13 @@ void EnemyJetController::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
+	if (fireTimeRemaining > 0.0f)
+	{
+		return;
+	}
+
 	const Vector3D<F32> offset = targetTransform->GetWorldPosition() - transform->GetWorldPosition();
-	if (offset.GetSqrMagnitude() > attackRange * attackRange || fireTimeRemaining > 0.0f)
+	if (offset.GetSqrMagnitude() > attackRange * attackRange)
 	{
 		return;
 	}

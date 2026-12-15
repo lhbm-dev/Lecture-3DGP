@@ -18,18 +18,22 @@ void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& context)
 	const Vector3D<F32> position = GetTransform()->GetWorldPosition();
 
 	target = GetTarget();
-	if (target &&
-		(target->GetTransform()->GetWorldPosition() - position).GetSqrMagnitude() <= releaseRange * releaseRange)
+	if (target)
 	{
-		return;
+		const F32 sqrDistance = (target->GetTransform()->GetWorldPosition() - position).GetSqrMagnitude();
+		if (sqrDistance <= releaseRange * releaseRange)
+		{
+			return;
+		}
 	}
 
 	target = nullptr;
 	F32 closestDistance = detectionRange * detectionRange;
 	for (Entity* candidate : world->GetEntities())
 	{
-		if (candidate == owner || candidate->IsDestroyed() || !candidate->IsEnabled() ||
-			!candidate->CompareTag(targetTag))
+		const bool isValidCandidate = candidate != owner && !candidate->IsDestroyed() && candidate->IsEnabled() &&
+									  candidate->CompareTag(targetTag);
+		if (!isValidCandidate)
 		{
 			continue;
 		}

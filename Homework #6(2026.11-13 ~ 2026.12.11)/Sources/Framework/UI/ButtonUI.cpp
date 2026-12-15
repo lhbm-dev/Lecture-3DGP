@@ -44,7 +44,9 @@ namespace TUK
 			for (const Camera* camera : world->GetCameras() | std::views::reverse)
 			{
 				const Entity* owner = camera->GetOwner();
-				if (camera->IsEnabled() && !camera->IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed())
+				const bool    isActiveCamera =
+					camera->IsEnabled() && !camera->IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed();
+				if (isActiveCamera)
 				{
 					return camera;
 				}
@@ -71,9 +73,16 @@ namespace TUK
 			const auto& scissor = camera->GetScissorRect();
 			const I32   clientX = cursor.GetX();
 			const I32   clientY = cursor.GetY();
-			if (clientX < 0 || clientY < 0 || clientX >= clientSize.GetX() || clientY >= clientSize.GetY() ||
-				clientX < scissor.left || clientY < scissor.top || clientX >= scissor.right ||
-				clientY >= scissor.bottom)
+			const bool  isInsideClient =
+				clientX >= 0 && clientY >= 0 && clientX < clientSize.GetX() && clientY < clientSize.GetY();
+			if (!isInsideClient)
+			{
+				return false;
+			}
+
+			const bool isInsideScissor = clientX >= scissor.left && clientY >= scissor.top && clientX < scissor.right &&
+										 clientY < scissor.bottom;
+			if (!isInsideScissor)
 			{
 				return false;
 			}
@@ -115,7 +124,8 @@ namespace TUK
 		const Display*        display = input ? input->GetActiveDisplay() : nullptr;
 		const Transform*      transform = GetTransform();
 		const Camera*         camera = FindUICameraByActiveState(world);
-		if (!provider || !provider->HasMousePosition() || !display || !camera)
+		const bool            hasPointerInput = provider && provider->HasMousePosition() && display && camera;
+		if (!hasPointerInput)
 		{
 			isPressed = false;
 			if (std::exchange(isHovered, false))

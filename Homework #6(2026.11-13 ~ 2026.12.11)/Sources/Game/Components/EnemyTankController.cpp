@@ -117,8 +117,13 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 	const Vector3D<F32> aimPosition = targetPosition + aimOffset;
 	AimTowards(&aimPosition, yawStep, pitchStep, MAX_GUN_DEPRESSION);
 
+	if (fireTimeRemaining > 0.0f)
+	{
+		return;
+	}
+
 	const Vector3D<F32> offset = targetPosition - transform->GetWorldPosition();
-	if (offset.GetSqrMagnitude() > attackRange * attackRange || fireTimeRemaining > 0.0f)
+	if (offset.GetSqrMagnitude() > attackRange * attackRange)
 	{
 		return;
 	}

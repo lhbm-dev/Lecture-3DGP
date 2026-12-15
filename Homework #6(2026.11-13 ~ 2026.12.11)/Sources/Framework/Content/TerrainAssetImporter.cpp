@@ -215,8 +215,11 @@ namespace TUK
 			return std::unexpected("지형 헤더를 읽지 못했습니다: " + path.generic_string());
 		}
 
-		if (settings.width < 2 || settings.height < 2 || (settings.bitDepth != 8 && settings.bitDepth != 16) ||
-			settings.cellSize <= 0.0f || settings.heightScale < 0.0f || uvTilingX <= 0.0f || uvTilingY <= 0.0f)
+		const bool hasValidDimensions =
+			settings.width >= 2 && settings.height >= 2 && (settings.bitDepth == 8 || settings.bitDepth == 16);
+		const bool hasValidScaleAndTiling =
+			settings.cellSize > 0.0f && settings.heightScale >= 0.0f && uvTilingX > 0.0f && uvTilingY > 0.0f;
+		if (!hasValidDimensions || !hasValidScaleAndTiling)
 		{
 			return std::unexpected("지형 헤더의 설정값이 유효하지 않습니다: " + path.generic_string());
 		}

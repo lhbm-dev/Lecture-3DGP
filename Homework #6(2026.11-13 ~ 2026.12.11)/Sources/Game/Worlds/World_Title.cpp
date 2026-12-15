@@ -49,22 +49,29 @@ namespace
 			MAX_FADE_STEP,
 			[visibleAlpha](Entity* target, F32 alpha)
 			{
-				if (TextView* targetText = target->GetComponent<TextView>())
+				TextView* targetText = target->GetComponent<TextView>();
+				if (!targetText)
 				{
-					ColorRGBA<F32> color = targetText->GetColor();
-					color.SetA(visibleAlpha * alpha);
-					targetText->SetColor(color);
+					return;
 				}
+
+				ColorRGBA<F32> color = targetText->GetColor();
+				color.SetA(visibleAlpha * alpha);
+				targetText->SetColor(color);
 			},
 			[](Entity* target)
 			{
-				if (ButtonUI* targetButton = target->GetComponent<ButtonUI>())
+				ButtonUI* targetButton = target->GetComponent<ButtonUI>();
+				if (!targetButton)
 				{
-					targetButton->SetEnabled(true);
+					return;
 				}
+
+				targetButton->SetEnabled(true);
 			});
 
-		if (ButtonUI* button = owner->GetComponent<ButtonUI>(); started && button)
+		ButtonUI* button = owner->GetComponent<ButtonUI>();
+		if (started && button)
 		{
 			button->SetEnabled(false);
 		}

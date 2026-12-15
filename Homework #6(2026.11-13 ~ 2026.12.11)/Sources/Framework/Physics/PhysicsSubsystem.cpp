@@ -39,6 +39,28 @@ namespace TUK
 			const Entity* owner = collider->GetOwner();
 			return owner && layerMask.Contains(owner->GetLayer());
 		}
+
+		/**
+		 * @brief 광선 질의 입력(원점, 방향, 최대 거리)이 유효한지 확인합니다.
+		 * @param[in] ray 검사할 광선
+		 * @param[in] maxDistance 최대 탐색 거리
+		 * @param[in] directionLengthSquared 광선 방향 벡터의 길이 제곱
+		 * @return 유한하고 0보다 큰 방향과 음수가 아닌 거리를 가진 경우 참
+		 */
+		[[nodiscard]] bool IsValidRayQuery(const Ray& ray, F32 maxDistance, F32 directionLengthSquared) noexcept
+		{
+			if (!ray.origin.IsFinite() || !ray.direction.IsFinite())
+			{
+				return false;
+			}
+
+			if (!std::isfinite(directionLengthSquared) || directionLengthSquared <= 0.0f)
+			{
+				return false;
+			}
+
+			return std::isfinite(maxDistance) && maxDistance >= 0.0f;
+		}
 	}
 
 	PhysicsSubsystem::PhysicsSubsystem() noexcept
@@ -116,8 +138,7 @@ namespace TUK
 	{
 		outHit = RaycastHit{};
 		const F32 lengthSquared = ray.direction.GetSqrMagnitude();
-		if (!ray.origin.IsFinite() || !ray.direction.IsFinite() || !std::isfinite(lengthSquared) ||
-			lengthSquared <= 0.0f || !std::isfinite(maxDistance) || maxDistance < 0.0f)
+		if (!IsValidRayQuery(ray, maxDistance, lengthSquared))
 		{
 			return false;
 		}
@@ -128,14 +149,23 @@ namespace TUK
 
 		for (Collider* collider : colliders)
 		{
-			if (!MatchesLayerQuery(collider, layerMask) || (accept && !accept(collider)))
+			if (!MatchesLayerQuery(collider, layerMask))
+			{
+				continue;
+			}
+
+			if (accept && !accept(collider))
 			{
 				continue;
 			}
 
 			F32 hitDistance = 0.0f;
-			if (collider->Raycast(ray.origin, unitDirection, hitDistance, bestDistance) &&
-				(!bestCollider || hitDistance < bestDistance))
+			if (!collider->Raycast(ray.origin, unitDirection, hitDistance, bestDistance))
+			{
+				continue;
+			}
+
+			if (!bestCollider || hitDistance < bestDistance)
 			{
 				bestDistance = hitDistance;
 				bestCollider = collider;
@@ -170,8 +200,7 @@ namespace TUK
 	{
 		std::vector<RaycastHit> hits;
 		const F32               lengthSquared = ray.direction.GetSqrMagnitude();
-		if (!ray.origin.IsFinite() || !ray.direction.IsFinite() || !std::isfinite(lengthSquared) ||
-			lengthSquared <= 0.0f || !std::isfinite(maxDistance) || maxDistance < 0.0f)
+		if (!IsValidRayQuery(ray, maxDistance, lengthSquared))
 		{
 			return hits;
 		}

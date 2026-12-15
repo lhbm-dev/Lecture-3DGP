@@ -138,51 +138,57 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	RaycastHit nearestHit{};
 	if (!targetTag.empty() && stepDistance > 0.0f)
 	{
+		const auto isProjectileTarget = [this](const Collider* collider)
+		{
+			const Entity* hitEntity = collider->GetOwner();
+			return hitEntity->CompareTag(targetTag) || hitEntity->CompareTag("Terrain");
+		};
+
 		static_cast<void>(physics->Raycast(
 			Ray{ .origin = previousPosition, .direction = launchDirection },
 			nearestHit,
 			stepDistance,
 			LayerMask(LayerMask::ALL),
-			[this](const Collider* collider)
-			{
-				const Entity* hitEntity = collider->GetOwner();
-				return hitEntity->CompareTag(targetTag) || hitEntity->CompareTag("Terrain");
-			}));
+			isProjectileTarget));
 	}
 
-	if (nearestHit.entity)
+	if (!nearestHit.entity)
 	{
-		const bool isTargetHit = nearestHit.entity->CompareTag(targetTag);
-		SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
+		GetTransform()->SetWorldPosition(position);
 
-		if (isTargetHit)
+		if (elapsedTime >= lifetime)
 		{
-			if (HealthComponent* health = nearestHit.entity->GetComponent<HealthComponent>())
-			{
-				health->TakeDamage(1);
-				LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.entity->GetName(), health->GetHealth());
-			}
-			else
-			{
-				nearestHit.entity->Destroy();
-			}
-
-			LOG_INFO(
-				"발사체 명중: 발사체 이름={}, 태그={}; 대상 이름={}, 태그={}",
-				owner->GetName(),
-				owner->GetTag(),
-				nearestHit.entity->GetName(),
-				nearestHit.entity->GetTag());
+			owner->Destroy();
 		}
 
+		return;
+	}
+
+	const bool isTargetHit = nearestHit.entity->CompareTag(targetTag);
+	SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
+
+	if (!isTargetHit)
+	{
 		owner->Destroy();
 		return;
 	}
 
-	GetTransform()->SetWorldPosition(position);
-
-	if (elapsedTime >= lifetime)
+	if (HealthComponent* health = nearestHit.entity->GetComponent<HealthComponent>())
 	{
-		owner->Destroy();
+		health->TakeDamage(1);
+		LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.entity->GetName(), health->GetHealth());
 	}
+	else
+	{
+		nearestHit.entity->Destroy();
+	}
+
+	LOG_INFO(
+		"발사체 명중: 발사체 이름={}, 태그={}; 대상 이름={}, 태그={}",
+		owner->GetName(),
+		owner->GetTag(),
+		nearestHit.entity->GetName(),
+		nearestHit.entity->GetTag());
+
+	owner->Destroy();
 }

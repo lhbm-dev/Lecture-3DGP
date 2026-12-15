@@ -268,33 +268,53 @@ namespace TUK
 
 	void InputSubsystem::UpdateCursorClip(SystemContext& context) noexcept
 	{
+		const auto releaseCursorClip = [this]() noexcept
+		{
+			if (cursorClipped)
+			{
+				ClipCursor(nullptr);
+				cursorClipped = false;
+			}
+
+			SetCursorVisible(true);
+		};
+
 		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 		const Display* display = displays && displays->GetDisplayCount() > 0 ? displays->GetDisplay(0) : nullptr;
 		const HWND     window = display ? display->GetHWND() : nullptr;
 
+		const bool canClipWindow = cursorBlockEnabled && window && GetForegroundWindow() == window && !IsIconic(window);
+		if (!canClipWindow)
+		{
+			releaseCursorClip();
+			return;
+		}
+
+		const bool hasValidBoundary =
+			cursorBoundary.right > cursorBoundary.left && cursorBoundary.bottom > cursorBoundary.top;
+		if (!hasValidBoundary)
+		{
+			releaseCursorClip();
+			return;
+		}
+
 		POINT topLeft{ cursorBoundary.left, cursorBoundary.top };
 		POINT bottomRight{ cursorBoundary.right, cursorBoundary.bottom };
-
-		if (cursorBlockEnabled && window && GetForegroundWindow() == window && !IsIconic(window) &&
-			cursorBoundary.right > cursorBoundary.left && cursorBoundary.bottom > cursorBoundary.top &&
-			ClientToScreen(window, &topLeft) && ClientToScreen(window, &bottomRight))
+		if (!ClientToScreen(window, &topLeft) || !ClientToScreen(window, &bottomRight))
 		{
-			const RECT rect{ topLeft.x, topLeft.y, bottomRight.x, bottomRight.y };
-			if (ClipCursor(&rect))
-			{
-				cursorClipped = true;
-				SetCursorVisible(false);
-				return;
-			}
+			releaseCursorClip();
+			return;
 		}
 
-		if (cursorClipped)
+		const RECT rect{ topLeft.x, topLeft.y, bottomRight.x, bottomRight.y };
+		if (!ClipCursor(&rect))
 		{
-			ClipCursor(nullptr);
-			cursorClipped = false;
+			releaseCursorClip();
+			return;
 		}
 
-		SetCursorVisible(true);
+		cursorClipped = true;
+		SetCursorVisible(false);
 	}
 
 	void InputSubsystem::SetCursorVisible(bool visible) noexcept

@@ -67,7 +67,12 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 
 	input->UpdateCursorClip(context);
 
-	if (isGameOver || (!hasPlayerDied && enemyCount != 0))
+	if (isGameOver)
+	{
+		return;
+	}
+
+	if (!hasPlayerDied && enemyCount != 0)
 	{
 		return;
 	}
@@ -81,11 +86,11 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		{
 			LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
 		}
+
+		return;
 	}
-	else
-	{
-		isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
-	}
+
+	isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
 }
 
 void World_LevelBase::OnExit(SystemContext& context)

@@ -134,7 +134,13 @@ namespace TUK
 			}
 
 			const auto shaderPath = ResolveAssetPath(*root, *name);
-			if (!shaderPath || !(*target = assetSubsystem->LoadAsset<ShaderAsset>(*shaderPath)))
+			if (!shaderPath)
+			{
+				return std::unexpected("머티리얼 셰이더 경로가 유효하지 않습니다: " + *name);
+			}
+
+			*target = assetSubsystem->LoadAsset<ShaderAsset>(*shaderPath);
+			if (!*target)
 			{
 				return std::unexpected("머티리얼 셰이더를 로드하지 못했습니다: " + *name);
 			}

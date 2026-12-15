@@ -84,10 +84,14 @@ namespace TUK
 			std::string        meshReference;
 			std::string        materialReference;
 			I32                childCount = 0;
-			if (!reader.Read(node.name, position, rotation, scale, meshReference, materialReference) ||
-				!reader.ReadCount(childCount, sizeof(Submodel)))
+			if (!reader.Read(node.name, position, rotation, scale, meshReference, materialReference))
 			{
-				return std::unexpected("모델 노드 데이터가 유효하지 않습니다: " + path.generic_string());
+				return std::unexpected("모델 노드 데이터를 읽지 못했습니다: " + path.generic_string());
+			}
+
+			if (!reader.ReadCount(childCount, sizeof(Submodel)))
+			{
+				return std::unexpected("모델 노드의 자식 개수가 유효하지 않습니다: " + path.generic_string());
 			}
 
 			node.localPosition.Set(position[0], position[1], position[2]);

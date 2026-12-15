@@ -48,6 +48,14 @@ public:
 
 private:
 	/**
+	 * @brief 입력 방향에 따라 비행체를 이동시키고 지형 충돌 여부를 검사합니다.
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 * @param[in] input 입력 상태를 조회할 입력 서브시스템
+	 * @return 지형 충돌로 추락하지 않고 후속 갱신을 계속 진행할 수 있는지 여부
+	 */
+	[[nodiscard]] bool UpdateMovement(TUK::SystemContext& context, const TUK::InputSubsystem& input);
+
+	/**
 	 * @brief 지형에 충돌한 소유 엔티티의 제거를 예약합니다.
 	 */
 	void CrashIntoTerrain();

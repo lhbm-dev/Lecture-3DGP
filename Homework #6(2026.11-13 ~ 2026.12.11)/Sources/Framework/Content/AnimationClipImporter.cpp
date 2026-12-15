@@ -34,7 +34,12 @@ namespace TUK
 		std::string  name;
 		F32          duration = 0.0f;
 		F32          sampleRate = 0.0f;
-		if (!reader.Read(name, duration, sampleRate) || duration < 0.0f || sampleRate <= 0.0f)
+		if (!reader.Read(name, duration, sampleRate))
+		{
+			return std::unexpected("애니메이션 클립 헤더를 읽지 못했습니다.");
+		}
+
+		if (duration < 0.0f || sampleRate <= 0.0f)
 		{
 			return std::unexpected("애니메이션 클립의 시간 정보가 유효하지 않습니다.");
 		}
@@ -49,11 +54,20 @@ namespace TUK
 		std::unordered_set<std::string_view> paths;
 		for (TransformTrack& track : tracks)
 		{
-			I32 keyCount = 0;
-			if (!reader.Read(track.targetPath) || !paths.insert(track.targetPath).second ||
-				!reader.ReadCount(keyCount, sizeof(TransformKey)) || keyCount == 0)
+			if (!reader.Read(track.targetPath))
 			{
-				return std::unexpected("애니메이션 트랙의 대상 경로 또는 키 개수가 유효하지 않습니다.");
+				return std::unexpected("애니메이션 트랙의 대상 경로를 읽지 못했습니다.");
+			}
+
+			if (!paths.insert(track.targetPath).second)
+			{
+				return std::unexpected("애니메이션 트랙의 대상 경로가 중복되었습니다.");
+			}
+
+			I32 keyCount = 0;
+			if (!reader.ReadCount(keyCount, sizeof(TransformKey)) || keyCount == 0)
+			{
+				return std::unexpected("애니메이션 트랙의 키 개수가 유효하지 않습니다.");
 			}
 
 			track.keys.resize(keyCount);
@@ -63,9 +77,14 @@ namespace TUK
 				std::array<F32, 3> position{};
 				std::array<F32, 4> rotation{};
 				std::array<F32, 3> scale{};
-				if (!reader.Read(key.time, position, rotation, scale) || key.time < previousTime || key.time > duration)
+				if (!reader.Read(key.time, position, rotation, scale))
 				{
-					return std::unexpected("애니메이션 키의 시각 또는 변환 값이 유효하지 않습니다.");
+					return std::unexpected("애니메이션 키 데이터를 읽지 못했습니다.");
+				}
+
+				if (key.time < previousTime || key.time > duration)
+				{
+					return std::unexpected("애니메이션 키의 시각이 유효하지 않습니다.");
 				}
 
 				const Quaternion<F32> orientation(rotation[0], rotation[1], rotation[2], rotation[3]);
