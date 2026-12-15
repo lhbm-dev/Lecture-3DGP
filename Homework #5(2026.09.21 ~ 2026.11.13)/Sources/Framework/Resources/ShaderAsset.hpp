@@ -209,6 +209,7 @@ namespace TUK
 		{
 			description.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_PATCH;
 		}
+
 		description.NumRenderTargets = 1;
 		description.RTVFormats[0] = targetFormat;
 		description.SampleMask = UINT_MAX;

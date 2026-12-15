@@ -240,6 +240,7 @@ namespace TUK
 		{
 			return order;
 		}
+
 		return GetY() <=> other.GetY();
 	}
 

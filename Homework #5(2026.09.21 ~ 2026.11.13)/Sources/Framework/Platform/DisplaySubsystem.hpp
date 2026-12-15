@@ -192,17 +192,17 @@ namespace TUK
 	{
 		return displays | std::views::transform(
 							  [](const std::unique_ptr<Display>& displayPtr) -> Display*
-		{
-			return displayPtr.get();
-		});
+							  {
+								  return displayPtr.get();
+							  });
 	}
 
 	inline auto DisplaySubsystem::GetDisplays() const noexcept
 	{
 		return displays | std::views::transform(
 							  [](const std::unique_ptr<Display>& displayPtr) -> const Display*
-		{
-			return displayPtr.get();
-		});
+							  {
+								  return displayPtr.get();
+							  });
 	}
 }

@@ -189,6 +189,7 @@ namespace TUK
 		{
 			return nullptr;
 		}
+
 		return dynamic_cast<const TAsset*>(cached->second);
 	}
 

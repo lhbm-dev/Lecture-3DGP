@@ -75,6 +75,7 @@ void PlayerJetController::OnDestroy()
 		{
 			moveAction->OnPerformed().RemoveListener(moveListenerId);
 		}
+
 		moveListenerId = -1;
 	}
 }

@@ -220,10 +220,11 @@ void Scene_LevelTank::OnEnter()
 
 	if (InputAction* cancelAction = Input::GetAction("Cancel"))
 	{
-		cancelListenerId = cancelAction->OnStarted().AddListener([](const InputActionContext&)
-		{
-			SceneManager::LoadScene("Title");
-		});
+		cancelListenerId = cancelAction->OnStarted().AddListener(
+			[](const InputActionContext&)
+			{
+				SceneManager::LoadScene("Title");
+			});
 	}
 }
 
@@ -253,6 +254,7 @@ void Scene_LevelTank::OnLateUpdate()
 	{
 		hpTextView->SetText(std::format("HP: {}/{}", currentPlayerHealth, maxPlayerHealth));
 	}
+
 	if (leftTextView)
 	{
 		leftTextView->SetText(std::format("LEFT: {}/{}", enemyCount, totalEnemyCount));
@@ -272,6 +274,7 @@ void Scene_LevelTank::OnLateUpdate()
 		{
 			isGameOver = SceneManager::LoadScene("Game Over", 0.0f);
 		}
+
 		return;
 	}
 

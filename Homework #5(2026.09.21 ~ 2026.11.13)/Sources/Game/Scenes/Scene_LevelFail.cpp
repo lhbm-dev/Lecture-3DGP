@@ -97,10 +97,11 @@ void Scene_LevelFail::OnEnter()
 
 	if (InputAction* cancelAction = Input::GetAction("Cancel"))
 	{
-		returnListenerId = cancelAction->OnStarted().AddListener([](const InputActionContext&)
-		{
-			SceneManager::LoadScene("Title");
-		});
+		returnListenerId = cancelAction->OnStarted().AddListener(
+			[](const InputActionContext&)
+			{
+				SceneManager::LoadScene("Title");
+			});
 	}
 }
 

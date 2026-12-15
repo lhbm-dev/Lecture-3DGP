@@ -37,6 +37,7 @@ namespace TUK
 		{
 			ClearObjects();
 		}
+
 		isRunningPhase = false;
 	}
 
@@ -61,21 +62,23 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this]()
-		{
-			isEntered = true;
-			OnEnter();
-		});
+		RunPhase(
+			[this]()
+			{
+				isEntered = true;
+				OnEnter();
+			});
 	}
 
 	void Scene::EarlyUpdate()
 	{
 		if (isEntered)
 		{
-			RunPhase([this]()
-			{
-				DestroyObjects();
-			});
+			RunPhase(
+				[this]()
+				{
+					DestroyObjects();
+				});
 		}
 	}
 
@@ -98,10 +101,11 @@ namespace TUK
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &commandBuffer]()
-			{
-				RenderObjects(&GameObject::PreRender, commandBuffer);
-			});
+			RunPhase(
+				[this, &commandBuffer]()
+				{
+					RenderObjects(&GameObject::PreRender, commandBuffer);
+				});
 		}
 	}
 
@@ -112,115 +116,117 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this, &commandBuffer]()
-		{
-			for (const Camera* activeCamera : activeCameras)
+		RunPhase(
+			[this, &commandBuffer]()
 			{
-				ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
-
-				if (!isEntered)
+				for (const Camera* activeCamera : activeCameras)
 				{
-					break;
-				}
+					ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
 
-				if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
-				{
-					continue;
-				}
+					if (!isEntered)
+					{
+						break;
+					}
 
-				const GameObject* owner = activeCamera->GetOwner();
-				ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
+					if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
+					{
+						continue;
+					}
 
-				if (!owner->IsEnabled() || owner->IsDestroyed())
-				{
-					continue;
-				}
+					const GameObject* owner = activeCamera->GetOwner();
+					ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
 
-				if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
-				{
-					LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
-					continue;
-				}
+					if (!owner->IsEnabled() || owner->IsDestroyed())
+					{
+						continue;
+					}
 
-				const auto& viewport = activeCamera->GetViewport();
-				const auto& scissor = activeCamera->GetScissorRect();
-				const auto& bounds = commandBuffer.GetActiveTargetBounds();
-				if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
-				{
-					continue;
-				}
+					if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
+					{
+						LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
+						continue;
+					}
 
-				const F32        targetWidth = static_cast<F32>(bounds.right);
-				const F32        targetHeight = static_cast<F32>(bounds.bottom);
-				const D3D12_RECT clearRect{
-					std::max(
-						scissor.left,
-						static_cast<LONG>(std::floor(std::clamp(viewport.TopLeftX, 0.0f, targetWidth)))),
-					std::max(
-						scissor.top,
-						static_cast<LONG>(std::floor(std::clamp(viewport.TopLeftY, 0.0f, targetHeight)))),
-					std::min(
-						scissor.right,
-						static_cast<LONG>(
-							std::ceil(std::clamp(viewport.TopLeftX + viewport.Width, 0.0f, targetWidth)))),
-					std::min(
-						scissor.bottom,
-						static_cast<LONG>(
-							std::ceil(std::clamp(viewport.TopLeftY + viewport.Height, 0.0f, targetHeight))))
-				};
-				if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
-				{
-					continue;
-				}
+					const auto& viewport = activeCamera->GetViewport();
+					const auto& scissor = activeCamera->GetScissorRect();
+					const auto& bounds = commandBuffer.GetActiveTargetBounds();
+					if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
+					{
+						continue;
+					}
 
-				Vector3D<F32>  lightDir{ -0.5f, -1.0f, 0.5f };
-				F32            lightIntensity = 1.0f;
-				ColorRGBA<F32> lightColor = ColorRGBA<F32>::GetWhite();
-				ColorRGBA<F32> ambientColor{ 0.15f, 0.15f, 0.15f, 1.0f };
+					const F32        targetWidth = static_cast<F32>(bounds.right);
+					const F32        targetHeight = static_cast<F32>(bounds.bottom);
+					const D3D12_RECT clearRect{
+						std::max(
+							scissor.left,
+							static_cast<LONG>(std::floor(std::clamp(viewport.TopLeftX, 0.0f, targetWidth)))),
+						std::max(
+							scissor.top,
+							static_cast<LONG>(std::floor(std::clamp(viewport.TopLeftY, 0.0f, targetHeight)))),
+						std::min(
+							scissor.right,
+							static_cast<LONG>(
+								std::ceil(std::clamp(viewport.TopLeftX + viewport.Width, 0.0f, targetWidth)))),
+						std::min(
+							scissor.bottom,
+							static_cast<LONG>(
+								std::ceil(std::clamp(viewport.TopLeftY + viewport.Height, 0.0f, targetHeight))))
+					};
+					if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
+					{
+						continue;
+					}
 
-				if (const DirectionalLight* mainLight = GetMainLight())
-				{
-					lightDir = mainLight->GetDirection();
-					lightIntensity = mainLight->GetIntensity();
-					lightColor = mainLight->GetColor();
-					ambientColor = mainLight->GetAmbientColor();
-				}
+					Vector3D<F32>  lightDir{ -0.5f, -1.0f, 0.5f };
+					F32            lightIntensity = 1.0f;
+					ColorRGBA<F32> lightColor = ColorRGBA<F32>::GetWhite();
+					ColorRGBA<F32> ambientColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 
-				const CameraConstants constants{ .view = activeCamera->GetViewMatrix(),
-												 .projection = activeCamera->GetProjectionMatrix(),
-												 .lightDirection = lightDir,
-												 .lightIntensity = lightIntensity,
-												 .lightColor = lightColor,
-												 .ambientLightColor = ambientColor };
-				if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
-				{
-					LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
-					continue;
-				}
+					if (const DirectionalLight* mainLight = GetMainLight())
+					{
+						lightDir = mainLight->GetDirection();
+						lightIntensity = mainLight->GetIntensity();
+						lightColor = mainLight->GetColor();
+						ambientColor = mainLight->GetAmbientColor();
+					}
 
-				commandBuffer.SetViewport(viewport);
-				commandBuffer.SetScissorRect(scissor);
-				const auto& clearColor = activeCamera->GetClearColor();
-				const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
-				commandBuffer.ClearRenderTarget(color, clearRect);
-				commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
+					const CameraConstants constants{ .view = activeCamera->GetViewMatrix(),
+													 .projection = activeCamera->GetProjectionMatrix(),
+													 .lightDirection = lightDir,
+													 .lightIntensity = lightIntensity,
+													 .lightColor = lightColor,
+													 .ambientLightColor = ambientColor };
+					if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
+					{
+						LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
+						continue;
+					}
 
-				RenderObjects(&GameObject::Render, commandBuffer);
+					commandBuffer.SetViewport(viewport);
+					commandBuffer.SetScissorRect(scissor);
+					const auto& clearColor = activeCamera->GetClearColor();
+					const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
+					commandBuffer.ClearRenderTarget(color, clearRect);
+					commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
+
+					RenderObjects(&GameObject::Render, commandBuffer);
 #ifdef _DEBUG
-				RenderObjects(&GameObject::DrawGizmos, commandBuffer);
+					RenderObjects(&GameObject::DrawGizmos, commandBuffer);
 #endif
-			}
-		});
+				}
+			});
 	}
 
 	void Scene::PostRender(GPUCommandBuffer& commandBuffer)
 	{
 		if (isEntered)
 		{
-			RunPhase([this, &commandBuffer]()
-			{
-				RenderObjects(&GameObject::PostRender, commandBuffer);
-			});
+			RunPhase(
+				[this, &commandBuffer]()
+				{
+					RenderObjects(&GameObject::PostRender, commandBuffer);
+				});
 		}
 	}
 
@@ -255,29 +261,33 @@ namespace TUK
 			return;
 		}
 
-		RunPhase([this, sceneCallback, gameObjectCallback]()
-		{
-			DestroyObjects();
-			if (!isEntered)
+		RunPhase(
+			[this, sceneCallback, gameObjectCallback]()
 			{
-				return;
-			}
-			(this->*sceneCallback)();
-			ForEachGameObject([gameObjectCallback](GameObject& gameObject)
-			{
-				(gameObject.*gameObjectCallback)();
+				DestroyObjects();
+				if (!isEntered)
+				{
+					return;
+				}
+
+				(this->*sceneCallback)();
+				ForEachGameObject(
+					[gameObjectCallback](GameObject& gameObject)
+					{
+						(gameObject.*gameObjectCallback)();
+					});
 			});
-		});
 	}
 
 	void Scene::RenderObjects(RenderCallback callback, GPUCommandBuffer& commandBuffer)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
-		ForEachGameObject([callback, &commandBuffer](GameObject& gameObject)
-		{
-			(gameObject.*callback)(commandBuffer);
-		});
+		ForEachGameObject(
+			[callback, &commandBuffer](GameObject& gameObject)
+			{
+				(gameObject.*callback)(commandBuffer);
+			});
 	}
 
 	GameObject* Scene::Instantiate()
@@ -343,6 +353,7 @@ namespace TUK
 		{
 			gameObject->GetComponent<Transform>()->SetLocalPosition(position);
 		}
+
 		return gameObject;
 	}
 
@@ -353,6 +364,7 @@ namespace TUK
 		{
 			gameObject->GetComponent<Transform>()->SetLocalRotation(rotation);
 		}
+
 		return gameObject;
 	}
 
@@ -411,6 +423,7 @@ namespace TUK
 			nodeObjects[index] = gameObject;
 			nodeTransforms[index] = transform;
 		}
+
 		return nodeObjects.front();
 	}
 
@@ -427,6 +440,7 @@ namespace TUK
 			transform->SetLocalPosition(position);
 			transform->SetLocalRotation(rotation);
 		}
+
 		return gameObject;
 	}
 
@@ -450,9 +464,9 @@ namespace TUK
 		const auto destroyedCount = std::ranges::count_if(
 			objects,
 			[](const auto& gameObject)
-		{
-			return gameObject->IsDestroyed();
-		});
+			{
+				return gameObject->IsDestroyed();
+			});
 		if (destroyedCount == 0)
 		{
 			return;
@@ -474,9 +488,11 @@ namespace TUK
 				{
 					objects[remainingCount] = std::move(objects[index]);
 				}
+
 				++remainingCount;
 			}
 		}
+
 		objects.resize(remainingCount);
 	}
 

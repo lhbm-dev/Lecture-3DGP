@@ -106,6 +106,7 @@ namespace TUK
 		{
 			fixedAccumulator += deltaTime;
 		}
+
 		fixedSteps = 0;
 
 		return SystemStatus::CONTINUE;

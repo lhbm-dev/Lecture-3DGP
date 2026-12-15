@@ -186,6 +186,7 @@ F32 Input::GetHorizontal(KeyCode left, KeyCode right) noexcept
 	{
 		return 0.0f;
 	}
+
 	return static_cast<F32>(Input::IsKeyHeld(left)) - static_cast<F32>(Input::IsKeyHeld(right));
 }
 
@@ -195,6 +196,7 @@ F32 Input::GetVertical(KeyCode up, KeyCode down) noexcept
 	{
 		return 0.0f;
 	}
+
 	return static_cast<F32>(Input::IsKeyHeld(up)) - static_cast<F32>(Input::IsKeyHeld(down));
 }
 

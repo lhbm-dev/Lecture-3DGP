@@ -76,6 +76,7 @@ namespace TUK
 		ASSERT_FMT(
 			extents.GetX() >= 0.0f && extents.GetY() >= 0.0f && extents.GetZ() >= 0.0f,
 			"extents의 각 성분은 0 이상이어야 합니다.");
+
 		value.Extents = static_cast<DirectX::XMFLOAT3>(extents);
 	}
 
@@ -133,6 +134,7 @@ namespace TUK
 	void BoundingBox::GetCorners(DirectX::XMFLOAT3* corners) const noexcept
 	{
 		ASSERT_FMT(corners != nullptr, "corners가 nullptr입니다.");
+
 		value.GetCorners(corners);
 	}
 

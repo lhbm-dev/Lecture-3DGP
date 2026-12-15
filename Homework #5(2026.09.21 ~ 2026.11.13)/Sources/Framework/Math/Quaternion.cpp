@@ -250,10 +250,12 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const auto order = value.y <=> other.GetY(); order != 0)
 		{
 			return order;
 		}
+
 		if (const auto order = value.z <=> other.GetZ(); order != 0)
 		{
 			return order;
@@ -338,6 +340,7 @@ namespace TUK
 			yaw = std::atan2(-matrix._13, matrix._11);
 			roll = 0.0f;
 		}
+
 		return Vector3D<F32>(pitch, yaw, roll) * (180.0f / std::numbers::pi_v<F32>);
 	}
 

@@ -69,10 +69,11 @@ void SceneManager::Initialize(SceneSubsystem* subsystem) noexcept
 	}
 	else
 	{
-		enterSceneListenerId = sceneSubsystem->OnEnterScene().AddListener([](Scene* enteredScene)
-		{
-			[[maybe_unused]] SceneTransition* created = GetTransition(enteredScene);
-		});
+		enterSceneListenerId = sceneSubsystem->OnEnterScene().AddListener(
+			[](Scene* enteredScene)
+			{
+				[[maybe_unused]] SceneTransition* created = GetTransition(enteredScene);
+			});
 	}
 }
 

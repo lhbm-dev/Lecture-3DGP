@@ -123,6 +123,7 @@ namespace TUK
 		{
 			return Intersects(sphere->GetWorldSphere());
 		}
+
 		if (const auto* box = dynamic_cast<const BoxCollider*>(other))
 		{
 			return Intersects(box->GetWorldBox());
@@ -132,6 +133,7 @@ namespace TUK
 		{
 			return other->Intersects(sphere->GetWorldSphere());
 		}
+
 		if (const auto* box = dynamic_cast<const BoxCollider*>(this))
 		{
 			return other->Intersects(box->GetWorldBox());

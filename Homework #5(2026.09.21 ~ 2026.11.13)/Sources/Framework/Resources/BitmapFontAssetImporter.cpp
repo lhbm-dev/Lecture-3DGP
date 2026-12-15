@@ -121,6 +121,7 @@ namespace TUK
 			{
 				return std::unexpected("폰트 문자 매핑이 유효하지 않습니다.");
 			}
+
 			for (const auto& rect : { character.glyphRect, character.sampleRect })
 			{
 				if (rect[0] < 0 || rect[1] < 0 || rect[2] < 0 || rect[3] < 0 ||

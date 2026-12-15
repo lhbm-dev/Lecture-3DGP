@@ -45,6 +45,7 @@ namespace TUK
 			{
 				text.remove_suffix(1);
 			}
+
 			return text;
 		}
 
@@ -71,6 +72,7 @@ namespace TUK
 					return true;
 				}
 			}
+
 			return false;
 		}
 

@@ -223,6 +223,7 @@ namespace TUK
 		{
 			subscription->isConnected = false;
 		}
+
 		subscriptions.clear();
 	}
 

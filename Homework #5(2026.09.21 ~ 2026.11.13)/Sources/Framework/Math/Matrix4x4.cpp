@@ -147,6 +147,7 @@ namespace TUK
 					}
 				}
 			}
+
 			return result;
 		}
 	}
@@ -180,6 +181,7 @@ namespace TUK
 				return order;
 			}
 		}
+
 		return std::partial_ordering::equivalent;
 	}
 
@@ -245,6 +247,7 @@ namespace TUK
 					result[row * 4 + column] = (*this)[column * 4 + row];
 				}
 			}
+
 			return result;
 		}
 	}
@@ -388,6 +391,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		DirectX::XMFLOAT4X4 stored;
 		DirectX::XMStoreFloat4x4(&stored, inverse);
 		for (USize row = 0; row < 4; ++row)
@@ -400,6 +404,7 @@ namespace TUK
 				}
 			}
 		}
+
 		result.value = stored;
 		return true;
 	}
@@ -421,6 +426,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		Vector3D<F32>::Store(position, transVec);
 		Quaternion<TScalar>::Store(rotation, rotVec);
 		Vector3D<F32>::Store(scale, scaleVec);
@@ -437,6 +443,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		for (USize index = 0; index < 16; ++index)
 		{
 			if (!std::isfinite((*this)[index]))
@@ -444,6 +451,7 @@ namespace TUK
 				return false;
 			}
 		}
+
 		DirectX::XMVECTOR scale;
 		DirectX::XMVECTOR rotation;
 		DirectX::XMVECTOR translation;
@@ -497,6 +505,7 @@ namespace TUK
 				return false;
 			}
 		}
+
 		return true;
 	}
 
@@ -603,6 +612,7 @@ namespace TUK
 		{
 			return false;
 		}
+
 		return input.TryGetInverse(result);
 	}
 

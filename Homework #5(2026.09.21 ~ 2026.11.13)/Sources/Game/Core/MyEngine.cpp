@@ -17,10 +17,11 @@ using namespace TUK;
 SystemStatus MyEngine::Startup()
 {
 	OnSubsystemAdded<TimeSubsystem>(&Time::Initialize);
-	OnSubsystemRemoved<TimeSubsystem>([](TimeSubsystem*)
-	{
-		Time::Release();
-	});
+	OnSubsystemRemoved<TimeSubsystem>(
+		[](TimeSubsystem*)
+		{
+			Time::Release();
+		});
 	OnSubsystemAdded<RenderSubsystem>(this, &MyEngine::OnRenderSubsystemAdded);
 
 	AddSubsystem<TimeSubsystem>();

@@ -59,6 +59,7 @@ namespace TUK
 		{
 			delegate.Clear();
 		}
+
 		listeners.clear();
 	}
 }

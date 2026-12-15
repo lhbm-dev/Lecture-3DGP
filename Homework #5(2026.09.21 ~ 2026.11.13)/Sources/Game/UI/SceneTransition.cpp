@@ -19,10 +19,11 @@ void SceneTransition::OnAwake()
 
 	if (scenes && exitSceneListenerId == 0)
 	{
-		exitSceneListenerId = scenes->OnExitScene().AddListener([this]([[maybe_unused]] Scene* exitedScene)
-		{
-			material = nullptr;
-		});
+		exitSceneListenerId = scenes->OnExitScene().AddListener(
+			[this]([[maybe_unused]] Scene* exitedScene)
+			{
+				material = nullptr;
+			});
 	}
 
 	if (!material && !materialPath.empty())

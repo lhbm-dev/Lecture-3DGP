@@ -202,6 +202,7 @@ inline TUK::F32 PlayerCameraController::GetFollowDistance() const noexcept
 inline void PlayerCameraController::SetFollowDistance(TUK::F32 value) noexcept
 {
 	ASSERT_FMT(value > 0.0f, "카메라 추적 거리는 0보다 커야 합니다.");
+
 	followDistance = value;
 }
 

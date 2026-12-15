@@ -132,12 +132,14 @@ namespace TUK
 			{
 				continue;
 			}
+
 			const auto shaderPath = ResolveResourcePath(*root, *name);
 			if (!shaderPath || !(*target = assets->LoadAsset<ShaderAsset>(*shaderPath)))
 			{
 				return std::unexpected("머티리얼 셰이더를 로드하지 못했습니다: " + *name);
 			}
 		}
+
 		if (static_cast<bool>(hull) != static_cast<bool>(domain))
 		{
 			return std::unexpected("헐 셰이더와 도메인 셰이더는 함께 지정해야 합니다.");

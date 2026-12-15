@@ -46,6 +46,7 @@ namespace TUK
 			{
 				return std::unexpected("애니메이션 트랜스폼 데이터가 유효하지 않습니다.");
 			}
+
 			transform.frames.resize(count);
 			for (auto& frame : transform.frames)
 			{
@@ -82,11 +83,13 @@ namespace TUK
 				{
 					magnitude += component * component;
 				}
+
 				if (frame.time < 0.0f || frame.time < previous || frame.time > length || !std::isfinite(magnitude) ||
 					magnitude < 0.000001f)
 				{
 					return std::unexpected("애니메이션 프레임 시간 또는 회전값이 유효하지 않습니다.");
 				}
+
 				previous = frame.time;
 			}
 		}

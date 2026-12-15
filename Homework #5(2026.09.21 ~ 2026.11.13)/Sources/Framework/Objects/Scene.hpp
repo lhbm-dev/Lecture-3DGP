@@ -461,18 +461,18 @@ namespace TUK
 	{
 		return objects | std::views::transform(
 							 [](const std::unique_ptr<GameObject>& gameObjectPtr) -> GameObject*
-		{
-			return gameObjectPtr.get();
-		});
+							 {
+								 return gameObjectPtr.get();
+							 });
 	}
 
 	inline auto Scene::GetObjects() const noexcept
 	{
 		return objects | std::views::transform(
 							 [](const std::unique_ptr<GameObject>& gameObjectPtr) -> const GameObject*
-		{
-			return gameObjectPtr.get();
-		});
+							 {
+								 return gameObjectPtr.get();
+							 });
 	}
 
 	inline std::span<Camera* const> Scene::GetCameras() noexcept

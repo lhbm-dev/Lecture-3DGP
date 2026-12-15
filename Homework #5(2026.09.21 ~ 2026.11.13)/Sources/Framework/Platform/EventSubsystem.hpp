@@ -137,19 +137,21 @@ namespace TUK
 	template <std::derived_from<Event> TEvent>
 	void EventSubsystem::PushEvent(const TEvent& event)
 	{
-		writeBuffer.push_back([this, event]()
-		{
-			DispatchEvent(event);
-		});
+		writeBuffer.push_back(
+			[this, event]()
+			{
+				DispatchEvent(event);
+			});
 	}
 
 	template <std::derived_from<Event> TEvent, class... TArgs>
 	void EventSubsystem::PushEvent(TArgs&&... args)
 	{
-		writeBuffer.push_back([this, storedEvent = TEvent(std::forward<TArgs>(args)...)]()
-		{
-			DispatchEvent(storedEvent);
-		});
+		writeBuffer.push_back(
+			[this, storedEvent = TEvent(std::forward<TArgs>(args)...)]()
+			{
+				DispatchEvent(storedEvent);
+			});
 	}
 
 	template <std::derived_from<Event> TEvent>
@@ -182,12 +184,12 @@ namespace TUK
 	{
 		return listeners[std::type_index(typeid(TEvent))].AddListener(
 			[callback = std::move(callback)](const Event& event)
-		{
-			if (callback)
 			{
-				callback(static_cast<const TEvent&>(event));
-			}
-		});
+				if (callback)
+				{
+					callback(static_cast<const TEvent&>(event));
+				}
+			});
 	}
 
 	template <std::derived_from<Event> TEvent, class TObject>

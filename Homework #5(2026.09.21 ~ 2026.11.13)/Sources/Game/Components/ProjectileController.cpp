@@ -87,6 +87,7 @@ void ProjectileController::OnUpdate()
 			{
 				continue;
 			}
+
 			if (!candidate->CompareTag(targetTag) && !candidate->CompareTag("Terrain"))
 			{
 				continue;

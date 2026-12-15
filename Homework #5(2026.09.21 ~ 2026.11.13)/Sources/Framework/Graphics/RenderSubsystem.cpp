@@ -23,6 +23,7 @@ namespace TUK
 			LOG_CRITICAL("GPU 디바이스 생성에 실패했습니다: {}", newDevice.error());
 			return SystemStatus::FAILURE;
 		}
+
 		device = std::move(*newDevice);
 
 		auto newCommandBuffer = device->CreateCommandBuffer();
@@ -31,6 +32,7 @@ namespace TUK
 			LOG_ERROR("GPU 명령 버퍼 생성에 실패했습니다: {}", newCommandBuffer.error());
 			return SystemStatus::FAILURE;
 		}
+
 		commandBuffer = std::move(*newCommandBuffer);
 
 		auto newFence = device->CreateFence();
@@ -39,6 +41,7 @@ namespace TUK
 			LOG_ERROR("GPU 펜스 생성에 실패했습니다: {}", newFence.error());
 			return SystemStatus::FAILURE;
 		}
+
 		fence = std::move(*newFence);
 
 		return SystemStatus::CONTINUE;

@@ -39,6 +39,7 @@ namespace TUK
 		{
 			return std::unexpected("메시 속성 개수가 유효하지 않습니다.");
 		}
+
 		parsedPositions.resize(count);
 		for (auto& value : parsedPositions)
 		{
@@ -47,6 +48,7 @@ namespace TUK
 			{
 				return std::unexpected("메시 속성 데이터가 유효하지 않습니다.");
 			}
+
 			value.Set(components[0], components[1], components[2]);
 		}
 
@@ -54,6 +56,7 @@ namespace TUK
 		{
 			return std::unexpected("메시 속성 개수가 유효하지 않습니다.");
 		}
+
 		parsedNormals.resize(count);
 		for (auto& value : parsedNormals)
 		{
@@ -62,6 +65,7 @@ namespace TUK
 			{
 				return std::unexpected("메시 속성 데이터가 유효하지 않습니다.");
 			}
+
 			value.Set(components[0], components[1], components[2]);
 		}
 
@@ -69,6 +73,7 @@ namespace TUK
 		{
 			return std::unexpected("메시 속성 개수가 유효하지 않습니다.");
 		}
+
 		parsedUVs.resize(count);
 		for (auto& value : parsedUVs)
 		{
@@ -77,6 +82,7 @@ namespace TUK
 			{
 				return std::unexpected("메시 속성 데이터가 유효하지 않습니다.");
 			}
+
 			value.Set(components[0], components[1]);
 		}
 
@@ -84,6 +90,7 @@ namespace TUK
 		{
 			return std::unexpected("메시 인덱스 개수가 유효하지 않습니다.");
 		}
+
 		parsedIndices.resize(count);
 		for (U32& index : parsedIndices)
 		{
@@ -107,6 +114,7 @@ namespace TUK
 			boundsMin = Vector3D<F32>::Min(boundsMin, position);
 			boundsMax = Vector3D<F32>::Max(boundsMax, position);
 		}
+
 		const auto  parsedBoundsCenter = boundsMin * 0.5f + boundsMax * 0.5f;
 		const auto  parsedBoundsExtents = boundsMax * 0.5f - boundsMin * 0.5f;
 		const USize vertexCount = parsedPositions.size();

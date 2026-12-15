@@ -95,6 +95,7 @@ namespace TUK
 		{
 			return nullptr;
 		}
+
 		return found->second;
 	}
 
@@ -122,6 +123,7 @@ namespace TUK
 			objectConstants.world[0] /= scaleX;
 			objectConstants.world[1] /= scaleX;
 		}
+
 		if (scaleY > MIN_SCALE)
 		{
 			objectConstants.world[4] /= scaleY;
@@ -168,10 +170,12 @@ namespace TUK
 				{
 					break;
 				}
+
 				if (codePoint == U'\r')
 				{
 					continue;
 				}
+
 				if (const FontCharacterData* character = GetCharacter(codePoint))
 				{
 					lineWidth += character->advance * scale;
@@ -194,6 +198,7 @@ namespace TUK
 			{
 				continue;
 			}
+
 			if (codePoint == U'\n')
 			{
 				cursorX = getLineStartX(index);

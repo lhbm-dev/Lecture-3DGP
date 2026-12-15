@@ -22,9 +22,9 @@ namespace TUK
 		std::erase_if(
 			assets,
 			[target](const std::unique_ptr<Asset>& asset)
-		{
-			return asset.get() == target;
-		});
+			{
+				return asset.get() == target;
+			});
 		LOG_TRACE("에셋을 해제했습니다: {}", normalizedPath.generic_string());
 	}
 

@@ -174,9 +174,9 @@ namespace TUK
 			GetWorldMatrix(),
 			BoundingBox::CreateFromSphere(sphere),
 			[&](const auto& v0, const auto& v1, const auto& v2)
-		{
-			return sphere.Intersects(v0, v1, v2);
-		});
+			{
+				return sphere.Intersects(v0, v1, v2);
+			});
 	}
 
 	bool TerrainCollider::Intersects(const BoundingOrientedBox& box) const noexcept
@@ -192,9 +192,9 @@ namespace TUK
 			GetWorldMatrix(),
 			BoundingBox::CreateFromPoints(corners),
 			[&](const auto& v0, const auto& v1, const auto& v2)
-		{
-			return box.Intersects(v0, v1, v2);
-		});
+			{
+				return box.Intersects(v0, v1, v2);
+			});
 	}
 
 	bool TerrainCollider::Raycast(
@@ -223,6 +223,7 @@ namespace TUK
 				{
 					return false;
 				}
+
 				continue;
 			}
 
@@ -247,22 +248,23 @@ namespace TUK
 			GetWorldMatrix(),
 			region,
 			[&](const auto& v0, const auto& v1, const auto& v2)
-		{
-			F32 candidate = 0.0f;
-			if (DirectX::TriangleTests::Intersects(
-					Vector3D<F32>::Load(origin),
-					Vector3D<F32>::Load(normalizedDirection),
-					Vector3D<F32>::Load(v0),
-					Vector3D<F32>::Load(v1),
-					Vector3D<F32>::Load(v2),
-					candidate) &&
-				candidate <= closest)
 			{
-				closest = candidate;
-				hit = true;
-			}
-			return false;
-		});
+				F32 candidate = 0.0f;
+				if (DirectX::TriangleTests::Intersects(
+						Vector3D<F32>::Load(origin),
+						Vector3D<F32>::Load(normalizedDirection),
+						Vector3D<F32>::Load(v0),
+						Vector3D<F32>::Load(v1),
+						Vector3D<F32>::Load(v2),
+						candidate) &&
+					candidate <= closest)
+				{
+					closest = candidate;
+					hit = true;
+				}
+
+				return false;
+			});
 
 		if (hit)
 		{

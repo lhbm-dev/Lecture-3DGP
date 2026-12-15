@@ -38,9 +38,9 @@ namespace TUK
 		const bool isRegistered = std::ranges::any_of(
 			scenes,
 			[targetScene](const std::unique_ptr<Scene>& scene)
-		{
-			return scene.get() == targetScene;
-		});
+			{
+				return scene.get() == targetScene;
+			});
 		if (!isRegistered)
 		{
 			return false;
@@ -103,8 +103,10 @@ namespace TUK
 				{
 					persistentObjects = currentScene->ExtractPersistentObjects();
 				}
+
 				ExitCurrentScene();
 			}
+
 			currentScene = std::exchange(nextScene, nullptr);
 		}
 
@@ -121,6 +123,7 @@ namespace TUK
 			{
 				enteringScene->AdoptObjects(std::move(persistentObjects));
 			}
+
 			if (currentScene == enteringScene)
 			{
 				onEnterScene.Broadcast(enteringScene);
@@ -138,6 +141,7 @@ namespace TUK
 			updatingScene->EarlyUpdate();
 			NotifyIfSceneExited(updatingScene);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -149,6 +153,7 @@ namespace TUK
 			updatingScene->FixedUpdate();
 			NotifyIfSceneExited(updatingScene);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -160,6 +165,7 @@ namespace TUK
 			updatingScene->Update();
 			NotifyIfSceneExited(updatingScene);
 		}
+
 		return SystemStatus::CONTINUE;
 	}
 
@@ -171,6 +177,7 @@ namespace TUK
 			updatingScene->LateUpdate();
 			NotifyIfSceneExited(updatingScene);
 		}
+
 		return currentScene || nextScene ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
 	}
 

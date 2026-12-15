@@ -244,14 +244,17 @@ namespace TUK
 		{
 			return order;
 		}
+
 		if (const auto order = GetY() <=> other.GetY(); order != 0)
 		{
 			return order;
 		}
+
 		if (const auto order = GetZ() <=> other.GetZ(); order != 0)
 		{
 			return order;
 		}
+
 		return GetW() <=> other.GetW();
 	}
 

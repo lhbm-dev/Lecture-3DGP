@@ -219,10 +219,11 @@ void Scene_LevelJet::OnEnter()
 
 	if (InputAction* cancelAction = Input::GetAction("Cancel"))
 	{
-		returnListenerId = cancelAction->OnStarted().AddListener([](const InputActionContext&)
-		{
-			SceneManager::LoadScene("Title");
-		});
+		returnListenerId = cancelAction->OnStarted().AddListener(
+			[](const InputActionContext&)
+			{
+				SceneManager::LoadScene("Title");
+			});
 	}
 }
 
@@ -252,6 +253,7 @@ void Scene_LevelJet::OnLateUpdate()
 	{
 		hpTextView->SetText(std::format("HP: {}/{}", currentPlayerHealth, maxPlayerHealth));
 	}
+
 	if (leftTextView)
 	{
 		leftTextView->SetText(std::format("LEFT: {}/{}", enemyCount, totalEnemyCount));
@@ -272,6 +274,7 @@ void Scene_LevelJet::OnLateUpdate()
 			LOG_INFO("LevelJet 게임 오버: 플레이어 오브젝트를 찾을 수 없습니다.");
 			isGameOver = SceneManager::LoadScene("Game Over", 0.0f);
 		}
+
 		return;
 	}
 
