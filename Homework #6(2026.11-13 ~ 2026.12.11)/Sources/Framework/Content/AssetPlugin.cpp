@@ -37,7 +37,6 @@ namespace TUK
 		}
 
 		assetSubsystem->AddImporter<ModelAssetImporter>();
-		assetSubsystem->AddImporter<MaterialAssetImporter>();
 		assetSubsystem->AddImporter<ShaderAssetImporter>();
 		assetSubsystem->AddImporter<BitmapFontAssetImporter>();
 		assetSubsystem->AddImporter<AnimationClipImporter>();
@@ -45,6 +44,7 @@ namespace TUK
 		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
 		{
 			const GPUDevice& device = renderSubsystem->GetGPUDevice();
+			assetSubsystem->AddImporter<MaterialAssetImporter>(device);
 			assetSubsystem->AddImporter<MeshAssetImporter>(device);
 			assetSubsystem->AddImporter<TextureAssetImporter>(device);
 			assetSubsystem->AddImporter<CubemapAssetImporter>(device);

@@ -7,7 +7,13 @@
 
 #include "Framework/Core.hpp"
 #include "Framework/Objects.hpp"
+
 #include "JetControllerBase.hpp"
+
+namespace TUK
+{
+	class InputSubsystem;
+}
 
 /**
  * @class PlayerJetController
