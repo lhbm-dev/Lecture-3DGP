@@ -19,8 +19,11 @@ using namespace TUK;
  * @param nCmdShow 운영체제가 지정한 초기 창 표시 상태
  * @return 초기화 실패 시 -1, 정상 종료 시 0
  */
-INT APIENTRY
-WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ INT nCmdShow)
+INT APIENTRY wWinMain(
+	_In_ HINSTANCE     hInstance,
+	_In_opt_ HINSTANCE hPrevInstance,
+	_In_ LPWSTR        lpCmdLine,
+	_In_ INT           nCmdShow)
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
 	UNREFERENCED_PARAMETER(lpCmdLine);
