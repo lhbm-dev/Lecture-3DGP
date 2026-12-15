@@ -12,34 +12,34 @@ using namespace TUK;
 
 void MenuSceneController::OnUpdate(float deltaTime)
 {
-	if (InputSystem::GetInstance().IsButtonPressed(ButtonCode::LEFT))
+	if (!InputSystem::GetInstance().IsButtonPressed(ButtonCode::LEFT))
 	{
-		const Vector2D mousePos{ InputSystem::GetInstance().GetMousePosition() };
-		Vector3D       rayOrigin{ Vector3D::GetZero() };
-		Vector3D       rayDir{ Vector3D::GetForward() };
+		return;
+	}
 
-		if (camera != nullptr)
-		{
-			camera->ScreenPointToRay(mousePos, rayOrigin, rayDir);
-		}
+	const Vector2D mousePos{ InputSystem::GetInstance().GetMousePosition() };
+	Vector3D       rayOrigin{ Vector3D::GetZero() };
+	Vector3D       rayDir{ Vector3D::GetForward() };
 
-		float             distance{ 0.0f };
-		GameObject* const hitObject{ PhysicsSystem::GetInstance().Raycast(rayOrigin, rayDir, &distance) };
+	if (camera != nullptr)
+	{
+		camera->ScreenPointToRay(mousePos, rayOrigin, rayDir);
+	}
 
-		if (hitObject != nullptr)
-		{
-			// Stage Day
-			if (hitObject->GetName() == L"Day")
-			{
-				SceneSystem::GetInstance().LoadScene(L"Stage 1");
-			}
+	float             distance{ 0.0f };
+	GameObject* const hitObject{ PhysicsSystem::GetInstance().Raycast(rayOrigin, rayDir, &distance) };
+	if (hitObject == nullptr)
+	{
+		return;
+	}
 
-			// Stage Night
-			else if (hitObject->GetName() == L"Night")
-			{
-				SceneSystem::GetInstance().LoadScene(L"Stage 2");
-			}
-		}
+	if (hitObject->GetName() == L"Day")
+	{
+		SceneSystem::GetInstance().LoadScene(L"Stage 1");
+	}
+	else if (hitObject->GetName() == L"Night")
+	{
+		SceneSystem::GetInstance().LoadScene(L"Stage 2");
 	}
 }
 

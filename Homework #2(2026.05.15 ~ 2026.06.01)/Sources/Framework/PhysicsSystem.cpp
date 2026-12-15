@@ -144,8 +144,9 @@ namespace TUK
 
 		for (Collider* col : colliders)
 		{
-			if (col == nullptr || col->GetOwner() == nullptr || col->GetOwner()->IsDestroyed() ||
-				col->GetOwner()->IsActive() == false)
+			const GameObject* owner{ col != nullptr ? col->GetOwner() : nullptr };
+			const bool        isActiveCollider{ owner != nullptr && !owner->IsDestroyed() && owner->IsActive() };
+			if (!isActiveCollider)
 			{
 				continue;
 			}
@@ -302,8 +303,9 @@ namespace TUK
 		std::vector<Collider*> dynamicColliders;
 		for (Collider* col : colliders)
 		{
-			if (col == nullptr || col->GetOwner() == nullptr || col->GetOwner()->IsDestroyed() ||
-				col->GetOwner()->IsActive() == false)
+			const GameObject* owner{ col != nullptr ? col->GetOwner() : nullptr };
+			const bool        isActiveCollider{ owner != nullptr && !owner->IsDestroyed() && owner->IsActive() };
+			if (!isActiveCollider)
 			{
 				continue;
 			}
@@ -494,24 +496,33 @@ namespace TUK
 				continue;
 			}
 
-			if (col->IsStatic())
+			if (!col->IsStatic())
 			{
-				const DirectX::BoundingBox aabb{ col->GetBoundingVolume() };
+				continue;
+			}
 
-				const int minX{ static_cast<int>((aabb.Center.x - aabb.Extents.x - gridOrigin.x) / cellSize) };
-				const int minZ{ static_cast<int>((aabb.Center.z - aabb.Extents.z - gridOrigin.z) / cellSize) };
-				const int maxX{ static_cast<int>((aabb.Center.x + aabb.Extents.x - gridOrigin.x) / cellSize) };
-				const int maxZ{ static_cast<int>((aabb.Center.z + aabb.Extents.z - gridOrigin.z) / cellSize) };
+			const DirectX::BoundingBox aabb{ col->GetBoundingVolume() };
 
-				for (int z{ minZ }; z <= maxZ; ++z)
+			const int minX{ static_cast<int>((aabb.Center.x - aabb.Extents.x - gridOrigin.x) / cellSize) };
+			const int minZ{ static_cast<int>((aabb.Center.z - aabb.Extents.z - gridOrigin.z) / cellSize) };
+			const int maxX{ static_cast<int>((aabb.Center.x + aabb.Extents.x - gridOrigin.x) / cellSize) };
+			const int maxZ{ static_cast<int>((aabb.Center.z + aabb.Extents.z - gridOrigin.z) / cellSize) };
+
+			for (int z{ minZ }; z <= maxZ; ++z)
+			{
+				if (z < 0 || z >= gridHeight)
 				{
-					for (int x{ minX }; x <= maxX; ++x)
+					continue;
+				}
+
+				for (int x{ minX }; x <= maxX; ++x)
+				{
+					if (x < 0 || x >= gridWidth)
 					{
-						if (x >= 0 && x < gridWidth && z >= 0 && z < gridHeight)
-						{
-							grid[z][x].staticColliders.emplace_back(col);
-						}
+						continue;
 					}
+
+					grid[z][x].staticColliders.emplace_back(col);
 				}
 			}
 		}
@@ -538,19 +549,26 @@ namespace TUK
 		{
 			for (int z{ minZ }; z <= maxZ; ++z)
 			{
+				if (z < 0 || z >= gridHeight)
+				{
+					continue;
+				}
+
 				for (int x{ minX }; x <= maxX; ++x)
 				{
-					if (x >= 0 && x < gridWidth && z >= 0 && z < gridHeight)
+					if (x < 0 || x >= gridWidth)
 					{
-						for (Collider* staticCol : grid[z][x].staticColliders)
-						{
-							if (staticCol == nullptr || staticCol == newCollider || staticCol->GetOwner() == nullptr)
-							{
-								continue;
-							}
+						continue;
+					}
 
-							result.emplace_back(staticCol);
+					for (Collider* staticCol : grid[z][x].staticColliders)
+					{
+						if (staticCol == nullptr || staticCol == newCollider || staticCol->GetOwner() == nullptr)
+						{
+							continue;
 						}
+
+						result.emplace_back(staticCol);
 					}
 				}
 			}

@@ -208,56 +208,58 @@ namespace TUK
 	void RenderSystem::SetCamera(Camera* newCamera)
 	{
 		camera = newCamera;
-		if (camera != nullptr && commandList != nullptr)
+		if (camera == nullptr || commandList == nullptr)
 		{
-			const Vector4D& rect{ camera->GetViewport() };
-			D3D12_VIEWPORT  vp{};
-			vp.TopLeftX = rect.x * static_cast<float>(width);
-			vp.TopLeftY = rect.y * static_cast<float>(height);
-			vp.Width = rect.z * static_cast<float>(width);
-			vp.Height = rect.w * static_cast<float>(height);
-			vp.MinDepth = 0.0f;
-			vp.MaxDepth = 1.0f;
+			return;
+		}
 
-			D3D12_RECT scissor{};
-			scissor.left = static_cast<LONG>(vp.TopLeftX);
-			scissor.top = static_cast<LONG>(vp.TopLeftY);
-			scissor.right = static_cast<LONG>(vp.TopLeftX + vp.Width);
-			scissor.bottom = static_cast<LONG>(vp.TopLeftY + vp.Height);
+		const Vector4D& rect{ camera->GetViewport() };
+		D3D12_VIEWPORT  vp{};
+		vp.TopLeftX = rect.x * static_cast<float>(width);
+		vp.TopLeftY = rect.y * static_cast<float>(height);
+		vp.Width = rect.z * static_cast<float>(width);
+		vp.Height = rect.w * static_cast<float>(height);
+		vp.MinDepth = 0.0f;
+		vp.MaxDepth = 1.0f;
 
-			commandList->RSSetViewports(1, &vp);
-			commandList->RSSetScissorRects(1, &scissor);
+		D3D12_RECT scissor{};
+		scissor.left = static_cast<LONG>(vp.TopLeftX);
+		scissor.top = static_cast<LONG>(vp.TopLeftY);
+		scissor.right = static_cast<LONG>(vp.TopLeftX + vp.Width);
+		scissor.bottom = static_cast<LONG>(vp.TopLeftY + vp.Height);
 
-			camera->UpdateFrustum();
-			CameraConstants data{};
-			data.viewMatrix = camera->GetViewMatrix();
-			data.projectionMatrix = camera->GetProjectionMatrix();
+		commandList->RSSetViewports(1, &vp);
+		commandList->RSSetScissorRects(1, &scissor);
 
-			cameraCbvAddress = UploadConstantsData(data);
-			commandList->SetGraphicsRootConstantBufferView(0, cameraCbvAddress);
+		camera->UpdateFrustum();
+		CameraConstants data{};
+		data.viewMatrix = camera->GetViewMatrix();
+		data.projectionMatrix = camera->GetProjectionMatrix();
 
-			D3D12_CPU_DESCRIPTOR_HANDLE gbufferRtvs[2]{};
-			gbufferRtvs[0] = gbufferRtvHeap->GetCPUDescriptorHandleForHeapStart();
-			gbufferRtvs[1] = gbufferRtvs[0];
-			gbufferRtvs[1].ptr += gbufferRtvDescriptorSize;
+		cameraCbvAddress = UploadConstantsData(data);
+		commandList->SetGraphicsRootConstantBufferView(0, cameraCbvAddress);
 
-			switch (camera->GetClearMode())
+		D3D12_CPU_DESCRIPTOR_HANDLE gbufferRtvs[2]{};
+		gbufferRtvs[0] = gbufferRtvHeap->GetCPUDescriptorHandleForHeapStart();
+		gbufferRtvs[1] = gbufferRtvs[0];
+		gbufferRtvs[1].ptr += gbufferRtvDescriptorSize;
+
+		switch (camera->GetClearMode())
+		{
+			case Camera::ClearType::SOLID_COLOR:
 			{
-				case Camera::ClearType::SOLID_COLOR:
-				{
-					const ColorRGBA& clearColor{ camera->GetClearColor() };
-					const float      clearAlbedo[4]{ clearColor.x, clearColor.y, clearColor.z, clearColor.w };
-					commandList->ClearRenderTargetView(gbufferRtvs[0], clearAlbedo, 0, nullptr);
-					break;
-				}
-				case Camera::ClearType::DEPTH_ONLY:
-				{
-					break;
-				}
-				case Camera::ClearType::NOTHING:
-				{
-					break;
-				}
+				const ColorRGBA& clearColor{ camera->GetClearColor() };
+				const float      clearAlbedo[4]{ clearColor.x, clearColor.y, clearColor.z, clearColor.w };
+				commandList->ClearRenderTargetView(gbufferRtvs[0], clearAlbedo, 0, nullptr);
+				break;
+			}
+			case Camera::ClearType::DEPTH_ONLY:
+			{
+				break;
+			}
+			case Camera::ClearType::NOTHING:
+			{
+				break;
 			}
 		}
 	}

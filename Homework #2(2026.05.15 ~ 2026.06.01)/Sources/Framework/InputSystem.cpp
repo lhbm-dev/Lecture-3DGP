@@ -44,34 +44,38 @@ namespace TUK
 
 		// Mouse Position
 		HWND hWnd{ GetActiveWindow() };
-		if (hWnd != nullptr)
+		if (hWnd == nullptr)
 		{
-			POINT pt;
-			GetCursorPos(&pt);
-
-			POINT clientPt = pt;
-			ScreenToClient(hWnd, &clientPt);
-
-			prevMousePosition = mousePosition;
-			mousePosition.x = static_cast<float>(clientPt.x);
-			mousePosition.y = static_cast<float>(clientPt.y);
-
-			if (isCursorLocked)
-			{
-				RECT rect;
-				GetClientRect(hWnd, &rect);
-				int centerX{ (rect.right - rect.left) / 2 };
-				int centerY{ (rect.bottom - rect.top) / 2 };
-
-				POINT centerPt{ centerX, centerY };
-				ClientToScreen(hWnd, &centerPt);
-				SetCursorPos(centerPt.x, centerPt.y);
-
-				// 다음 프레임의 이전 위치에 중심점을 사용
-				mousePosition.x = static_cast<float>(centerX);
-				mousePosition.y = static_cast<float>(centerY);
-			}
+			return;
 		}
+
+		POINT pt;
+		GetCursorPos(&pt);
+
+		POINT clientPt = pt;
+		ScreenToClient(hWnd, &clientPt);
+
+		prevMousePosition = mousePosition;
+		mousePosition.x = static_cast<float>(clientPt.x);
+		mousePosition.y = static_cast<float>(clientPt.y);
+
+		if (!isCursorLocked)
+		{
+			return;
+		}
+
+		RECT rect;
+		GetClientRect(hWnd, &rect);
+		int centerX{ (rect.right - rect.left) / 2 };
+		int centerY{ (rect.bottom - rect.top) / 2 };
+
+		POINT centerPt{ centerX, centerY };
+		ClientToScreen(hWnd, &centerPt);
+		SetCursorPos(centerPt.x, centerPt.y);
+
+		// 다음 프레임의 이전 위치에 중심점을 사용
+		mousePosition.x = static_cast<float>(centerX);
+		mousePosition.y = static_cast<float>(centerY);
 	}
 
 	bool InputSystem::IsKeyPressed(KeyCode key) const
