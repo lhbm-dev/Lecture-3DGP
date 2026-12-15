@@ -42,9 +42,14 @@ namespace TUK
 		std::vector<AnimationTransform> transforms(count);
 		for (auto& transform : transforms)
 		{
-			if (!reader.Read(transform.path) || !reader.ReadCount(count, sizeof(AnimationFrame)))
+			if (!reader.Read(transform.path))
 			{
-				return std::unexpected("애니메이션 트랜스폼 데이터가 유효하지 않습니다.");
+				return std::unexpected("애니메이션 트랜스폼 대상 경로를 읽지 못했습니다.");
+			}
+
+			if (!reader.ReadCount(count, sizeof(AnimationFrame)))
+			{
+				return std::unexpected("애니메이션 프레임 개수가 유효하지 않습니다.");
 			}
 
 			transform.frames.resize(count);
@@ -70,9 +75,14 @@ namespace TUK
 		std::unordered_set<std::string> paths;
 		for (const auto& transform : transforms)
 		{
-			if (!paths.insert(transform.path).second || transform.frames.empty())
+			if (!paths.insert(transform.path).second)
 			{
-				return std::unexpected("중복된 애니메이션 대상이 있거나 프레임이 비어 있습니다.");
+				return std::unexpected("중복된 애니메이션 대상이 있습니다.");
+			}
+
+			if (transform.frames.empty())
+			{
+				return std::unexpected("애니메이션 프레임이 비어 있습니다.");
 			}
 
 			F32 previous = -1.0f;
@@ -84,10 +94,15 @@ namespace TUK
 					magnitude += component * component;
 				}
 
-				if (frame.time < 0.0f || frame.time < previous || frame.time > length || !std::isfinite(magnitude) ||
-					magnitude < 0.000001f)
+				const bool hasInvalidTime = frame.time < 0.0f || frame.time < previous || frame.time > length;
+				if (hasInvalidTime)
 				{
-					return std::unexpected("애니메이션 프레임 시간 또는 회전값이 유효하지 않습니다.");
+					return std::unexpected("애니메이션 프레임 시간이 유효하지 않습니다.");
+				}
+
+				if (!std::isfinite(magnitude) || magnitude < 0.000001f)
+				{
+					return std::unexpected("애니메이션 프레임 회전값이 유효하지 않습니다.");
 				}
 
 				previous = frame.time;

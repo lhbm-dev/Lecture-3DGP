@@ -23,22 +23,24 @@ void PlayerTankController::OnStart()
 	projectileMesh = Assets::LoadAsset<MeshAsset>("Resources/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh");
 	projectileMaterial = Assets::LoadAsset<MaterialAsset>("Resources/Materials/Bullets_M.tukmat");
 
-	if (GameObject* owner = GetOwner())
+	GameObject* owner = GetOwner();
+	if (!owner)
 	{
-		if (Transform* transform = owner->GetComponent<Transform>())
-		{
-			yawRotation = ExtractHorizontalYawRotation(transform->GetWorldRotation());
-			Vector3D<F32>         position = transform->GetWorldPosition();
-			const Quaternion<F32> alignedRotation = AlignTankToTerrain(
-				owner->GetScene(),
-				position,
-				smoothedUp,
-				yawRotation * Vector3D<F32>::GetForward(),
-				1.0f);
-			transform->SetWorldPosition(position);
-			transform->SetWorldRotation(alignedRotation);
-		}
+		return;
 	}
+
+	Transform* transform = owner->GetComponent<Transform>();
+	if (!transform)
+	{
+		return;
+	}
+
+	yawRotation = ExtractHorizontalYawRotation(transform->GetWorldRotation());
+	Vector3D<F32>         position = transform->GetWorldPosition();
+	const Quaternion<F32> alignedRotation =
+		AlignTankToTerrain(owner->GetScene(), position, smoothedUp, yawRotation * Vector3D<F32>::GetForward(), 1.0f);
+	transform->SetWorldPosition(position);
+	transform->SetWorldRotation(alignedRotation);
 }
 
 void PlayerTankController::OnUpdate()
@@ -98,7 +100,12 @@ void PlayerTankController::Fire(const Vector3D<F32>& direction)
 {
 	Scene*           scene = GetOwner()->GetScene();
 	const Transform* transform = GetOwner()->GetComponent<Transform>();
-	if (!scene || !transform || !projectileMesh || !projectileMaterial)
+	if (!scene || !transform)
+	{
+		return;
+	}
+
+	if (!projectileMesh || !projectileMaterial)
 	{
 		return;
 	}

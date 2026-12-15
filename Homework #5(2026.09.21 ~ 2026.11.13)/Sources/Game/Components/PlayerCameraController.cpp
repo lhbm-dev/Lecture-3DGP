@@ -78,7 +78,12 @@ void PlayerCameraController::OnLateUpdate()
 
 void PlayerCameraController::OnPostRender(GPUCommandBuffer& commandBuffer)
 {
-	if (!isFirstPerson || !target || !crosshairTexture || !crosshairMaterial)
+	if (!isFirstPerson)
+	{
+		return;
+	}
+
+	if (!target || !crosshairTexture || !crosshairMaterial)
 	{
 		return;
 	}

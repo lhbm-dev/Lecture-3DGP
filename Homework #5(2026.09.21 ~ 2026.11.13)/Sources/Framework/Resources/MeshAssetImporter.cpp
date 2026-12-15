@@ -94,15 +94,26 @@ namespace TUK
 		parsedIndices.resize(count);
 		for (U32& index : parsedIndices)
 		{
-			if (!reader.Read(index) || index >= parsedPositions.size())
+			if (!reader.Read(index))
+			{
+				return std::unexpected("메시 인덱스를 읽지 못했습니다.");
+			}
+
+			if (index >= parsedPositions.size())
 			{
 				return std::unexpected("메시 인덱스가 정점 범위를 벗어났습니다.");
 			}
 		}
 
-		if (!reader.IsAtEnd() || parsedPositions.empty() || parsedNormals.size() != parsedPositions.size() ||
-			(!parsedUVs.empty() && parsedUVs.size() != parsedPositions.size()) || parsedIndices.empty() ||
-			parsedIndices.size() % 3 != 0)
+		if (!reader.IsAtEnd())
+		{
+			return std::unexpected("메시 파일 끝에 예상치 못한 데이터가 남아 있습니다.");
+		}
+
+		const bool hasValidVertexStreams = !parsedPositions.empty() && parsedNormals.size() == parsedPositions.size() &&
+										   (parsedUVs.empty() || parsedUVs.size() == parsedPositions.size());
+		const bool hasValidIndices = !parsedIndices.empty() && parsedIndices.size() % 3 == 0;
+		if (!hasValidVertexStreams || !hasValidIndices)
 		{
 			return std::unexpected("메시 정점 속성 또는 인덱스 개수가 유효하지 않습니다.");
 		}

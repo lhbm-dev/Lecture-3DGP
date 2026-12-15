@@ -79,7 +79,8 @@ void ProjectileController::OnUpdate()
 	F32                 nearestDistance = moveSpeed * (elapsedTime - previousTime);
 	GameObject*         hitObject = nullptr;
 
-	if (Scene* scene = owner->GetScene(); scene && !targetTag.empty() && nearestDistance > 0.0f)
+	Scene* scene = owner->GetScene();
+	if (scene && !targetTag.empty() && nearestDistance > 0.0f)
 	{
 		for (GameObject* candidate : scene->GetObjects())
 		{
@@ -96,71 +97,83 @@ void ProjectileController::OnUpdate()
 			for (Component* component : candidate->GetComponents())
 			{
 				const Collider* collider = dynamic_cast<const Collider*>(component);
-				F32             hitDistance = 0.0f;
-				if (collider && collider->Raycast(previousPosition, launchDirection, hitDistance, nearestDistance))
+				if (!collider)
 				{
-					nearestDistance = hitDistance;
-					hitObject = candidate;
+					continue;
 				}
+
+				F32 hitDistance = 0.0f;
+				if (!collider->Raycast(previousPosition, launchDirection, hitDistance, nearestDistance))
+				{
+					continue;
+				}
+
+				nearestDistance = hitDistance;
+				hitObject = candidate;
 			}
 		}
 	}
 
-	if (hitObject)
+	if (!hitObject)
 	{
-		const Vector3D<F32> hitPosition = previousPosition + launchDirection * nearestDistance;
-		const bool          isTargetHit = hitObject->CompareTag(targetTag);
-		SpawnExplosionBillboard(owner->GetScene(), hitPosition, isTargetHit ? 8.0f : 5.0f);
+		Transform* transform = owner->GetComponent<Transform>();
+		ASSERT_FMT(transform, "발사체의 Transform 컴포넌트를 찾을 수 없습니다.");
 
-		if (isTargetHit)
+		transform->SetWorldPosition(position);
+
+		if (elapsedTime >= lifetime)
 		{
-			bool shouldDestroy = true;
-			if (EnemyTankController* enemyTank = hitObject->GetComponent<EnemyTankController>())
-			{
-				shouldDestroy = enemyTank->TakeDamage(1);
-				LOG_INFO("적 전차 피격! 현재 체력={}", enemyTank->GetHealth());
-			}
-			else if (EnemyJetController* enemyJet = hitObject->GetComponent<EnemyJetController>())
-			{
-				shouldDestroy = enemyJet->TakeDamage(1);
-				LOG_INFO("적 전투기 피격! 현재 체력={}", enemyJet->GetHealth());
-			}
-			else if (PlayerTankController* playerTank = hitObject->GetComponent<PlayerTankController>())
-			{
-				shouldDestroy = playerTank->TakeDamage(1);
-				LOG_INFO("플레이어 전차 피격! 현재 체력={}", playerTank->GetHealth());
-			}
-			else if (PlayerJetController* playerJet = hitObject->GetComponent<PlayerJetController>())
-			{
-				shouldDestroy = playerJet->TakeDamage(1);
-				LOG_INFO("플레이어 전투기 피격! 현재 체력={}", playerJet->GetHealth());
-			}
-
-			LOG_INFO(
-				"발사체 명중: 발사체 이름={}, 태그={}; 대상 이름={}, 태그={}",
-				owner->GetName(),
-				owner->GetTag(),
-				hitObject->GetName(),
-				hitObject->GetTag());
-			if (shouldDestroy)
-			{
-				DestroyHierarchy(hitObject);
-			}
+			owner->Destroy();
 		}
 
+		return;
+	}
+
+	const Vector3D<F32> hitPosition = previousPosition + launchDirection * nearestDistance;
+	const bool          isTargetHit = hitObject->CompareTag(targetTag);
+	SpawnExplosionBillboard(owner->GetScene(), hitPosition, isTargetHit ? 8.0f : 5.0f);
+
+	if (!isTargetHit)
+	{
 		owner->Destroy();
 		return;
 	}
 
-	Transform* transform = owner->GetComponent<Transform>();
-	ASSERT_FMT(transform, "발사체의 Transform 컴포넌트를 찾을 수 없습니다.");
-
-	transform->SetWorldPosition(position);
-
-	if (elapsedTime >= lifetime)
+	bool shouldDestroy = true;
+	if (EnemyTankController* enemyTank = hitObject->GetComponent<EnemyTankController>())
 	{
-		owner->Destroy();
+		shouldDestroy = enemyTank->TakeDamage(1);
+		LOG_INFO("적 전차 피격! 현재 체력={}", enemyTank->GetHealth());
 	}
+	else if (EnemyJetController* enemyJet = hitObject->GetComponent<EnemyJetController>())
+	{
+		shouldDestroy = enemyJet->TakeDamage(1);
+		LOG_INFO("적 전투기 피격! 현재 체력={}", enemyJet->GetHealth());
+	}
+	else if (PlayerTankController* playerTank = hitObject->GetComponent<PlayerTankController>())
+	{
+		shouldDestroy = playerTank->TakeDamage(1);
+		LOG_INFO("플레이어 전차 피격! 현재 체력={}", playerTank->GetHealth());
+	}
+	else if (PlayerJetController* playerJet = hitObject->GetComponent<PlayerJetController>())
+	{
+		shouldDestroy = playerJet->TakeDamage(1);
+		LOG_INFO("플레이어 전투기 피격! 현재 체력={}", playerJet->GetHealth());
+	}
+
+	LOG_INFO(
+		"발사체 명중: 발사체 이름={}, 태그={}; 대상 이름={}, 태그={}",
+		owner->GetName(),
+		owner->GetTag(),
+		hitObject->GetName(),
+		hitObject->GetTag());
+
+	if (shouldDestroy)
+	{
+		DestroyHierarchy(hitObject);
+	}
+
+	owner->Destroy();
 }
 
 void ProjectileController::DestroyHierarchy(GameObject* gameObject) noexcept

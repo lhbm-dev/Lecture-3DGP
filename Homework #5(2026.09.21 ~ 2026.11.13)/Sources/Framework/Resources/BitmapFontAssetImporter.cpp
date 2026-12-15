@@ -104,10 +104,15 @@ namespace TUK
 		std::unordered_map<I32, const FontAtlasData*> atlases;
 		for (const auto& atlas : parsedAtlases)
 		{
-			if (atlas.index < 0 || atlas.width <= 0 || atlas.height <= 0 ||
-				!atlases.emplace(atlas.index, &atlas).second)
+			const bool hasValidDimensions = atlas.index >= 0 && atlas.width > 0 && atlas.height > 0;
+			if (!hasValidDimensions)
 			{
-				return std::unexpected("폰트 아틀라스가 유효하지 않거나 중복되었습니다.");
+				return std::unexpected("폰트 아틀라스 크기 또는 인덱스가 유효하지 않습니다.");
+			}
+
+			if (!atlases.emplace(atlas.index, &atlas).second)
+			{
+				return std::unexpected("폰트 아틀라스 인덱스가 중복되었습니다.");
 			}
 		}
 
@@ -115,17 +120,28 @@ namespace TUK
 		for (const auto& character : parsedCharacters)
 		{
 			const auto page = atlases.find(character.atlasIndex);
-			if (page == atlases.end() || character.unicode > 0x10FFFF ||
-				(character.unicode >= 0xD800 && character.unicode <= 0xDFFF) ||
-				!characters.insert(character.unicode).second)
+			if (page == atlases.end())
 			{
-				return std::unexpected("폰트 문자 매핑이 유효하지 않습니다.");
+				return std::unexpected("폰트 문자가 참조하는 아틀라스를 찾을 수 없습니다.");
+			}
+
+			const bool isSurrogate = character.unicode >= 0xD800 && character.unicode <= 0xDFFF;
+			if (character.unicode > 0x10FFFF || isSurrogate)
+			{
+				return std::unexpected("폰트 문자의 유니코드 값이 유효하지 않습니다.");
+			}
+
+			if (!characters.insert(character.unicode).second)
+			{
+				return std::unexpected("폰트 문자 코드가 중복되었습니다.");
 			}
 
 			for (const auto& rect : { character.glyphRect, character.sampleRect })
 			{
-				if (rect[0] < 0 || rect[1] < 0 || rect[2] < 0 || rect[3] < 0 ||
-					rect[0] + rect[2] > page->second->width || rect[1] + rect[3] > page->second->height)
+				const bool hasNegativeOriginOrSize = rect[0] < 0 || rect[1] < 0 || rect[2] < 0 || rect[3] < 0;
+				const bool exceedsAtlasBounds =
+					rect[0] + rect[2] > page->second->width || rect[1] + rect[3] > page->second->height;
+				if (hasNegativeOriginOrSize || exceedsAtlasBounds)
 				{
 					return std::unexpected("폰트 글리프 영역이 아틀라스 범위를 벗어났습니다.");
 				}

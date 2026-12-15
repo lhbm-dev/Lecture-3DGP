@@ -107,35 +107,47 @@ void EnemyTankController::OnLateUpdate()
 		return;
 	}
 
-	const Vector3D<F32> offset = targetTransform->GetWorldPosition() - transform->GetWorldPosition();
-	if (offset.GetSqrMagnitude() <= attackRange * attackRange && fireTimeRemaining <= 0.0f)
+	if (fireTimeRemaining > 0.0f)
 	{
-		const Vector3D<F32> muzzlePosition =
-			transform->GetWorldPosition() + transform->GetWorldRotation() * muzzleOffset;
-		const Vector3D<F32> aimPosition = targetTransform->GetWorldPosition() + aimOffset;
-		const Vector3D<F32> direction = aimPosition - muzzlePosition;
-		if (!direction.IsZero())
-		{
-			Fire(direction.GetNormalized());
-			fireTimeRemaining = fireInterval;
-		}
+		return;
 	}
+
+	const Vector3D<F32> offset = targetTransform->GetWorldPosition() - transform->GetWorldPosition();
+	if (offset.GetSqrMagnitude() > attackRange * attackRange)
+	{
+		return;
+	}
+
+	const Vector3D<F32> muzzlePosition = transform->GetWorldPosition() + transform->GetWorldRotation() * muzzleOffset;
+	const Vector3D<F32> aimPosition = targetTransform->GetWorldPosition() + aimOffset;
+	const Vector3D<F32> direction = aimPosition - muzzlePosition;
+	if (direction.IsZero())
+	{
+		return;
+	}
+
+	Fire(direction.GetNormalized());
+	fireTimeRemaining = fireInterval;
 }
 
 GameObject* EnemyTankController::GetTarget() const noexcept
 {
 	const Scene* scene = GetOwner()->GetScene();
-	if (target && scene)
+	if (!target || !scene)
 	{
-		for (const GameObject* gameObject : scene->GetObjects())
+		return nullptr;
+	}
+
+	for (const GameObject* gameObject : scene->GetObjects())
+	{
+		if (gameObject != target)
 		{
-			if (gameObject == target)
-			{
-				return !gameObject->IsDestroyed() && gameObject->IsEnabled() && gameObject->CompareTag("Player")
-						   ? target
-						   : nullptr;
-			}
+			continue;
 		}
+
+		const bool isValidPlayer =
+			!gameObject->IsDestroyed() && gameObject->IsEnabled() && gameObject->CompareTag("Player");
+		return isValidPlayer ? target : nullptr;
 	}
 
 	return nullptr;
@@ -170,16 +182,22 @@ void EnemyTankController::UpdateTarget()
 		}
 	}
 
-	if (!target)
+	if (target)
 	{
-		GameObject*      player = scene->FindGameObjectByTag("Player");
-		const Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
-		if (playerTransform && player->IsEnabled() &&
-			(playerTransform->GetWorldPosition() - transform->GetWorldPosition()).GetSqrMagnitude() <=
-				detectionRange * detectionRange)
-		{
-			target = player;
-		}
+		return;
+	}
+
+	GameObject*      player = scene->FindGameObjectByTag("Player");
+	const Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
+	if (!playerTransform || !player->IsEnabled())
+	{
+		return;
+	}
+
+	const F32 sqrDistance = (playerTransform->GetWorldPosition() - transform->GetWorldPosition()).GetSqrMagnitude();
+	if (sqrDistance <= detectionRange * detectionRange)
+	{
+		target = player;
 	}
 }
 
@@ -187,7 +205,12 @@ void EnemyTankController::Fire(const Vector3D<F32>& direction)
 {
 	Scene*           scene = GetOwner()->GetScene();
 	const Transform* transform = GetOwner()->GetComponent<Transform>();
-	if (!scene || !transform || !projectileMesh || !projectileMaterial)
+	if (!scene || !transform)
+	{
+		return;
+	}
+
+	if (!projectileMesh || !projectileMaterial)
 	{
 		return;
 	}

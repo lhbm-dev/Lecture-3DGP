@@ -111,7 +111,12 @@ void PlayerJetController::Fire(const Vector3D<F32>& direction)
 {
 	Scene*           scene = GetOwner()->GetScene();
 	const Transform* transform = GetOwner()->GetComponent<Transform>();
-	if (!scene || !transform || !projectileMesh || !projectileMaterial)
+	if (!scene || !transform)
+	{
+		return;
+	}
+
+	if (!projectileMesh || !projectileMaterial)
 	{
 		return;
 	}

@@ -123,7 +123,12 @@ void SceneTransition::CloseComplete()
 
 bool SceneTransition::Go(Scene* scene, F32 duration)
 {
-	if (!scenes || IsActive() || !scene || scene == scenes->GetCurrentScene())
+	if (!scenes || IsActive())
+	{
+		return false;
+	}
+
+	if (!scene || scene == scenes->GetCurrentScene())
 	{
 		return false;
 	}

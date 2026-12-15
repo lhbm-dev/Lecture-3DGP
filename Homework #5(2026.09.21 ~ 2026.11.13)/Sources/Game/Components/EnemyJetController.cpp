@@ -16,6 +16,37 @@
 
 using namespace TUK;
 
+namespace
+{
+	/**
+	 * @brief 소유 게임 오브젝트가 속한 씬에서 유효한 지형 컴포넌트를 찾습니다.
+	 * @param[in] owner 지형을 조회할 컴포넌트의 소유 오브젝트
+	 * @return 유효한 지형 컴포넌트, 없으면 nullptr
+	 */
+	[[nodiscard]] const Terrain* FindValidTerrain(const GameObject* owner) noexcept
+	{
+		if (!owner)
+		{
+			return nullptr;
+		}
+
+		const Scene* scene = owner->GetScene();
+		if (!scene)
+		{
+			return nullptr;
+		}
+
+		const GameObject* terrainObject = scene->FindGameObjectByTag("Terrain");
+		if (!terrainObject)
+		{
+			return nullptr;
+		}
+
+		const Terrain* terrain = terrainObject->GetComponent<Terrain>();
+		return terrain && terrain->IsValid() ? terrain : nullptr;
+	}
+}
+
 void EnemyJetController::OnStart()
 {
 	SelectRandomDirection();
@@ -74,24 +105,18 @@ void EnemyJetController::OnUpdate()
 	const Vector3D<F32> forward = rotation * Vector3D<F32>::GetForward();
 	Vector3D<F32>       nextPosition = position + forward * (moveSpeed * deltaTime);
 
-	if (Scene* scene = owner->GetScene())
+	if (const Terrain* terrain = FindValidTerrain(owner))
 	{
-		if (const GameObject* terrainObject = scene->FindGameObjectByTag("Terrain"))
+		const F32 terrainHeight = terrain->SampleHeightAtWorldPosition(nextPosition);
+		const F32 minAllowedY = terrainHeight + minAltitude;
+		if (nextPosition.GetY() < minAllowedY)
 		{
-			if (const Terrain* terrain = terrainObject->GetComponent<Terrain>(); terrain && terrain->IsValid())
-			{
-				const F32 terrainHeight = terrain->SampleHeightAtWorldPosition(nextPosition);
-				const F32 minAllowedY = terrainHeight + minAltitude;
-				if (nextPosition.GetY() < minAllowedY)
-				{
-					nextPosition.SetY(minAllowedY);
+			nextPosition.SetY(minAllowedY);
 
-					Vector3D<F32> climbDirection = forward;
-					climbDirection.SetY(std::max(0.3f, std::abs(climbDirection.GetY()) + 0.2f));
-					climbDirection.Normalize();
-					targetRotation = Quaternion<F32>::LookRotation(climbDirection, Vector3D<F32>::GetUp());
-				}
-			}
+			Vector3D<F32> climbDirection = forward;
+			climbDirection.SetY(std::max(0.3f, std::abs(climbDirection.GetY()) + 0.2f));
+			climbDirection.Normalize();
+			targetRotation = Quaternion<F32>::LookRotation(climbDirection, Vector3D<F32>::GetUp());
 		}
 	}
 
@@ -108,6 +133,10 @@ void EnemyJetController::OnLateUpdate()
 	}
 
 	fireTimeRemaining = std::max(0.0f, fireTimeRemaining - Time::GetDeltaTime());
+	if (fireTimeRemaining > 0.0f)
+	{
+		return;
+	}
 
 	const GameObject* attackTarget = GetTarget();
 	const Transform*  targetTransform = attackTarget ? attackTarget->GetComponent<Transform>() : nullptr;
@@ -117,34 +146,41 @@ void EnemyJetController::OnLateUpdate()
 	}
 
 	const Vector3D<F32> offset = targetTransform->GetWorldPosition() - transform->GetWorldPosition();
-	if (offset.GetSqrMagnitude() <= attackRange * attackRange && fireTimeRemaining <= 0.0f)
+	if (offset.GetSqrMagnitude() > attackRange * attackRange)
 	{
-		const Vector3D<F32> muzzlePosition =
-			transform->GetWorldPosition() + transform->GetWorldRotation() * muzzleOffset;
-		const Vector3D<F32> aimPosition = targetTransform->GetWorldPosition();
-		const Vector3D<F32> direction = aimPosition - muzzlePosition;
-		if (!direction.IsZero())
-		{
-			Fire(direction.GetNormalized());
-			fireTimeRemaining = fireInterval;
-		}
+		return;
 	}
+
+	const Vector3D<F32> muzzlePosition = transform->GetWorldPosition() + transform->GetWorldRotation() * muzzleOffset;
+	const Vector3D<F32> aimPosition = targetTransform->GetWorldPosition();
+	const Vector3D<F32> direction = aimPosition - muzzlePosition;
+	if (direction.IsZero())
+	{
+		return;
+	}
+
+	Fire(direction.GetNormalized());
+	fireTimeRemaining = fireInterval;
 }
 
 GameObject* EnemyJetController::GetTarget() const noexcept
 {
 	const Scene* scene = GetOwner()->GetScene();
-	if (target && scene)
+	if (!target || !scene)
 	{
-		for (const GameObject* gameObject : scene->GetObjects())
+		return nullptr;
+	}
+
+	for (const GameObject* gameObject : scene->GetObjects())
+	{
+		if (gameObject != target)
 		{
-			if (gameObject == target)
-			{
-				return !gameObject->IsDestroyed() && gameObject->IsEnabled() && gameObject->CompareTag("Player")
-						   ? target
-						   : nullptr;
-			}
+			continue;
 		}
+
+		const bool isValidPlayer =
+			!gameObject->IsDestroyed() && gameObject->IsEnabled() && gameObject->CompareTag("Player");
+		return isValidPlayer ? target : nullptr;
 	}
 
 	return nullptr;
@@ -155,25 +191,16 @@ void EnemyJetController::SelectRandomDirection()
 	const F32 yaw = Random::RandFloat(-std::numbers::pi_v<F32>, std::numbers::pi_v<F32>);
 	F32       minHeightRatio = -0.5f;
 
-	if (const GameObject* owner = GetOwner())
+	const GameObject* owner = GetOwner();
+	const Terrain*    terrain = FindValidTerrain(owner);
+	const Transform*  transform = owner ? owner->GetComponent<Transform>() : nullptr;
+	if (terrain && transform)
 	{
-		if (const Scene* scene = owner->GetScene())
+		const F32 currentY = transform->GetWorldPosition().GetY();
+		const F32 terrainY = terrain->SampleHeightAtWorldPosition(transform->GetWorldPosition());
+		if (currentY <= terrainY + minAltitude * 1.5f)
 		{
-			if (const GameObject* terrainObject = scene->FindGameObjectByTag("Terrain"))
-			{
-				if (const Terrain* terrain = terrainObject->GetComponent<Terrain>(); terrain && terrain->IsValid())
-				{
-					if (const Transform* transform = owner->GetComponent<Transform>())
-					{
-						const F32 currentY = transform->GetWorldPosition().GetY();
-						const F32 terrainY = terrain->SampleHeightAtWorldPosition(transform->GetWorldPosition());
-						if (currentY <= terrainY + minAltitude * 1.5f)
-						{
-							minHeightRatio = 0.1f;
-						}
-					}
-				}
-			}
+			minHeightRatio = 0.1f;
 		}
 	}
 
@@ -207,16 +234,22 @@ void EnemyJetController::UpdateTarget()
 		}
 	}
 
-	if (!target)
+	if (target)
 	{
-		GameObject*      player = scene->FindGameObjectByTag("Player");
-		const Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
-		if (playerTransform && player->IsEnabled() &&
-			(playerTransform->GetWorldPosition() - transform->GetWorldPosition()).GetSqrMagnitude() <=
-				detectionRange * detectionRange)
-		{
-			target = player;
-		}
+		return;
+	}
+
+	GameObject*      player = scene->FindGameObjectByTag("Player");
+	const Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
+	if (!playerTransform || !player->IsEnabled())
+	{
+		return;
+	}
+
+	const F32 sqrDistance = (playerTransform->GetWorldPosition() - transform->GetWorldPosition()).GetSqrMagnitude();
+	if (sqrDistance <= detectionRange * detectionRange)
+	{
+		target = player;
 	}
 }
 
@@ -224,7 +257,12 @@ void EnemyJetController::Fire(const Vector3D<F32>& direction)
 {
 	Scene*           scene = GetOwner()->GetScene();
 	const Transform* transform = GetOwner()->GetComponent<Transform>();
-	if (!scene || !transform || !projectileMesh || !projectileMaterial)
+	if (!scene || !transform)
+	{
+		return;
+	}
+
+	if (!projectileMesh || !projectileMaterial)
 	{
 		return;
 	}
