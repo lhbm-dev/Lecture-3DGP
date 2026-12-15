@@ -13,5 +13,4 @@
 *.ico binary
 *.lib binary
 *.msi binary
-*.obj binary
 *.raw binary
