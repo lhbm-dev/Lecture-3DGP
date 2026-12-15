@@ -24,7 +24,7 @@ namespace TUK
 		/**
 		 * @brief 생성할 창의 제목 표시줄 문자열.
 		 */
-		LPCTSTR caption;
+		LPCWSTR caption;
 
 		/**
 		 * @brief 생성할 창의 화면 좌표 위치(픽셀).

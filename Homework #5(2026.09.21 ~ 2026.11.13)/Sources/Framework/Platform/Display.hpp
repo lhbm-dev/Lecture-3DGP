@@ -57,13 +57,13 @@ namespace TUK
 		 * @brief 창의 제목 표시줄 문자열을 반환합니다.
 		 * @return 창 제목 문자열 포인터
 		 */
-		[[nodiscard]] LPCTSTR GetCaption() const noexcept;
+		[[nodiscard]] LPCWSTR GetCaption() const noexcept;
 
 		/**
 		 * @brief 창의 제목 표시줄 문자열을 설정합니다.
 		 * @param[in] value 새로 설정할 창 제목 문자열
 		 */
-		void SetCaption(LPCTSTR value) noexcept;
+		void SetCaption(LPCWSTR value) noexcept;
 
 		/**
 		 * @brief 화면 좌표 기준의 창 왼쪽 위 모서리 위치를 반환합니다.

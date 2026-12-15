@@ -76,8 +76,8 @@ SystemStatus MyGame::Startup()
 		return SystemStatus::FAILURE;
 	}
 
-	TCHAR caption[256]{};
-	LoadString(GetModuleHandle(nullptr), IDS_WNDCAPTION, caption, 256);
+	WCHAR caption[256]{};
+	LoadStringW(GetModuleHandleW(nullptr), IDS_WNDCAPTION, caption, static_cast<I32>(std::size(caption)));
 
 	DisplayOptions options{};
 	options.caption = caption;

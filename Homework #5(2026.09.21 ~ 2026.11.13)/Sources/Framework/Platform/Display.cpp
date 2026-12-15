@@ -39,22 +39,22 @@ namespace TUK
 		return id;
 	}
 
-	LPCTSTR Display::GetCaption() const noexcept
+	LPCWSTR Display::GetCaption() const noexcept
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		static std::array<TCHAR, 256> caption;
-		std::ranges::fill(caption, TCHAR{});
+		static std::array<WCHAR, 256> caption;
+		std::ranges::fill(caption, WCHAR{});
 
-		GetWindowText(hWnd, caption.data(), static_cast<I32>(caption.size()));
+		GetWindowTextW(hWnd, caption.data(), static_cast<I32>(caption.size()));
 		return caption.data();
 	}
 
-	void Display::SetCaption(LPCTSTR value) noexcept
+	void Display::SetCaption(LPCWSTR value) noexcept
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		SetWindowText(hWnd, value);
+		SetWindowTextW(hWnd, value);
 	}
 
 	Vector2D<I32> Display::GetPosition() const noexcept
@@ -109,8 +109,8 @@ namespace TUK
 		rect.right = size.GetX();
 		rect.bottom = size.GetY();
 
-		const DWORD style = static_cast<DWORD>(GetWindowLongPtr(hWnd, GWL_STYLE));
-		const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtr(hWnd, GWL_EXSTYLE));
+		const DWORD style = static_cast<DWORD>(GetWindowLongPtrW(hWnd, GWL_STYLE));
+		const DWORD exStyle = static_cast<DWORD>(GetWindowLongPtrW(hWnd, GWL_EXSTYLE));
 
 		AdjustWindowRectEx(&rect, style, FALSE, exStyle);
 
@@ -138,27 +138,27 @@ namespace TUK
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		return static_cast<DWORD>(GetWindowLongPtr(hWnd, GWL_STYLE));
+		return static_cast<DWORD>(GetWindowLongPtrW(hWnd, GWL_STYLE));
 	}
 
 	void Display::SetStyle(DWORD value) noexcept
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		SetWindowLongPtr(hWnd, GWL_STYLE, value);
+		SetWindowLongPtrW(hWnd, GWL_STYLE, value);
 	}
 
 	DWORD Display::GetStyleEx() const noexcept
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		return static_cast<DWORD>(GetWindowLongPtr(hWnd, GWL_EXSTYLE));
+		return static_cast<DWORD>(GetWindowLongPtrW(hWnd, GWL_EXSTYLE));
 	}
 
 	void Display::SetStyleEx(DWORD value) noexcept
 	{
 		ASSERT_FMT(hWnd, "해당 Display 내 HWND가 nullptr입니다.");
 
-		SetWindowLongPtr(hWnd, GWL_EXSTYLE, value);
+		SetWindowLongPtrW(hWnd, GWL_EXSTYLE, value);
 	}
 }

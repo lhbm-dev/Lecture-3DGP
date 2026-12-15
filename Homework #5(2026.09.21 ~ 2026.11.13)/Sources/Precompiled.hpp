@@ -53,7 +53,6 @@
 #include <string>
 #include <string_view>
 #include <syncstream>
-#include <tchar.h>
 #include <tuple>
 #include <type_traits>
 #include <typeindex>

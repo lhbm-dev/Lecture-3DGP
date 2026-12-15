@@ -167,7 +167,7 @@ namespace TUK
 		/**
 		 * @brief Win32 창 클래스 등록에 사용하는 클래스 이름.
 		 */
-		TCHAR wndClassName[WNDCLASS_NAME_LENGTH];
+		WCHAR wndClassName[WNDCLASS_NAME_LENGTH];
 
 		/**
 		 * @brief 새 창을 생성할 때 사용하는 등록된 창 클래스 식별자.
@@ -182,7 +182,7 @@ namespace TUK
 
 	inline DisplaySubsystem::DisplaySubsystem() noexcept
 		: EngineSubsystem(10)
-		, instance(GetModuleHandle(nullptr))
+		, instance(GetModuleHandleW(nullptr))
 		, wndClassName{}
 		, wndClass{}
 	{
