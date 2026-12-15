@@ -58,7 +58,7 @@
 | Windows SDK | Windows 10 SDK (`10.0`) |
 | 디버깅 작업 디렉터리 | `$(ProjectDir)` |
 | 셰이더 | HLSL (`Resources/Shaders/Standard.hlsl`, 런타임 `D3DCompiler` 컴파일) |
-| 솔루션 | [`Lecture_3DGP.slnx`](./Lecture_3DGP.slnx) |
+| 솔루션 | [`Lecture-3DGP.slnx`](./Lecture-3DGP.slnx) |
 
 ## 디렉터리 및 파일 구조
 
