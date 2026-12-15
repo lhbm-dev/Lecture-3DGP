@@ -179,8 +179,9 @@ void RotatingObstacle::OnUpdate()
 	Object* hitBullet = nullptr;
 	for (const std::unique_ptr<Object>& object : scene->GetObjects())
 	{
-		Object* target = object.get();
-		if (!target || target == owner || target->IsDestroyed() || !target->IsActive())
+		Object*    target = object.get();
+		const bool isActiveTarget = target && target != owner && !target->IsDestroyed() && target->IsActive();
+		if (!isActiveTarget)
 		{
 			continue;
 		}

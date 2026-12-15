@@ -14,6 +14,31 @@
 
 namespace TUK
 {
+	namespace
+	{
+		/**
+		 * @brief 삼각형의 세 정점 깊이가 모두 클립 범위 안에 있는지 확인합니다.
+		 * @param[in] v0 첫 번째 정점
+		 * @param[in] v1 두 번째 정점
+		 * @param[in] v2 세 번째 정점
+		 * @param[in] nearDepth 허용 최소 깊이
+		 * @param[in] farDepth 허용 최대 깊이
+		 * @return 세 정점이 모두 [nearDepth, farDepth] 범위 안에 있는지 여부
+		 */
+		[[nodiscard]] bool IsTriangleWithinClipDepth(
+			const Renderer::RasterVertex& v0,
+			const Renderer::RasterVertex& v1,
+			const Renderer::RasterVertex& v2,
+			float                         nearDepth,
+			float                         farDepth) noexcept
+		{
+			const bool isV0Valid = v0.z >= nearDepth && v0.z <= farDepth;
+			const bool isV1Valid = v1.z >= nearDepth && v1.z <= farDepth;
+			const bool isV2Valid = v2.z >= nearDepth && v2.z <= farDepth;
+			return isV0Valid && isV1Valid && isV2Valid;
+		}
+	}
+
 	int Renderer::GetWidth()
 	{
 		return options.width;
@@ -194,8 +219,7 @@ namespace TUK
 			const RasterVertex& v0 = newVertices[index + 0];
 			const RasterVertex& v1 = newVertices[index + 1];
 			const RasterVertex& v2 = newVertices[index + 2];
-			if (v0.z < CLIP_Z_NEAR || v0.z > CLIP_Z_FAR || v1.z < CLIP_Z_NEAR || v1.z > CLIP_Z_FAR ||
-				v2.z < CLIP_Z_NEAR || v2.z > CLIP_Z_FAR)
+			if (!IsTriangleWithinClipDepth(v0, v1, v2, CLIP_Z_NEAR, CLIP_Z_FAR))
 			{
 				continue;
 			}
@@ -237,8 +261,7 @@ namespace TUK
 			const RasterVertex& v0 = newVertices[i0];
 			const RasterVertex& v1 = newVertices[i1];
 			const RasterVertex& v2 = newVertices[i2];
-			if (v0.z < CLIP_Z_NEAR || v0.z > CLIP_Z_FAR || v1.z < CLIP_Z_NEAR || v1.z > CLIP_Z_FAR ||
-				v2.z < CLIP_Z_NEAR || v2.z > CLIP_Z_FAR)
+			if (!IsTriangleWithinClipDepth(v0, v1, v2, CLIP_Z_NEAR, CLIP_Z_FAR))
 			{
 				continue;
 			}

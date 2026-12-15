@@ -19,7 +19,35 @@
 namespace TUK
 {
 	namespace
-	{}
+	{
+		/**
+		 * @brief 카메라 절두체에 의해 대상 오브젝트가 컬링되는지 확인합니다.
+		 * @param[in] cameraOwner 카메라를 소유한 오브젝트
+		 * @param[in] owner 렌더링 대상 오브젝트
+		 * @return 절두체 바깥에 있어 그리기를 건너뛰어야 하면 참
+		 */
+		[[nodiscard]] bool IsCulledByCameraFrustum(const Object* cameraOwner, const Object* owner) noexcept
+		{
+			if (!cameraOwner || !owner)
+			{
+				return false;
+			}
+
+			const CollisionFrustum* frustum = cameraOwner->GetComponent<CollisionFrustum>();
+			if (!frustum)
+			{
+				return false;
+			}
+
+			const Collider* objectCollider = owner->GetComponent<CollisionSphere>();
+			if (!objectCollider)
+			{
+				objectCollider = owner->GetComponent<CollisionBox>();
+			}
+
+			return objectCollider && !frustum->Intersects(*objectCollider);
+		}
+	}
 
 	Mesh* MeshRenderer::GetMesh() const
 	{
@@ -57,22 +85,9 @@ namespace TUK
 
 		const Object* cameraOwner = camera->GetOwner();
 		const Object* owner = GetOwner();
-		if (cameraOwner && owner)
+		if (IsCulledByCameraFrustum(cameraOwner, owner))
 		{
-			const CollisionFrustum* frustum = cameraOwner->GetComponent<CollisionFrustum>();
-			if (frustum)
-			{
-				const Collider* objectCollider = owner->GetComponent<CollisionSphere>();
-				if (!objectCollider)
-				{
-					objectCollider = owner->GetComponent<CollisionBox>();
-				}
-
-				if (objectCollider && !frustum->Intersects(*objectCollider))
-				{
-					return;
-				}
-			}
+			return;
 		}
 
 		const auto& vertices = mesh->GetVertices();

@@ -84,38 +84,40 @@ void PlayerMovement::OnUpdate()
 
 	transform->SetWorldPosition(movement);
 
-	if (Input::IsKeyHeld('Z') && fireTimer <= Mathf::EPSILON)
+	if (!Input::IsKeyHeld('Z') || fireTimer > Mathf::EPSILON)
 	{
-		fireTimer = fireCooldown;
-
-		Scene* scene = GetOwner() ? GetOwner()->GetCurrentScene() : nullptr;
-		if (!scene)
-		{
-			return;
-		}
-
-		const Vector3D muzzlePosition = transform->GetWorldPosition() + forward * bulletSpawnForwardOffset +
-										Vector3D::GetUp() * bulletSpawnUpOffset;
-
-		Object* bulletObject = scene->AddObject();
-		bulletObject->SetName("Bullet");
-		bulletObject->SetTag("Bullet");
-
-		Transform* bulletTransform = bulletObject->GetTransform();
-		bulletTransform->SetWorldPosition(muzzlePosition);
-		bulletTransform->SetWorldRotation(currentRotation);
-		bulletTransform->SetWorldScale(Vector3D(0.1f, 0.1f, 0.1f));
-
-		MeshRenderer* bulletRenderer = bulletObject->AddComponent<MeshRenderer>();
-		bulletRenderer->SetMesh(Mesh::LoadFromFile("./Resources/Meshes/Sphere.obj"));
-
-		CollisionSphere* collisionSphere = bulletObject->AddComponent<CollisionSphere>();
-		if (collisionSphere)
-		{
-			collisionSphere->SetLocalCenter(Vector3D::GetZero());
-			collisionSphere->SetLocalRadius(0.35f);
-		}
-
-		bulletObject->AddComponent<Bullet>();
+		return;
 	}
+
+	fireTimer = fireCooldown;
+
+	Scene* scene = GetOwner() ? GetOwner()->GetCurrentScene() : nullptr;
+	if (!scene)
+	{
+		return;
+	}
+
+	const Vector3D muzzlePosition =
+		transform->GetWorldPosition() + forward * bulletSpawnForwardOffset + Vector3D::GetUp() * bulletSpawnUpOffset;
+
+	Object* bulletObject = scene->AddObject();
+	bulletObject->SetName("Bullet");
+	bulletObject->SetTag("Bullet");
+
+	Transform* bulletTransform = bulletObject->GetTransform();
+	bulletTransform->SetWorldPosition(muzzlePosition);
+	bulletTransform->SetWorldRotation(currentRotation);
+	bulletTransform->SetWorldScale(Vector3D(0.1f, 0.1f, 0.1f));
+
+	MeshRenderer* bulletRenderer = bulletObject->AddComponent<MeshRenderer>();
+	bulletRenderer->SetMesh(Mesh::LoadFromFile("./Resources/Meshes/Sphere.obj"));
+
+	CollisionSphere* collisionSphere = bulletObject->AddComponent<CollisionSphere>();
+	if (collisionSphere)
+	{
+		collisionSphere->SetLocalCenter(Vector3D::GetZero());
+		collisionSphere->SetLocalRadius(0.35f);
+	}
+
+	bulletObject->AddComponent<Bullet>();
 }
