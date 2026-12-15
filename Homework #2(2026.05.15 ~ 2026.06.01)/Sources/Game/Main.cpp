@@ -73,8 +73,11 @@ bool isRunning{ false };
  * @param nCmdShow 운영체제가 지정한 초기 창 표시 상태
  * @return 창 또는 렌더링 초기화 실패 시 -1, 그 외에는 메시지 루프의 종료 코드
  */
-INT APIENTRY
-wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR lpCmdLine, _In_ INT nCmdShow)
+INT APIENTRY wWinMain(
+	_In_ HINSTANCE     hInstance,
+	_In_opt_ HINSTANCE hPrevInstance,
+	_In_ LPWSTR        lpCmdLine,
+	_In_ INT           nCmdShow)
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
 	UNREFERENCED_PARAMETER(lpCmdLine);
