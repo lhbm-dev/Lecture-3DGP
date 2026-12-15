@@ -1729,6 +1729,7 @@
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_rough_4k.dds" />
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_spec_4k.dds" />
     <None Include="Content\Materials\RockyTerrain.tukmat" />
+    <None Include="Content\Materials\RockyTerrainTessellated.tukmat" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Content\Cubemaps\Polyverse Skies - Blue Sky\Polyverse Skies - Blue Sky.dds" />
