@@ -61,7 +61,7 @@
 | Windows SDK | Windows 10 SDK (`10.0`) |
 | 디버깅 작업 디렉터리 | `$(OutDir)` (빌드 시 `Resources/` 및 런타임 DLL 자동 복사) |
 | 셰이더 | HLSL (`Resources/Shaders/*.hlsl`, DXC 런타임 컴파일) |
-| 솔루션 | [`Lecture_3DGP.slnx`](./Lecture_3DGP.slnx) |
+| 솔루션 | [`Lecture-3DGP.slnx`](./Lecture-3DGP.slnx) |
 
 ## 디렉터리 및 파일 구조
 
