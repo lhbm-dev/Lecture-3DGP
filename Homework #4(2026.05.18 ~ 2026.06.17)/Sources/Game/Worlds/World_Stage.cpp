@@ -487,8 +487,9 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 		selectedEnemy = PickEnemy(provider);
 	}
 
-	if (tankLevel && autoFire && selectedEnemy < enemies.size() && enemies[selectedEnemy].entity &&
-		fireCooldown <= 0.0f)
+	const bool canAutoFire = tankLevel && autoFire && selectedEnemy < enemies.size() && enemies[selectedEnemy].entity &&
+							 fireCooldown <= 0.0f;
+	if (canAutoFire)
 	{
 		const Point muzzle = origin + Point(0.0f, 1.0f, 0.0f);
 		Fire(muzzle, enemies[selectedEnemy].position + Point(0.0f, 1.0f, 0.0f) - muzzle, false);
@@ -506,15 +507,17 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 
 	for (Enemy& enemy : enemies)
 	{
-		if (enemy.entity && (origin - enemy.position).GetLengthSquared() < 55.0f * 55.0f)
+		if (!enemy.entity || (origin - enemy.position).GetLengthSquared() >= 55.0f * 55.0f)
 		{
-			enemy.cooldown -= seconds;
-			if (enemy.cooldown <= 0.0f)
-			{
-				const Point muzzle = enemy.position + Point(0.0f, 1.2f, 0.0f);
-				Fire(muzzle, origin - muzzle, true);
-				enemy.cooldown = 3.5f;
-			}
+			continue;
+		}
+
+		enemy.cooldown -= seconds;
+		if (enemy.cooldown <= 0.0f)
+		{
+			const Point muzzle = enemy.position + Point(0.0f, 1.2f, 0.0f);
+			Fire(muzzle, origin - muzzle, true);
+			enemy.cooldown = 3.5f;
 		}
 	}
 
@@ -524,15 +527,14 @@ void World_Stage::UpdateLevel(const InputProvider& provider, F32 seconds)
 	if (playerHealth <= 0)
 	{
 		RequestStage(Stage::MENU);
+		return;
 	}
-	else if (
-		tankLevel && !enemies.empty() &&
-		std::ranges::none_of(
-			enemies,
-			[](const Enemy& e)
-			{
-				return e.entity;
-			}))
+
+	const auto isEnemyAlive = [](const Enemy& e)
+	{
+		return e.entity;
+	};
+	if (tankLevel && !enemies.empty() && std::ranges::none_of(enemies, isEnemyAlive))
 	{
 		ShowWin();
 	}
@@ -569,23 +571,34 @@ void World_Stage::UpdateProjectiles(F32 seconds)
 			for (USize i = 0; i < enemies.size(); ++i)
 			{
 				Enemy& enemy = enemies[i];
-				if (enemy.entity && (next - enemy.position - Point(0.0f, 1.0f, 0.0f)).GetLengthSquared() < 7.0f)
+				if (!enemy.entity)
 				{
-					SpawnBurst(enemy.position + Point(0.0f, 1.0f, 0.0f), false);
-					enemy.entity->Destroy();
-					enemy.entity = nullptr;
-					if (selectedEnemy == i)
-					{
-						selectedEnemy = NO_ENEMY;
-					}
-
-					bullet.timeLeft = 0.0f;
-					break;
+					continue;
 				}
+
+				const F32 sqrDistance = (next - enemy.position - Point(0.0f, 1.0f, 0.0f)).GetLengthSquared();
+				if (sqrDistance >= 7.0f)
+				{
+					continue;
+				}
+
+				SpawnBurst(enemy.position + Point(0.0f, 1.0f, 0.0f), false);
+				enemy.entity->Destroy();
+				enemy.entity = nullptr;
+
+				if (selectedEnemy == i)
+				{
+					selectedEnemy = NO_ENEMY;
+				}
+
+				bullet.timeLeft = 0.0f;
+				break;
 			}
 		}
 
-		if (bullet.timeLeft <= 0.0f || next.GetY() < GroundAt(next.GetX(), next.GetZ()) || IsGroundBlocked(next))
+		const bool shouldDestroyBullet =
+			bullet.timeLeft <= 0.0f || next.GetY() < GroundAt(next.GetX(), next.GetZ()) || IsGroundBlocked(next);
+		if (shouldDestroyBullet)
 		{
 			bullet.entity->Destroy();
 			bullet.entity = nullptr;

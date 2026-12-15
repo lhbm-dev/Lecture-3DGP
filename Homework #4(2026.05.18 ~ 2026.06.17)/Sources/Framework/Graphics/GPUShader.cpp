@@ -18,14 +18,22 @@ namespace TUK
 		LPCTSTR                      target,
 		LPCTSTR                      entryPoint)
 	{
-		ComPtr<IDxcUtils>          utils;
-		ComPtr<IDxcCompiler3>      compiler;
-		ComPtr<IDxcIncludeHandler> includeHandler;
-		if (FAILED(DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(utils.GetAddressOf()))) ||
-			FAILED(DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(compiler.GetAddressOf()))) ||
-			FAILED(utils->CreateDefaultIncludeHandler(includeHandler.GetAddressOf())))
+		ComPtr<IDxcUtils> utils;
+		if (FAILED(DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(utils.GetAddressOf()))))
 		{
-			return std::unexpected("DXC 초기화에 실패했습니다.");
+			return std::unexpected("DXC 유틸리티 생성에 실패했습니다.");
+		}
+
+		ComPtr<IDxcCompiler3> compiler;
+		if (FAILED(DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(compiler.GetAddressOf()))))
+		{
+			return std::unexpected("DXC 컴파일러 생성에 실패했습니다.");
+		}
+
+		ComPtr<IDxcIncludeHandler> includeHandler;
+		if (FAILED(utils->CreateDefaultIncludeHandler(includeHandler.GetAddressOf())))
+		{
+			return std::unexpected("DXC 기본 인클루드 핸들러 생성에 실패했습니다.");
 		}
 
 		ComPtr<IDxcBlobEncoding> source;
@@ -70,8 +78,9 @@ namespace TUK
 				path.string(),
 				static_cast<U32>(FAILED(result) ? result : status));
 			ComPtr<IDxcBlobUtf8> errors;
-			if (SUCCEEDED(compilation->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(errors.GetAddressOf()), nullptr)) &&
-				errors && errors->GetStringLength() > 0)
+			const HRESULT        errorResult =
+				compilation->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(errors.GetAddressOf()), nullptr);
+			if (SUCCEEDED(errorResult) && errors && errors->GetStringLength() > 0)
 			{
 				message += '\n';
 				message.append(errors->GetStringPointer(), errors->GetStringLength());

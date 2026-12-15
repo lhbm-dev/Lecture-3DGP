@@ -321,10 +321,11 @@ namespace TUK
 			return false;
 		}
 
-		if ((sourceVertexCount != 0 && sourceVertexCount != vertexCount) ||
-			(!parsedColors.empty() && parsedColors.size() != vertexCount) ||
-			(!parsedNormals.empty() && parsedNormals.size() != vertexCount) ||
-			(!parsedTextureCoords.empty() && parsedTextureCoords.size() != vertexCount))
+		const bool hasValidSourceCount = sourceVertexCount == 0 || sourceVertexCount == vertexCount;
+		const bool hasValidColors = parsedColors.empty() || parsedColors.size() == vertexCount;
+		const bool hasValidNormals = parsedNormals.empty() || parsedNormals.size() == vertexCount;
+		const bool hasValidTextureCoords = parsedTextureCoords.empty() || parsedTextureCoords.size() == vertexCount;
+		if (!hasValidSourceCount || !hasValidColors || !hasValidNormals || !hasValidTextureCoords)
 		{
 			return false;
 		}

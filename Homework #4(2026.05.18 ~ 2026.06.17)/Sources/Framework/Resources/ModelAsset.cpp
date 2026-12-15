@@ -134,10 +134,19 @@ namespace TUK
 	bool ModelAsset::Deserialize(std::string_view text)
 	{
 		std::istringstream file(std::string(text), std::ios::binary);
-		std::string        modelName;
-		U32                nodeCount = 0;
-		if (!file || !ReadTag(file, "<Model>:") || !ReadString(file, modelName) || !ReadTag(file, "<Nodes>:") ||
-			!ReadCount(file, nodeCount) || nodeCount == 0)
+		if (!file || !ReadTag(file, "<Model>:"))
+		{
+			return false;
+		}
+
+		std::string modelName;
+		if (!ReadString(file, modelName) || !ReadTag(file, "<Nodes>:"))
+		{
+			return false;
+		}
+
+		U32 nodeCount = 0;
+		if (!ReadCount(file, nodeCount) || nodeCount == 0)
 		{
 			return false;
 		}
@@ -155,12 +164,20 @@ namespace TUK
 				return false;
 			}
 
-			I32         nodeIndex = 0;
-			I32         parentIndex = -1;
+			I32 nodeIndex = 0;
+			I32 parentIndex = -1;
+			if (!FromBin(file, nodeIndex) || !FromBin(file, parentIndex))
+			{
+				return false;
+			}
+
+			if (nodeIndex != static_cast<I32>(index) || parentIndex < -1 || parentIndex >= nodeIndex)
+			{
+				return false;
+			}
+
 			std::string nodeName;
-			if (!FromBin(file, nodeIndex) || !FromBin(file, parentIndex) || nodeIndex != static_cast<I32>(index) ||
-				parentIndex < -1 || parentIndex >= nodeIndex || !ReadString(file, nodeName) ||
-				!ReadTag(file, "<LocalPosition>:"))
+			if (!ReadString(file, nodeName) || !ReadTag(file, "<LocalPosition>:"))
 			{
 				return false;
 			}
@@ -178,8 +195,13 @@ namespace TUK
 			}
 
 			Vector3D<F32> scale{};
-			U32           partCount = 0;
-			if (!FromBin(file, scale) || !ReadTag(file, "<Renderers>:") || !ReadCount(file, partCount))
+			if (!FromBin(file, scale) || !ReadTag(file, "<Renderers>:"))
+			{
+				return false;
+			}
+
+			U32 partCount = 0;
+			if (!ReadCount(file, partCount))
 			{
 				return false;
 			}
@@ -203,10 +225,19 @@ namespace TUK
 
 			for (U32 partIndex = 0; partIndex < partCount; ++partIndex)
 			{
+				if (!ReadTag(file, "<Renderer>:"))
+				{
+					return false;
+				}
+
 				std::string meshName;
+				if (!ReadString(file, meshName) || meshName.empty())
+				{
+					return false;
+				}
+
 				std::string materialName;
-				if (!ReadTag(file, "<Renderer>:") || !ReadString(file, meshName) || meshName.empty() ||
-					!ReadString(file, materialName) || materialName.empty())
+				if (!ReadString(file, materialName) || materialName.empty())
 				{
 					return false;
 				}
