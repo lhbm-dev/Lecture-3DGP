@@ -58,18 +58,18 @@ namespace TUK
 		}
 
 		/**
-		 * @brief 활성 카메라와 월드의 광원 정보로 셰이더 카메라 상수를 구성합니다.
-		 * @param[in] camera 활성 카메라
+		 * @brief 월드 광원의 셰이더 조명 상수를 구성합니다.
+		 * @param[in] view 점광원 위치를 뷰 공간으로 변환할 행렬
 		 * @param[in] mainLight 주 방향광, 없으면 기본 조명 값 사용
 		 * @param[in] pointLights 등록된 점광원 목록
-		 * @return 구성된 카메라 상수
+		 * @return 구성된 조명 상수
 		 */
-		[[nodiscard]] CameraConstants BuildCameraConstants(
-			const Camera& camera,
+		[[nodiscard]] LightingConstants BuildLightingConstants(
+			const Matrix4x4<F32>& view,
 			const DirectionalLight* mainLight,
 			std::span<PointLight* const> pointLights) noexcept
 		{
-			CameraConstants constants{ .view = camera.GetViewMatrix(), .projection = camera.GetProjectionMatrix() };
+			LightingConstants constants{};
 
 			if (mainLight)
 			{
@@ -96,13 +96,13 @@ namespace TUK
 				}
 
 				constants.pointLights[constants.pointLightCount] = {
-					.position = constants.view.MultiplyPoint(light->GetPosition()),
+					.position = view.MultiplyPoint(light->GetPosition()),
 					.range = range,
 					.color = light->GetEffectiveColor()
 				};
 				++constants.pointLightCount;
 
-				if (constants.pointLightCount == CameraConstants::MAX_POINT_LIGHT_COUNT)
+				if (constants.pointLightCount == LightingConstants::MAX_POINT_LIGHT_COUNT)
 				{
 					break;
 				}
@@ -256,12 +256,23 @@ namespace TUK
 				continue;
 			}
 
-			const CameraConstants cameraConstants =
-				BuildCameraConstants(*activeCamera, GetMainLight(), activePointLights);
+			const CameraConstants cameraConstants{
+				.view = activeCamera->GetViewMatrix(),
+				.projection = activeCamera->GetProjectionMatrix()
+			};
 
 			if (auto uploaded = commandBuffer.SetGraphicsConstants(cameraConstants); !uploaded)
 			{
 				LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
+				continue;
+			}
+
+			const LightingConstants lightingConstants =
+				BuildLightingConstants(cameraConstants.view, GetMainLight(), activePointLights);
+
+			if (auto uploaded = commandBuffer.SetGraphicsConstants(lightingConstants); !uploaded)
+			{
+				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", uploaded.error());
 				continue;
 			}
 

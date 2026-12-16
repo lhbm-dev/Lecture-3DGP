@@ -21,7 +21,7 @@ namespace TUK
 	 * @struct PointLightConstants
 	 * @brief 점광원의 뷰 공간 위치, 범위 및 유효 색상을 전달하는 레이아웃을 정의합니다.
 	 */
-	struct alignas(16) PointLightConstants final
+	struct PointLightConstants final
 	{
 		/**
 		 * @brief 뷰 공간의 광원 위치.
@@ -41,9 +41,9 @@ namespace TUK
 
 	/**
 	 * @struct CameraConstants
-	 * @brief 카메라 행렬과 조명 값을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
+	 * @brief 뷰 행렬과 투영 행렬을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 	 */
-	struct alignas(16) CameraConstants final
+	struct CameraConstants final
 	{
 		/**
 		 * @brief 루트 서명의 바인딩 슬롯 번호.
@@ -59,6 +59,23 @@ namespace TUK
 		 * @brief 카메라 공간 좌표를 클립 공간으로 변환하는 투영 행렬.
 		 */
 		Matrix4x4<F32> projection{};
+	};
+
+	/**
+	 * @struct LightingConstants
+	 * @brief 렌더링에 사용하는 방향광, 주변광 및 점광원 상수를 정의합니다.
+	 */
+	struct LightingConstants final
+	{
+		/**
+		 * @brief 루트 서명의 조명 상수 바인딩 슬롯 번호.
+		 */
+		static constexpr U32 ROOT_SLOT = 6;
+
+		/**
+		 * @brief 셰이더의 조명 상수 버퍼 레지스터 번호.
+		 */
+		static constexpr U32 SHADER_REGISTER = 4;
 
 		/**
 		 * @brief 카메라별로 전달할 최대 점광원 수.
@@ -86,19 +103,14 @@ namespace TUK
 		ColorRGBA<F32> ambientLightColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 
 		/**
-		 * @brief 점광원 배열에 채워진 유효 원소 수.
-		 */
-		U32 pointLightCount = 0;
-
-		/**
-		 * @brief 점광원 배열을 16바이트 경계에 맞추기 위한 패딩.
-		 */
-		std::array<U32, 3> pointLightPadding{};
-
-		/**
 		 * @brief 해당 카메라로 렌더링할 때 사용할 점광원 상수.
 		 */
 		std::array<PointLightConstants, MAX_POINT_LIGHT_COUNT> pointLights{};
+
+		/**
+		 * @brief 점광원 배열에 채워진 유효 원소 수.
+		 */
+		U32 pointLightCount = 0;
 	};
 
 	/**

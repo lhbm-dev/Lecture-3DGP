@@ -5,7 +5,7 @@
 
 #pragma pack_matrix(row_major)
 
-// CameraConstants::MAX_POINT_LIGHT_COUNT와 같은 배열 길이를 사용합니다.
+// LightingConstants::MAX_POINT_LIGHT_COUNT와 같은 배열 길이를 사용합니다.
 static const uint MAX_POINT_LIGHT_COUNT = 16u;
 
 /**
@@ -23,13 +23,16 @@ cbuffer CameraConstants : register(b0)
 {
 	float4x4 view;
 	float4x4 projection;
+};
+
+cbuffer LightingConstants : register(b4)
+{
 	float3   lightDirection;
 	float    lightIntensity;
 	float4   lightColor;
 	float4   ambientLightColor;
-	uint     pointLightCount;
-	uint3    pointLightPadding;
 	PointLightConstants pointLights[MAX_POINT_LIGHT_COUNT];
+	uint     pointLightCount;
 };
 
 cbuffer ObjectConstants : register(b1)
