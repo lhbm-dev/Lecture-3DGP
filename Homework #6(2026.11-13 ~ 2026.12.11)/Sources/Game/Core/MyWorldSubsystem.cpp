@@ -30,8 +30,8 @@ bool MyWorldSubsystem::RequestWorldChange(World* targetWorld)
 
 SystemStatus MyWorldSubsystem::OnStartup(SystemContext& context)
 {
-	OnEnterWorld() += std::bind_front(&MyWorldSubsystem::OnWorldEntered, this);
-	OnExitWorld() += std::bind_front(&MyWorldSubsystem::OnWorldExited, this);
+	OnWorldEnterCompleted() += std::bind_front(&MyWorldSubsystem::OnWorldEntered, this);
+	OnWorldExitCompleted() += std::bind_front(&MyWorldSubsystem::OnWorldExited, this);
 	return WorldSubsystem::OnStartup(context);
 }
 
@@ -75,7 +75,7 @@ void MyWorldSubsystem::OnFadeCovered()
 	worldTransition.Close();
 }
 
-void MyWorldSubsystem::OnWorldEntered([[maybe_unused]] World* enteredWorld)
+void MyWorldSubsystem::OnWorldEntered([[maybe_unused]] const World* enteredWorld)
 {
 	if (worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
 	{
@@ -83,7 +83,7 @@ void MyWorldSubsystem::OnWorldEntered([[maybe_unused]] World* enteredWorld)
 	}
 }
 
-void MyWorldSubsystem::OnWorldExited([[maybe_unused]] World* exitedWorld) noexcept
+void MyWorldSubsystem::OnWorldExited([[maybe_unused]] const World* exitedWorld) noexcept
 {
 	fadeTargetWorld = nullptr;
 }

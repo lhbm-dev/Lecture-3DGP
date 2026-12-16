@@ -34,12 +34,12 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 월드 진입 이벤트 리스너 식별자.
+		 * @brief 월드 진입 완료 이벤트 리스너 식별자.
 		 */
-		Delegate<World*>::ListenerId enterWorldListenerId = 0;
+		Delegate<const World*>::ListenerId enterWorldListenerId = 0;
 
 		/**
-		 * @brief 월드 퇴장 이벤트 리스너 식별자.
+		 * @brief 월드 퇴장 완료 이벤트 리스너 식별자.
 		 */
 		Delegate<World*>::ListenerId exitWorldListenerId = 0;
 	};

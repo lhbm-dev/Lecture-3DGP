@@ -80,31 +80,12 @@ namespace TUK
 	}
 
 	template <class TCallback>
-	void World::RunPhase(TCallback callback)
-	{
-		if (isRunningPhase)
-		{
-			return;
-		}
-
-		isRunningPhase = true;
-		callback();
-
-		if (!isEntered)
-		{
-			ClearEntities();
-		}
-
-		isRunningPhase = false;
-	}
-
-	template <class TCallback>
 	void World::ForEachEntity(TCallback callback)
 	{
-		const USize count = objects.size();
-		for (USize index = 0; index < count && isEntered; ++index)
+		const USize count = entities.size();
+		for (USize index = 0; index < count && IsEntered(); ++index)
 		{
-			Entity& entity = *objects[index];
+			Entity& entity = *entities[index];
 			if (!entity.IsDestroyed())
 			{
 				callback(entity);
@@ -112,20 +93,41 @@ namespace TUK
 		}
 	}
 
-	void World::Enter(SystemContext& context)
+	bool World::Enter(SystemContext& context)
 	{
-		if (isEntered || isRunningPhase)
+		if (state != State::IDLE)
 		{
-			return;
+			return false;
 		}
 
-		RunPhase(
-			[this, &context]()
-			{
-				this->context = &context;
-				isEntered = true;
-				OnEnter(GetSystemContext());
-			});
+		this->context = &context;
+		state = State::ENTER;
+		OnEnter(context);
+
+		if (state != State::ENTER)
+		{
+			return false;
+		}
+
+		EnterComplete();
+		return true;
+	}
+
+	void World::EnterComplete()
+	{
+		state = State::ENTER_COMPLETE;
+	}
+
+	void World::AttachToSubsystem(WorldSubsystem* subsystem) noexcept
+	{
+		ASSERT_FMT(subsystem && !worldSubsystem, "월드는 유효한 서브시스템에 한 번만 등록할 수 있습니다.");
+
+		worldSubsystem = subsystem;
+	}
+
+	bool World::IsRegisteredWith(const WorldSubsystem* subsystem) const noexcept
+	{
+		return subsystem && worldSubsystem == subsystem;
 	}
 
 	SystemContext& World::GetSystemContext() const noexcept
@@ -137,13 +139,9 @@ namespace TUK
 
 	void World::EarlyUpdate()
 	{
-		if (isEntered)
+		if (IsEntered())
 		{
-			RunPhase(
-				[this]()
-				{
-					DestroyEntities();
-				});
+			DestroyEntities();
 		}
 	}
 
@@ -164,97 +162,89 @@ namespace TUK
 
 	void World::PreRender(SystemContext& context)
 	{
-		if (isEntered)
+		if (IsEntered())
 		{
-			RunPhase(
-				[this, &context]()
-				{
-					RenderEntities(&Entity::PreRender, context);
-				});
+			RenderEntities(&Entity::PreRender, context);
 		}
 	}
 
 	void World::Render(SystemContext& context)
 	{
-		if (!isEntered)
+		if (!IsEntered())
 		{
 			return;
 		}
 
-		RunPhase(
-			[this, &context]()
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
+		const auto cameras = activeCameras;
+		for (const Camera* activeCamera : cameras)
+		{
+			ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
+
+			if (!IsEntered())
 			{
-				RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-				ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+				break;
+			}
 
-				GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-				// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
-				const auto cameras = activeCameras;
-				for (const Camera* activeCamera : cameras)
-				{
-					ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
+			if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
+			{
+				continue;
+			}
 
-					if (!isEntered)
-					{
-						break;
-					}
+			const Entity* owner = activeCamera->GetOwner();
+			ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
 
-					if (!activeCamera->IsEnabled() || activeCamera->IsDestroyed())
-					{
-						continue;
-					}
+			if (!owner->IsEnabled() || owner->IsDestroyed())
+			{
+				continue;
+			}
 
-					const Entity* owner = activeCamera->GetOwner();
-					ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
+			if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
+			{
+				LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
+				continue;
+			}
 
-					if (!owner->IsEnabled() || owner->IsDestroyed())
-					{
-						continue;
-					}
+			const auto& viewport = activeCamera->GetViewport();
+			const auto& scissor = activeCamera->GetScissorRect();
+			if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
+			{
+				continue;
+			}
 
-					if (commandBuffer.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
-					{
-						LOG_ERROR("카메라를 적용하기 전에 렌더 타깃을 설정해야 합니다.");
-						continue;
-					}
+			const D3D12_RECT clearRect =
+				ComputeClearRect(viewport, scissor, commandBuffer.GetActiveTargetBounds());
+			if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
+			{
+				continue;
+			}
 
-					const auto& viewport = activeCamera->GetViewport();
-					const auto& scissor = activeCamera->GetScissorRect();
-					if (viewport.Width <= 0.0f || viewport.Height <= 0.0f)
-					{
-						continue;
-					}
+			const CameraConstants constants = BuildCameraConstants(*activeCamera, GetMainLight());
+			if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
+			{
+				LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
+				continue;
+			}
 
-					const D3D12_RECT clearRect =
-						ComputeClearRect(viewport, scissor, commandBuffer.GetActiveTargetBounds());
-					if (clearRect.left >= clearRect.right || clearRect.top >= clearRect.bottom)
-					{
-						continue;
-					}
+			commandBuffer.SetViewport(viewport);
+			commandBuffer.SetScissorRect(scissor);
+			const auto& clearColor = activeCamera->GetClearColor();
+			const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
+			commandBuffer.ClearRenderTarget(color, clearRect);
+			commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
 
-					const CameraConstants constants = BuildCameraConstants(*activeCamera, GetMainLight());
-					if (auto uploaded = commandBuffer.SetGraphicsConstants(constants); !uploaded)
-					{
-						LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
-						continue;
-					}
-
-					commandBuffer.SetViewport(viewport);
-					commandBuffer.SetScissorRect(scissor);
-					const auto& clearColor = activeCamera->GetClearColor();
-					const F32   color[]{ clearColor.GetR(), clearColor.GetG(), clearColor.GetB(), clearColor.GetA() };
-					commandBuffer.ClearRenderTarget(color, clearRect);
-					commandBuffer.ClearDepthStencil(GPUTarget::DEPTH_CLEAR_VALUE, clearRect);
-
-					const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
-					const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
-					RenderEntities(&Entity::Render, context);
-					renderFrustum = previousFrustum;
+			const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(constants.view, constants.projection);
+			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
+			RenderEntities(&Entity::Render, context);
+			renderFrustum = previousFrustum;
 #ifdef _DEBUG
-					RenderEntities(&Entity::DrawGizmos, context);
+			RenderEntities(&Entity::DrawGizmos, context);
 #endif
-				}
-			});
+		}
 	}
 
 	const BoundingFrustum* World::GetRenderFrustum() const noexcept
@@ -264,35 +254,34 @@ namespace TUK
 
 	void World::PostRender(SystemContext& context)
 	{
-		if (isEntered)
+		if (IsEntered())
 		{
-			RunPhase(
-				[this, &context]()
-				{
-					RenderEntities(&Entity::PostRender, context);
-				});
+			RenderEntities(&Entity::PostRender, context);
 		}
 	}
 
-	void World::Exit()
+	bool World::Exit() noexcept
 	{
-		const auto exit = [this]()
+		if (state != State::ENTER && state != State::ENTER_COMPLETE)
 		{
-			if (isEntered)
-			{
-				isEntered = false;
-				OnExit(GetSystemContext());
-			}
-		};
+			return false;
+		}
 
-		if (isRunningPhase)
+		state = State::EXIT;
+		return true;
+	}
+
+	void World::ExitComplete()
+	{
+		if (state != State::EXIT)
 		{
-			exit();
+			return;
 		}
-		else
-		{
-			RunPhase(exit);
-		}
+
+		state = State::EXIT_COMPLETE;
+		OnExit(GetSystemContext());
+		ClearEntities();
+		state = State::IDLE;
 	}
 
 	void World::UpdateEntities(WorldCallback worldCallback, EntityCallback entityCallback)
@@ -300,26 +289,22 @@ namespace TUK
 		ASSERT_FMT(worldCallback, "worldCallback이 nullptr입니다.");
 		ASSERT_FMT(entityCallback, "entityCallback이 nullptr입니다.");
 
-		if (!isEntered)
+		if (!IsEntered())
 		{
 			return;
 		}
 
-		RunPhase(
-			[this, worldCallback, entityCallback]()
-			{
-				DestroyEntities();
-				if (!isEntered)
-				{
-					return;
-				}
+		DestroyEntities();
+		if (!IsEntered())
+		{
+			return;
+		}
 
-				(this->*worldCallback)(GetSystemContext());
-				ForEachEntity(
-					[entityCallback](Entity& entity)
-					{
-						(entity.*entityCallback)();
-					});
+		(this->*worldCallback)(GetSystemContext());
+		ForEachEntity(
+			[entityCallback](Entity& entity)
+			{
+				(entity.*entityCallback)();
 			});
 	}
 
@@ -336,11 +321,11 @@ namespace TUK
 
 	Entity* World::Instantiate()
 	{
-		ASSERT_FMT(isEntered, "진입하지 않은 월드에는 엔티티를 추가할 수 없습니다.");
+		ASSERT_FMT(IsEntered(), "진입하지 않은 월드에는 엔티티를 추가할 수 없습니다.");
 
 		auto    entity = std::make_unique<Entity>(this);
 		Entity* result = entity.get();
-		objects.push_back(std::move(entity));
+		entities.push_back(std::move(entity));
 		result->AddComponent<Transform>();
 		return result;
 	}
@@ -497,13 +482,13 @@ namespace TUK
 
 	void World::DestroyEntities()
 	{
-		if (!isEntered)
+		if (!IsEntered())
 		{
 			return;
 		}
 
 		const auto destroyedCount = std::ranges::count_if(
-			objects,
+			entities,
 			[](const auto& entity)
 			{
 				return entity->IsDestroyed();
@@ -517,37 +502,37 @@ namespace TUK
 		destroyed.reserve(static_cast<USize>(destroyedCount));
 
 		USize remainingCount = 0;
-		for (USize index = 0; index < objects.size(); ++index)
+		for (USize index = 0; index < entities.size(); ++index)
 		{
-			if (objects[index]->IsDestroyed())
+			if (entities[index]->IsDestroyed())
 			{
-				destroyed.push_back(std::move(objects[index]));
+				destroyed.push_back(std::move(entities[index]));
 			}
 			else
 			{
 				if (remainingCount != index)
 				{
-					objects[remainingCount] = std::move(objects[index]);
+					entities[remainingCount] = std::move(entities[index]);
 				}
 
 				++remainingCount;
 			}
 		}
 
-		objects.resize(remainingCount);
+		entities.resize(remainingCount);
 	}
 
 	void World::ClearEntities()
 	{
-		if (objects.empty())
+		if (entities.empty())
 		{
 			activeCameras.clear();
-			activeDirectionalLights.clear();
+			activeLights.clear();
 			return;
 		}
 
-		std::vector<std::unique_ptr<Entity>> removing = std::move(objects);
-		objects.clear();
+		std::vector<std::unique_ptr<Entity>> removing = std::move(entities);
+		entities.clear();
 
 		for (const auto& entity : removing)
 		{
@@ -560,7 +545,7 @@ namespace TUK
 		}
 
 		activeCameras.clear();
-		activeDirectionalLights.clear();
+		activeLights.clear();
 	}
 
 	void World::AddCamera(Camera* camera)
@@ -584,9 +569,9 @@ namespace TUK
 	{
 		ASSERT_FMT(light, "등록할 라이트가 nullptr입니다.");
 
-		if (light && std::ranges::find(activeDirectionalLights, light) == activeDirectionalLights.end())
+		if (light && std::ranges::find(activeLights, light) == activeLights.end())
 		{
-			activeDirectionalLights.push_back(light);
+			activeLights.push_back(light);
 		}
 	}
 
@@ -594,12 +579,12 @@ namespace TUK
 	{
 		ASSERT_FMT(light, "등록 해제할 라이트가 nullptr입니다.");
 
-		std::erase(activeDirectionalLights, light);
+		std::erase(activeLights, light);
 	}
 
 	DirectionalLight* World::GetMainLight() noexcept
 	{
-		for (DirectionalLight* light : activeDirectionalLights)
+		for (DirectionalLight* light : activeLights)
 		{
 			if (light && light->IsEnabled() && !light->IsDestroyed())
 			{
@@ -616,7 +601,7 @@ namespace TUK
 
 	const DirectionalLight* World::GetMainLight() const noexcept
 	{
-		for (const DirectionalLight* light : activeDirectionalLights)
+		for (const DirectionalLight* light : activeLights)
 		{
 			if (light && light->IsEnabled() && !light->IsDestroyed())
 			{
@@ -647,7 +632,7 @@ namespace TUK
 		};
 
 		std::vector<std::unique_ptr<Entity>> extracted;
-		for (auto& entity : objects)
+		for (auto& entity : entities)
 		{
 			Transform* transform = entity->GetTransform();
 			if (entity->IsDestroyed() || !shouldPersist(transform))
@@ -683,7 +668,7 @@ namespace TUK
 		}
 
 		std::erase_if(
-			objects,
+			entities,
 			[](const auto& entity)
 			{
 				return !entity;
@@ -719,13 +704,13 @@ namespace TUK
 				}
 			}
 
-			objects.push_back(std::move(entity));
+			entities.push_back(std::move(entity));
 		}
 	}
 
 	Entity* World::FindEntityByName(std::string_view name) noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->GetName() == name)
 			{
@@ -738,7 +723,7 @@ namespace TUK
 
 	const Entity* World::FindEntityByName(std::string_view name) const noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->GetName() == name)
 			{
@@ -752,7 +737,7 @@ namespace TUK
 	std::vector<Entity*> World::FindEntitiesByName(std::string_view name)
 	{
 		std::vector<Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->GetName() == name)
 			{
@@ -766,7 +751,7 @@ namespace TUK
 	std::vector<const Entity*> World::FindEntitiesByName(std::string_view name) const
 	{
 		std::vector<const Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->GetName() == name)
 			{
@@ -779,7 +764,7 @@ namespace TUK
 
 	Entity* World::FindEntityByTag(std::string_view tag) noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->CompareTag(tag))
 			{
@@ -792,7 +777,7 @@ namespace TUK
 
 	const Entity* World::FindEntityByTag(std::string_view tag) const noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->CompareTag(tag))
 			{
@@ -806,7 +791,7 @@ namespace TUK
 	std::vector<Entity*> World::FindEntitiesByTag(std::string_view tag)
 	{
 		std::vector<Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->CompareTag(tag))
 			{
@@ -820,7 +805,7 @@ namespace TUK
 	std::vector<const Entity*> World::FindEntitiesByTag(std::string_view tag) const
 	{
 		std::vector<const Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : objects)
+		for (const std::unique_ptr<Entity>& entity : entities)
 		{
 			if (!entity->IsDestroyed() && entity->CompareTag(tag))
 			{

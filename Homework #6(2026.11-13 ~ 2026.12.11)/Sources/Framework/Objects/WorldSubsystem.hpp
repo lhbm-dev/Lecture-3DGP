@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include "../Core/AppSubsystem.hpp"
 #include "../Core/Delegate.hpp"
 
@@ -20,7 +22,6 @@ namespace TUK
 	{
 	public:
 		WorldSubsystem() noexcept;
-		~WorldSubsystem() noexcept override;
 
 		/**
 		 * @brief 퇴장한 월드의 엔티티를 다음 월드로 넘기는 중인지 확인합니다.
@@ -44,28 +45,41 @@ namespace TUK
 		[[nodiscard]] TWorld* FindWorldByType() noexcept;
 
 		/**
-		 * @brief 월드 퇴장을 처리합니다.
+		 * @brief 다음 프레임 시작에 현재 월드에서 퇴장하도록 예약합니다.
 		 */
 		void ExitWorld();
 
 		/**
-		 * @brief 등록된 대상 월드로의 교체를 요청합니다.
+		 * @brief 다음 프레임 시작에 처리할 월드 교체를 요청합니다.
 		 * @param[in] targetWorld 전환할 등록 월드의 비소유 포인터
 		 * @return 전환 요청을 수락했는지 여부
 		 */
 		[[nodiscard]] virtual bool RequestWorldChange(World* targetWorld);
 
 		/**
-		 * @brief 월드 진입을 구독할 수 있는 이벤트를 반환합니다.
-		 * @return 월드에 진입할 때 등록된 리스너에 알리는 이벤트
+		 * @brief 월드 진입 시작 이벤트를 반환합니다.
+		 * @return 월드 초기화 직전에 발행하는 이벤트
 		 */
-		[[nodiscard]] Delegate<World*>& OnEnterWorld() noexcept;
+		[[nodiscard]] Delegate<const World*>& OnWorldEntered() noexcept;
 
 		/**
-		 * @brief 월드 퇴장을 구독할 수 있는 이벤트를 반환합니다.
-		 * @return 월드에서 벗어날 때 등록된 리스너에 알리는 이벤트
+		 * @brief 월드 진입 완료 이벤트를 반환합니다.
+		 * @return 월드 초기화를 마쳤을 때 발행하는 이벤트
 		 */
-		[[nodiscard]] Delegate<World*>& OnExitWorld() noexcept;
+		[[nodiscard]] Delegate<const World*>& OnWorldEnterCompleted() noexcept;
+
+		/**
+		 * @brief 월드 퇴장 시작 이벤트를 반환합니다.
+		 * @return 월드 퇴장 처리를 시작할 때 발행하는 이벤트
+		 * @note 예약된 월드 교체에서는 기존 월드를 정리하기 한 프레임 전에 발행합니다.
+		 */
+		[[nodiscard]] Delegate<const World*>& OnWorldExited() noexcept;
+
+		/**
+		 * @brief 월드 퇴장 완료 이벤트를 반환합니다.
+		 * @return 퇴장한 월드의 처리를 마쳤을 때 발행하는 이벤트
+		 */
+		[[nodiscard]] Delegate<const World*>& OnWorldExitCompleted() noexcept;
 
 		/**
 		 * @brief 현재 실행 중인 월드를 반환합니다.
@@ -148,16 +162,24 @@ namespace TUK
 
 	private:
 		/**
+		 * @brief 프레임 시작에 예약된 월드 교체 또는 퇴장을 처리합니다.
+		 * @param[out] persistentEntities 새 월드로 넘길 지속 엔티티
+		 * @return 해당 프레임에 현재 월드의 사전 갱신을 진행할 수 있으면 참
+		 */
+		[[nodiscard]] bool ApplyPendingWorldChange(std::vector<std::unique_ptr<Entity>>& persistentEntities);
+
+		/**
+		 * @brief 지정한 월드의 퇴장을 시작하고 리스너에 알립니다.
+		 * @param[in] world 퇴장할 월드
+		 * @return 해당 월드가 퇴장을 시작했으면 참
+		 */
+		[[nodiscard]] bool BeginWorldExit(World* world);
+
+		/**
 		 * @brief 현재 실행 중인 월드의 퇴장 처리를 수행합니다.
 		 * @param[in] hasPersistentEntities 다음 월드로 넘길 엔티티가 있으면 참
 		 */
 		void ExitCurrentWorld(bool hasPersistentEntities = false);
-
-		/**
-		 * @brief 지정한 월드가 퇴장한 경우 관련 리스너에 알립니다.
-		 * @param[in] world 퇴장 알림을 확인할 대상 월드
-		 */
-		void NotifyIfWorldExited(World* world);
 
 		/**
 		 * @brief 해당 서브시스템에 등록한 월드 목록.
@@ -175,19 +197,30 @@ namespace TUK
 		bool isTransferringPersistentEntities = false;
 
 		/**
-		 * @brief 다음 전환을 위해 예약한 월드.
+		 * @brief 다음 프레임 시작에 처리할 월드 교체 요청.
+		 * @note 값이 없으면 요청이 없으며, 값이 널이면 현재 월드에서 퇴장합니다.
 		 */
-		World* nextWorld = nullptr;
+		std::optional<World*> pendingWorldChange;
 
 		/**
-		 * @brief 월드 진입 이벤트.
+		 * @brief 월드 진입 시작 이벤트.
 		 */
-		Delegate<World*> onEnterWorld;
+		Delegate<const World*> onWorldEntered;
 
 		/**
-		 * @brief 월드 퇴장 이벤트.
+		 * @brief 월드 진입 완료 이벤트.
 		 */
-		Delegate<World*> onExitWorld;
+		Delegate<const World*> onWorldEnterCompleted;
+
+		/**
+		 * @brief 월드 퇴장 시작 이벤트.
+		 */
+		Delegate<const World*> onWorldExited;
+
+		/**
+		 * @brief 월드 퇴장 완료 이벤트.
+		 */
+		Delegate<const World*> onWorldExitCompleted;
 	};
 
 	inline WorldSubsystem::WorldSubsystem() noexcept
@@ -215,14 +248,24 @@ namespace TUK
 		return nullptr;
 	}
 
-	inline Delegate<World*>& WorldSubsystem::OnEnterWorld() noexcept
+	inline Delegate<const World*>& WorldSubsystem::OnWorldEntered() noexcept
 	{
-		return onEnterWorld;
+		return onWorldEntered;
 	}
 
-	inline Delegate<World*>& WorldSubsystem::OnExitWorld() noexcept
+	inline Delegate<const World*>& WorldSubsystem::OnWorldEnterCompleted() noexcept
 	{
-		return onExitWorld;
+		return onWorldEnterCompleted;
+	}
+
+	inline Delegate<const World*>& WorldSubsystem::OnWorldExited() noexcept
+	{
+		return onWorldExited;
+	}
+
+	inline Delegate<const World*>& WorldSubsystem::OnWorldExitCompleted() noexcept
+	{
+		return onWorldExitCompleted;
 	}
 
 	inline World* WorldSubsystem::GetCurrentWorld() noexcept

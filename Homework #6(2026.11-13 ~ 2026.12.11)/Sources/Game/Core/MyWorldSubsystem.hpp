@@ -53,13 +53,13 @@ private:
 	 * @brief 새 월드가 초기화되면 화면을 다시 드러내기 시작합니다.
 	 * @param[in] enteredWorld 진입한 월드
 	 */
-	void OnWorldEntered(TUK::World* enteredWorld);
+	void OnWorldEntered(TUK::const World* enteredWorld);
 
 	/**
 	 * @brief 월드 퇴장 시 해당 월드에서 보류 중이던 전환을 취소합니다.
 	 * @param[in] exitedWorld 퇴장한 월드
 	 */
-	void OnWorldExited(TUK::World* exitedWorld) noexcept;
+	void OnWorldExited(TUK::const World* exitedWorld) noexcept;
 
 	/**
 	 * @brief 화면이 덮였을 때 교체할 대상 월드.

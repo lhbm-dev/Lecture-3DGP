@@ -34,7 +34,6 @@ namespace TUK
 	class World
 	{
 		friend class Entity;
-		friend class WorldSubsystem;
 
 	public:
 		World() noexcept = default;
@@ -45,12 +44,6 @@ namespace TUK
 
 		World(World&&) = delete;
 		World& operator=(World&&) = delete;
-
-		/**
-		 * @brief 해당 월드의 진입 처리를 실행합니다.
-		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
-		 */
-		void Enter(SystemContext& context);
 
 		/**
 		 * @brief 프레임 시작 시점의 사전 갱신을 처리합니다.
@@ -91,9 +84,37 @@ namespace TUK
 		void PostRender(SystemContext& context);
 
 		/**
-		 * @brief 해당 월드의 퇴장 처리를 실행합니다.
+		 * @brief 해당 월드의 진입 처리를 실행합니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @return 진입 초기화를 마친 경우 참
 		 */
-		void Exit();
+		[[nodiscard]] bool Enter(SystemContext& context);
+
+		/**
+		 * @brief 해당 월드의 퇴장을 시작합니다.
+		 * @return 퇴장 단계로 처음 전환했으면 참
+		 */
+		[[nodiscard]] bool Exit() noexcept;
+
+		/**
+		 * @brief 퇴장 콜백을 실행하고 엔티티를 정리합니다.
+		 * @pre 프레임 시작 또는 월드 서브시스템 종료 시점에 호출합니다.
+		 */
+		void ExitComplete();
+
+		/**
+		 * @brief 해당 월드에 등록을 담당하는 서브시스템을 연결합니다.
+		 * @param[in] subsystem 해당 월드를 소유하는 서브시스템
+		 * @pre 널이 아닌 서브시스템을 지정해야 하며 한 번만 호출할 수 있습니다.
+		 */
+		void AttachToSubsystem(WorldSubsystem* subsystem) noexcept;
+
+		/**
+		 * @brief 해당 월드가 지정한 서브시스템에 등록되어 있는지 확인합니다.
+		 * @param[in] subsystem 등록 관계를 확인할 서브시스템
+		 * @return 지정한 서브시스템에 등록되어 있으면 참
+		 */
+		[[nodiscard]] bool IsRegisteredWith(const WorldSubsystem* subsystem) const noexcept;
 
 		/**
 		 * @brief 기본 변환의 엔티티를 생성해 해당 월드에 등록합니다.
@@ -249,8 +270,8 @@ namespace TUK
 		void AdoptEntities(std::vector<std::unique_ptr<Entity>>&& adopted);
 
 		/**
-		 * @brief 해당 월드에 진입한 상태인지 확인합니다.
-		 * @return 해당 월드의 진입 여부
+		 * @brief 해당 월드에서 엔티티를 사용할 수 있는지 확인합니다.
+		 * @return 진입 초기화가 시작된 뒤 퇴장 정리가 시작되기 전까지 참
 		 */
 		[[nodiscard]] bool IsEntered() const noexcept;
 
@@ -348,13 +369,13 @@ namespace TUK
 		 * @brief 해당 월드에 등록된 방향광 목록을 반환합니다.
 		 * @return 해당 월드의 렌더링에 등록된 방향광 목록
 		 */
-		[[nodiscard]] std::span<DirectionalLight* const> GetDirectionalLights() noexcept;
+		[[nodiscard]] std::span<DirectionalLight* const> GetLights() noexcept;
 
 		/**
 		 * @brief 해당 월드에 등록된 방향광 목록을 반환합니다.
 		 * @return 해당 월드의 렌더링에 등록된 방향광 목록
 		 */
-		[[nodiscard]] std::span<const DirectionalLight* const> GetDirectionalLights() const noexcept;
+		[[nodiscard]] std::span<const DirectionalLight* const> GetLights() const noexcept;
 
 	protected:
 		/**
@@ -396,6 +417,38 @@ namespace TUK
 
 	private:
 		/**
+		 * @enum World::State
+		 * @brief 월드의 진입과 퇴장 단계를 정의합니다.
+		 */
+		enum class State : U8
+		{
+			/**
+			 * @brief 월드가 진입을 기다리는 상태를 의미합니다.
+			 */
+			IDLE,
+
+			/**
+			 * @brief 진입 콜백을 실행 중인 상태를 의미합니다.
+			 */
+			ENTER,
+
+			/**
+			 * @brief 진입이 완료되어 월드를 갱신하고 렌더링할 수 있는 상태를 의미합니다.
+			 */
+			ENTER_COMPLETE,
+
+			/**
+			 * @brief 퇴장 시작을 알렸으며 정리를 기다리는 상태를 의미합니다.
+			 */
+			EXIT,
+
+			/**
+			 * @brief 퇴장 자원을 정리하고 완료 이벤트 발행을 기다리는 상태를 의미합니다.
+			 */
+			EXIT_COMPLETE
+		};
+
+		/**
 		 * @brief 월드 생명주기 멤버 함수 포인터 타입을 정의합니다.
 		 */
 		using WorldCallback = void (World::*)(SystemContext&);
@@ -411,12 +464,9 @@ namespace TUK
 		using RenderCallback = void (Entity::*)(SystemContext&);
 
 		/**
-		 * @brief 해당 월드에서 정해진 생명주기 단계의 콜백을 실행합니다.
-		 * @tparam TCallback 실행할 콜백 함수 객체 타입
-		 * @param[in] callback 해당 단계에서 실행할 콜백
+		 * @brief 진입 초기화를 마친 해당 월드를 진입 완료 상태로 전환합니다.
 		 */
-		template <class TCallback>
-		void RunPhase(TCallback callback);
+		void EnterComplete();
 
 		/**
 		 * @brief 해당 월드의 각 엔티티에 지정한 작업을 적용합니다.
@@ -461,22 +511,22 @@ namespace TUK
 		WorldSubsystem* worldSubsystem = nullptr;
 
 		/**
-		 * @brief 해당 월드의 진입 완료 여부.
+		 * @brief 해당 월드의 현재 생명주기 상태.
 		 */
-		bool isEntered = false;
-
-		/**
-		 * @brief 현재 월드 생명주기 단계를 순회 실행 중인지 여부.
-		 */
-		bool isRunningPhase = false;
+		State state = State::IDLE;
 
 		/**
 		 * @brief 해당 월드가 소유하는 엔티티 목록.
 		 */
-		std::vector<std::unique_ptr<Entity>> objects{};
+		std::vector<std::unique_ptr<Entity>> entities{};
 
 		/**
-		 * @brief 활성 카메라 목록.
+		 * @brief 해당 월드의 활성 광원 목록.
+		 */
+		std::vector<DirectionalLight*> activeLights{};
+
+		/**
+		 * @brief 해당 월드의 활성 카메라 목록.
 		 */
 		std::vector<Camera*> activeCameras{};
 
@@ -484,11 +534,6 @@ namespace TUK
 		 * @brief 현재 엔티티 렌더 단계에서 사용하는 카메라 프러스텀.
 		 */
 		const BoundingFrustum* renderFrustum = nullptr;
-
-		/**
-		 * @brief 활성 방향성 광원 목록.
-		 */
-		std::vector<DirectionalLight*> activeDirectionalLights{};
 	};
 
 	inline WorldSubsystem* World::GetWorldSubsystem() noexcept
@@ -498,12 +543,12 @@ namespace TUK
 
 	inline bool World::IsEntered() const noexcept
 	{
-		return isEntered;
+		return state == State::ENTER || state == State::ENTER_COMPLETE || state == State::EXIT;
 	}
 
 	inline auto World::GetEntities() noexcept
 	{
-		return objects | std::views::transform(
+		return entities | std::views::transform(
 							 [](const std::unique_ptr<Entity>& entityPtr) -> Entity*
 							 {
 								 return entityPtr.get();
@@ -512,7 +557,7 @@ namespace TUK
 
 	inline auto World::GetEntities() const noexcept
 	{
-		return objects | std::views::transform(
+		return entities | std::views::transform(
 							 [](const std::unique_ptr<Entity>& entityPtr) -> const Entity*
 							 {
 								 return entityPtr.get();
@@ -529,14 +574,14 @@ namespace TUK
 		return activeCameras;
 	}
 
-	inline std::span<DirectionalLight* const> World::GetDirectionalLights() noexcept
+	inline std::span<DirectionalLight* const> World::GetLights() noexcept
 	{
-		return activeDirectionalLights;
+		return activeLights;
 	}
 
-	inline std::span<const DirectionalLight* const> World::GetDirectionalLights() const noexcept
+	inline std::span<const DirectionalLight* const> World::GetLights() const noexcept
 	{
-		return activeDirectionalLights;
+		return activeLights;
 	}
 
 	inline void World::OnEnter(SystemContext&)

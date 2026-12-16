@@ -53,9 +53,9 @@ namespace TUK
 
 		if (WorldSubsystem* worldSubsystem = context.FindAppSubsystemByType<WorldSubsystem>())
 		{
-			enterWorldListenerId = worldSubsystem->OnEnterWorld().AddListener(
+			enterWorldListenerId = worldSubsystem->OnWorldEnterCompleted().AddListener(
 				std::bind_front(&AssetSubsystem::OnWorldEntered, assetSubsystem));
-			exitWorldListenerId = worldSubsystem->OnExitWorld().AddListener(
+			exitWorldListenerId = worldSubsystem->OnWorldExitCompleted().AddListener(
 				[worldSubsystem, assetSubsystem](const World* world)
 				{
 					// 유지된 컴포넌트는 다음 월드에서도 이전에 로드한 에셋을 참조합니다.
@@ -75,12 +75,12 @@ namespace TUK
 		{
 			if (enterWorldListenerId != 0)
 			{
-				worldSubsystem->OnEnterWorld().RemoveListener(enterWorldListenerId);
+				worldSubsystem->OnWorldEnterCompleted().RemoveListener(enterWorldListenerId);
 			}
 
 			if (exitWorldListenerId != 0)
 			{
-				worldSubsystem->OnExitWorld().RemoveListener(exitWorldListenerId);
+				worldSubsystem->OnWorldExitCompleted().RemoveListener(exitWorldListenerId);
 			}
 		}
 

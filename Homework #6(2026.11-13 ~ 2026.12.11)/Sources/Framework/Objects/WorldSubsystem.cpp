@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "WorldSubsystem.hpp"
 
+#include <utility>
+
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 
@@ -14,11 +16,6 @@
 
 namespace TUK
 {
-	WorldSubsystem::~WorldSubsystem() noexcept
-	{
-		worlds.clear();
-	}
-
 	World* WorldSubsystem::AddWorld(std::unique_ptr<World> world)
 	{
 		ASSERT_FMT(world, "world이 nullptr입니다.");
@@ -26,7 +23,7 @@ namespace TUK
 
 		World* result = world.get();
 		worlds.push_back(std::move(world));
-		result->worldSubsystem = this;
+		result->AttachToSubsystem(this);
 		return result;
 	}
 
@@ -37,23 +34,13 @@ namespace TUK
 			return false;
 		}
 
-		nextWorld = targetWorld;
+		pendingWorldChange = targetWorld;
 		return true;
 	}
 
 	void WorldSubsystem::ExitWorld()
 	{
-		nextWorld = nullptr;
-		if (currentWorld && currentWorld->isRunningPhase)
-		{
-			currentWorld->Exit();
-		}
-		else
-		{
-			ExitCurrentWorld();
-		}
-
-		nextWorld = nullptr;
+		pendingWorldChange.emplace(nullptr);
 	}
 
 	void WorldSubsystem::PreRender(SystemContext& context)
@@ -93,60 +80,37 @@ namespace TUK
 
 	SystemStatus WorldSubsystem::OnEarlyUpdate(SystemContext& context)
 	{
-		// 렌더 중 퇴장한 월드의 에셋은 해당 프레임의 GPU 명령 제출 이후에 해제합니다.
-		if (currentWorld && currentWorld->context)
-		{
-			NotifyIfWorldExited(currentWorld);
-		}
-
+		// 직전 프레임의 렌더 명령이 제출된 뒤에만 월드 자원을 정리합니다.
 		std::vector<std::unique_ptr<Entity>> persistentEntities;
-		if (nextWorld)
+		const bool                           canRunEarlyUpdate = ApplyPendingWorldChange(persistentEntities);
+		if (!canRunEarlyUpdate)
 		{
-			if (nextWorld != currentWorld)
-			{
-				if (currentWorld)
-				{
-					persistentEntities = currentWorld->ExtractPersistentEntities();
-				}
-
-				ExitCurrentWorld(!persistentEntities.empty());
-			}
-
-			currentWorld = std::exchange(nextWorld, nullptr);
+			return SystemStatus::CONTINUE;
 		}
 
 		if (!currentWorld)
 		{
-			return SystemStatus::SUCCESS;
-		}
-
-		if (!persistentEntities.empty())
-		{
-			currentWorld->AdoptEntities(std::move(persistentEntities));
+			return pendingWorldChange ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
 		}
 
 		if (!currentWorld->IsEntered())
 		{
 			World* enteringWorld = currentWorld;
-			enteringWorld->Enter(context);
-			if (currentWorld == enteringWorld)
-			{
-				if (enteringWorld->IsEntered())
-				{
-					onEnterWorld.Broadcast(enteringWorld);
-				}
+			onWorldEntered.Broadcast(enteringWorld);
 
-				NotifyIfWorldExited(enteringWorld);
+			if (!persistentEntities.empty())
+			{
+				enteringWorld->AdoptEntities(std::move(persistentEntities));
+			}
+
+			const bool completedEnter = enteringWorld->Enter(context);
+			if (completedEnter)
+			{
+				onWorldEnterCompleted.Broadcast(enteringWorld);
 			}
 		}
 
-		if (currentWorld)
-		{
-			World* updatingWorld = currentWorld;
-			updatingWorld->EarlyUpdate();
-			NotifyIfWorldExited(updatingWorld);
-		}
-
+		currentWorld->EarlyUpdate();
 		return SystemStatus::CONTINUE;
 	}
 
@@ -154,9 +118,7 @@ namespace TUK
 	{
 		if (currentWorld)
 		{
-			World* updatingWorld = currentWorld;
-			updatingWorld->FixedUpdate();
-			NotifyIfWorldExited(updatingWorld);
+			currentWorld->FixedUpdate();
 		}
 
 		return SystemStatus::CONTINUE;
@@ -166,9 +128,7 @@ namespace TUK
 	{
 		if (currentWorld)
 		{
-			World* updatingWorld = currentWorld;
-			updatingWorld->Update();
-			NotifyIfWorldExited(updatingWorld);
+			currentWorld->Update();
 		}
 
 		return SystemStatus::CONTINUE;
@@ -178,45 +138,85 @@ namespace TUK
 	{
 		if (currentWorld)
 		{
-			World* updatingWorld = currentWorld;
-			updatingWorld->LateUpdate();
-			NotifyIfWorldExited(updatingWorld);
+			currentWorld->LateUpdate();
 		}
 
-		return currentWorld || nextWorld ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
+		return currentWorld || pendingWorldChange ? SystemStatus::CONTINUE : SystemStatus::SUCCESS;
 	}
 
 	void WorldSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
-		ExitWorld();
-		onEnterWorld.Clear();
-		onExitWorld.Clear();
+		pendingWorldChange.reset();
+		ExitCurrentWorld();
+		pendingWorldChange.reset();
+		onWorldEntered.Clear();
+		onWorldEnterCompleted.Clear();
+		onWorldExited.Clear();
+		onWorldExitCompleted.Clear();
 		worlds.clear();
 	}
 
 	bool WorldSubsystem::CanRequestWorldChange(const World* targetWorld) const noexcept
 	{
-		return targetWorld && targetWorld != currentWorld && targetWorld->worldSubsystem == this;
+		const bool isOtherWorld = targetWorld && targetWorld != currentWorld;
+		return isOtherWorld && targetWorld->IsRegisteredWith(this);
+	}
+
+	bool WorldSubsystem::ApplyPendingWorldChange(std::vector<std::unique_ptr<Entity>>& persistentEntities)
+	{
+		if (!pendingWorldChange)
+		{
+			return true;
+		}
+
+		World* targetWorld = *pendingWorldChange;
+		if (targetWorld == currentWorld)
+		{
+			pendingWorldChange.reset();
+			return true;
+		}
+
+		if (targetWorld && currentWorld)
+		{
+			const bool startedExit = BeginWorldExit(currentWorld);
+			if (startedExit)
+			{
+				return false;
+			}
+
+			persistentEntities = currentWorld->ExtractPersistentEntities();
+		}
+
+		pendingWorldChange.reset();
+		ExitCurrentWorld(!persistentEntities.empty());
+		currentWorld = targetWorld;
+		return true;
+	}
+
+	bool WorldSubsystem::BeginWorldExit(World* world)
+	{
+		const bool startedExit = world->Exit();
+		if (startedExit)
+		{
+			onWorldExited.Broadcast(world);
+		}
+
+		return startedExit;
 	}
 
 	void WorldSubsystem::ExitCurrentWorld(bool hasPersistentEntities)
 	{
 		World* exitingWorld = std::exchange(currentWorld, nullptr);
-		if (exitingWorld && exitingWorld->IsEntered())
+		if (!exitingWorld || !exitingWorld->IsEntered())
 		{
-			exitingWorld->Exit();
-			isTransferringPersistentEntities = hasPersistentEntities;
-			onExitWorld.Broadcast(exitingWorld);
-			isTransferringPersistentEntities = false;
+			return;
 		}
-	}
 
-	void WorldSubsystem::NotifyIfWorldExited(World* world)
-	{
-		if (currentWorld == world && !world->IsEntered())
-		{
-			currentWorld = nullptr;
-			onExitWorld.Broadcast(world);
-		}
+		static_cast<void>(BeginWorldExit(exitingWorld));
+		exitingWorld->ExitComplete();
+
+		isTransferringPersistentEntities = hasPersistentEntities;
+		onWorldExitCompleted.Broadcast(exitingWorld);
+		isTransferringPersistentEntities = false;
 	}
 }
