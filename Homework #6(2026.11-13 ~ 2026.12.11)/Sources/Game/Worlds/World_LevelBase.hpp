@@ -22,6 +22,7 @@
 #include "Framework/UI.hpp"
 
 class PlayerCameraController;
+class TerrainDecalRenderer;
 
 /**
  * @class World_LevelBase
@@ -56,12 +57,28 @@ protected:
 	void OnExit(TUK::SystemContext& context) final;
 
 	/**
+	 * @brief 해당 스테이지에서 지형에 자국을 추가할 컴포넌트를 반환합니다.
+	 * @return 사용 가능한 지형 데칼 컴포넌트, 없으면 널 값
+	 */
+	[[nodiscard]] TerrainDecalRenderer* GetTerrainDecalRenderer() noexcept;
+
+	/**
 	 * @brief 스테이지별 환경과 플레이어 및 적을 배치합니다.
 	 * @param[in,out] context 스테이지 초기화에 사용할 시스템 컨텍스트
 	 * @param[in,out] assets 스테이지 에셋을 불러올 서브시스템
 	 * @return 시작 시 배치한 적의 수
 	 */
 	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) = 0;
+
+	/**
+	 * @brief 해당 프레임의 일반 갱신 뒤 스테이지 전용 상태를 반영할 때 호출됩니다.
+	 */
+	virtual void OnLevelLateUpdate();
+
+	/**
+	 * @brief 스테이지 퇴장 시 전용 상태와 리소스를 정리할 때 호출됩니다.
+	 */
+	virtual void OnLevelExit() noexcept;
 
 	/**
 	 * @brief 지정한 지형 에셋과 머티리얼을 사용해 지형과 충돌체를 생성합니다.
@@ -168,6 +185,12 @@ private:
 	 * @brief 플레이어 사망을 기록하고 카메라 추적을 해제합니다.
 	 */
 	void OnPlayerDead();
+
+	/**
+	 * @brief 파괴 위치 바로 아래의 지형에 그을음 자국을 남깁니다.
+	 * @param[in] position 객체가 파괴된 월드 위치
+	 */
+	void LeaveDestructionScorch(const TUK::Vector3D<TUK::F32>& position);
 
 	/**
 	 * @brief 지정한 위치에 단발성 파편 파티클을 배치합니다.

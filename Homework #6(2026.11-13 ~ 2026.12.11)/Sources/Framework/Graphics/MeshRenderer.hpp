@@ -16,6 +16,7 @@ namespace TUK
 {
 	class MaterialAsset;
 	class MeshAsset;
+	struct TerrainDecalResources;
 
 	/**
 	 * @class MeshRenderer
@@ -74,7 +75,18 @@ namespace TUK
 		 */
 		void SetTextureScroll(const Vector4D<F32>& bands, F32 offset) noexcept;
 
+		/**
+		 * @brief 지형 표면에 합성할 누적 데칼 타일을 연결합니다.
+		 * @param[in] resources 누적 데칼 타일의 조회표와 배열, 연결을 해제할 때는 널 값
+		 */
+		void SetTerrainDecalResources(const TerrainDecalResources* resources) noexcept;
+
 	private:
+		/**
+		 * @brief 지형에 합성할 데칼이 누적된 텍스처.
+		 */
+		const TerrainDecalResources* terrainDecalResources = nullptr;
+
 		/**
 		 * @brief 해당 메시를 그릴 때 적용할 색상.
 		 */

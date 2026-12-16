@@ -16,6 +16,7 @@
 
 #include "ExplosionEffect.hpp"
 #include "HealthComponent.hpp"
+#include "TerrainDecalRenderer.hpp"
 
 using namespace TUK;
 
@@ -85,9 +86,20 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		return;
 	}
 
-	const bool isTargetHit = nearestHit.actor->CompareTag(targetTag);
+	if (nearestHit.actor->CompareTag("Terrain"))
+	{
+		if (TerrainDecalRenderer* decals = nearestHit.actor->GetComponent<TerrainDecalRenderer>())
+		{
+			constexpr F32 IMPACT_SCORCH_SIZE = 2.1f;
+			decals->AddScorchMark(nearestHit.point, IMPACT_SCORCH_SIZE);
+		}
 
-	if (!isTargetHit)
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 5.0f));
+		owner->Destroy();
+		return;
+	}
+
+	if (!nearestHit.actor->CompareTag(targetTag))
 	{
 		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 5.0f));
 		owner->Destroy();

@@ -45,7 +45,8 @@ namespace TUK
 		 * @param[in] material 그리기에 사용할 파이프라인, 상수와 텍스처
 		 * @param[in] color 머티리얼의 기본색에 곱할 색
 		 * @param[in] objectConstants 월드 행렬, 텍스처 스크롤과 지형 격자 설정
-		 * @param[in] tessellatedTerrain 높이 표본을 바인딩할 지형, 일반 메시를 그리면 널 값
+		 * @param[in] tessellatedTerrain 높이 표본을 바인딩할 지형, 테셀레이션을 사용하지 않으면 널 값
+		 * @param[in] terrainDecals 지형 표면에 합성할 누적 텍스처, 없으면 널 값
 		 */
 		void DrawMesh(
 			GPUCommandBuffer&      commandBuffer,
@@ -53,7 +54,8 @@ namespace TUK
 			const MaterialAsset&   material,
 			const ColorRGBA<F32>&  color,
 			const ObjectConstants& objectConstants,
-			const TerrainAsset*    tessellatedTerrain)
+			const TerrainAsset*    tessellatedTerrain,
+			const TerrainDecalResources* terrainDecals)
 		{
 			if (material.GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 			{
@@ -79,11 +81,16 @@ namespace TUK
 				}
 			}
 
+			if (terrainDecals)
+			{
+				constants.textureMask |= 1u << GPUCommandBuffer::TEXTURE_SLOT_COUNT;
+			}
+
 			const auto bound = commandBuffer.SetGraphicsConstants(constants)
 								   .and_then(
 									   [&]()
 									   {
-										   return commandBuffer.BindTextures(textures);
+										   return commandBuffer.BindTextures(textures, nullptr, terrainDecals);
 									   })
 								   .and_then(
 									   [&]()
@@ -109,6 +116,11 @@ namespace TUK
 		}
 	}
 
+	void MeshRenderer::SetTerrainDecalResources(const TerrainDecalResources* resources) noexcept
+	{
+		terrainDecalResources = resources;
+	}
+
 	void MeshRenderer::OnRender(SystemContext& context)
 	{
 		if (!material)
@@ -126,6 +138,7 @@ namespace TUK
 		ASSERT_FMT(owner, "렌더러의 소유 액터를 찾을 수 없습니다.");
 
 		const GPUMesh*      gpuMesh = nullptr;
+		const TerrainAsset* terrainAsset = nullptr;
 		const TerrainAsset* tessellatedTerrain = nullptr;
 		if (mesh)
 		{
@@ -133,7 +146,7 @@ namespace TUK
 		}
 		else if (const Terrain* terrain = owner->GetComponent<Terrain>(); terrain && terrain->IsValid())
 		{
-			const TerrainAsset* terrainAsset = terrain->GetTerrain();
+			terrainAsset = terrain->GetTerrain();
 			gpuMesh = &terrainAsset->GetGPUMesh();
 			if (material->GetPrimitive() == D3D_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST)
 			{
@@ -165,15 +178,22 @@ namespace TUK
 										   .textureScrollBands = textureScrollBands,
 										   .textureScrollOffset = textureScrollOffset };
 
-		if (tessellatedTerrain)
+		if (terrainAsset)
 		{
 			objectConstants.terrainGrid = Vector4D<F32>{
-				static_cast<F32>(tessellatedTerrain->GetWidth()),
-				static_cast<F32>(tessellatedTerrain->GetHeight()),
-				tessellatedTerrain->GetCellSize(),
-				tessellatedTerrain->GetHeightScale() };
+				static_cast<F32>(terrainAsset->GetWidth()),
+				static_cast<F32>(terrainAsset->GetHeight()),
+				terrainAsset->GetCellSize(),
+				terrainAsset->GetHeightScale() };
 		}
 
-		DrawMesh(commandBuffer, *gpuMesh, *material, color, objectConstants, tessellatedTerrain);
+		DrawMesh(
+			commandBuffer,
+			*gpuMesh,
+			*material,
+			color,
+			objectConstants,
+			tessellatedTerrain,
+			terrainAsset ? terrainDecalResources : nullptr);
 	}
 }

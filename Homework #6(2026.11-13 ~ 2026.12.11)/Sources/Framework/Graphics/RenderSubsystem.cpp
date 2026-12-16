@@ -86,8 +86,8 @@ namespace TUK
 		[[nodiscard]] std::expected<Microsoft::WRL::ComPtr<ID3D12RootSignature>, std::string> CreateSharedRootSignature(
 			ID3D12Device& d3dDevice)
 		{
-			constexpr U32                                                                CONSTANT_BUFFER_SLOT_COUNT = 3;
-			std::array<CD3DX12_ROOT_PARAMETER1, GPUCommandBuffer::PARTICLE_STATE_ROOT_SLOT + 1> parameters{};
+			constexpr U32                                                         CONSTANT_BUFFER_SLOT_COUNT = 3;
+			std::array<CD3DX12_ROOT_PARAMETER1, GPUCommandBuffer::TERRAIN_DECAL_ROOT_SLOT + 1> parameters{};
 			for (U32 index = 0; index < CONSTANT_BUFFER_SLOT_COUNT; ++index)
 			{
 				parameters[index].InitAsConstantBufferView(
@@ -98,9 +98,16 @@ namespace TUK
 
 			CD3DX12_DESCRIPTOR_RANGE1 textureRange{};
 			textureRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, GPUCommandBuffer::TEXTURE_SLOT_COUNT, 0);
-			parameters[CONSTANT_BUFFER_SLOT_COUNT].InitAsDescriptorTable(
+			parameters[CONSTANT_BUFFER_SLOT_COUNT].InitAsDescriptorTable(1, &textureRange, D3D12_SHADER_VISIBILITY_PIXEL);
+
+			CD3DX12_DESCRIPTOR_RANGE1 decalRange{};
+			decalRange.Init(
+				D3D12_DESCRIPTOR_RANGE_TYPE_SRV,
+				1 + TerrainDecalResources::MAX_GROUPS,
+				GPUCommandBuffer::TERRAIN_DECAL_REGISTER);
+			parameters[GPUCommandBuffer::TERRAIN_DECAL_ROOT_SLOT].InitAsDescriptorTable(
 				1,
-				&textureRange,
+				&decalRange,
 				D3D12_SHADER_VISIBILITY_PIXEL);
 			parameters[GPUCommandBuffer::ROOT_CONSTANT_SLOT].InitAsConstants(
 				GPUCommandBuffer::ROOT_CONSTANT_COUNT,

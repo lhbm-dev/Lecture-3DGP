@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 #include <wrl/client.h>
 
 #include "../Core/Assert.hpp"
@@ -18,6 +20,43 @@ namespace TUK
 	class GPUDevice;
 	class GPUTarget;
 	class GPUTexture2D;
+
+	/**
+	 * @struct TerrainDecalResources
+	 * @brief 지형 데칼의 타일 조회표와 점진적으로 할당되는 텍스처 배열을 정의합니다.
+	 */
+	struct TerrainDecalResources
+	{
+		/**
+		 * @brief 지형의 가로 또는 세로 한 변을 이루는 논리 타일 수.
+		 */
+		static constexpr U32 TILES_PER_AXIS = 48;
+
+		/**
+		 * @brief 지형 전체의 논리 타일 수.
+		 */
+		static constexpr U32 TILE_COUNT = TILES_PER_AXIS * TILES_PER_AXIS;
+
+		/**
+		 * @brief 텍스처 배열 하나에 저장하는 타일 수.
+		 */
+		static constexpr U32 TILES_PER_GROUP = 32;
+
+		/**
+		 * @brief 지형 전체를 채우는 데 필요한 최대 텍스처 배열 수.
+		 */
+		static constexpr U32 MAX_GROUPS = (TILE_COUNT + TILES_PER_GROUP - 1) / TILES_PER_GROUP;
+
+		/**
+		 * @brief 각 논리 타일이 사용하는 배열과 레이어를 조회하는 버퍼.
+		 */
+		const GPUBuffer* tileLookup = nullptr;
+
+		/**
+		 * @brief 실제로 할당된 텍스처 배열.
+		 */
+		std::span<const GPUTexture2D* const> tileGroups;
+	};
 
 	/**
 	 * @struct GPUCommandBufferCreateInfo
@@ -52,6 +91,16 @@ namespace TUK
 		 * @brief 동시에 바인딩할 수 있는 텍스처 슬롯 수.
 		 */
 		static constexpr U32 TEXTURE_SLOT_COUNT = 8;
+
+		/**
+		 * @brief 지형 데칼 조회표와 텍스처 배열을 시작하는 픽셀 셰이더 레지스터.
+		 */
+		static constexpr U32 TERRAIN_DECAL_REGISTER = 9;
+
+		/**
+		 * @brief 지형 데칼 SRV 테이블을 전달할 그래픽 루트 슬롯.
+		 */
+		static constexpr U32 TERRAIN_DECAL_ROOT_SLOT = 8;
 
 		/**
 		 * @brief 그래픽 루트 상수가 바인딩되는 루트 파라미터 슬롯 번호.
@@ -146,11 +195,13 @@ namespace TUK
 		 * @brief 지정한 텍스처 목록을 픽셀 셰이더 슬롯에 바인딩합니다.
 		 * @param[in] textures 슬롯 순서대로 바인딩할 텍스처 목록
 		 * @param[in] firstView 첫 번째 슬롯에 적용할 대체 셰이더 리소스 뷰 설명, 기본 뷰를 쓰려면 널 값
+		 * @param[in] terrainDecals 머티리얼 슬롯과 별도로 연결할 누적 지형 데칼, 없으면 널 값
 		 * @return 지정한 텍스처들을 바인딩한 결과, 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<void, std::string> BindTextures(
 			std::span<const GPUTexture2D* const, TEXTURE_SLOT_COUNT> textures,
-			const D3D12_SHADER_RESOURCE_VIEW_DESC*                   firstView = nullptr);
+			const D3D12_SHADER_RESOURCE_VIEW_DESC*                   firstView = nullptr,
+			const TerrainDecalResources*                            terrainDecals = nullptr);
 
 		/**
 		 * @brief 지정한 텍스처를 다음 사용에 필요한 리소스 상태로 전환합니다.
@@ -275,6 +326,11 @@ namespace TUK
 		 * @param[in] target 이후 그리기 명령의 색상과 깊이 출력을 받을 대상
 		 */
 		void SetGPUTarget(const GPUTarget& target) noexcept;
+
+		/**
+		 * @brief 임시 출력 대상으로 그린 뒤 기존 색상과 깊이 대상을 다시 바인딩합니다.
+		 */
+		void RestoreGPUTarget() noexcept;
 
 		/**
 		 * @brief 현재 활성 렌더 타깃의 픽셀 형식을 반환합니다.

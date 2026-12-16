@@ -17,6 +17,7 @@
 #include "../Components/ExplosionEffect.hpp"
 #include "../Components/HealthComponent.hpp"
 #include "../Components/PlayerCameraController.hpp"
+#include "../Components/TerrainDecalRenderer.hpp"
 
 #include "../Core/MyGame.hpp"
 
@@ -76,6 +77,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
 	input->UpdateCursorClip(context);
+	OnLevelLateUpdate();
 
 	if (isGameOver)
 	{
@@ -129,6 +131,27 @@ void World_LevelBase::OnExit(SystemContext& context)
 
 	hpTextView = nullptr;
 	leftTextView = nullptr;
+	OnLevelExit();
+}
+
+TerrainDecalRenderer* World_LevelBase::GetTerrainDecalRenderer() noexcept
+{
+	Actor* terrainActor = FindActorByTag("Terrain");
+	if (!terrainActor || !terrainActor->IsEnabled())
+	{
+		return nullptr;
+	}
+
+	TerrainDecalRenderer* decals = terrainActor->GetComponent<TerrainDecalRenderer>();
+	return decals && decals->IsEnabled() ? decals : nullptr;
+}
+
+void World_LevelBase::OnLevelLateUpdate()
+{
+}
+
+void World_LevelBase::OnLevelExit() noexcept
+{
 }
 
 Terrain* World_LevelBase::CreateTerrain(
@@ -146,6 +169,7 @@ Terrain* World_LevelBase::CreateTerrain(
 	MeshRenderer* terrainRenderer = terrainActor->AddComponent<MeshRenderer>();
 	terrainRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>(materialPath));
 	terrainActor->AddComponent<TerrainCollider>();
+	terrainActor->AddComponent<TerrainDecalRenderer>();
 	return terrain;
 }
 
@@ -335,6 +359,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 		health->OnDead().AddListener(
 			[this, actor]()
 			{
+				LeaveDestructionScorch(actor->GetTransform()->GetWorldPosition());
 				actor->Destroy();
 				OnPlayerDead();
 			});
@@ -359,6 +384,15 @@ void World_LevelBase::OnPlayerDead()
 		{
 			camera->SetTarget(nullptr);
 		}
+	}
+}
+
+void World_LevelBase::LeaveDestructionScorch(const Vector3D<F32>& position)
+{
+	if (TerrainDecalRenderer* decals = GetTerrainDecalRenderer())
+	{
+		constexpr F32 DESTRUCTION_SCORCH_SIZE = 5.0f;
+		decals->AddScorchMark(position, DESTRUCTION_SCORCH_SIZE);
 	}
 }
 
@@ -404,6 +438,7 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 		position = transform->TransformPoint(collider->GetCenter());
 	}
 
+	LeaveDestructionScorch(position);
 	SpawnEnemyDebris(position);
 
 	constexpr F32 EXPLOSION_SIZE = 12.0f;

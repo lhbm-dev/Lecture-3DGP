@@ -16,6 +16,7 @@
 
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerTankController.hpp"
+#include "../Components/TerrainDecalRenderer.hpp"
 
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
@@ -139,4 +140,80 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	emitter->AddComponent<ParticleRenderer>();
 
 	return ENEMY_TANK_COUNT;
+}
+
+void World_LevelTank::OnLevelLateUpdate()
+{
+	TerrainDecalRenderer* decals = GetTerrainDecalRenderer();
+	if (!decals)
+	{
+		return;
+	}
+
+	const Actor*                player = FindActorByTag("Player");
+	const PlayerTankController* controller = player ? player->GetComponent<PlayerTankController>() : nullptr;
+	if (!controller || !player->IsEnabled() || !controller->IsEnabled())
+	{
+		treadPaths = {};
+		return;
+	}
+
+	const Transform*    transform = player->GetTransform();
+	const Vector3D<F32> position = transform->GetWorldPosition();
+	Vector3D<F32>       forward = transform->GetWorldRotation() * Vector3D<F32>::GetForward();
+	forward.SetY(0.0f);
+	const Vector3D<F32> right = Vector3D<F32>::Cross(Vector3D<F32>::GetUp(), forward).GetNormalized();
+
+	for (USize side = 0; side < treadPaths.size(); ++side)
+	{
+		const TankControllerBase::TreadFootprint footprint = controller->GetTreadFootprint(side);
+		if (footprint.width <= 0.01f)
+		{
+			continue;
+		}
+
+		const Vector3D<F32> contact = position + right * footprint.lateralOffset;
+		UpdateTreadPath(treadPaths[side], contact, footprint.width, *decals);
+	}
+}
+
+void World_LevelTank::OnLevelExit() noexcept
+{
+	treadPaths = {};
+}
+
+void World_LevelTank::UpdateTreadPath(
+	TreadPath&            path,
+	const Vector3D<F32>&  contact,
+	F32                   width,
+	TerrainDecalRenderer& decals)
+{
+	constexpr F32 LENGTH_TO_WIDTH = 2.0f;
+	constexpr F32 SPACING_FACTOR = 0.9f;
+	const F32     LENGTH = width * LENGTH_TO_WIDTH;
+	const F32     SPACING = LENGTH * SPACING_FACTOR;
+	if (!path.previousContact)
+	{
+		path.previousContact = contact;
+		path.distanceToNext = SPACING * 0.5f;
+		return;
+	}
+
+	const Vector3D<F32> start = *path.previousContact;
+	Vector3D<F32>       delta = contact - start;
+	delta.SetY(0.0f);
+	const F32 DISTANCE = delta.GetLength();
+	if (DISTANCE < 0.0001f)
+	{
+		return;
+	}
+
+	const Vector3D<F32> direction = delta / DISTANCE;
+	for (; path.distanceToNext <= DISTANCE; path.distanceToNext += SPACING)
+	{
+		decals.AddTreadMark(start + direction * path.distanceToNext, direction, width, LENGTH);
+	}
+
+	path.distanceToNext -= DISTANCE;
+	path.previousContact = contact;
 }

@@ -122,6 +122,11 @@ struct VSOutput
 	 * @brief 정점이 스크롤할 UV 띠에 포함되는지 나타내는 값.
 	 */
 	float textureScrollMask : TEXCOORD3;
+
+	/**
+	 * @brief 머티리얼의 반복 UV와 독립적인 지형 로컬 수평 좌표.
+	 */
+	float2 localXZ : TEXCOORD4;
 };
 
 float GetTextureScrollMask(float2 uv)
@@ -141,6 +146,7 @@ VSOutput BuildRasterVertex(VSInput input)
 	float3 worldNormal = mul(float4(input.normal, 0.0f), world).xyz;
 	output.normal = mul(float4(worldNormal, 0.0f), view).xyz;
 	output.uv0 = input.uv0;
+	output.localXZ = input.position.xz;
 	output.textureScrollMask = GetTextureScrollMask(input.uv0);
 
 	output.viewPosition = position.xyz;

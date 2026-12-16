@@ -28,7 +28,19 @@ Texture2D<float4> emissiveTexture : register(t5);
 Texture2D<float4> specularTexture : register(t6);
 Texture2D<float4> maskTexture : register(t7);
 
+// TerrainDecalResources 및 TerrainDecalRenderer의 타일 레이아웃과 일치합니다.
+static const uint  DECAL_TILES_PER_AXIS = 48u;
+static const uint  DECAL_TILES_PER_GROUP = 32u;
+static const float DECAL_TILE_SIZE = 128.0f;
+static const float DECAL_TILE_GUTTER = 1.0f;
+static const uint  DECAL_GROUP_COUNT =
+	(DECAL_TILES_PER_AXIS * DECAL_TILES_PER_AXIS + DECAL_TILES_PER_GROUP - 1u) / DECAL_TILES_PER_GROUP;
+
+StructuredBuffer<uint> terrainDecalLookup : register(t9);
+Texture2DArray<float4>  terrainDecalGroups[DECAL_GROUP_COUNT] : register(t10);
+
 SamplerState materialSampler : register(s0);
+SamplerState decalSampler : register(s1);
 
 static const uint BASE_COLOR_SLOT = 0u;
 static const uint NORMAL_SLOT = 1u;
@@ -38,6 +50,7 @@ static const uint OCCLUSION_SLOT = 4u;
 static const uint EMISSIVE_SLOT = 5u;
 static const uint SPECULAR_SLOT = 6u;
 static const uint MASK_SLOT = 7u;
+static const uint TERRAIN_DECAL_SLOT = 8u;
 
 VSOutput VSMain(VSInput input)
 {
@@ -234,5 +247,24 @@ float4 PSMain(VSOutput input)
 	}
 
 	float3 litColor = ambient + directLight + emissive;
+	if (HasTexture(TERRAIN_DECAL_SLOT))
+	{
+		const float2 terrainSize = (terrainGrid.xy - 1.0f) * terrainGrid.z;
+		const float2 terrainUV = saturate(input.localXZ / terrainSize + 0.5f);
+		const float2 texel = terrainUV * (DECAL_TILES_PER_AXIS * DECAL_TILE_SIZE);
+		const uint2  tile = min(uint2(texel / DECAL_TILE_SIZE), DECAL_TILES_PER_AXIS - 1u);
+		const uint   entry = terrainDecalLookup[tile.y * DECAL_TILES_PER_AXIS + tile.x];
+		if (entry != 0u)
+		{
+			const uint   index = entry - 1u;
+			const uint   group = index / DECAL_TILES_PER_GROUP;
+			const uint   layer = index % DECAL_TILES_PER_GROUP;
+			const float2 tileUV = (texel - float2(tile) * DECAL_TILE_SIZE + DECAL_TILE_GUTTER) /
+								  (DECAL_TILE_SIZE + 2.0f * DECAL_TILE_GUTTER);
+			const float4 decal = terrainDecalGroups[NonUniformResourceIndex(group)].SampleLevel(
+				decalSampler, float3(tileUV, layer), 0.0f);
+			litColor = decal.rgb + litColor * (1.0f - decal.a);
+		}
+	}
 	return float4(litColor, surfaceColor.a);
 }

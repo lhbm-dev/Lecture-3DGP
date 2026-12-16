@@ -129,6 +129,13 @@ namespace
 	}
 }
 
+TankControllerBase::TreadFootprint TankControllerBase::GetTreadFootprint(USize side) const noexcept
+{
+	ASSERT_FMT(side < treadBindings.size(), "궤도 방향 번호가 범위를 벗어났습니다.");
+
+	return treadBindings[side].footprint;
+}
+
 void TankControllerBase::BindTankModel(Transform& hull)
 {
 	BindTreads(hull);
@@ -182,7 +189,7 @@ void TankControllerBase::AdvanceTreads(
 			continue;
 		}
 
-		const F32 distance = forwardDistance - yawDelta * binding.lateralOffset;
+		const F32 distance = forwardDistance - yawDelta * binding.footprint.lateralOffset;
 		animator->AdvanceDriven(*binding.trackIndex, static_cast<F64>(distance) / binding.signedLoopLength);
 	}
 }
@@ -334,8 +341,9 @@ void TankControllerBase::BindTreads(const Transform& hull)
 				break;
 			}
 
-			const F32         localX = child->GetLocalMatrix().MultiplyPoint(mesh->GetBoundsCenter()).GetX();
-			TankTreadBinding& binding = treadBindings[localX < 0.0f ? 0 : 1];
+			const Matrix4x4<F32>& localMatrix = child->GetLocalMatrix();
+			const F32             localX = localMatrix.MultiplyPoint(mesh->GetBoundsCenter()).GetX();
+			TankTreadBinding&     binding = treadBindings[localX < 0.0f ? 0 : 1];
 			binding.trackIndex = animator->PlayDrivenLoop(
 				childOwner->GetName(),
 				TREAD_TRACK,
@@ -347,7 +355,12 @@ void TankControllerBase::BindTreads(const Transform& hull)
 						targetRenderer->SetTextureScroll(bands, offset);
 					}
 				});
-			binding.lateralOffset = localX * hullScale.GetX();
+			const Vector3D<F32>& extents = mesh->GetBoundsExtents();
+			const F32            halfWidth =
+				std::abs(localMatrix.MultiplyVector({ extents.GetX(), 0.0f, 0.0f }).GetX()) +
+				std::abs(localMatrix.MultiplyVector({ 0.0f, extents.GetY(), 0.0f }).GetX()) +
+				std::abs(localMatrix.MultiplyVector({ 0.0f, 0.0f, extents.GetZ() }).GetX());
+			binding.footprint = { localX * hullScale.GetX(), 2.0f * halfWidth * std::abs(hullScale.GetX()) };
 			binding.signedLoopLength = loopLength;
 			break;
 		}

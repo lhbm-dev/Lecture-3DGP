@@ -19,6 +19,31 @@
  */
 class TankControllerBase : public TUK::ComponentBase
 {
+public:
+	/**
+	 * @struct TreadFootprint
+	 * @brief 차체 중심에서 궤도 접지면까지의 거리와 폭을 정의합니다.
+	 */
+	struct TreadFootprint
+	{
+		/**
+		 * @brief 차체 중심에서 궤도 중심까지의 부호 있는 좌우 거리.
+		 */
+		TUK::F32 lateralOffset = 0.0f;
+
+		/**
+		 * @brief 월드 단위로 환산한 궤도 폭. 모델에 해당 궤도가 없으면 0.
+		 */
+		TUK::F32 width = 0.0f;
+	};
+
+	/**
+	 * @brief 지정한 쪽에 연결된 궤도의 접지 폭과 위치를 반환합니다.
+	 * @param[in] side 왼쪽은 0, 오른쪽은 1
+	 * @return 지정한 쪽의 접지 정보
+	 */
+	[[nodiscard]] TreadFootprint GetTreadFootprint(TUK::USize side) const noexcept;
+
 protected:
 	using ComponentBase::ComponentBase;
 
@@ -183,9 +208,9 @@ private:
 		std::optional<TUK::USize> trackIndex;
 
 		/**
-		 * @brief 차체 중심에 대한 궤도 중심의 부호 있는 좌우 거리.
+		 * @brief 차체 기준의 접지면 위치와 폭.
 		 */
-		TUK::F32 lateralOffset = 0.0f;
+		TreadFootprint footprint;
 
 		/**
 		 * @brief 궤도 한 바퀴의 경로 길이와 UV 스크롤 방향.
