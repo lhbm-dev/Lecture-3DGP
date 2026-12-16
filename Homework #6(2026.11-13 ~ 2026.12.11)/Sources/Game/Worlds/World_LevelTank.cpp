@@ -11,64 +11,45 @@
 #include <format>
 #include <span>
 
-#include "../Components/EnemyTankController.hpp"
-#include "../Components/HealthComponent.hpp"
+#include "../Actors/EnemyTank.hpp"
+#include "../Actors/PlayerTank.hpp"
+
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerTankController.hpp"
-#include "../Components/TargetTracker.hpp"
 
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Physics.hpp"
 
 using namespace TUK;
 
 namespace
 {
-	constexpr I32   PLAYER_TANK_HEALTH = 10;
-	constexpr I32   ENEMY_TANK_HEALTH = 5;
 	constexpr I32   ENEMY_TANK_COUNT = 10;
-	constexpr F32   ENEMY_TANK_DETECTION_RANGE = 20.0f;
-	constexpr F32   ENEMY_TANK_RELEASE_RANGE = 30.0f;
 	constexpr USize RELOAD_HUD_ROW = 2;
 
 	/**
-	 * @brief 플레이어 전차와 체력·충돌·카메라 추적을 구성합니다.
+	 * @brief 플레이어 전차를 생성하고 시작 위치와 추적 카메라를 지정합니다.
 	 * @param[in,out] world 전차를 배치할 월드
 	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPosition 전차 시작 위치
 	 * @param[in,out] cameraController 플레이어를 추적할 카메라 컨트롤러
-	 * @return 생성한 플레이어 전차의 제어 컴포넌트
+	 * @return 생성한 플레이어 전차
 	 */
-	[[nodiscard]] PlayerTankController* SpawnPlayerTank(
+	[[nodiscard]] PlayerTank* SpawnPlayerTank(
 		WorldBase&              world,
 		AssetSubsystem*         assets,
 		const Vector3D<F32>&    spawnPosition,
 		PlayerCameraController* cameraController)
 	{
 		const ModelAsset* playerModel = assets->LoadAsset<ModelAsset>("Content/Models/E_50.tukmodel");
-		Actor*            playerObject = world.Instantiate(playerModel);
-		ASSERT_FMT(playerObject, "플레이어 전차 모델을 생성하지 못했습니다.");
+		PlayerTank*       playerTank = world.Instantiate<PlayerTank>(playerModel);
+		ASSERT_FMT(playerTank, "플레이어 전차 모델을 생성하지 못했습니다.");
 
-		playerObject->SetName("Tank");
-		playerObject->SetTag("Player");
+		playerTank->GetTransform()->SetLocalPosition(spawnPosition);
+		playerTank->SetCameraController(cameraController);
 
-		Transform* playerTransform = playerObject->GetTransform();
-		playerTransform->SetLocalPosition(spawnPosition);
-		playerTransform->SetLocalRotation(Quaternion<F32>{});
-		playerTransform->SetLocalScale(Vector3D<F32>::GetOne());
-		cameraController->SetTarget(playerTransform);
-
-		playerObject->AddComponent<Animator>();
-		playerObject->AddComponent<HealthComponent>()->InitializeHealth(PLAYER_TANK_HEALTH);
-		PlayerTankController* playerController = playerObject->AddComponent<PlayerTankController>();
-		playerController->SetCameraController(cameraController);
-
-		BoxCollider* playerCollider = playerObject->AddComponent<BoxCollider>();
-		playerCollider->SetCenter(Vector3D<F32>(0.0f, 1.0f, 0.0f));
-		playerCollider->SetSize(Vector3D<F32>(2.4f, 2.0f, 3.6f));
-		return playerController;
+		return playerTank;
 	}
 
 	/**
@@ -79,35 +60,15 @@ namespace
 	 */
 	void SpawnEnemyTanks(WorldBase& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)
 	{
-		constexpr F32       ENEMY_SCALE = 2.0f;
-		const Vector3D<F32> muzzleLocalOffset(0.0f, 1.99f, 3.71f);
-		const ModelAsset*   enemyModel = assets->LoadAsset<ModelAsset>("Content/Models/T_34_76(1942).tukmodel");
+		const ModelAsset* enemyModel = assets->LoadAsset<ModelAsset>("Content/Models/T_34_76(1942).tukmodel");
 
 		for (USize index = 0; index < spawnPositions.size(); ++index)
 		{
-			Actor* enemyObject = world.Instantiate(enemyModel);
-			ASSERT_FMT(enemyObject, "적군 모델을 생성하지 못했습니다.");
+			EnemyTank* enemyTank = world.Instantiate<EnemyTank>(enemyModel);
+			ASSERT_FMT(enemyTank, "적군 모델을 생성하지 못했습니다.");
 
-			enemyObject->SetName(std::format("Enemy Tank {}", index + 1));
-			enemyObject->SetTag("Enemy");
-
-			Transform* enemyTransform = enemyObject->GetTransform();
-			enemyTransform->SetLocalPosition(spawnPositions[index]);
-			enemyTransform->SetLocalRotation(Quaternion<F32>{});
-			enemyTransform->SetLocalScale(Vector3D<F32>(ENEMY_SCALE, ENEMY_SCALE, ENEMY_SCALE));
-
-			enemyObject->AddComponent<Animator>();
-			enemyObject->AddComponent<HealthComponent>()->InitializeHealth(ENEMY_TANK_HEALTH);
-
-			TargetTracker* targetTracker = enemyObject->AddComponent<TargetTracker>();
-			targetTracker->SetDetectionRange(ENEMY_TANK_DETECTION_RANGE);
-			targetTracker->SetReleaseRange(ENEMY_TANK_RELEASE_RANGE);
-
-			enemyObject->AddComponent<EnemyTankController>()->SetMuzzleOffset(muzzleLocalOffset);
-
-			BoxCollider* enemyCollider = enemyObject->AddComponent<BoxCollider>();
-			enemyCollider->SetCenter(Vector3D<F32>(0.0f, 1.25f, -0.05f));
-			enemyCollider->SetSize(Vector3D<F32>(2.9f, 2.5f, 6.0f));
+			enemyTank->SetName(std::format("Enemy Tank {}", index + 1));
+			enemyTank->GetTransform()->SetLocalPosition(spawnPositions[index]);
 		}
 	}
 }
@@ -130,24 +91,31 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 		1.2f,
 		{ 0.18f, 0.20f, 0.24f, 1.0f });
 
-	PlayerTankController* playerController = SpawnPlayerTank(*this, assets, groundSpawn, cameraController);
+	PlayerTank* playerTank = SpawnPlayerTank(*this, assets, groundSpawn, cameraController);
 	if (TextView* reloadHud = CreateHudTextView(context, assets, RELOAD_HUD_ROW, "Reload Text", "RELOAD: READY"))
 	{
-		playerController->OnReloadTimeChanged().AddListener(
-			[reloadHud, previousTenths = 0](F32 remainingSeconds) mutable
+		playerTank->OnComponentsReady().AddListener(
+			[reloadHud](CombatActor* actor)
 			{
-				constexpr F32 TENTHS_PER_SECOND = 10.0f;
-				const I32     remainingTenths = static_cast<I32>(std::ceil(remainingSeconds * TENTHS_PER_SECOND));
-				if (remainingTenths == previousTenths)
-				{
-					return;
-				}
+				PlayerTankController* playerController = actor->GetComponent<PlayerTankController>();
+				ASSERT_FMT(playerController, "플레이어 전차 제어 컴포넌트를 찾을 수 없습니다.");
 
-				previousTenths = remainingTenths;
-				reloadHud->SetText(
-					remainingTenths == 0
-						? "RELOAD: READY"
-						: std::format("RELOAD: {:.1f}s", static_cast<F32>(remainingTenths) / TENTHS_PER_SECOND));
+				playerController->OnReloadTimeChanged().AddListener(
+					[reloadHud, previousTenths = 0](F32 remainingSeconds) mutable
+					{
+						constexpr F32 TENTHS_PER_SECOND = 10.0f;
+						const I32     remainingTenths = static_cast<I32>(std::ceil(remainingSeconds * TENTHS_PER_SECOND));
+						if (remainingTenths == previousTenths)
+						{
+							return;
+						}
+
+						previousTenths = remainingTenths;
+						reloadHud->SetText(
+							remainingTenths == 0
+								? "RELOAD: READY"
+								: std::format("RELOAD: {:.1f}s", static_cast<F32>(remainingTenths) / TENTHS_PER_SECOND));
+					});
 			});
 	}
 

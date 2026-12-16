@@ -18,14 +18,8 @@
 
 using namespace TUK;
 
-void PlayerTankController::OnStart(SystemContext& context)
+void PlayerTankController::OnStart(SystemContext&)
 {
-	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
-	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
-
-	projectileMesh = assets->LoadAsset<MeshAsset>("Content/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh");
-	projectileMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Bullets_M.tukmat");
-
 	Transform* transform = GetTransform();
 	BindTankModel(*transform);
 	const Transform* barrel = GetBarrel();
@@ -41,6 +35,12 @@ void PlayerTankController::OnStart(SystemContext& context)
 	const Quaternion<F32> alignedRotation = AlignToTerrain(position, yawRotation * Vector3D<F32>::GetForward(), 1.0f);
 	transform->SetWorldPosition(position);
 	transform->SetWorldRotation(alignedRotation);
+}
+
+void PlayerTankController::SetProjectileAssets(const MeshAsset* mesh, const MaterialAsset* material) noexcept
+{
+	projectileMesh = mesh;
+	projectileMaterial = material;
 }
 
 void PlayerTankController::OnUpdate(SystemContext& context)

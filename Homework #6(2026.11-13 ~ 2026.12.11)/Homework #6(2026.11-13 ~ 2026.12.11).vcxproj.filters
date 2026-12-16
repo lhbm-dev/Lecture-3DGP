@@ -178,6 +178,9 @@
     <Filter Include="Sources\Game">
       <UniqueIdentifier>{b4a5aea1-254d-4503-bc15-32b43ddd36ac}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sources\Game\Actors">
+      <UniqueIdentifier>{88fa96d9-d6a9-4a58-8953-17805557c51b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Sources\Game\Components">
       <UniqueIdentifier>{60b77e23-16ed-4f8a-b7c8-a8613607197a}</UniqueIdentifier>
     </Filter>
@@ -543,6 +546,21 @@
     <ClInclude Include="Sources\Framework\UI\TextView.hpp">
       <Filter>Sources\Framework\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\CombatActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\EnemyJet.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\EnemyTank.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\PlayerJet.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\PlayerTank.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Game\Components\EnemyTankController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
@@ -832,6 +850,21 @@
     </ClCompile>
     <ClCompile Include="Sources\Framework\UI\TextView.cpp">
       <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\CombatActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\EnemyJet.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\EnemyTank.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\PlayerJet.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\PlayerTank.cpp">
+      <Filter>Sources\Game\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\Components\TankControllerBase.cpp">
       <Filter>Sources\Game\Components</Filter>

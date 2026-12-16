@@ -5,10 +5,22 @@
 
 #pragma once
 
+#include <concepts>
+#include <memory>
+#include <ranges>
+#include <span>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "../Core/Assert.hpp"
+#include "../Core/Delegate.hpp"
 #include "../Core/Types.hpp"
 
 #include "../Math/Quaternion.hpp"
 #include "../Math/Vector3D.hpp"
+
+#include "Actor.hpp"
 
 /**
  * @def TUK_FRAMEWORK_WORLD
@@ -20,7 +32,6 @@ namespace TUK
 {
 	class BoundingFrustum;
 	class Camera;
-	class Actor;
 	class LightBase;
 	class ModelAsset;
 	class Transform;
@@ -122,6 +133,30 @@ namespace TUK
 		 * @pre 월드에 진입한 뒤 호출해야 합니다.
 		 */
 		Actor* Instantiate();
+
+		/**
+		 * @brief 지정한 타입의 액터를 기본 변환으로 생성해 해당 월드에 등록합니다.
+		 * @tparam TActor 월드 포인터를 받아 생성할 수 있는 액터 타입
+		 * @return 생성한 액터를 가리키는 포인터
+		 * @pre 월드에 진입한 뒤 호출해야 합니다.
+		 * @note 기본 변환은 액터 생성자가 끝난 뒤 추가됩니다.
+		 */
+		template <std::derived_from<Actor> TActor>
+			requires std::constructible_from<TActor, WorldBase*>
+		[[nodiscard]] TActor* Instantiate();
+
+		/**
+		 * @brief 모델 계층을 생성하고 루트에 지정한 액터 타입을 사용합니다.
+		 * @tparam TActor 월드 포인터를 받아 생성할 수 있는 루트 액터 타입
+		 * @param[in] model 생성할 모델 계층의 에셋
+		 * @return 모델의 루트 액터를 가리키는 포인터
+		 * @retval nullptr 모델이 없거나 모델 데이터 검증에 실패한 경우
+		 * @pre 월드에 진입한 뒤 호출해야 합니다.
+		 * @note 모델 계층과 렌더러는 액터 생성자가 끝난 뒤 구성됩니다.
+		 */
+		template <std::derived_from<Actor> TActor>
+			requires std::constructible_from<TActor, WorldBase*>
+		[[nodiscard]] TActor* Instantiate(const ModelAsset* model);
 
 		/**
 		 * @brief 지정한 위치와 회전으로 액터를 생성해 해당 월드에 등록합니다.
@@ -403,6 +438,12 @@ namespace TUK
 		 */
 		virtual void OnLateUpdate(SystemContext&);
 
+		/**
+		 * @brief 각 카메라의 장면을 그린 뒤 현재 렌더 타깃에 월드 효과를 합성할 때 호출됩니다.
+		 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
+		 */
+		virtual void OnRenderOverlay(SystemContext&);
+
 	private:
 		/**
 		 * @enum WorldBase::State
@@ -455,6 +496,22 @@ namespace TUK
 		 * @brief 진입 초기화를 마친 해당 월드를 진입 완료 상태로 전환합니다.
 		 */
 		void EnterComplete();
+
+		/**
+		 * @brief 해당 월드가 액터를 소유하도록 등록하고 기본 변환을 추가합니다.
+		 * @param[in] actor 소유권을 이전할 액터
+		 */
+		void RegisterActor(std::unique_ptr<Actor> actor);
+
+		/**
+		 * @brief 지정한 루트 생성 방식으로 모델의 변환 및 렌더러 계층을 생성합니다.
+		 * @param[in] model 복제할 모델 에셋
+		 * @param[in] parent 루트 노드를 연결할 부모 변환
+		 * @param[in] spawnRoot 월드에 루트 액터를 생성해 반환하는 콜백
+		 * @return 생성한 루트 액터를 가리키는 포인터
+		 * @retval nullptr 모델 데이터 검증에 실패한 경우
+		 */
+		Actor* InstantiateModel(const ModelAsset& model, Transform* parent, const Func<Actor*>& spawnRoot);
 
 		/**
 		 * @brief 해당 월드의 각 액터에 지정한 작업을 적용합니다.
@@ -534,6 +591,36 @@ namespace TUK
 		return state == State::ENTER || state == State::ENTER_COMPLETE || state == State::EXIT;
 	}
 
+	template <std::derived_from<Actor> TActor>
+		requires std::constructible_from<TActor, WorldBase*>
+	TActor* WorldBase::Instantiate()
+	{
+		ASSERT_FMT(IsEntered(), "진입하지 않은 월드에는 액터를 추가할 수 없습니다.");
+
+		auto    actor = std::make_unique<TActor>(this);
+		TActor* result = actor.get();
+		RegisterActor(std::move(actor));
+
+		return result;
+	}
+
+	template <std::derived_from<Actor> TActor>
+		requires std::constructible_from<TActor, WorldBase*>
+	TActor* WorldBase::Instantiate(const ModelAsset* model)
+	{
+		if (!model)
+		{
+			return nullptr;
+		}
+
+		const Func<Actor*> spawnRoot = [this]()
+		{
+			return Instantiate<TActor>();
+		};
+
+		return dynamic_cast<TActor*>(InstantiateModel(*model, nullptr, spawnRoot));
+	}
+
 	inline auto WorldBase::GetActors() noexcept
 	{
 		return actors | std::views::transform(
@@ -589,6 +676,10 @@ namespace TUK
 	}
 
 	inline void WorldBase::OnLateUpdate(SystemContext&)
+	{
+	}
+
+	inline void WorldBase::OnRenderOverlay(SystemContext&)
 	{
 	}
 }

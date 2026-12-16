@@ -129,6 +129,13 @@ public:
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 지정한 메시와 머티리얼을 발사할 투사체에 연결합니다.
+	 * @param[in] mesh 투사체 메시
+	 * @param[in] material 투사체 머티리얼
+	 */
+	void SetProjectileAssets(const TUK::MeshAsset* mesh, const TUK::MaterialAsset* material) noexcept;
+
+	/**
 	 * @brief 중립 자세 차체 기준의 포구 로컬 오프셋을 반환합니다.
 	 * @return 포구 로컬 오프셋 참조
 	 */

@@ -162,7 +162,7 @@ namespace TUK
 		for (const Camera* activeCamera : cameras)
 		{
 			ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
-
+ 
 			if (!IsEntered())
 			{
 				break;
@@ -228,6 +228,7 @@ namespace TUK
 			const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(cameraConstants.view, cameraConstants.projection);
 			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
 			RenderActors(&Actor::Render, context);
+			OnRenderOverlay(context);
 			renderFrustum = previousFrustum;
 #ifdef _DEBUG
 			RenderActors(&Actor::DrawGizmos, context);
@@ -309,13 +310,14 @@ namespace TUK
 
 	Actor* WorldBase::Instantiate()
 	{
-		ASSERT_FMT(IsEntered(), "진입하지 않은 월드에는 액터를 추가할 수 없습니다.");
+		return Instantiate<Actor>();
+	}
 
-		auto    actor = std::make_unique<Actor>(this);
-		Actor*  result = actor.get();
+	void WorldBase::RegisterActor(std::unique_ptr<Actor> actor)
+	{
+		Actor* result = actor.get();
 		actors.push_back(std::move(actor));
 		result->AddComponent<Transform>();
-		return result;
 	}
 
 	Actor* WorldBase::Instantiate(const Vector3D<F32>& position, const Quaternion<F32>& rotation)
@@ -385,12 +387,20 @@ namespace TUK
 		return actor;
 	}
 
-	Actor* WorldBase::Instantiate(const ModelAsset* modelAsset, Transform* parent)
+	Actor* WorldBase::Instantiate(const ModelAsset* model, Transform* parent)
 	{
-		ASSERT_FMT(modelAsset, "인스턴스화할 모델이 nullptr입니다.");
+		ASSERT_FMT(model, "인스턴스화할 모델이 nullptr입니다.");
 
-		const ModelAsset& model = *modelAsset;
+		const Func<Actor*> spawnRoot = [this]()
+		{
+			return Instantiate();
+		};
 
+		return InstantiateModel(*model, parent, spawnRoot);
+	}
+
+	Actor* WorldBase::InstantiateModel(const ModelAsset& model, Transform* parent, const Func<Actor*>& spawnRoot)
+	{
 		const std::span<const Submodel> submodels = model.GetSubmodels();
 		if (submodels.empty())
 		{
@@ -413,7 +423,7 @@ namespace TUK
 		{
 			const Submodel& node = submodels[index];
 
-			Actor* actor = Instantiate();
+			Actor* actor = index == 0 ? spawnRoot() : Instantiate();
 			actor->SetName(index == 0 ? model.GetName() : std::string_view(node.name));
 
 			Transform* transform = actor->GetTransform();
@@ -508,6 +518,12 @@ namespace TUK
 		}
 
 		actors.resize(remainingCount);
+
+		SystemContext& context = GetSystemContext();
+		for (const auto& actor : destroyed)
+		{
+			actor->OnDestroy(context);
+		}
 	}
 
 	void WorldBase::ClearActors()
@@ -525,6 +541,12 @@ namespace TUK
 		for (const auto& actor : removing)
 		{
 			actor->Destroy();
+		}
+
+		SystemContext& context = GetSystemContext();
+		for (const auto& actor : removing | std::views::reverse)
+		{
+			actor->OnDestroy(context);
 		}
 
 		for (auto& actor : removing | std::views::reverse)

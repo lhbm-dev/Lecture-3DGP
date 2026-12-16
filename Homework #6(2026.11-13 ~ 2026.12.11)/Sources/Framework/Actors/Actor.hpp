@@ -25,6 +25,7 @@ namespace TUK
 		friend class ComponentBase;
 
 	public:
+		Actor() noexcept = delete;
 		explicit Actor(WorldBase* world) noexcept;
 		explicit Actor(WorldBase* world, std::string_view name) noexcept;
 		explicit Actor(WorldBase* world, std::string_view name, std::string_view tag) noexcept;
@@ -304,11 +305,59 @@ namespace TUK
 		 */
 		[[nodiscard]] auto GetComponents() const noexcept;
 
+	protected:
+		/**
+		 * @brief 활성 상태에서 첫 갱신을 시작하기 직전에 한 번 호출됩니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @note 기본 변환과 모델 계층이 구성된 뒤, 부착된 컴포넌트의 첫 갱신 전에 호출됩니다.
+		 */
+		virtual void OnStart(SystemContext& context);
+
+		/**
+		 * @brief 활성 상태에서 고정 시간 간격의 갱신 단계마다 호출됩니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void OnFixedUpdate(SystemContext& context);
+
+		/**
+		 * @brief 활성 상태에서 매 프레임의 일반 갱신 단계에서 호출됩니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void OnUpdate(SystemContext& context);
+
+		/**
+		 * @brief 활성 상태에서 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 */
+		virtual void OnLateUpdate(SystemContext& context);
+
+		/**
+		 * @brief 월드에서 제거된 뒤 자신과 부착된 컴포넌트가 해제되기 직전에 호출됩니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @note 시작 또는 활성 여부와 관계없이 호출됩니다.
+		 */
+		virtual void OnDestroy(SystemContext& context);
+
 	private:
+		/**
+		 * @brief 자신의 갱신 단계에 호출할 멤버 함수 포인터 타입을 정의합니다.
+		 */
+		using ActorCallback = void (Actor::*)(SystemContext&);
+
 		/**
 		 * @brief 컴포넌트 생명주기 멤버 함수 포인터 타입을 정의합니다.
 		 */
 		using ComponentCallback = void (ComponentBase::*)(SystemContext&);
+
+		/**
+		 * @brief 이름을 지정하지 않은 액터의 기본 이름.
+		 */
+		static constexpr std::string_view DEFAULT_NAME = "New Actor";
+
+		/**
+		 * @brief 태그를 지정하지 않은 액터의 기본 태그.
+		 */
+		static constexpr std::string_view DEFAULT_TAG = "Untagged";
 
 		/**
 		 * @brief 소속 월드의 시스템 실행 컨텍스트를 반환합니다.
@@ -317,10 +366,11 @@ namespace TUK
 		[[nodiscard]] SystemContext& GetSystemContext() const noexcept;
 
 		/**
-		 * @brief 부착된 활성 컴포넌트들에 지정한 갱신 콜백을 실행합니다.
-		 * @param[in] callback 갱신 단계에서 각 컴포넌트에 호출할 멤버 함수
+		 * @brief 자신과 부착된 활성 컴포넌트의 갱신 콜백을 순서대로 실행합니다.
+		 * @param[in] actorCallback 해당 갱신 단계에서 자신에게 호출할 멤버 함수
+		 * @param[in] componentCallback 해당 갱신 단계에서 각 컴포넌트에 호출할 멤버 함수
 		 */
-		void UpdateComponents(ComponentCallback callback);
+		void RunUpdatePhase(ActorCallback actorCallback, ComponentCallback componentCallback);
 
 		/**
 		 * @brief 부착된 활성 컴포넌트들에 지정한 렌더링 콜백을 실행합니다.
@@ -342,12 +392,12 @@ namespace TUK
 		/**
 		 * @brief 해당 액터의 이름.
 		 */
-		std::string name{ "New GameObject" };
+		std::string name{ DEFAULT_NAME };
 
 		/**
 		 * @brief 해당 액터를 분류하거나 검색할 때 사용하는 태그 문자열.
 		 */
-		std::string tag{ "Untagged" };
+		std::string tag{ DEFAULT_TAG };
 
 		/**
 		 * @brief 물리 충돌 및 공간 질의 필터링에 사용하는 레이어 번호(0~31).
@@ -378,6 +428,11 @@ namespace TUK
 		 * @brief 해당 액터의 활성화 여부.
 		 */
 		bool isEnabled = true;
+
+		/**
+		 * @brief 첫 갱신의 시작 콜백 처리 여부.
+		 */
+		bool isStarted = false;
 
 		/**
 		 * @brief 월드 전환 시 해당 액터의 유지 여부.

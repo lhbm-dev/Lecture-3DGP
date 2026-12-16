@@ -15,11 +15,6 @@
 
 using namespace TUK;
 
-PlayerJetController::PlayerJetController(Actor* owner) noexcept
-	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
-{
-}
-
 void PlayerJetController::OnUpdate(SystemContext& context)
 {
 	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
@@ -114,6 +109,7 @@ bool PlayerJetController::UpdateMovement(SystemContext& context, const InputSubs
 
 		if (hitTerrain)
 		{
+			transform->SetWorldPosition(hit.point);
 			CrashIntoTerrain();
 			return false;
 		}

@@ -120,6 +120,13 @@ public:
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 지정한 메시와 머티리얼을 발사할 투사체에 연결합니다.
+	 * @param[in] mesh 투사체 메시
+	 * @param[in] material 투사체 머티리얼
+	 */
+	void SetProjectileAssets(const TUK::MeshAsset* mesh, const TUK::MaterialAsset* material) noexcept;
+
+	/**
 	 * @brief 탄막 발사 시 좌우로 퍼지는 확산 각도를 반환합니다.
 	 * @return 탄막 확산 각도(도)
 	 */

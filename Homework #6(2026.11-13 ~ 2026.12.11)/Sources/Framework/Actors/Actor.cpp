@@ -92,17 +92,17 @@ namespace TUK
 
 	void Actor::FixedUpdate()
 	{
-		UpdateComponents(&ComponentBase::OnFixedUpdate);
+		RunUpdatePhase(&Actor::OnFixedUpdate, &ComponentBase::OnFixedUpdate);
 	}
 
 	void Actor::Update()
 	{
-		UpdateComponents(&ComponentBase::OnUpdate);
+		RunUpdatePhase(&Actor::OnUpdate, &ComponentBase::OnUpdate);
 	}
 
 	void Actor::LateUpdate()
 	{
-		UpdateComponents(&ComponentBase::OnLateUpdate);
+		RunUpdatePhase(&Actor::OnLateUpdate, &ComponentBase::OnLateUpdate);
 	}
 
 	void Actor::PreRender(SystemContext& context)
@@ -127,9 +127,30 @@ namespace TUK
 	}
 #endif
 
-	void Actor::UpdateComponents(ComponentCallback callback)
+	void Actor::OnStart(SystemContext&)
 	{
-		ASSERT_FMT(callback, "callback이 비어 있습니다.");
+	}
+
+	void Actor::OnFixedUpdate(SystemContext&)
+	{
+	}
+
+	void Actor::OnUpdate(SystemContext&)
+	{
+	}
+
+	void Actor::OnLateUpdate(SystemContext&)
+	{
+	}
+
+	void Actor::OnDestroy(SystemContext&)
+	{
+	}
+
+	void Actor::RunUpdatePhase(ActorCallback actorCallback, ComponentCallback componentCallback)
+	{
+		ASSERT_FMT(actorCallback, "액터 갱신 콜백이 nullptr입니다.");
+		ASSERT_FMT(componentCallback, "컴포넌트 갱신 콜백이 nullptr입니다.");
 		ASSERT_FMT(world, "액터의 월드가 nullptr입니다.");
 
 		if (!world->IsEntered() || isDestroyed)
@@ -138,6 +159,24 @@ namespace TUK
 		}
 
 		DestroyComponents();
+		if (!world->IsEntered() || !isEnabled || isDestroyed)
+		{
+			return;
+		}
+
+		SystemContext& context = GetSystemContext();
+
+		if (!isStarted)
+		{
+			isStarted = true;
+			OnStart(context);
+			if (!world->IsEntered() || !isEnabled || isDestroyed)
+			{
+				return;
+			}
+		}
+
+		(this->*actorCallback)(context);
 
 		const USize count = components.size();
 		for (USize index = 0; index < count && world->IsEntered() && isEnabled && !isDestroyed; ++index)
@@ -159,7 +198,7 @@ namespace TUK
 				}
 			}
 
-			(component->*callback)(GetSystemContext());
+			(component->*componentCallback)(GetSystemContext());
 		}
 	}
 

@@ -10,30 +10,22 @@
 #include <format>
 #include <span>
 
-#include "../Components/EnemyJetController.hpp"
-#include "../Components/HealthComponent.hpp"
-#include "../Components/PlayerCameraController.hpp"
-#include "../Components/PlayerJetController.hpp"
-#include "../Components/TargetTracker.hpp"
+#include "../Actors/EnemyJet.hpp"
+#include "../Actors/PlayerJet.hpp"
 
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Physics.hpp"
 
 using namespace TUK;
 
 namespace
 {
-	constexpr I32 PLAYER_JET_HEALTH = 10;
-	constexpr I32 ENEMY_JET_HEALTH = 5;
 	constexpr I32 ENEMY_JET_COUNT = 10;
-	constexpr F32 ENEMY_JET_DETECTION_RANGE = 50.0f;
-	constexpr F32 ENEMY_JET_RELEASE_RANGE = 70.0f;
 	constexpr F32 FLIGHT_ALTITUDE = 30.0f;
 
 	/**
-	 * @brief 플레이어 제트기와 체력·충돌·카메라 추적을 구성합니다.
+	 * @brief 플레이어 제트기를 생성하고 시작 위치와 추적 카메라를 지정합니다.
 	 * @param[in,out] world 제트기를 배치할 월드
 	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPosition 제트기 시작 위치
@@ -46,23 +38,11 @@ namespace
 		PlayerCameraController* cameraController)
 	{
 		const ModelAsset* playerModel = assets->LoadAsset<ModelAsset>("Content/Models/StarSparrow1.tukmodel");
-		Actor*            playerObject = world.Instantiate(playerModel);
-		ASSERT_FMT(playerObject, "플레이어 제트 모델을 생성하지 못했습니다.");
+		PlayerJet*        playerJet = world.Instantiate<PlayerJet>(playerModel);
+		ASSERT_FMT(playerJet, "플레이어 제트 모델을 생성하지 못했습니다.");
 
-		playerObject->SetName("Jet");
-		playerObject->SetTag("Player");
-
-		Transform* playerTransform = playerObject->GetTransform();
-		playerTransform->SetLocalPosition(spawnPosition);
-		playerTransform->SetLocalRotation(Quaternion<F32>{});
-		playerTransform->SetLocalScale(Vector3D<F32>::GetOne());
-		cameraController->SetTarget(playerTransform);
-
-		playerObject->AddComponent<HealthComponent>()->InitializeHealth(PLAYER_JET_HEALTH);
-		playerObject->AddComponent<PlayerJetController>();
-
-		BoxCollider* playerCollider = playerObject->AddComponent<BoxCollider>();
-		playerCollider->SetSize(Vector3D<F32>(2.0f, 1.0f, 2.0f));
+		playerJet->GetTransform()->SetLocalPosition(spawnPosition);
+		playerJet->SetCameraController(cameraController);
 	}
 
 	/**
@@ -77,27 +57,11 @@ namespace
 
 		for (USize index = 0; index < spawnPositions.size(); ++index)
 		{
-			Actor* enemyObject = world.Instantiate(enemyModel);
-			ASSERT_FMT(enemyObject, "적군 모델을 생성하지 못했습니다.");
+			EnemyJet* enemyJet = world.Instantiate<EnemyJet>(enemyModel);
+			ASSERT_FMT(enemyJet, "적군 모델을 생성하지 못했습니다.");
 
-			enemyObject->SetName(std::format("Enemy Jet {}", index + 1));
-			enemyObject->SetTag("Enemy");
-
-			Transform* enemyTransform = enemyObject->GetTransform();
-			enemyTransform->SetLocalPosition(spawnPositions[index]);
-			enemyTransform->SetLocalRotation(Quaternion<F32>{});
-			enemyTransform->SetLocalScale(Vector3D<F32>::GetOne());
-
-			enemyObject->AddComponent<HealthComponent>()->InitializeHealth(ENEMY_JET_HEALTH);
-
-			TargetTracker* targetTracker = enemyObject->AddComponent<TargetTracker>();
-			targetTracker->SetDetectionRange(ENEMY_JET_DETECTION_RANGE);
-			targetTracker->SetReleaseRange(ENEMY_JET_RELEASE_RANGE);
-
-			enemyObject->AddComponent<EnemyJetController>();
-
-			BoxCollider* enemyCollider = enemyObject->AddComponent<BoxCollider>();
-			enemyCollider->SetSize(Vector3D<F32>(11.0f, 5.0f, 12.0f));
+			enemyJet->SetName(std::format("Enemy Jet {}", index + 1));
+			enemyJet->GetTransform()->SetLocalPosition(spawnPositions[index]);
 		}
 	}
 }

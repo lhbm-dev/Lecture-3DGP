@@ -11,6 +11,8 @@
 #include <string>
 #include <utility>
 
+#include "../Actors/CombatActor.hpp"
+
 #include "../Components/HealthComponent.hpp"
 #include "../Components/PlayerCameraController.hpp"
 
@@ -51,7 +53,7 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	totalEnemyCount = CreateLevel(context, assets);
 	enemyCount = totalEnemyCount;
 	CreateHud(context, assets);
-	BindHealthEvents();
+	ObserveCombatActors();
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
@@ -286,52 +288,56 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		std::format("LEFT: {}/{}", totalEnemyCount, totalEnemyCount));
 }
 
-void World_LevelBase::BindHealthEvents()
+void World_LevelBase::ObserveCombatActors()
 {
 	for (Actor* actor : GetActors())
 	{
-		if (actor->IsDestroyed())
+		if (CombatActor* combatActor = dynamic_cast<CombatActor*>(actor))
 		{
-			continue;
+			combatActor->OnComponentsReady().AddListener(
+				[this](CombatActor* readyActor)
+				{
+					BindHealthEvents(readyActor);
+				});
+		}
+	}
+}
+
+void World_LevelBase::BindHealthEvents(Actor* actor)
+{
+	HealthComponent* health = actor->GetComponent<HealthComponent>();
+	ASSERT_FMT(health, "전투 액터의 체력 컴포넌트를 찾을 수 없습니다.");
+
+	if (actor->CompareTag("Player"))
+	{
+		if (hpTextView)
+		{
+			hpTextView->SetText(std::format("HP: {}/{}", health->GetHealth(), health->GetMaxHealth()));
 		}
 
-		HealthComponent* health = actor->GetComponent<HealthComponent>();
-		if (!health)
-		{
-			continue;
-		}
-
-		if (actor->CompareTag("Player"))
-		{
-			if (hpTextView)
+		health->OnValueChanged().AddListener(
+			[this](I32 current, I32 max)
 			{
-				hpTextView->SetText(std::format("HP: {}/{}", health->GetHealth(), health->GetMaxHealth()));
-			}
-
-			health->OnValueChanged().AddListener(
-				[this](I32 current, I32 max)
+				if (hpTextView)
 				{
-					if (hpTextView)
-					{
-						hpTextView->SetText(std::format("HP: {}/{}", current, max));
-					}
-				});
-			health->OnDead().AddListener(
-				[this, actor]()
-				{
-					actor->Destroy();
-					OnPlayerDead();
-				});
-		}
-		else if (actor->CompareTag("Enemy"))
-		{
-			health->OnDead().AddListener(
-				[this, actor]()
-				{
-					actor->Destroy();
-					OnEnemyDead();
-				});
-		}
+					hpTextView->SetText(std::format("HP: {}/{}", current, max));
+				}
+			});
+		health->OnDead().AddListener(
+			[this, actor]()
+			{
+				actor->Destroy();
+				OnPlayerDead();
+			});
+	}
+	else if (actor->CompareTag("Enemy"))
+	{
+		health->OnDead().AddListener(
+			[this, actor]()
+			{
+				actor->Destroy();
+				OnEnemyDead();
+			});
 	}
 }
 

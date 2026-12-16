@@ -24,10 +24,9 @@ EnemyJetController::EnemyJetController(Actor* owner) noexcept
 {
 }
 
-void EnemyJetController::OnStart(SystemContext& context)
+void EnemyJetController::OnStart(SystemContext&)
 {
 	SelectRandomDirection();
-	JetControllerBase::OnStart(context);
 }
 
 void EnemyJetController::OnUpdate(SystemContext& context)

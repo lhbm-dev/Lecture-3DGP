@@ -22,7 +22,7 @@ namespace TUK
 class PlayerJetController final : public JetControllerBase
 {
 public:
-	explicit PlayerJetController(TUK::Actor* owner) noexcept;
+	using JetControllerBase::JetControllerBase;
 
 	/**
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
@@ -67,24 +67,9 @@ private:
 	void CrashIntoTerrain();
 
 	/**
-	 * @brief 기본 이동 속도.
-	 */
-	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 20.0f;
-
-	/**
 	 * @brief 기본 가속 배율.
 	 */
 	static constexpr TUK::F32 DEFAULT_BOOST_MULTIPLIER = 2.0f;
-
-	/**
-	 * @brief 기본 회전 속도.
-	 */
-	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 0.1f;
-
-	/**
-	 * @brief 기본 총구 로컬 오프셋.
-	 */
-	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 0.0f, 5.5f };
 
 	/**
 	 * @brief 가속 중 기본 이동 속도에 곱할 배율.

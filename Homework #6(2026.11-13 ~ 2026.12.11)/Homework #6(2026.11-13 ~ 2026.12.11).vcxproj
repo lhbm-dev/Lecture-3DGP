@@ -298,6 +298,11 @@
     <ClInclude Include="Sources\Framework\UI\ButtonUI.hpp" />
     <ClInclude Include="Sources\Framework\UI\ImageView.hpp" />
     <ClInclude Include="Sources\Framework\UI\TextView.hpp" />
+    <ClInclude Include="Sources\Game\Actors\CombatActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\EnemyJet.hpp" />
+    <ClInclude Include="Sources\Game\Actors\EnemyTank.hpp" />
+    <ClInclude Include="Sources\Game\Actors\PlayerJet.hpp" />
+    <ClInclude Include="Sources\Game\Actors\PlayerTank.hpp" />
     <ClInclude Include="Sources\Game\Components\EnemyTankController.hpp" />
     <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp" />
     <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp" />
@@ -407,6 +412,11 @@
     <ClCompile Include="Sources\Framework\Utilities\Random.cpp" />
     <ClCompile Include="Sources\Framework\UI\ImageView.cpp" />
     <ClCompile Include="Sources\Framework\UI\TextView.cpp" />
+    <ClCompile Include="Sources\Game\Actors\CombatActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\EnemyJet.cpp" />
+    <ClCompile Include="Sources\Game\Actors\EnemyTank.cpp" />
+    <ClCompile Include="Sources\Game\Actors\PlayerJet.cpp" />
+    <ClCompile Include="Sources\Game\Actors\PlayerTank.cpp" />
     <ClCompile Include="Sources\Game\Components\TankControllerBase.cpp" />
     <ClCompile Include="Sources\Game\Components\EnemyTankController.cpp" />
     <ClCompile Include="Sources\Game\Components\PlayerCameraController.cpp" />

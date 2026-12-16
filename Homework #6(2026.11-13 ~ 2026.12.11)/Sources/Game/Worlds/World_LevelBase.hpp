@@ -153,9 +153,15 @@ private:
 	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
 
 	/**
-	 * @brief 플레이어와 적 액터의 체력 변경·사망 이벤트를 HUD와 스테이지 상태에 연결합니다.
+	 * @brief 전투 액터의 컴포넌트 구성 완료 이벤트를 구독합니다.
 	 */
-	void BindHealthEvents();
+	void ObserveCombatActors();
+
+	/**
+	 * @brief 해당 전투 액터의 체력과 사망 이벤트를 HUD 및 스테이지 상태와 연결합니다.
+	 * @param[in,out] actor 체력 컴포넌트의 구성이 완료된 액터
+	 */
+	void BindHealthEvents(TUK::Actor* actor);
 
 	/**
 	 * @brief 플레이어 사망을 기록하고 카메라 추적을 해제합니다.

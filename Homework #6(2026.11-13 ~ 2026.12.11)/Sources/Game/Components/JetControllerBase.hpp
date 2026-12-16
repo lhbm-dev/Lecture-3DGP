@@ -24,6 +24,8 @@ namespace TUK
 class JetControllerBase : public TUK::ComponentBase
 {
 public:
+	using ComponentBase::ComponentBase;
+
 	JetControllerBase(const JetControllerBase&) = delete;
 	JetControllerBase& operator=(const JetControllerBase&) = delete;
 
@@ -79,6 +81,13 @@ public:
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 지정한 메시와 머티리얼을 발사할 투사체에 연결합니다.
+	 * @param[in] mesh 투사체 메시
+	 * @param[in] material 투사체 머티리얼
+	 */
+	void SetProjectileAssets(const TUK::MeshAsset* mesh, const TUK::MaterialAsset* material) noexcept;
+
+	/**
 	 * @brief 기체 로컬 좌표의 총구 오프셋을 반환합니다.
 	 * @return 총구 오프셋
 	 */
@@ -113,12 +122,6 @@ protected:
 		TUK::F32                       initialMoveSpeed,
 		TUK::F32                       initialRotationSpeed,
 		const TUK::Vector3D<TUK::F32>& initialMuzzleOffset) noexcept;
-
-	/**
-	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
-	 * @param[in,out] context 발사체 에셋을 불러올 시스템 컨텍스트
-	 */
-	void OnStart(TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 기체 변환을 기준으로 총구의 월드 위치를 계산합니다.
