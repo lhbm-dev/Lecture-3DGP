@@ -20,10 +20,9 @@ namespace TUK
 {
 	class BoundingFrustum;
 	class Camera;
-	class DirectionalLight;
 	class Entity;
+	class LightBase;
 	class ModelAsset;
-	class PointLight;
 	class Transform;
 	class SystemContext;
 	class WorldSubsystem;
@@ -235,40 +234,16 @@ namespace TUK
 		void RemoveCamera(const Camera* camera);
 
 		/**
-		 * @brief 해당 월드의 조명에 참여할 방향광을 등록합니다.
-		 * @param[in] light 활성 목록에 등록할 방향광
+		 * @brief 해당 월드의 조명에 참여할 광원을 등록합니다.
+		 * @param[in] light 활성 목록에 등록할 광원
 		 */
-		void AddDirectionalLight(DirectionalLight* light);
+		void AddLight(LightBase* light);
 
 		/**
-		 * @brief 해당 월드의 활성 방향광 목록에서 지정한 방향광을 해제합니다.
-		 * @param[in] light 활성 목록에서 제거할 방향광
+		 * @brief 해당 월드의 활성 목록에서 지정한 광원을 해제합니다.
+		 * @param[in] light 활성 목록에서 제거할 광원
 		 */
-		void RemoveDirectionalLight(const DirectionalLight* light);
-
-		/**
-		 * @brief 활성 점광원을 해당 월드에 등록합니다.
-		 * @param[in] light 등록할 점광원
-		 */
-		void AddPointLight(PointLight* light);
-
-		/**
-		 * @brief 지정한 점광원을 해당 월드의 활성 목록에서 제거합니다.
-		 * @param[in] light 등록 해제할 점광원
-		 */
-		void RemovePointLight(const PointLight* light);
-
-		/**
-		 * @brief 해당 월드의 주 방향광을 반환합니다.
-		 * @return 주 방향광 포인터, 등록된 방향광이 없으면 널 값
-		 */
-		[[nodiscard]] DirectionalLight* GetMainLight() noexcept;
-
-		/**
-		 * @brief 해당 월드의 주 방향광을 반환합니다.
-		 * @return 주 방향광 포인터, 등록된 방향광이 없으면 널 값
-		 */
-		[[nodiscard]] const DirectionalLight* GetMainLight() const noexcept;
+		void RemoveLight(const LightBase* light);
 
 		/**
 		 * @brief 월드 전환 후에도 유지할 지속 엔티티를 분리해 반환합니다.
@@ -379,16 +354,16 @@ namespace TUK
 		[[nodiscard]] const BoundingFrustum* GetRenderFrustum() const noexcept;
 
 		/**
-		 * @brief 해당 월드에 등록된 방향광 목록을 반환합니다.
-		 * @return 해당 월드의 렌더링에 등록된 방향광 목록
+		 * @brief 해당 월드에 등록된 광원 목록을 반환합니다.
+		 * @return 해당 월드의 렌더링에 등록된 광원 목록
 		 */
-		[[nodiscard]] std::span<DirectionalLight* const> GetLights() noexcept;
+		[[nodiscard]] std::span<LightBase* const> GetLights() noexcept;
 
 		/**
-		 * @brief 해당 월드에 등록된 방향광 목록을 반환합니다.
-		 * @return 해당 월드의 렌더링에 등록된 방향광 목록
+		 * @brief 해당 월드에 등록된 광원 목록을 반환합니다.
+		 * @return 해당 월드의 렌더링에 등록된 광원 목록
 		 */
-		[[nodiscard]] std::span<const DirectionalLight* const> GetLights() const noexcept;
+		[[nodiscard]] std::span<const LightBase* const> GetLights() const noexcept;
 
 	protected:
 		/**
@@ -536,12 +511,7 @@ namespace TUK
 		/**
 		 * @brief 해당 월드의 활성 광원 목록.
 		 */
-		std::vector<DirectionalLight*> activeLights{};
-
-		/**
-		 * @brief 해당 월드의 활성 점광원 목록.
-		 */
-		std::vector<PointLight*> activePointLights;
+		std::vector<LightBase*> activeLights;
 
 		/**
 		 * @brief 해당 월드의 활성 카메라 목록.
@@ -592,12 +562,12 @@ namespace TUK
 		return activeCameras;
 	}
 
-	inline std::span<DirectionalLight* const> World::GetLights() noexcept
+	inline std::span<LightBase* const> World::GetLights() noexcept
 	{
 		return activeLights;
 	}
 
-	inline std::span<const DirectionalLight* const> World::GetLights() const noexcept
+	inline std::span<const LightBase* const> World::GetLights() const noexcept
 	{
 		return activeLights;
 	}

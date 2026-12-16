@@ -6,14 +6,18 @@
 #include "Precompiled.hpp"
 #include "RenderSubsystem.hpp"
 
+#include <array>
+
 #include "../Core/Logger.hpp"
 #include "../Core/Types.hpp"
+
+#include "../Objects/Entity.hpp"
 
 #include "../Platform/Display.hpp"
 #include "../Platform/DisplayEvents.hpp"
 
-#include "GPUConstants.hpp"
 #include "GPUTexture2D.hpp"
+#include "LightBase.hpp"
 
 namespace TUK
 {
@@ -169,6 +173,62 @@ namespace TUK
 
 			return d3dRootSignature;
 		}
+	}
+
+	std::expected<void, std::string> RenderSubsystem::BindLights(
+		const Matrix4x4<F32>& view,
+		std::span<const LightBase* const> lights)
+	{
+		LightingConstants constants{};
+		bool              hasMainLight = false;
+
+		for (const LightBase* light : lights)
+		{
+			const Entity* owner = light->GetOwner();
+			const bool    isActive = light->IsEnabled() && !light->IsDestroyed() &&
+			                         owner->IsEnabled() && !owner->IsDestroyed();
+
+			if (!isActive)
+			{
+				continue;
+			}
+
+			const LightType lightType = light->GetLightType();
+			if (lightType == LightType::DIRECTIONAL)
+			{
+				if (!hasMainLight)
+				{
+					const LightConstants lightConstants = light->GetLightConstants();
+					constants.lightDirection = lightConstants.direction;
+					constants.lightIntensity = lightConstants.intensity;
+					constants.lightColor = lightConstants.color;
+					constants.ambientLightColor = lightConstants.ambientColor;
+					hasMainLight = true;
+				}
+			}
+			else if (lightType == LightType::POINT && constants.pointLightCount < LightingConstants::MAX_POINT_LIGHT_COUNT)
+			{
+				const LightConstants lightConstants = light->GetLightConstants();
+				const bool           canUsePointLight = lightConstants.range > 0.0f && lightConstants.intensity > 0.0f;
+
+				if (canUsePointLight)
+				{
+					constants.pointLights[constants.pointLightCount] = {
+						.position = view.MultiplyPoint(lightConstants.position),
+						.range = lightConstants.range,
+						.color = lightConstants.color * lightConstants.intensity
+					};
+					++constants.pointLightCount;
+				}
+			}
+
+			if (hasMainLight && constants.pointLightCount == LightingConstants::MAX_POINT_LIGHT_COUNT)
+			{
+				break;
+			}
+		}
+
+		return GetGPUCommandBuffer().SetGraphicsConstants(constants);
 	}
 
 	SystemStatus RenderSubsystem::OnStartup([[maybe_unused]] SystemContext& context)

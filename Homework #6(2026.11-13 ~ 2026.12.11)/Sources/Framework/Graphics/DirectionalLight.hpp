@@ -11,7 +11,6 @@
 #include "../Math/ColorRGBA.hpp"
 #include "../Math/Vector3D.hpp"
 
-#include "GPUConstants.hpp"
 #include "LightBase.hpp"
 
 namespace TUK
@@ -26,14 +25,16 @@ namespace TUK
 		using LightBase::LightBase;
 
 		/**
-		 * @brief 해당 컴포넌트를 활성화할 때 호출됩니다.
+		 * @brief 해당 광원의 종류를 반환합니다.
+		 * @return 방향광 종류
 		 */
-		void OnEnable(SystemContext&) override;
+		[[nodiscard]] LightType GetLightType() const noexcept override;
 
 		/**
-		 * @brief 해당 컴포넌트를 비활성화할 때 호출됩니다.
+		 * @brief 해당 광원의 렌더링에 사용할 월드 공간 데이터를 반환합니다.
+		 * @return 종류에 해당하는 광원 데이터
 		 */
-		void OnDisable(SystemContext&) override;
+		[[nodiscard]] LightConstants GetLightConstants() const noexcept override;
 
 		/**
 		 * @brief 해당 방향광과 함께 적용되는 주변광 RGBA 색상을 반환합니다.
@@ -94,12 +95,6 @@ namespace TUK
 		 * @return 세기가 반영된 유효 주변광 색상
 		 */
 		[[nodiscard]] ColorRGBA<F32> GetEffectiveAmbientColor() const noexcept;
-
-		/**
-		 * @brief 셰이더에 전달할 방향광 상수 데이터를 반환합니다.
-		 * @return 셰이더에 전달할 빛 방향, 세기, 광원 색상, 주변광 색상
-		 */
-		[[nodiscard]] DirectionalLightConstants GetConstants() const noexcept;
 
 	private:
 		/**

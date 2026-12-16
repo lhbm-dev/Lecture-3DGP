@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 점광원의 월드 등록과 위치 및 범위 조회 기능을 정의합니다.
+ * @brief 점광원의 위치, 범위 및 렌더링 데이터 조회 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
@@ -9,7 +9,6 @@
 #include <cmath>
 
 #include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
 
 namespace TUK
 {
@@ -18,14 +17,19 @@ namespace TUK
 	{
 	}
 
-	void PointLight::OnEnable([[maybe_unused]] SystemContext& context)
+	LightType PointLight::GetLightType() const noexcept
 	{
-		GetWorld()->AddPointLight(this);
+		return LightType::POINT;
 	}
 
-	void PointLight::OnDisable([[maybe_unused]] SystemContext& context)
+	LightConstants PointLight::GetLightConstants() const noexcept
 	{
-		GetWorld()->RemovePointLight(this);
+		return {
+			.position = GetPosition(),
+			.range = GetRange(),
+			.intensity = GetIntensity(),
+			.color = GetColor()
+		};
 	}
 
 	Vector3D<F32> PointLight::GetPosition() const noexcept

@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 방향광과 주변광 속성 접근 및 월드 등록 동작을 정의합니다.
+ * @brief 방향광과 주변광의 속성 및 렌더링 데이터 조회 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
@@ -10,20 +10,23 @@
 
 #include "../Math/Quaternion.hpp"
 
-#include "../Objects/Entity.hpp"
 #include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
 
 namespace TUK
 {
-	void DirectionalLight::OnEnable([[maybe_unused]] SystemContext& context)
+	LightType DirectionalLight::GetLightType() const noexcept
 	{
-		GetWorld()->AddDirectionalLight(this);
+		return LightType::DIRECTIONAL;
 	}
 
-	void DirectionalLight::OnDisable([[maybe_unused]] SystemContext& context)
+	LightConstants DirectionalLight::GetLightConstants() const noexcept
 	{
-		GetWorld()->RemoveDirectionalLight(this);
+		return {
+			.direction = GetDirection(),
+			.intensity = GetIntensity(),
+			.color = GetColor(),
+			.ambientColor = GetAmbientColor()
+		};
 	}
 
 	Vector3D<F32> DirectionalLight::GetDirection() const noexcept
@@ -44,13 +47,5 @@ namespace TUK
 		}
 
 		return Vector3D<F32>::GetDown();
-	}
-
-	DirectionalLightConstants DirectionalLight::GetConstants() const noexcept
-	{
-		return DirectionalLightConstants{ .direction = GetDirection(),
-										  .intensity = GetIntensity(),
-										  .color = GetEffectiveColor(),
-										  .ambientColor = GetEffectiveAmbientColor() };
 	}
 }

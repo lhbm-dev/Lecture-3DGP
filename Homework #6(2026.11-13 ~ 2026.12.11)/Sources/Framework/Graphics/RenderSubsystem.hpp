@@ -5,12 +5,15 @@
 
 #pragma once
 
+#include <span>
+
 #include "../Core/Delegate.hpp"
 #include "../Core/EngineSubsystem.hpp"
 
 #include "../Platform/Display.hpp"
 
 #include "GPUCommandBuffer.hpp"
+#include "GPUConstants.hpp"
 #include "GPUDevice.hpp"
 #include "GPUFence.hpp"
 #include "GPUSwapChain.hpp"
@@ -19,6 +22,7 @@ namespace TUK
 {
 	struct DisplayCreateEvent;
 	struct DisplayCloseEvent;
+	class LightBase;
 
 	/**
 	 * @class RenderSubsystem
@@ -28,6 +32,16 @@ namespace TUK
 	{
 	public:
 		RenderSubsystem() noexcept;
+
+		/**
+		 * @brief 등록된 광원의 상수 배열을 현재 그래픽 명령 버퍼에 바인딩합니다.
+		 * @param[in] view 점광원 위치를 뷰 공간으로 변환할 행렬
+		 * @param[in] lights 월드에 등록된 광원 목록
+		 * @return 바인딩에 성공하면 빈 결과, 실패하면 오류 메시지
+		 */
+		[[nodiscard]] std::expected<void, std::string> BindLights(
+			const Matrix4x4<F32>& view,
+			std::span<const LightBase* const> lights);
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.

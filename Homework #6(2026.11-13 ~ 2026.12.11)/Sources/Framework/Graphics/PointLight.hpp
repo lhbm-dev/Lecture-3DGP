@@ -23,14 +23,16 @@ namespace TUK
 		explicit PointLight(Entity* entity) noexcept;
 
 		/**
-		 * @brief 해당 컴포넌트를 활성화할 때 호출됩니다.
+		 * @brief 해당 광원의 종류를 반환합니다.
+		 * @return 점광원 종류
 		 */
-		void OnEnable(SystemContext& context) override;
+		[[nodiscard]] LightType GetLightType() const noexcept override;
 
 		/**
-		 * @brief 해당 컴포넌트를 비활성화할 때 호출됩니다.
+		 * @brief 해당 광원의 렌더링에 사용할 월드 공간 데이터를 반환합니다.
+		 * @return 종류에 해당하는 광원 데이터
 		 */
-		void OnDisable(SystemContext& context) override;
+		[[nodiscard]] LightConstants GetLightConstants() const noexcept override;
 
 		/**
 		 * @brief 소유 엔티티의 월드 위치를 반환합니다.

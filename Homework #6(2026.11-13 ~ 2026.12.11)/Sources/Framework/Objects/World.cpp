@@ -16,12 +16,11 @@
 #include "../Core/Types.hpp"
 
 #include "../Graphics/Camera.hpp"
-#include "../Graphics/DirectionalLight.hpp"
 #include "../Graphics/GPUCommandBuffer.hpp"
 #include "../Graphics/GPUConstants.hpp"
 #include "../Graphics/GPUTarget.hpp"
+#include "../Graphics/LightBase.hpp"
 #include "../Graphics/MeshRenderer.hpp"
-#include "../Graphics/PointLight.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
 
 #include "Entity.hpp"
@@ -55,60 +54,6 @@ namespace TUK
 					scissor.bottom,
 					static_cast<LONG>(std::ceil(std::clamp(viewport.TopLeftY + viewport.Height, 0.0f, targetHeight))))
 			};
-		}
-
-		/**
-		 * @brief 월드 광원의 셰이더 조명 상수를 구성합니다.
-		 * @param[in] view 점광원 위치를 뷰 공간으로 변환할 행렬
-		 * @param[in] mainLight 주 방향광, 없으면 기본 조명 값 사용
-		 * @param[in] pointLights 등록된 점광원 목록
-		 * @return 구성된 조명 상수
-		 */
-		[[nodiscard]] LightingConstants BuildLightingConstants(
-			const Matrix4x4<F32>& view,
-			const DirectionalLight* mainLight,
-			std::span<PointLight* const> pointLights) noexcept
-		{
-			LightingConstants constants{};
-
-			if (mainLight)
-			{
-				constants.lightDirection = mainLight->GetDirection();
-				constants.lightIntensity = mainLight->GetIntensity();
-				constants.lightColor = mainLight->GetColor();
-				constants.ambientLightColor = mainLight->GetAmbientColor();
-			}
-
-			for (const PointLight* light : pointLights)
-			{
-				const Entity* owner = light->GetOwner();
-				const bool    isActive = light->IsEnabled() && !light->IsDestroyed() &&
-				                         owner->IsEnabled() && !owner->IsDestroyed();
-				if (!isActive)
-				{
-					continue;
-				}
-
-				const F32 range = light->GetRange();
-				if (range <= 0.0f || light->GetIntensity() <= 0.0f)
-				{
-					continue;
-				}
-
-				constants.pointLights[constants.pointLightCount] = {
-					.position = view.MultiplyPoint(light->GetPosition()),
-					.range = range,
-					.color = light->GetEffectiveColor()
-				};
-				++constants.pointLightCount;
-
-				if (constants.pointLightCount == LightingConstants::MAX_POINT_LIGHT_COUNT)
-				{
-					break;
-				}
-			}
-
-			return constants;
 		}
 	}
 
@@ -267,10 +212,7 @@ namespace TUK
 				continue;
 			}
 
-			const LightingConstants lightingConstants =
-				BuildLightingConstants(cameraConstants.view, GetMainLight(), activePointLights);
-
-			if (auto uploaded = commandBuffer.SetGraphicsConstants(lightingConstants); !uploaded)
+			if (auto uploaded = renderSubsystem->BindLights(cameraConstants.view, GetLights()); !uploaded)
 			{
 				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", uploaded.error());
 				continue;
@@ -574,7 +516,6 @@ namespace TUK
 		{
 			activeCameras.clear();
 			activeLights.clear();
-			activePointLights.clear();
 			return;
 		}
 
@@ -593,7 +534,6 @@ namespace TUK
 
 		activeCameras.clear();
 		activeLights.clear();
-		activePointLights.clear();
 	}
 
 	void World::AddCamera(Camera* camera)
@@ -613,74 +553,23 @@ namespace TUK
 		std::erase(activeCameras, camera);
 	}
 
-	void World::AddDirectionalLight(DirectionalLight* light)
+	void World::AddLight(LightBase* light)
 	{
-		ASSERT_FMT(light, "등록할 라이트가 nullptr입니다.");
+		ASSERT_FMT(light, "등록할 광원이 nullptr입니다.");
 
-		if (light && std::ranges::find(activeLights, light) == activeLights.end())
-		{
-			activeLights.push_back(light);
-		}
-	}
-
-	void World::RemoveDirectionalLight(const DirectionalLight* light)
-	{
-		ASSERT_FMT(light, "등록 해제할 라이트가 nullptr입니다.");
-
-		std::erase(activeLights, light);
-	}
-
-	void World::AddPointLight(PointLight* light)
-	{
-		ASSERT_FMT(light, "등록할 점광원이 nullptr입니다.");
-
-		if (!light || std::ranges::find(activePointLights, light) != activePointLights.end())
+		if (!light || std::ranges::find(activeLights, light) != activeLights.end())
 		{
 			return;
 		}
 
-		activePointLights.push_back(light);
+		activeLights.push_back(light);
 	}
 
-	void World::RemovePointLight(const PointLight* light)
+	void World::RemoveLight(const LightBase* light)
 	{
-		ASSERT_FMT(light, "등록 해제할 점광원이 nullptr입니다.");
+		ASSERT_FMT(light, "등록 해제할 광원이 nullptr입니다.");
 
-		std::erase(activePointLights, light);
-	}
-
-	DirectionalLight* World::GetMainLight() noexcept
-	{
-		for (DirectionalLight* light : activeLights)
-		{
-			if (light && light->IsEnabled() && !light->IsDestroyed())
-			{
-				const Entity* owner = light->GetOwner();
-				if (owner->IsEnabled() && !owner->IsDestroyed())
-				{
-					return light;
-				}
-			}
-		}
-
-		return nullptr;
-	}
-
-	const DirectionalLight* World::GetMainLight() const noexcept
-	{
-		for (const DirectionalLight* light : activeLights)
-		{
-			if (light && light->IsEnabled() && !light->IsDestroyed())
-			{
-				const Entity* owner = light->GetOwner();
-				if (owner->IsEnabled() && !owner->IsDestroyed())
-				{
-					return light;
-				}
-			}
-		}
-
-		return nullptr;
+		std::erase(activeLights, light);
 	}
 
 	std::vector<std::unique_ptr<Entity>> World::ExtractPersistentEntities()
@@ -725,14 +614,9 @@ namespace TUK
 					RemoveCamera(camera);
 				}
 
-				if (auto* light = dynamic_cast<DirectionalLight*>(component))
+				if (auto* light = dynamic_cast<LightBase*>(component))
 				{
-					RemoveDirectionalLight(light);
-				}
-
-				if (auto* light = dynamic_cast<PointLight*>(component))
-				{
-					RemovePointLight(light);
+					RemoveLight(light);
 				}
 			}
 
@@ -770,14 +654,9 @@ namespace TUK
 					AddCamera(camera);
 				}
 
-				if (auto* light = dynamic_cast<DirectionalLight*>(component))
+				if (auto* light = dynamic_cast<LightBase*>(component))
 				{
-					AddDirectionalLight(light);
-				}
-
-				if (auto* light = dynamic_cast<PointLight*>(component))
-				{
-					AddPointLight(light);
+					AddLight(light);
 				}
 			}
 

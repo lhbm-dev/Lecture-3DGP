@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 광원 컴포넌트의 공통 색상과 밝기 속성을 정의합니다.
+ * @brief 광원의 월드 등록과 공통 조명 속성 관리 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
@@ -8,8 +8,20 @@
 
 #include <algorithm>
 
+#include "../Objects/World.hpp"
+
 namespace TUK
 {
+	void LightBase::OnEnable([[maybe_unused]] SystemContext& context)
+	{
+		GetWorld()->AddLight(this);
+	}
+
+	void LightBase::OnDisable([[maybe_unused]] SystemContext& context)
+	{
+		GetWorld()->RemoveLight(this);
+	}
+
 	const ColorRGBA<F32>& LightBase::GetColor() const noexcept
 	{
 		return color;

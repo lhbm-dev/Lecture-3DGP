@@ -18,6 +18,44 @@
 namespace TUK
 {
 	/**
+	 * @struct LightConstants
+	 * @brief 광원 하나의 공통 조명 속성을 정의합니다.
+	 */
+	struct LightConstants final
+	{
+		/**
+		 * @brief 광원의 위치.
+		 * @note 점광원은 상수 버퍼에 쓸 때 월드 공간에서 뷰 공간으로 변환합니다.
+		 */
+		Vector3D<F32> position{};
+
+		/**
+		 * @brief 점광원의 유효 범위.
+		 */
+		F32 range = 0.0f;
+
+		/**
+		 * @brief 빛이 진행하는 월드 방향.
+		 */
+		Vector3D<F32> direction{};
+
+		/**
+		 * @brief 광원 색상에 곱하는 밝기 배율.
+		 */
+		F32 intensity = 1.0f;
+
+		/**
+		 * @brief 밝기 배율을 적용하기 전의 광원 색상.
+		 */
+		ColorRGBA<F32> color = ColorRGBA<F32>::GetWhite();
+
+		/**
+		 * @brief 주 방향광과 함께 적용할 주변광 색상.
+		 */
+		ColorRGBA<F32> ambientColor{};
+	};
+
+	/**
 	 * @struct PointLightConstants
 	 * @brief 점광원의 뷰 공간 위치, 범위 및 유효 색상을 전달하는 레이아웃을 정의합니다.
 	 */
@@ -283,38 +321,6 @@ namespace TUK
 		 * @brief 루트 서명의 바인딩 슬롯 번호.
 		 */
 		static constexpr U32 ROOT_SLOT = 2;
-	};
-
-	/**
-	 * @struct DirectionalLightConstants
-	 * @brief 방향광의 방향, 밝기와 색상 값을 전달하는 레이아웃을 정의합니다.
-	 */
-	struct alignas(16) DirectionalLightConstants final
-	{
-		/**
-		 * @brief 루트 서명의 바인딩 슬롯 번호.
-		 */
-		static constexpr U32 ROOT_SLOT = 2;
-
-		/**
-		 * @brief 방향광의 빛 진행 방향 벡터.
-		 */
-		Vector3D<F32> direction{ -0.5f, -1.0f, 0.5f };
-
-		/**
-		 * @brief 광원 색상에 곱하는 밝기 세기.
-		 */
-		F32 intensity = 1.0f;
-
-		/**
-		 * @brief 방향광이 표면에 비추는 색상.
-		 */
-		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
-
-		/**
-		 * @brief 간접 조명 계산에 적용하는 주변광 색상.
-		 */
-		ColorRGBA<F32> ambientColor{ 0.15f, 0.15f, 0.15f, 1.0f };
 	};
 
 	/**
