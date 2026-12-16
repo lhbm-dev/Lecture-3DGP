@@ -86,14 +86,17 @@ namespace TUK
 
 	inline bool FloatTrack::HasValidKeys() const noexcept
 	{
-		return !keys.empty() &&
-			   std::ranges::all_of(
-				   keys,
-				   [](const FloatKey& key)
-				   {
-					   return std::isfinite(key.time) && std::isfinite(key.value);
-				   }) &&
-			   std::ranges::is_sorted(keys, {}, &FloatKey::time);
+		if (!keys.empty())
+		{
+			return std::ranges::all_of(
+				keys,
+				[](const FloatKey& key)
+				{
+					return std::isfinite(key.time) && std::isfinite(key.value);
+				}) && std::ranges::is_sorted(keys, {}, &FloatKey::time);
+		}
+
+		return false;
 	}
 
 	inline F32 FloatTrack::Sample(F32 time) const noexcept
