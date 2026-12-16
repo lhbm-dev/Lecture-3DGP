@@ -11,23 +11,23 @@
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 
-#include "Entity.hpp"
-#include "World.hpp"
+#include "Actor.hpp"
+#include "WorldBase.hpp"
 
 namespace TUK
 {
-	World* WorldSubsystem::AddWorld(std::unique_ptr<World> world)
+	WorldBase* WorldSubsystem::AddWorld(std::unique_ptr<WorldBase> world)
 	{
 		ASSERT_FMT(world, "world이 nullptr입니다.");
 		ASSERT_FMT(!currentWorld, "currentWorld가 이미 설정되어 있습니다.");
 
-		World* result = world.get();
+		WorldBase* result = world.get();
 		worlds.push_back(std::move(world));
 		result->AttachToSubsystem(this);
 		return result;
 	}
 
-	bool WorldSubsystem::RequestWorldChange(World* targetWorld)
+	bool WorldSubsystem::RequestWorldChange(WorldBase* targetWorld)
 	{
 		if (!CanRequestWorldChange(targetWorld))
 		{
@@ -81,8 +81,8 @@ namespace TUK
 	SystemStatus WorldSubsystem::OnEarlyUpdate(SystemContext& context)
 	{
 		// 직전 프레임의 렌더 명령이 제출된 뒤에만 월드 자원을 정리합니다.
-		std::vector<std::unique_ptr<Entity>> persistentEntities;
-		const bool                           canRunEarlyUpdate = ApplyPendingWorldChange(persistentEntities);
+		std::vector<std::unique_ptr<Actor>>  persistentActors;
+		const bool                           canRunEarlyUpdate = ApplyPendingWorldChange(persistentActors);
 		if (!canRunEarlyUpdate)
 		{
 			return SystemStatus::CONTINUE;
@@ -95,12 +95,12 @@ namespace TUK
 
 		if (!currentWorld->IsEntered())
 		{
-			World* enteringWorld = currentWorld;
+			WorldBase* enteringWorld = currentWorld;
 			onWorldEntered.Broadcast(enteringWorld);
 
-			if (!persistentEntities.empty())
+			if (!persistentActors.empty())
 			{
-				enteringWorld->AdoptEntities(std::move(persistentEntities));
+				enteringWorld->AdoptActors(std::move(persistentActors));
 			}
 
 			const bool completedEnter = enteringWorld->Enter(context);
@@ -156,20 +156,20 @@ namespace TUK
 		worlds.clear();
 	}
 
-	bool WorldSubsystem::CanRequestWorldChange(const World* targetWorld) const noexcept
+	bool WorldSubsystem::CanRequestWorldChange(const WorldBase* targetWorld) const noexcept
 	{
 		const bool isOtherWorld = targetWorld && targetWorld != currentWorld;
 		return isOtherWorld && targetWorld->IsRegisteredWith(this);
 	}
 
-	bool WorldSubsystem::ApplyPendingWorldChange(std::vector<std::unique_ptr<Entity>>& persistentEntities)
+	bool WorldSubsystem::ApplyPendingWorldChange(std::vector<std::unique_ptr<Actor>>& persistentActors)
 	{
 		if (!pendingWorldChange)
 		{
 			return true;
 		}
 
-		World* targetWorld = *pendingWorldChange;
+		WorldBase* targetWorld = *pendingWorldChange;
 		if (targetWorld == currentWorld)
 		{
 			pendingWorldChange.reset();
@@ -184,16 +184,16 @@ namespace TUK
 				return false;
 			}
 
-			persistentEntities = currentWorld->ExtractPersistentEntities();
+			persistentActors = currentWorld->ExtractPersistentActors();
 		}
 
 		pendingWorldChange.reset();
-		ExitCurrentWorld(!persistentEntities.empty());
+		ExitCurrentWorld(!persistentActors.empty());
 		currentWorld = targetWorld;
 		return true;
 	}
 
-	bool WorldSubsystem::BeginWorldExit(World* world)
+	bool WorldSubsystem::BeginWorldExit(WorldBase* world)
 	{
 		const bool startedExit = world->Exit();
 		if (startedExit)
@@ -204,9 +204,9 @@ namespace TUK
 		return startedExit;
 	}
 
-	void WorldSubsystem::ExitCurrentWorld(bool hasPersistentEntities)
+	void WorldSubsystem::ExitCurrentWorld(bool hasPersistentActors)
 	{
-		World* exitingWorld = std::exchange(currentWorld, nullptr);
+		WorldBase* exitingWorld = std::exchange(currentWorld, nullptr);
 		if (!exitingWorld || !exitingWorld->IsEntered())
 		{
 			return;
@@ -215,8 +215,8 @@ namespace TUK
 		static_cast<void>(BeginWorldExit(exitingWorld));
 		exitingWorld->ExitComplete();
 
-		isTransferringPersistentEntities = hasPersistentEntities;
+		isTransferringPersistentActors = hasPersistentActors;
 		onWorldExitCompleted.Broadcast(exitingWorld);
-		isTransferringPersistentEntities = false;
+		isTransferringPersistentActors = false;
 	}
 }

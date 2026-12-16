@@ -13,9 +13,9 @@
 #include "../Math/BoundingOrientedBox.hpp"
 #include "../Math/BoundingSphere.hpp"
 
-#include "../Objects/Component.hpp"
-#include "../Objects/Entity.hpp"
-#include "../Objects/Transform.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/ComponentBase.hpp"
+#include "../Actors/Transform.hpp"
 
 #include "Collider.hpp"
 
@@ -36,7 +36,7 @@ namespace TUK
 				return false;
 			}
 
-			const Entity* owner = collider->GetOwner();
+			const Actor* owner = collider->GetOwner();
 			return owner && layerMask.Contains(owner->GetLayer());
 		}
 
@@ -177,8 +177,8 @@ namespace TUK
 			return false;
 		}
 
-		Entity* owner = bestCollider->GetOwner();
-		outHit.entity = owner;
+		Actor* owner = bestCollider->GetOwner();
+		outHit.actor = owner;
 		outHit.collider = bestCollider;
 		outHit.transform = owner->GetTransform();
 		outHit.point = ray.origin + unitDirection * bestDistance;
@@ -216,9 +216,9 @@ namespace TUK
 			F32 hitDistance = 0.0f;
 			if (collider->Raycast(ray.origin, unitDirection, hitDistance, maxDistance))
 			{
-				Entity* owner = collider->GetOwner();
+				Actor* owner = collider->GetOwner();
 				hits.push_back(
-					RaycastHit{ .entity = owner,
+					RaycastHit{ .actor = owner,
 								.collider = collider,
 								.transform = owner->GetTransform(),
 								.point = ray.origin + unitDirection * hitDistance,
@@ -353,7 +353,7 @@ namespace TUK
 				continue;
 			}
 
-			const Entity* firstOwner = first->GetOwner();
+			const Actor* firstOwner = first->GetOwner();
 			for (USize secondIndex = firstIndex + 1; secondIndex < colliderCount; ++secondIndex)
 			{
 				Collider* second = colliders[secondIndex];
@@ -362,7 +362,7 @@ namespace TUK
 					continue;
 				}
 
-				const Entity* secondOwner = second->GetOwner();
+				const Actor* secondOwner = second->GetOwner();
 				if (firstOwner == secondOwner || firstOwner->GetWorld() != secondOwner->GetWorld())
 				{
 					continue;
@@ -451,11 +451,11 @@ namespace TUK
 			return;
 		}
 
-		NotifyEntity(pair.first, pair.second, isTrigger, phase);
-		NotifyEntity(pair.second, pair.first, isTrigger, phase);
+		NotifyActor(pair.first, pair.second, isTrigger, phase);
+		NotifyActor(pair.second, pair.first, isTrigger, phase);
 	}
 
-	void PhysicsSubsystem::NotifyEntity(
+	void PhysicsSubsystem::NotifyActor(
 		Collider*     selfCollider,
 		Collider*     otherCollider,
 		bool          isTrigger,
@@ -472,16 +472,16 @@ namespace TUK
 			return;
 		}
 
-		Entity* selfOwner = selfCollider->GetOwner();
-		Entity* otherOwner = otherCollider->GetOwner();
+		Actor*  selfOwner = selfCollider->GetOwner();
+		Actor*  otherOwner = otherCollider->GetOwner();
 		if (!selfOwner || !otherOwner || selfOwner->IsDestroyed() || !selfOwner->IsEnabled())
 		{
 			return;
 		}
 
 		// 콜백 실행 중 컴포넌트 목록이 바뀔 수 있으므로 대상 포인터를 먼저 수집합니다.
-		std::vector<Component*> targets;
-		for (Component* component : selfOwner->GetComponents())
+		std::vector<ComponentBase*> targets;
+		for (ComponentBase* component : selfOwner->GetComponents())
 		{
 			if (component->IsStarted() && component->IsEnabled() && !component->IsDestroyed())
 			{
@@ -489,12 +489,12 @@ namespace TUK
 			}
 		}
 
-		const Collision collision{ .entity = otherOwner,
+		const Collision collision{ .actor = otherOwner,
 								   .collider = otherCollider,
 								   .selfCollider = selfCollider,
 								   .transform = otherOwner->GetTransform() };
 
-		for (Component* component : targets)
+		for (ComponentBase* component : targets)
 		{
 			if (!IsRegistered(selfCollider) || !IsRegistered(otherCollider) || selfOwner->IsDestroyed() ||
 				!selfOwner->IsEnabled())

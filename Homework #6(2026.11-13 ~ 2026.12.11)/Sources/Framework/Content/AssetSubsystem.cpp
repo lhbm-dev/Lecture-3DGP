@@ -42,11 +42,11 @@ namespace TUK
 		assets.clear();
 	}
 
-	void AssetSubsystem::OnWorldEntered([[maybe_unused]] const World* world)
+	void AssetSubsystem::OnWorldEntered([[maybe_unused]] const WorldBase* world)
 	{
 	}
 
-	void AssetSubsystem::OnWorldExited([[maybe_unused]] const World* world)
+	void AssetSubsystem::OnWorldExited([[maybe_unused]] const WorldBase* world)
 	{
 		UnloadAllAsset();
 	}

@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 #include "JetControllerBase.hpp"
 
@@ -22,7 +22,7 @@ namespace TUK
 class PlayerJetController final : public JetControllerBase
 {
 public:
-	explicit PlayerJetController(TUK::Entity* owner) noexcept;
+	explicit PlayerJetController(TUK::Actor* owner) noexcept;
 
 	/**
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
@@ -62,7 +62,7 @@ private:
 	[[nodiscard]] bool UpdateMovement(TUK::SystemContext& context, const TUK::InputSubsystem& input);
 
 	/**
-	 * @brief 지형에 충돌한 소유 엔티티의 제거를 예약합니다.
+	 * @brief 지형에 충돌한 소유 액터의 제거를 예약합니다.
 	 */
 	void CrashIntoTerrain();
 

@@ -5,8 +5,8 @@
 
 #pragma once
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 #include "JetControllerBase.hpp"
 
@@ -17,7 +17,7 @@
 class EnemyJetController final : public JetControllerBase
 {
 public:
-	explicit EnemyJetController(TUK::Entity* owner) noexcept;
+	explicit EnemyJetController(TUK::Actor* owner) noexcept;
 
 	/**
 	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.

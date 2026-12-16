@@ -14,7 +14,7 @@
 
 #include "Framework/Math.hpp"
 
-#include "Framework/Objects.hpp"
+#include "Framework/Actors.hpp"
 
 #include "Framework/Platform.hpp"
 
@@ -26,7 +26,7 @@ class PlayerCameraController;
  * @class World_LevelBase
  * @brief 전투 스테이지의 환경 구성, HUD, 입력 및 결과 전환을 제공합니다.
  */
-class World_LevelBase : public TUK::World
+class World_LevelBase : public TUK::WorldBase
 {
 public:
 	/**
@@ -92,14 +92,14 @@ protected:
 	/**
 	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
 	 * @param[in,out] assets 에셋을 불러올 서브시스템
-	 * @param[in] name 스카이박스 엔티티 이름
+	 * @param[in] name 스카이박스 액터 이름
 	 * @param[in] cubemapPath 큐브맵 에셋 경로
 	 */
 	void CreateSkybox(TUK::AssetSubsystem* assets, std::string_view name, const std::filesystem::path& cubemapPath);
 
 	/**
 	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
-	 * @param[in] height 방향광 엔티티의 높이
+	 * @param[in] height 방향광 액터의 높이
 	 * @param[in] angles 방향광의 오일러 각도
 	 * @param[in] color 직접광 색상
 	 * @param[in] intensity 직접광 세기
@@ -132,7 +132,7 @@ protected:
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 * @param[in] row 위에서부터 0으로 시작하는 행 번호
-	 * @param[in] name 텍스트 엔티티 이름
+	 * @param[in] name 텍스트 액터 이름
 	 * @param[in] text 처음 표시할 문자열
 	 * @return 생성한 텍스트 뷰
 	 * @retval nullptr 디스플레이가 없어 생성할 수 없는 경우
@@ -153,7 +153,7 @@ private:
 	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
 
 	/**
-	 * @brief 플레이어와 적 엔티티의 체력 변경·사망 이벤트를 HUD와 스테이지 상태에 연결합니다.
+	 * @brief 플레이어와 적 액터의 체력 변경·사망 이벤트를 HUD와 스테이지 상태에 연결합니다.
 	 */
 	void BindHealthEvents();
 

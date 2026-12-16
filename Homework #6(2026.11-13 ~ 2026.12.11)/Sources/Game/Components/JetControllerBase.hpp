@@ -8,7 +8,7 @@
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
-#include "Framework/Objects.hpp"
+#include "Framework/Actors.hpp"
 
 namespace TUK
 {
@@ -21,7 +21,7 @@ namespace TUK
  * @class JetControllerBase
  * @brief 플레이어와 적 제트기가 공유하는 이동 설정과 발사체 생성을 제공합니다.
  */
-class JetControllerBase : public TUK::Component
+class JetControllerBase : public TUK::ComponentBase
 {
 public:
 	JetControllerBase(const JetControllerBase&) = delete;
@@ -109,7 +109,7 @@ protected:
 	};
 
 	JetControllerBase(
-		TUK::Entity*                   owner,
+		TUK::Actor*                    owner,
 		TUK::F32                       initialMoveSpeed,
 		TUK::F32                       initialRotationSpeed,
 		const TUK::Vector3D<TUK::F32>& initialMuzzleOffset) noexcept;

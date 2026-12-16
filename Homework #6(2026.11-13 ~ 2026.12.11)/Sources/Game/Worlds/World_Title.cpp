@@ -11,10 +11,10 @@
 #include "../Components/TitleAnimationSequence.hpp"
 #include "../Core/MyGame.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
@@ -41,14 +41,14 @@ namespace
 	 */
 	void PlayTitleFade(TextView* text, const FloatTrack& track)
 	{
-		Entity*    owner = text->GetOwner();
+		Actor*     owner = text->GetOwner();
 		Animator*  animator = owner->AddComponent<Animator>();
 		const F32  visibleAlpha = text->GetColor().GetA();
 		const bool started = animator->PlayUnscaled(
 			track,
 			TITLE_FADE_END,
 			MAX_FADE_STEP,
-			[visibleAlpha](Entity* target, F32 alpha)
+			[visibleAlpha](Actor* target, F32 alpha)
 			{
 				TextView* targetText = target->GetComponent<TextView>();
 				if (!targetText)
@@ -60,7 +60,7 @@ namespace
 				color.SetA(visibleAlpha * alpha);
 				targetText->SetColor(color);
 			},
-			[](Entity* target)
+			[](Actor* target)
 			{
 				ButtonUI* targetButton = target->GetComponent<ButtonUI>();
 				if (!targetButton)
@@ -84,7 +84,7 @@ namespace
 	 * @param[in] context 디스플레이 크기를 조회할 시스템 컨텍스트
 	 * @return 생성된 타이틀 연출 시퀀스 컴포넌트
 	 */
-	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(World& world, const SystemContext& context)
+	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(WorldBase& world, const SystemContext& context)
 	{
 		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 		ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
@@ -94,20 +94,20 @@ namespace
 
 		const Vector2D<I32> clientSize = display->GetClientSize();
 
-		Entity* cameraEntity = world.Instantiate(Vector3D<F32>(0.0f, 0.0f, -10.0f), Quaternion<F32>{});
-		cameraEntity->SetName("Camera");
-		cameraEntity->SetTag("Main Camera");
+		Actor* cameraActor = world.Instantiate(Vector3D<F32>(0.0f, 0.0f, -10.0f), Quaternion<F32>{});
+		cameraActor->SetName("Camera");
+		cameraActor->SetTag("Main Camera");
 
-		Camera* camera = cameraEntity->AddComponent<Camera>();
+		Camera* camera = cameraActor->AddComponent<Camera>();
 		camera->SetViewport(
 			CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
 		camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
 		camera->SetClearColor(ColorRGBA<F32>::GetBlue());
 
-		Entity* cameraTarget = world.Instantiate(Vector3D<F32>::GetZero());
+		Actor* cameraTarget = world.Instantiate(Vector3D<F32>::GetZero());
 		cameraTarget->SetName("Title Camera Target");
 
-		TitleAnimationSequence* sequence = cameraEntity->AddComponent<TitleAnimationSequence>();
+		TitleAnimationSequence* sequence = cameraActor->AddComponent<TitleAnimationSequence>();
 		sequence->SetTarget(cameraTarget);
 		return sequence;
 	}
@@ -118,12 +118,12 @@ namespace
 	 * @param[in,out] assets 큐브맵과 머티리얼을 불러올 에셋 서브시스템
 	 * @param[in,out] sequence 밤하늘 전환을 제어할 타이틀 연출 시퀀스
 	 */
-	void CreateTitleSkyboxes(World& world, AssetSubsystem* assets, TitleAnimationSequence* sequence)
+	void CreateTitleSkyboxes(WorldBase& world, AssetSubsystem* assets, TitleAnimationSequence* sequence)
 	{
 		const MaterialAsset* skyboxMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat");
 
 		{
-			Entity* daySkybox = world.Instantiate();
+			Actor* daySkybox = world.Instantiate();
 			daySkybox->SetName("Skybox Day");
 			daySkybox->SetTag("Skybox");
 
@@ -134,7 +134,7 @@ namespace
 		}
 
 		{
-			Entity* nightSkybox = world.Instantiate();
+			Actor* nightSkybox = world.Instantiate();
 			nightSkybox->SetName("Skybox Night");
 			nightSkybox->SetTag("Skybox");
 
@@ -150,14 +150,14 @@ namespace
 	 * @brief 타이틀 화면의 방향광을 생성합니다.
 	 * @param[in,out] world 방향광을 배치할 월드
 	 */
-	void CreateTitleLight(World& world)
+	void CreateTitleLight(WorldBase& world)
 	{
-		Entity* lightEntity =
+		Actor* lightActor =
 			world.Instantiate(Vector3D<F32>(0.0f, 50.0f, 0.0f), Quaternion<F32>::Euler(50.0f, -30.0f, 0.0f));
-		lightEntity->SetName("Directional Light");
-		lightEntity->SetTag("Light");
+		lightActor->SetName("Directional Light");
+		lightActor->SetTag("Light");
 
-		DirectionalLight* light = lightEntity->AddComponent<DirectionalLight>();
+		DirectionalLight* light = lightActor->AddComponent<DirectionalLight>();
 		light->SetColor(ColorRGBA<F32>::GetWhite());
 		light->SetIntensity(1.0f);
 		light->SetAmbientColor(ColorRGBA<F32>(0.20f, 0.20f, 0.25f, 1.0f));
@@ -168,18 +168,18 @@ namespace
 	 * @param[in,out] world UI를 배치할 월드
 	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
 	 */
-	void CreateTitleLogo(World& world, AssetSubsystem* assets)
+	void CreateTitleLogo(WorldBase& world, AssetSubsystem* assets)
 	{
 		{
-			Entity* logoEntity = world.Instantiate();
-			logoEntity->SetName("Title Logo");
+			Actor* logoActor = world.Instantiate();
+			logoActor->SetName("Title Logo");
 
-			Transform* logoTransform = logoEntity->GetTransform();
+			Transform* logoTransform = logoActor->GetTransform();
 			logoTransform->SetLocalPosition({ 0.0f, -145.0f, 0.0f });
 			logoTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 			logoTransform->SetLocalScale({ 588.0f, 60.0f, 1.0f });
 
-			TextView* titleText = logoEntity->AddComponent<TextView>();
+			TextView* titleText = logoActor->AddComponent<TextView>();
 			titleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 			titleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 			titleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
@@ -189,15 +189,15 @@ namespace
 		}
 
 		{
-			Entity* subtitleEntity = world.Instantiate();
-			subtitleEntity->SetName("Title Subtitle");
+			Actor* subtitleActor = world.Instantiate();
+			subtitleActor->SetName("Title Subtitle");
 
-			Transform* subtitleTransform = subtitleEntity->GetTransform();
+			Transform* subtitleTransform = subtitleActor->GetTransform();
 			subtitleTransform->SetLocalPosition({ 219.0f, -90.0f, 0.0f });
 			subtitleTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 			subtitleTransform->SetLocalScale({ 150.0f, 25.0f, 1.0f });
 
-			TextView* subtitleText = subtitleEntity->AddComponent<TextView>();
+			TextView* subtitleText = subtitleActor->AddComponent<TextView>();
 			subtitleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 			subtitleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 			subtitleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
@@ -214,18 +214,18 @@ namespace
 	 * @param[in,out] worlds 스테이지 조회와 종료를 처리할 월드 서브시스템
 	 * @param[in,out] game 암전과 월드 교체를 조율할 게임
 	 */
-	void CreateTitleButtons(World& world, AssetSubsystem* assets, WorldSubsystem* worlds, MyGame& game)
+	void CreateTitleButtons(WorldBase& world, AssetSubsystem* assets, WorldSubsystem* worlds, MyGame& game)
 	{
 		{
-			Entity* tankEntity = world.Instantiate();
-			tankEntity->SetName("Play Tank Button");
+			Actor* tankActor = world.Instantiate();
+			tankActor->SetName("Play Tank Button");
 
-			Transform* tankTransform = tankEntity->GetTransform();
+			Transform* tankTransform = tankActor->GetTransform();
 			tankTransform->SetLocalPosition({ 0.0f, 40.0f, 0.0f });
 			tankTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 			tankTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
 
-			TextView* tankText = tankEntity->AddComponent<TextView>();
+			TextView* tankText = tankActor->AddComponent<TextView>();
 			tankText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 			tankText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 			tankText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
@@ -233,7 +233,7 @@ namespace
 			tankText->SetFontSize(32.0f);
 			tankText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 
-			ButtonUI* tankButton = tankEntity->AddComponent<ButtonUI>();
+			ButtonUI* tankButton = tankActor->AddComponent<ButtonUI>();
 			PlayTitleFade(tankText, BUTTON_FADE_TRACK);
 #ifdef _DEBUG
 			tankButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
@@ -253,15 +253,15 @@ namespace
 		}
 
 		{
-			Entity* jetEntity = world.Instantiate();
-			jetEntity->SetName("Play Jet Button");
+			Actor* jetActor = world.Instantiate();
+			jetActor->SetName("Play Jet Button");
 
-			Transform* jetTransform = jetEntity->GetTransform();
+			Transform* jetTransform = jetActor->GetTransform();
 			jetTransform->SetLocalPosition({ 0.0f, 120.0f, 0.0f });
 			jetTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 			jetTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
 
-			TextView* jetText = jetEntity->AddComponent<TextView>();
+			TextView* jetText = jetActor->AddComponent<TextView>();
 			jetText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 			jetText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 			jetText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
@@ -269,7 +269,7 @@ namespace
 			jetText->SetFontSize(32.0f);
 			jetText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 
-			ButtonUI* jetButton = jetEntity->AddComponent<ButtonUI>();
+			ButtonUI* jetButton = jetActor->AddComponent<ButtonUI>();
 			PlayTitleFade(jetText, BUTTON_FADE_TRACK);
 #ifdef _DEBUG
 			jetButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
@@ -289,22 +289,22 @@ namespace
 		}
 
 		{
-			Entity* exitEntity = world.Instantiate();
-			exitEntity->SetName("Exit Button");
+			Actor* exitActor = world.Instantiate();
+			exitActor->SetName("Exit Button");
 
-			Transform* exitTransform = exitEntity->GetTransform();
+			Transform* exitTransform = exitActor->GetTransform();
 			exitTransform->SetLocalPosition({ 0.0f, 200.0f, 0.0f });
 			exitTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 			exitTransform->SetLocalScale({ 73.6f, 44.8f, 1.0f });
 
-			TextView* exitText = exitEntity->AddComponent<TextView>();
+			TextView* exitText = exitActor->AddComponent<TextView>();
 			exitText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 			exitText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 			exitText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			exitText->SetText("EXIT");
 			exitText->SetFontSize(32.0f);
 
-			ButtonUI* exitButton = exitEntity->AddComponent<ButtonUI>();
+			ButtonUI* exitButton = exitActor->AddComponent<ButtonUI>();
 			PlayTitleFade(exitText, BUTTON_FADE_TRACK);
 #ifdef _DEBUG
 			exitButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
@@ -329,17 +329,17 @@ namespace
 	 * @param[in,out] world UI를 배치할 월드
 	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
 	 */
-	void CreateStudentInfo(World& world, AssetSubsystem* assets)
+	void CreateStudentInfo(WorldBase& world, AssetSubsystem* assets)
 	{
-		Entity* studentInfoEntity = world.Instantiate();
-		studentInfoEntity->SetName("Student Info");
+		Actor* studentInfoActor = world.Instantiate();
+		studentInfoActor->SetName("Student Info");
 
-		Transform* studentInfoTransform = studentInfoEntity->GetTransform();
+		Transform* studentInfoTransform = studentInfoActor->GetTransform();
 		studentInfoTransform->SetLocalPosition({ -190.0f, 275.0f, 0.0f });
 		studentInfoTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
 		studentInfoTransform->SetLocalScale({ 400.0f, 30.0f, 1.0f });
 
-		TextView* studentInfoText = studentInfoEntity->AddComponent<TextView>();
+		TextView* studentInfoText = studentInfoActor->AddComponent<TextView>();
 		studentInfoText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 		studentInfoText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
 		studentInfoText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));

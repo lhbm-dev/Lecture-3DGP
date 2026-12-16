@@ -68,7 +68,7 @@ namespace TUK
 
 		/**
 		 * @brief 지정한 벡터로 빛이 진행할 기준 방향을 설정합니다.
-		 * @param[in] value 엔티티의 회전을 적용하기 전의 빛 진행 방향
+		 * @param[in] value 액터의 회전을 적용하기 전의 빛 진행 방향
 		 */
 		void SetDirection(const Vector3D<F32>& value) noexcept;
 
@@ -79,14 +79,14 @@ namespace TUK
 		[[nodiscard]] Vector3D<F32> GetToLightDirection() const noexcept;
 
 		/**
-		 * @brief 빛의 방향을 소유 엔티티의 변환 회전으로 결정하는지 확인합니다.
-		 * @return 소유 엔티티의 회전 사용 여부
+		 * @brief 빛의 방향을 소유 액터의 변환 회전으로 결정하는지 확인합니다.
+		 * @return 소유 액터의 회전 사용 여부
 		 */
 		[[nodiscard]] bool IsUsingTransformRotation() const noexcept;
 
 		/**
-		 * @brief 지정한 값에 따라 광원 방향을 소유 엔티티의 회전으로 결정할지 설정합니다.
-		 * @param[in] value 소유 엔티티의 회전을 따르려면 참, 직접 지정한 빛 방향을 쓰려면 거짓
+		 * @brief 지정한 값에 따라 광원 방향을 소유 액터의 회전으로 결정할지 설정합니다.
+		 * @param[in] value 소유 액터의 회전을 따르려면 참, 직접 지정한 빛 방향을 쓰려면 거짓
 		 */
 		void SetUseTransformRotation(bool value) noexcept;
 

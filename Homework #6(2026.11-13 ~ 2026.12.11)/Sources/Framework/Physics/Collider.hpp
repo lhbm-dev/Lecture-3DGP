@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 선언합니다.
+ * @brief 액터 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 선언합니다.
  */
 
 #pragma once
@@ -17,7 +17,7 @@
 	#include "../Math/ColorRGBA.hpp"
 #endif
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -28,12 +28,12 @@ namespace TUK
 
 	/**
 	 * @class Collider
-	 * @brief 엔티티 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 제공합니다.
+	 * @brief 액터 충돌 범위 질의와 디버그 표시를 위한 공통 계약을 제공합니다.
 	 */
-	class Collider : public Component
+	class Collider : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 #ifdef _DEBUG
 		/**
@@ -168,8 +168,8 @@ namespace TUK
 		void DrawDebugLines(GPUCommandBuffer& commandBuffer, std::span<const Vector3D<F32>> vertices) const;
 #endif
 		/**
-		 * @brief 소유 엔티티의 현재 월드 변환 행렬을 반환합니다.
-		 * @return 소유 엔티티의 월드 변환 행렬
+		 * @brief 소유 액터의 현재 월드 변환 행렬을 반환합니다.
+		 * @return 소유 액터의 월드 변환 행렬
 		 */
 		[[nodiscard]] Matrix4x4<F32> GetWorldMatrix() const noexcept;
 

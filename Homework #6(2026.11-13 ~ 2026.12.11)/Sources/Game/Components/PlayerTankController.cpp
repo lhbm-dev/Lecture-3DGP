@@ -122,7 +122,7 @@ void PlayerTankController::Fire()
 		return;
 	}
 
-	World* world = GetWorld();
+	WorldBase* world = GetWorld();
 
 	const Transform*    transform = GetTransform();
 	const Transform*    barrel = GetBarrel();
@@ -136,7 +136,7 @@ void PlayerTankController::Fire()
 	const Vector3D<F32>   shotDirection = aimRotation * Vector3D<F32>::GetForward();
 	const Quaternion<F32> projectileRotation = Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * aimRotation;
 
-	Entity* projectile = world->Instantiate(position, projectileRotation);
+	Actor* projectile = world->Instantiate(position, projectileRotation);
 	projectile->SetName("Player Projectile");
 	projectile->SetTag("PlayerProjectile");
 	projectile->GetTransform()->SetLocalScale(ProjectileController::SampleVisualScale());

@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티의 로컬 및 월드 변환과 이동·회전의 기준 공간을 선언합니다.
+ * @brief 액터의 로컬 및 월드 변환과 이동·회전의 기준 공간을 선언합니다.
  */
 
 #pragma once
@@ -14,7 +14,7 @@
 #include "../Math/Quaternion.hpp"
 #include "../Math/Vector3D.hpp"
 
-#include "Entity.hpp"
+#include "Actor.hpp"
 
 namespace TUK
 {
@@ -39,10 +39,10 @@ namespace TUK
 	 * @class Transform
 	 * @brief 부모·자식 계층 기반의 로컬·월드 변환 합성 및 공간 변환 기능을 제공합니다.
 	 */
-	class Transform : public Component
+	class Transform : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 부모 기준 로컬 공간의 위치 좌표를 반환합니다.
@@ -302,10 +302,10 @@ namespace TUK
 		Matrix4x4<F32> cachedWorldMatrix{ Matrix4x4<F32>::GetIdentity() };
 	};
 
-	template <std::derived_from<Component> TComponent>
-	TComponent* Entity::GetComponentInChildren(bool includeInactive) noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	TComponent* Actor::GetComponentInChildren(bool includeInactive) noexcept
 	{
-		const auto findInSubtree = [includeInactive](auto& self, Entity* current) noexcept -> TComponent*
+		const auto findInSubtree = [includeInactive](auto& self, Actor* current) noexcept -> TComponent*
 		{
 			if (!current || current->IsDestroyed() || (!includeInactive && !current->IsEnabled()))
 			{
@@ -332,10 +332,10 @@ namespace TUK
 		return findInSubtree(findInSubtree, this);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	const TComponent* Entity::GetComponentInChildren(bool includeInactive) const noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	const TComponent* Actor::GetComponentInChildren(bool includeInactive) const noexcept
 	{
-		const auto findInSubtree = [includeInactive](auto& self, const Entity* current) noexcept -> const TComponent*
+		const auto findInSubtree = [includeInactive](auto& self, const Actor* current) noexcept -> const TComponent*
 		{
 			if (!current || current->IsDestroyed() || (!includeInactive && !current->IsEnabled()))
 			{
@@ -362,11 +362,11 @@ namespace TUK
 		return findInSubtree(findInSubtree, this);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	std::vector<TComponent*> Entity::GetComponentsInChildren(bool includeInactive)
+	template <std::derived_from<ComponentBase> TComponent>
+	std::vector<TComponent*> Actor::GetComponentsInChildren(bool includeInactive)
 	{
 		std::vector<TComponent*> results;
-		const auto               collectInSubtree = [includeInactive, &results](auto& self, Entity* current) -> void
+		const auto               collectInSubtree = [includeInactive, &results](auto& self, Actor* current) -> void
 		{
 			if (!current || current->IsDestroyed() || (!includeInactive && !current->IsEnabled()))
 			{
@@ -389,11 +389,11 @@ namespace TUK
 		return results;
 	}
 
-	template <std::derived_from<Component> TComponent>
-	std::vector<const TComponent*> Entity::GetComponentsInChildren(bool includeInactive) const
+	template <std::derived_from<ComponentBase> TComponent>
+	std::vector<const TComponent*> Actor::GetComponentsInChildren(bool includeInactive) const
 	{
 		std::vector<const TComponent*> results;
-		const auto collectInSubtree = [includeInactive, &results](auto& self, const Entity* current) -> void
+		const auto collectInSubtree = [includeInactive, &results](auto& self, const Actor* current) -> void
 		{
 			if (!current || current->IsDestroyed() || (!includeInactive && !current->IsEnabled()))
 			{
@@ -416,10 +416,10 @@ namespace TUK
 		return results;
 	}
 
-	template <std::derived_from<Component> TComponent>
-	TComponent* Entity::GetComponentInParent(bool includeInactive) noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	TComponent* Actor::GetComponentInParent(bool includeInactive) noexcept
 	{
-		for (Entity* current = this; current;)
+		for (Actor* current = this; current;)
 		{
 			if (!current->IsDestroyed() && (includeInactive || current->IsEnabled()))
 			{
@@ -437,10 +437,10 @@ namespace TUK
 		return nullptr;
 	}
 
-	template <std::derived_from<Component> TComponent>
-	const TComponent* Entity::GetComponentInParent(bool includeInactive) const noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	const TComponent* Actor::GetComponentInParent(bool includeInactive) const noexcept
 	{
-		for (const Entity* current = this; current;)
+		for (const Actor* current = this; current;)
 		{
 			if (!current->IsDestroyed() && (includeInactive || current->IsEnabled()))
 			{
@@ -458,38 +458,38 @@ namespace TUK
 		return nullptr;
 	}
 
-	template <std::derived_from<Component> TComponent>
-	TComponent* Component::GetComponentInChildren(bool includeInactive) noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	TComponent* ComponentBase::GetComponentInChildren(bool includeInactive) noexcept
 	{
 		return owner->GetComponentInChildren<TComponent>(includeInactive);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	const TComponent* Component::GetComponentInChildren(bool includeInactive) const noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	const TComponent* ComponentBase::GetComponentInChildren(bool includeInactive) const noexcept
 	{
 		return owner->GetComponentInChildren<TComponent>(includeInactive);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	std::vector<TComponent*> Component::GetComponentsInChildren(bool includeInactive)
+	template <std::derived_from<ComponentBase> TComponent>
+	std::vector<TComponent*> ComponentBase::GetComponentsInChildren(bool includeInactive)
 	{
 		return owner->GetComponentsInChildren<TComponent>(includeInactive);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	std::vector<const TComponent*> Component::GetComponentsInChildren(bool includeInactive) const
+	template <std::derived_from<ComponentBase> TComponent>
+	std::vector<const TComponent*> ComponentBase::GetComponentsInChildren(bool includeInactive) const
 	{
 		return owner->GetComponentsInChildren<TComponent>(includeInactive);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	TComponent* Component::GetComponentInParent(bool includeInactive) noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	TComponent* ComponentBase::GetComponentInParent(bool includeInactive) noexcept
 	{
 		return owner->GetComponentInParent<TComponent>(includeInactive);
 	}
 
-	template <std::derived_from<Component> TComponent>
-	const TComponent* Component::GetComponentInParent(bool includeInactive) const noexcept
+	template <std::derived_from<ComponentBase> TComponent>
+	const TComponent* ComponentBase::GetComponentInParent(bool includeInactive) const noexcept
 	{
 		return owner->GetComponentInParent<TComponent>(includeInactive);
 	}

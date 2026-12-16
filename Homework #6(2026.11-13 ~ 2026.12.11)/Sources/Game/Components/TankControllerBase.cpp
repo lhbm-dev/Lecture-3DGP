@@ -19,7 +19,7 @@
 
 #include "Framework/Math.hpp"
 
-#include "Framework/Objects.hpp"
+#include "Framework/Actors.hpp"
 
 using namespace TUK;
 
@@ -78,8 +78,8 @@ namespace
 	{
 		for (Transform* child : parent.GetChildren())
 		{
-			const Entity*       childEntity = child->GetOwner();
-			const MeshRenderer* renderer = childEntity->GetComponent<MeshRenderer>();
+			const Actor*        childActor = child->GetOwner();
+			const MeshRenderer* renderer = childActor->GetComponent<MeshRenderer>();
 			const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
 			if (mesh && mesh->GetName().ends_with(suffix))
 			{
@@ -272,8 +272,8 @@ Quaternion<F32> TankControllerBase::AlignToTerrain(
 	F32                  blendFactor) noexcept
 {
 	Vector3D<F32>  targetUp = Vector3D<F32>::GetUp();
-	const Entity*  terrainEntity = GetWorld()->FindEntityByTag("Terrain");
-	const Terrain* terrain = terrainEntity ? terrainEntity->GetComponent<Terrain>() : nullptr;
+	const Actor*   terrainActor = GetWorld()->FindActorByTag("Terrain");
+	const Terrain* terrain = terrainActor ? terrainActor->GetComponent<Terrain>() : nullptr;
 	if (terrain && terrain->IsValid())
 	{
 		worldPosition.SetY(terrain->SampleHeightAtWorldPosition(worldPosition));
@@ -313,7 +313,7 @@ void TankControllerBase::BindTreads(const Transform& hull)
 	const Vector3D<F32> hullScale = hull.GetWorldScale();
 	for (const Transform* child : hull.GetChildren())
 	{
-		const Entity*       childOwner = child->GetOwner();
+		const Actor*        childOwner = child->GetOwner();
 		const MeshRenderer* renderer = childOwner->GetComponent<MeshRenderer>();
 		const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
 		if (!mesh)
@@ -340,7 +340,7 @@ void TankControllerBase::BindTreads(const Transform& hull)
 				childOwner->GetName(),
 				TREAD_TRACK,
 				1.0f,
-				[bands = layout.scrollBands](Entity* target, F32 offset)
+				[bands = layout.scrollBands](Actor* target, F32 offset)
 				{
 					if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
 					{

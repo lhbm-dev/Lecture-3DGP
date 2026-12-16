@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티의 로컬 및 월드 변환 갱신과 좌표 공간 변환을 정의합니다.
+ * @brief 액터의 로컬 및 월드 변환 갱신과 좌표 공간 변환을 정의합니다.
  */
 
 #include "Precompiled.hpp"
@@ -326,7 +326,7 @@ namespace TUK
 			Transform* match = nullptr;
 			for (Transform* child : current->children)
 			{
-				const Entity* childOwner = child->GetOwner();
+				const Actor* childOwner = child->GetOwner();
 				if (!child->IsDestroyed() && !childOwner->IsDestroyed() && childOwner->GetName() == segment)
 				{
 					match = child;
@@ -371,7 +371,7 @@ namespace TUK
 			const Transform* match = nullptr;
 			for (const Transform* child : current->children)
 			{
-				const Entity* childOwner = child->GetOwner();
+				const Actor* childOwner = child->GetOwner();
 				if (!child->IsDestroyed() && !childOwner->IsDestroyed() && childOwner->GetName() == segment)
 				{
 					match = child;
@@ -425,7 +425,7 @@ namespace TUK
 
 		ASSERT_FMT(
 			!nextParent || (nextParent->GetWorld() == GetWorld() && !nextParent->GetOwner()->IsDestroyed()),
-			"부모 Transform은 같은 월드에 속한 살아 있는 엔티티여야 합니다.");
+			"부모 Transform은 같은 월드에 속한 살아 있는 액터여야 합니다.");
 
 		for (const Transform* ancestor = nextParent; ancestor; ancestor = ancestor->parent)
 		{

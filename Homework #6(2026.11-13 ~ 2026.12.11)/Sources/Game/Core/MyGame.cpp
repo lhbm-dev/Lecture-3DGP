@@ -12,10 +12,10 @@
 #include "../Worlds/World_LevelTank.hpp"
 #include "../Worlds/World_Title.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
@@ -92,11 +92,11 @@ SystemStatus MyGame::Startup(SystemContext& context)
 	worldTransition.Reset();
 	pendingWorld = nullptr;
 
-	worldSubsystem->OnWorldEnterCompleted() += [this](const World*)
+	worldSubsystem->OnWorldEnterCompleted() += [this](const WorldBase*)
 	{
 		worldTransition.EnterComplete();
 	};
-	worldSubsystem->OnWorldExitCompleted() += [this](const World*)
+	worldSubsystem->OnWorldExitCompleted() += [this](const WorldBase*)
 	{
 		worldTransition.ExitComplete();
 	};
@@ -156,7 +156,7 @@ void MyGame::Shutdown(SystemContext& context)
 	App::Shutdown(context);
 }
 
-bool MyGame::RequestWorldChange(World* targetWorld)
+bool MyGame::RequestWorldChange(WorldBase* targetWorld)
 {
 	if (pendingWorld || worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
 	{

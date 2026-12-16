@@ -5,18 +5,18 @@
 
 #pragma once
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 /**
  * @class PlayerCameraController
  * @brief 플레이어 시점 추적과 조준 사용자 인터페이스 표시 기능을 제공합니다.
  */
-class PlayerCameraController final : public TUK::Component
+class PlayerCameraController final : public TUK::ComponentBase
 {
 public:
-	using Component::Component;
+	using ComponentBase::ComponentBase;
 
 	/**
 	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.

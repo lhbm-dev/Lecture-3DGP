@@ -10,7 +10,7 @@
 
 namespace TUK
 {
-	class World;
+	class WorldBase;
 
 	/**
 	 * @class AssetPlugin
@@ -36,11 +36,11 @@ namespace TUK
 		/**
 		 * @brief 월드 진입 완료 이벤트 리스너 식별자.
 		 */
-		Delegate<const World*>::ListenerId enterWorldListenerId = 0;
+		Delegate<const WorldBase*>::ListenerId enterWorldListenerId = 0;
 
 		/**
 		 * @brief 월드 퇴장 완료 이벤트 리스너 식별자.
 		 */
-		Delegate<World*>::ListenerId exitWorldListenerId = 0;
+		Delegate<WorldBase*>::ListenerId exitWorldListenerId = 0;
 	};
 }

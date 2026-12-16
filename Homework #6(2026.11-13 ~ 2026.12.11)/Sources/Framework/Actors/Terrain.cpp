@@ -12,7 +12,7 @@
 
 #include "../Math/Matrix4x4.hpp"
 
-#include "Entity.hpp"
+#include "Actor.hpp"
 #include "Transform.hpp"
 
 namespace TUK

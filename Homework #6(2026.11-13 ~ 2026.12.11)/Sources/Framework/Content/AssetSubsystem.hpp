@@ -15,7 +15,7 @@
 namespace TUK
 {
 	class MaterialAsset;
-	class World;
+	class WorldBase;
 
 	/**
 	 * @class AssetSubsystem
@@ -61,13 +61,13 @@ namespace TUK
 		 * @brief 새 월드에 진입했을 때 호출됩니다.
 		 * @param[in] world 새로 진입한 월드
 		 */
-		void OnWorldEntered(const World* world);
+		void OnWorldEntered(const WorldBase* world);
 
 		/**
 		 * @brief 현재 월드에서 퇴장했을 때 호출됩니다.
 		 * @param[in] world 진입을 끝내고 벗어난 월드
 		 */
-		void OnWorldExited(const World* world);
+		void OnWorldExited(const WorldBase* world);
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.

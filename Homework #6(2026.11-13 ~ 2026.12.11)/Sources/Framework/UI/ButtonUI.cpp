@@ -13,9 +13,9 @@
 
 #include "../Graphics/Camera.hpp"
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Transform.hpp"
+#include "../Actors/WorldBase.hpp"
 
 #ifdef _DEBUG
 	#include "../Graphics/GPUCommandBuffer.hpp"
@@ -37,13 +37,13 @@ namespace TUK
 		/**
 		 * @brief 월드의 카메라를 역순으로 살펴보며 활성 UI 카메라를 찾습니다.
 		 * @param[in] world 카메라를 찾을 월드
-		 * @return 카메라와 소유 엔티티가 모두 활성 상태인 첫 카메라, 없으면 널 값
+		 * @return 카메라와 소유 액터가 모두 활성 상태인 첫 카메라, 없으면 널 값
 		 */
-		const Camera* FindUICameraByActiveState(const World* world) noexcept
+		const Camera* FindUICameraByActiveState(const WorldBase* world) noexcept
 		{
 			for (const Camera* camera : world->GetCameras() | std::views::reverse)
 			{
-				const Entity* owner = camera->GetOwner();
+				const Actor*  owner = camera->GetOwner();
 				const bool    isActiveCamera =
 					camera->IsEnabled() && !camera->IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed();
 				if (isActiveCamera)
@@ -112,9 +112,9 @@ namespace TUK
 
 	void ButtonUI::OnUpdate(SystemContext& context)
 	{
-		const Entity* owner = GetOwner();
-		const World*  world = owner->GetWorld();
-		const auto    isActive = [this, owner, world]()
+		const Actor*     owner = GetOwner();
+		const WorldBase* world = owner->GetWorld();
+		const auto       isActive = [this, owner, world]()
 		{
 			return IsEnabled() && !IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed() && world->IsEntered();
 		};

@@ -12,7 +12,7 @@
 
 #include "../Graphics/RenderSubsystem.hpp"
 
-#include "../Objects/WorldSubsystem.hpp"
+#include "../Actors/WorldSubsystem.hpp"
 
 #include "AnimationClipImporter.hpp"
 #include "AssetSubsystem.hpp"
@@ -56,10 +56,10 @@ namespace TUK
 			enterWorldListenerId = worldSubsystem->OnWorldEnterCompleted().AddListener(
 				std::bind_front(&AssetSubsystem::OnWorldEntered, assetSubsystem));
 			exitWorldListenerId = worldSubsystem->OnWorldExitCompleted().AddListener(
-				[worldSubsystem, assetSubsystem](const World* world)
+				[worldSubsystem, assetSubsystem](const WorldBase* world)
 				{
 					// 유지된 컴포넌트는 다음 월드에서도 이전에 로드한 에셋을 참조합니다.
-					if (!worldSubsystem->IsTransferringPersistentEntities())
+					if (!worldSubsystem->IsTransferringPersistentActors())
 					{
 						assetSubsystem->OnWorldExited(world);
 					}

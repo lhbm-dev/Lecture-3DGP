@@ -9,7 +9,7 @@
 
 #include "../Math/ColorRGBA.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -20,10 +20,10 @@ namespace TUK
 	 * @class SkyboxRenderer
 	 * @brief 카메라를 둘러싼 하늘 배경의 큐브맵 렌더링 기능을 제공합니다.
 	 */
-	class SkyboxRenderer final : public Component
+	class SkyboxRenderer final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 렌더링 단계에서 호출됩니다.

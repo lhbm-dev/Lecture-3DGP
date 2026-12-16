@@ -214,13 +214,13 @@
     <ClInclude Include="Sources\Framework\Graphics\GPUComputePipeline.hpp" />
     <ClInclude Include="Sources\Framework\Graphics\LightBase.hpp" />
     <ClInclude Include="Sources\Framework\Graphics\PointLight.hpp" />
-    <ClInclude Include="Sources\Framework\Objects.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\Component.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\Entity.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\Transform.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\World.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\WorldPlugin.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\WorldSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Actors.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\ComponentBase.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Actor.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Transform.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldBase.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldSubsystem.hpp" />
     <ClInclude Include="Sources\Framework\Physics.hpp" />
     <ClInclude Include="Sources\Framework\Content\AssetPath.hpp" />
     <ClInclude Include="Sources\Framework\Content.hpp" />
@@ -334,8 +334,8 @@
     <ClInclude Include="Sources\Game\Worlds\World_Title.hpp" />
     <ClInclude Include="Sources\Resources.hpp" />
     <ClInclude Include="Sources\Precompiled.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\Terrain.hpp" />
-    <ClInclude Include="Sources\Framework\Objects\Animator.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Terrain.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Animator.hpp" />
     <ClInclude Include="Sources\Framework\Physics\Collider.hpp" />
     <ClInclude Include="Sources\Framework\Physics\BoxCollider.hpp" />
     <ClInclude Include="Sources\Framework\Physics\PhysicsPlugin.hpp" />
@@ -351,10 +351,10 @@
     <ClCompile Include="Sources\Framework\Content\AnimationClipImporter.cpp" />
     <ClCompile Include="Sources\Framework\Core\App.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\GPUComputePipeline.cpp" />
-    <ClCompile Include="Sources\Framework\Objects\Entity.cpp" />
-    <ClCompile Include="Sources\Framework\Objects\Transform.cpp" />
-    <ClCompile Include="Sources\Framework\Objects\World.cpp" />
-    <ClCompile Include="Sources\Framework\Objects\WorldSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Actor.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Transform.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\WorldBase.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\WorldSubsystem.cpp" />
     <ClCompile Include="Sources\Framework\Content\TextureAsset.cpp" />
     <ClCompile Include="Sources\Framework\Content\TextureAssetImporter.cpp" />
     <ClCompile Include="Sources\Framework\Content\CubemapAssetImporter.cpp" />
@@ -435,8 +435,8 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\Terrain.cpp" />
-    <ClCompile Include="Sources\Framework\Objects\Animator.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Terrain.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Animator.cpp" />
     <ClCompile Include="Sources\Framework\Physics\Collider.cpp" />
     <ClCompile Include="Sources\Framework\Physics\BoxCollider.cpp" />
     <ClCompile Include="Sources\Framework\Physics\PhysicsPlugin.cpp" />

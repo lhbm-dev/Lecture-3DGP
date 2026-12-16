@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티 컴포넌트의 생명주기와 렌더링·충돌 콜백 인터페이스를 선언합니다.
+ * @brief 액터 컴포넌트의 생명주기와 렌더링·충돌 콜백 인터페이스를 선언합니다.
  */
 
 #pragma once
@@ -18,25 +18,25 @@ namespace TUK
 	struct Collision;
 	class SystemContext;
 
-	class Entity;
+	class Actor;
 	class Transform;
-	class World;
+	class WorldBase;
 
 	/**
-	 * @class Component
-	 * @brief 엔티티에 부착되는 동작의 생명주기와 렌더링·충돌 콜백 인터페이스를 제공합니다.
+	 * @class ComponentBase
+	 * @brief 액터에 부착되는 동작의 생명주기와 렌더링·충돌 콜백 인터페이스를 제공합니다.
 	 */
-	class Component
+	class ComponentBase
 	{
 	public:
-		explicit Component(Entity* entity) noexcept;
-		virtual ~Component() noexcept = default;
+		explicit ComponentBase(Actor* actor) noexcept;
+		virtual ~ComponentBase() noexcept = default;
 
-		Component(const Component&) = delete;
-		Component& operator=(const Component&) = delete;
+		ComponentBase(const ComponentBase&) = delete;
+		ComponentBase& operator=(const ComponentBase&) = delete;
 
-		Component(Component&&) noexcept = default;
-		Component& operator=(Component&&) noexcept = default;
+		ComponentBase(ComponentBase&&) noexcept = default;
+		ComponentBase& operator=(ComponentBase&&) noexcept = default;
 
 		/**
 		 * @brief 해당 컴포넌트의 초기 준비 단계에서 호출됩니다.
@@ -136,162 +136,162 @@ namespace TUK
 		virtual void OnCollisionExit(const Collision& collision);
 
 		/**
-		 * @brief 해당 컴포넌트를 소유하는 엔티티를 반환합니다.
-		 * @return 해당 컴포넌트를 소유하는 엔티티 포인터
+		 * @brief 해당 컴포넌트를 소유하는 액터를 반환합니다.
+		 * @return 해당 컴포넌트를 소유하는 액터 포인터
 		 */
-		[[nodiscard]] const Entity* GetOwner() const noexcept;
+		[[nodiscard]] const Actor* GetOwner() const noexcept;
 
 		/**
-		 * @brief 해당 컴포넌트를 소유하는 엔티티를 반환합니다.
-		 * @return 해당 컴포넌트를 소유하는 엔티티 포인터
+		 * @brief 해당 컴포넌트를 소유하는 액터를 반환합니다.
+		 * @return 해당 컴포넌트를 소유하는 액터 포인터
 		 */
-		[[nodiscard]] Entity* GetOwner() noexcept;
+		[[nodiscard]] Actor* GetOwner() noexcept;
 
 		/**
-		 * @brief 소유 엔티티의 변환 컴포넌트를 반환합니다.
-		 * @return 소유 엔티티의 Transform 포인터
+		 * @brief 소유 액터의 변환 컴포넌트를 반환합니다.
+		 * @return 소유 액터의 Transform 포인터
 		 */
 		[[nodiscard]] const Transform* GetTransform() const noexcept;
 
 		/**
-		 * @brief 소유 엔티티의 변환 컴포넌트를 반환합니다.
-		 * @return 소유 엔티티의 Transform 포인터
+		 * @brief 소유 액터의 변환 컴포넌트를 반환합니다.
+		 * @return 소유 액터의 Transform 포인터
 		 */
 		[[nodiscard]] Transform* GetTransform() noexcept;
 
 		/**
-		 * @brief 소유 엔티티가 소속된 월드를 반환합니다.
-		 * @return 소유 엔티티가 속한 월드 포인터
+		 * @brief 소유 액터가 소속된 월드를 반환합니다.
+		 * @return 소유 액터가 속한 월드 포인터
 		 */
-		[[nodiscard]] const World* GetWorld() const noexcept;
+		[[nodiscard]] const WorldBase* GetWorld() const noexcept;
 
 		/**
-		 * @brief 소유 엔티티가 소속된 월드를 반환합니다.
-		 * @return 소유 엔티티가 속한 월드 포인터
+		 * @brief 소유 액터가 소속된 월드를 반환합니다.
+		 * @return 소유 액터가 속한 월드 포인터
 		 */
-		[[nodiscard]] World* GetWorld() noexcept;
+		[[nodiscard]] WorldBase* GetWorld() noexcept;
 
 		/**
-		 * @brief 소유 엔티티의 태그가 지정한 문자열과 일치하는지 확인합니다.
+		 * @brief 소유 액터의 태그가 지정한 문자열과 일치하는지 확인합니다.
 		 * @param[in] value 비교할 태그 문자열
 		 * @return 태그 일치 여부
 		 */
 		[[nodiscard]] bool CompareTag(std::string_view value) const noexcept;
 
 		/**
-		 * @brief 소유 엔티티의 물리 레이어 번호를 반환합니다.
+		 * @brief 소유 액터의 물리 레이어 번호를 반환합니다.
 		 * @return 물리 레이어 번호(0~31)
 		 */
 		[[nodiscard]] U8 GetLayer() const noexcept;
 
 		/**
-		 * @brief 소유 엔티티에 지정한 타입의 컴포넌트를 추가합니다.
+		 * @brief 소유 액터에 지정한 타입의 컴포넌트를 추가합니다.
 		 * @tparam TComponent 추가할 컴포넌트 타입
 		 * @return 추가된 컴포넌트 포인터
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		TComponent* AddComponent();
 
 		/**
-		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회합니다.
+		 * @brief 소유 액터에서 지정한 타입의 컴포넌트를 조회합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] TComponent* GetComponent() noexcept;
 
 		/**
-		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회합니다.
+		 * @brief 소유 액터에서 지정한 타입의 컴포넌트를 조회합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 일치하는 컴포넌트가 없는 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] const TComponent* GetComponent() const noexcept;
 
 		/**
-		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
+		 * @brief 소유 액터에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[out] outComponent 찾은 컴포넌트 포인터 (없으면 `nullptr`)
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		bool TryGetComponent(TComponent*& outComponent) noexcept;
 
 		/**
-		 * @brief 소유 엔티티에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
+		 * @brief 소유 액터에서 지정한 타입의 컴포넌트를 조회해 출력 포인터에 저장합니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
 		 * @param[out] outComponent 찾은 컴포넌트 포인터 (없으면 `nullptr`)
 		 * @return 컴포넌트를 찾았는지 여부
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		bool TryGetComponent(const TComponent*& outComponent) const noexcept;
 
 		/**
-		 * @brief 소유 엔티티에 지정한 타입의 컴포넌트가 있는지 확인합니다.
+		 * @brief 소유 액터에 지정한 타입의 컴포넌트가 있는지 확인합니다.
 		 * @tparam TComponent 확인할 컴포넌트 타입
 		 * @return 컴포넌트 보유 여부
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] bool HasComponent() const noexcept;
 
 		/**
-		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] TComponent* GetComponentInChildren(bool includeInactive = false) noexcept;
 
 		/**
-		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 자식 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInChildren(bool includeInactive = false) const noexcept;
 
 		/**
-		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] std::vector<TComponent*> GetComponentsInChildren(bool includeInactive = false);
 
 		/**
-		 * @brief 소유 엔티티와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 자식 계층에서 지정한 타입의 모든 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터 목록
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] std::vector<const TComponent*> GetComponentsInChildren(bool includeInactive = false) const;
 
 		/**
-		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] TComponent* GetComponentInParent(bool includeInactive = false) noexcept;
 
 		/**
-		 * @brief 소유 엔티티와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
+		 * @brief 소유 액터와 부모 계층에서 지정한 타입의 첫 번째 컴포넌트를 찾습니다.
 		 * @tparam TComponent 조회할 컴포넌트 타입
-		 * @param[in] includeInactive 비활성 엔티티와 컴포넌트까지 포함하려면 참
+		 * @param[in] includeInactive 비활성 액터와 컴포넌트까지 포함하려면 참
 		 * @return 찾은 컴포넌트 포인터
 		 * @retval nullptr 지정한 범위에서 일치하는 컴포넌트를 찾지 못한 경우
 		 */
-		template <std::derived_from<Component> TComponent>
+		template <std::derived_from<ComponentBase> TComponent>
 		[[nodiscard]] const TComponent* GetComponentInParent(bool includeInactive = false) const noexcept;
 
 		/**
@@ -326,7 +326,7 @@ namespace TUK
 
 		/**
 		 * @brief 해당 컴포넌트에 제거 요청을 표시합니다.
-		 * @note 기본 변환은 소유 엔티티의 수명과 함께 관리합니다.
+		 * @note 기본 변환은 소유 액터의 수명과 함께 관리합니다.
 		 */
 		void Destroy() noexcept;
 
@@ -339,9 +339,9 @@ namespace TUK
 
 	private:
 		/**
-		 * @brief 해당 컴포넌트를 소유하는 엔티티.
+		 * @brief 해당 컴포넌트를 소유하는 액터.
 		 */
-		Entity* owner = nullptr;
+		Actor* owner = nullptr;
 
 		/**
 		 * @brief 시작 처리가 실행되었는지 여부.
@@ -359,116 +359,116 @@ namespace TUK
 		bool isDestroyed = false;
 	};
 
-	inline Component::Component(Entity* entity) noexcept
-		: owner(entity)
+	inline ComponentBase::ComponentBase(Actor* actor) noexcept
+		: owner(actor)
 	{
-		ASSERT_FMT(entity, "컴포넌트 소유자가 nullptr입니다.");
+		ASSERT_FMT(actor, "컴포넌트 소유자가 nullptr입니다.");
 	}
 
-	inline void Component::OnAwake(SystemContext&)
-	{
-	}
-
-	inline void Component::OnStart(SystemContext&)
+	inline void ComponentBase::OnAwake(SystemContext&)
 	{
 	}
 
-	inline void Component::OnEnable(SystemContext&)
+	inline void ComponentBase::OnStart(SystemContext&)
 	{
 	}
 
-	inline void Component::OnDisable(SystemContext&)
+	inline void ComponentBase::OnEnable(SystemContext&)
 	{
 	}
 
-	inline void Component::OnFixedUpdate(SystemContext&)
+	inline void ComponentBase::OnDisable(SystemContext&)
 	{
 	}
 
-	inline void Component::OnUpdate(SystemContext&)
+	inline void ComponentBase::OnFixedUpdate(SystemContext&)
 	{
 	}
 
-	inline void Component::OnLateUpdate(SystemContext&)
+	inline void ComponentBase::OnUpdate(SystemContext&)
 	{
 	}
 
-	inline void Component::OnPreRender(SystemContext&)
+	inline void ComponentBase::OnLateUpdate(SystemContext&)
 	{
 	}
 
-	inline void Component::OnRender(SystemContext&)
+	inline void ComponentBase::OnPreRender(SystemContext&)
 	{
 	}
 
-	inline void Component::OnPostRender(SystemContext&)
+	inline void ComponentBase::OnRender(SystemContext&)
+	{
+	}
+
+	inline void ComponentBase::OnPostRender(SystemContext&)
 	{
 	}
 
 #ifdef _DEBUG
-	inline void Component::OnDrawGizmos(SystemContext&)
+	inline void ComponentBase::OnDrawGizmos(SystemContext&)
 	{
 	}
 #endif
 
-	inline void Component::OnDestroy(SystemContext&)
+	inline void ComponentBase::OnDestroy(SystemContext&)
 	{
 	}
 
-	inline void Component::OnTriggerEnter(Collider*)
+	inline void ComponentBase::OnTriggerEnter(Collider*)
 	{
 	}
 
-	inline void Component::OnTriggerStay(Collider*)
+	inline void ComponentBase::OnTriggerStay(Collider*)
 	{
 	}
 
-	inline void Component::OnTriggerExit(Collider*)
+	inline void ComponentBase::OnTriggerExit(Collider*)
 	{
 	}
 
-	inline void Component::OnCollisionEnter(const Collision&)
+	inline void ComponentBase::OnCollisionEnter(const Collision&)
 	{
 	}
 
-	inline void Component::OnCollisionStay(const Collision&)
+	inline void ComponentBase::OnCollisionStay(const Collision&)
 	{
 	}
 
-	inline void Component::OnCollisionExit(const Collision&)
+	inline void ComponentBase::OnCollisionExit(const Collision&)
 	{
 	}
 
-	inline const Entity* Component::GetOwner() const noexcept
-	{
-		ASSERT_FMT(owner, "컴포넌트 소유자가 nullptr입니다.");
-
-		return owner;
-	}
-
-	inline Entity* Component::GetOwner() noexcept
+	inline const Actor* ComponentBase::GetOwner() const noexcept
 	{
 		ASSERT_FMT(owner, "컴포넌트 소유자가 nullptr입니다.");
 
 		return owner;
 	}
 
-	inline bool Component::IsStarted() const noexcept
+	inline Actor* ComponentBase::GetOwner() noexcept
+	{
+		ASSERT_FMT(owner, "컴포넌트 소유자가 nullptr입니다.");
+
+		return owner;
+	}
+
+	inline bool ComponentBase::IsStarted() const noexcept
 	{
 		return isStarted;
 	}
 
-	inline void Component::SetStarted(bool value) noexcept
+	inline void ComponentBase::SetStarted(bool value) noexcept
 	{
 		isStarted = value;
 	}
 
-	inline bool Component::IsEnabled() const noexcept
+	inline bool ComponentBase::IsEnabled() const noexcept
 	{
 		return isEnabled;
 	}
 
-	inline void Component::SetEnabled(bool value) noexcept
+	inline void ComponentBase::SetEnabled(bool value) noexcept
 	{
 		if (isDestroyed || isEnabled == value)
 		{
@@ -486,7 +486,7 @@ namespace TUK
 		}
 	}
 
-	inline bool Component::IsDestroyed() const noexcept
+	inline bool ComponentBase::IsDestroyed() const noexcept
 	{
 		return isDestroyed;
 	}

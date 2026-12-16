@@ -15,7 +15,7 @@
 
 using namespace TUK;
 
-PlayerJetController::PlayerJetController(Entity* owner) noexcept
+PlayerJetController::PlayerJetController(Actor* owner) noexcept
 	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
 {
 }
@@ -61,7 +61,7 @@ void PlayerJetController::OnLateUpdate(SystemContext& context)
 
 void PlayerJetController::OnCollisionEnter(const Collision& collision)
 {
-	if (!collision.entity || !collision.entity->CompareTag("Terrain"))
+	if (!collision.actor || !collision.actor->CompareTag("Terrain"))
 	{
 		return;
 	}
@@ -125,7 +125,7 @@ bool PlayerJetController::UpdateMovement(SystemContext& context, const InputSubs
 
 void PlayerJetController::CrashIntoTerrain()
 {
-	Entity* owner = GetOwner();
+	Actor* owner = GetOwner();
 	LOG_INFO("LevelJet 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
 
 	if (HealthComponent* health = GetComponent<HealthComponent>())

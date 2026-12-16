@@ -19,10 +19,10 @@
 #include "../Math/BoundingBox.hpp"
 #include "../Math/BoundingFrustum.hpp"
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Terrain.hpp"
-#include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Terrain.hpp"
+#include "../Actors/Transform.hpp"
+#include "../Actors/WorldBase.hpp"
 
 #include "GPUCommandBuffer.hpp"
 #include "GPUConstants.hpp"
@@ -122,8 +122,8 @@ namespace TUK
 			return;
 		}
 
-		const Entity* owner = GetOwner();
-		ASSERT_FMT(owner, "렌더러의 소유 엔티티를 찾을 수 없습니다.");
+		const Actor* owner = GetOwner();
+		ASSERT_FMT(owner, "렌더러의 소유 액터를 찾을 수 없습니다.");
 
 		const GPUMesh*      gpuMesh = nullptr;
 		const TerrainAsset* tessellatedTerrain = nullptr;
@@ -147,7 +147,7 @@ namespace TUK
 			return;
 		}
 
-		const World* world = owner->GetWorld();
+		const WorldBase* world = owner->GetWorld();
 		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
 
 		const Matrix4x4<F32>& worldMatrix = owner->GetTransform()->GetWorldMatrix();

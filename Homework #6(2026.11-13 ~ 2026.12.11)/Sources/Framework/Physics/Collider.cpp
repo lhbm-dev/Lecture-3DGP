@@ -22,9 +22,9 @@
 	#include "../Graphics/GPUConstants.hpp"
 #endif
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Transform.hpp"
+#include "../Actors/WorldBase.hpp"
 
 #include "BoxCollider.hpp"
 #include "PhysicsSubsystem.hpp"
@@ -131,7 +131,7 @@ namespace TUK
 
 	bool Collider::IsQueryEnabled() const noexcept
 	{
-		const Entity* owner = GetOwner();
+		const Actor* owner = GetOwner();
 		return IsEnabled() && !IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed() &&
 			   owner->GetWorld()->IsEntered() && IsValid();
 	}

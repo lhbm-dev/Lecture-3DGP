@@ -11,7 +11,7 @@
 #include "../Math/ColorRGBA.hpp"
 #include "../Math/Matrix4x4.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -36,10 +36,10 @@ namespace TUK
 	 * @class Camera
 	 * @brief 월드 렌더링에 필요한 뷰·투영 행렬과 화면 영역을 제공합니다.
 	 */
-	class Camera : public Component
+	class Camera : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 컴포넌트를 활성화할 때 호출됩니다.

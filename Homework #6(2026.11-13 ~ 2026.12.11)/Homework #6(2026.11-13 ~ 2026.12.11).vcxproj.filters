@@ -157,7 +157,7 @@
     <Filter Include="Sources\Framework\Math">
       <UniqueIdentifier>{8F2EC3C7-E445-449A-BC12-6FE36E8D0A85}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Sources\Framework\Objects">
+    <Filter Include="Sources\Framework\Actors">
       <UniqueIdentifier>{F9AA077E-A280-4C23-B731-C8F3986E182F}</UniqueIdentifier>
     </Filter>
     <Filter Include="Sources\Framework\Physics">
@@ -351,32 +351,32 @@
     <ClInclude Include="Sources\Framework\Math\Vector4D.hpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects.hpp">
+    <ClInclude Include="Sources\Framework\Actors.hpp">
       <Filter>Sources\Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\Component.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\ComponentBase.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\Entity.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\Actor.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\World.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\WorldBase.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\WorldPlugin.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\WorldPlugin.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\WorldSubsystem.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\WorldSubsystem.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\Terrain.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\Terrain.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\Animator.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\Animator.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Framework\Objects\Transform.hpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClInclude Include="Sources\Framework\Actors\Transform.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClInclude>
     <ClInclude Include="Sources\Framework\Physics.hpp">
       <Filter>Sources\Framework</Filter>
@@ -713,23 +713,23 @@
     <ClCompile Include="Sources\Framework\Math\Vector4D.cpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\Entity.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\Actor.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\World.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\WorldBase.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\WorldSubsystem.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\WorldSubsystem.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\Terrain.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\Terrain.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\Animator.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\Animator.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Framework\Objects\Transform.cpp">
-      <Filter>Sources\Framework\Objects</Filter>
+    <ClCompile Include="Sources\Framework\Actors\Transform.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Framework\Physics\BoxCollider.cpp">
       <Filter>Sources\Framework\Physics</Filter>

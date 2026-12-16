@@ -6,21 +6,21 @@
 #include "Precompiled.hpp"
 #include "JetControllerBase.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 
 #include "ProjectileController.hpp"
 
 using namespace TUK;
 
 JetControllerBase::JetControllerBase(
-	Entity*              owner,
+	Actor*               owner,
 	F32                  initialMoveSpeed,
 	F32                  initialRotationSpeed,
 	const Vector3D<F32>& initialMuzzleOffset) noexcept
-	: Component(owner)
+	: ComponentBase(owner)
 	, moveSpeed(initialMoveSpeed)
 	, rotationSpeed(initialRotationSpeed)
 	, muzzleOffset(initialMuzzleOffset)
@@ -51,13 +51,13 @@ void JetControllerBase::SpawnProjectile(
 		return;
 	}
 
-	World* world = GetWorld();
+	WorldBase* world = GetWorld();
 
 	const bool            isPlayerProjectile = side == EProjectileSide::PLAYER;
 	const Vector3D<F32>   direction = aimRotation * Vector3D<F32>::GetForward();
 	const Quaternion<F32> rotation = Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * aimRotation;
 
-	Entity* projectile = world->Instantiate(position, rotation);
+	Actor* projectile = world->Instantiate(position, rotation);
 	projectile->SetName(isPlayerProjectile ? "Player Projectile" : "Enemy Projectile");
 	projectile->SetTag(isPlayerProjectile ? "PlayerProjectile" : "EnemyProjectile");
 	projectile->GetTransform()->SetLocalScale(ProjectileController::SampleVisualScale());

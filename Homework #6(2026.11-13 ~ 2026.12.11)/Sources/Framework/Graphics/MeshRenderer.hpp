@@ -10,7 +10,7 @@
 #include "../Math/ColorRGBA.hpp"
 #include "../Math/Vector4D.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -21,10 +21,10 @@ namespace TUK
 	 * @class MeshRenderer
 	 * @brief 월드 변환과 머티리얼을 사용해 메시 그리기 기능을 제공합니다.
 	 */
-	class MeshRenderer final : public Component
+	class MeshRenderer final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 렌더링 단계에서 호출됩니다.

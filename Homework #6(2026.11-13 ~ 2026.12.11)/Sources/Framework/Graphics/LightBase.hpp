@@ -10,7 +10,7 @@
 #include "../Math/ColorRGB.hpp"
 #include "../Math/ColorRGBA.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 #include "GPUConstants.hpp"
 
@@ -37,10 +37,10 @@ namespace TUK
 	 * @class LightBase
 	 * @brief 광원의 월드 등록과 공통 조명 속성을 관리하는 기능을 제공합니다.
 	 */
-	class LightBase : public Component
+	class LightBase : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 컴포넌트가 활성화되어 월드 광원으로 등록될 때 호출됩니다.

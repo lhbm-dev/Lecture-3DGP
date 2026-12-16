@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 소유 엔티티 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 기능을 정의합니다.
+ * @brief 소유 액터 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
@@ -19,7 +19,7 @@
 
 #include "../Platform/TimeSubsystem.hpp"
 
-#include "Entity.hpp"
+#include "Actor.hpp"
 #include "Transform.hpp"
 
 namespace TUK
@@ -110,8 +110,8 @@ namespace TUK
 	bool Animator::Play(
 		const FloatTrack&    track,
 		F32                  duration,
-		Action<Entity*, F32> apply,
-		Action<Entity*>      onComplete,
+		Action<Actor*, F32> apply,
+		Action<Actor*>       onComplete,
 		EAnimationLoopMode   mode)
 	{
 		if (!track.HasValidKeys() || !std::isfinite(duration) || duration <= 0.0f || !apply)
@@ -143,7 +143,7 @@ namespace TUK
 		std::string_view     targetPath,
 		const FloatTrack&    track,
 		F32                  duration,
-		Action<Entity*, F32> apply)
+		Action<Actor*, F32> apply)
 	{
 		Transform* target = FindTargetByPath(targetPath);
 		if (!target || !track.HasValidKeys() || !std::isfinite(duration) || duration <= 0.0f || !apply)
@@ -185,8 +185,8 @@ namespace TUK
 		const FloatTrack&    track,
 		F32                  duration,
 		F32                  maxDeltaTime,
-		Action<Entity*, F32> apply,
-		Action<Entity*>      onComplete)
+		Action<Actor*, F32> apply,
+		Action<Actor*>      onComplete)
 	{
 		if (!track.HasValidKeys() || !std::isfinite(duration) || duration <= 0.0f || !std::isfinite(maxDeltaTime) ||
 			maxDeltaTime <= 0.0f || !apply)
@@ -269,7 +269,7 @@ namespace TUK
 			Transform* match = nullptr;
 			for (Transform* child : node->GetChildren())
 			{
-				const Entity* childOwner = child->GetOwner();
+				const Actor* childOwner = child->GetOwner();
 				if (child->IsDestroyed() || childOwner->IsDestroyed() || childOwner->GetName() != nodeName)
 				{
 					continue;

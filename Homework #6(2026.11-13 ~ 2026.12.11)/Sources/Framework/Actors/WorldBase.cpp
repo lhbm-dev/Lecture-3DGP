@@ -1,10 +1,10 @@
 ﻿/**
  * @file
- * @brief 엔티티·카메라·광원의 관리와 월드 생명주기 및 렌더링 실행 기능을 정의합니다.
+ * @brief 액터·카메라·광원의 관리와 월드 생명주기 및 렌더링 실행 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
-#include "World.hpp"
+#include "WorldBase.hpp"
 
 #include <utility>
 
@@ -23,7 +23,7 @@
 #include "../Graphics/MeshRenderer.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
 
-#include "Entity.hpp"
+#include "Actor.hpp"
 #include "Transform.hpp"
 
 namespace TUK
@@ -58,20 +58,20 @@ namespace TUK
 	}
 
 	template <class TCallback>
-	void World::ForEachEntity(TCallback callback)
+	void WorldBase::ForEachActor(TCallback callback)
 	{
-		const USize count = entities.size();
+		const USize count = actors.size();
 		for (USize index = 0; index < count && IsEntered(); ++index)
 		{
-			Entity& entity = *entities[index];
-			if (!entity.IsDestroyed())
+			Actor& actor = *actors[index];
+			if (!actor.IsDestroyed())
 			{
-				callback(entity);
+				callback(actor);
 			}
 		}
 	}
 
-	bool World::Enter(SystemContext& context)
+	bool WorldBase::Enter(SystemContext& context)
 	{
 		if (state != State::IDLE)
 		{
@@ -91,62 +91,62 @@ namespace TUK
 		return true;
 	}
 
-	void World::EnterComplete()
+	void WorldBase::EnterComplete()
 	{
 		state = State::ENTER_COMPLETE;
 	}
 
-	void World::AttachToSubsystem(WorldSubsystem* subsystem) noexcept
+	void WorldBase::AttachToSubsystem(WorldSubsystem* subsystem) noexcept
 	{
 		ASSERT_FMT(subsystem && !worldSubsystem, "월드는 유효한 서브시스템에 한 번만 등록할 수 있습니다.");
 
 		worldSubsystem = subsystem;
 	}
 
-	bool World::IsRegisteredWith(const WorldSubsystem* subsystem) const noexcept
+	bool WorldBase::IsRegisteredWith(const WorldSubsystem* subsystem) const noexcept
 	{
 		return subsystem && worldSubsystem == subsystem;
 	}
 
-	SystemContext& World::GetSystemContext() const noexcept
+	SystemContext& WorldBase::GetSystemContext() const noexcept
 	{
-		ASSERT_FMT(context, "World has no system context.");
+		ASSERT_FMT(context, "WorldBase has no system context.");
 
 		return *context;
 	}
 
-	void World::EarlyUpdate()
+	void WorldBase::EarlyUpdate()
 	{
 		if (IsEntered())
 		{
-			DestroyEntities();
+			DestroyActors();
 		}
 	}
 
-	void World::FixedUpdate()
+	void WorldBase::FixedUpdate()
 	{
-		UpdateEntities(&World::OnFixedUpdate, &Entity::FixedUpdate);
+		UpdateActors(&WorldBase::OnFixedUpdate, &Actor::FixedUpdate);
 	}
 
-	void World::Update()
+	void WorldBase::Update()
 	{
-		UpdateEntities(&World::OnUpdate, &Entity::Update);
+		UpdateActors(&WorldBase::OnUpdate, &Actor::Update);
 	}
 
-	void World::LateUpdate()
+	void WorldBase::LateUpdate()
 	{
-		UpdateEntities(&World::OnLateUpdate, &Entity::LateUpdate);
+		UpdateActors(&WorldBase::OnLateUpdate, &Actor::LateUpdate);
 	}
 
-	void World::PreRender(SystemContext& context)
+	void WorldBase::PreRender(SystemContext& context)
 	{
 		if (IsEntered())
 		{
-			RenderEntities(&Entity::PreRender, context);
+			RenderActors(&Actor::PreRender, context);
 		}
 	}
 
-	void World::Render(SystemContext& context)
+	void WorldBase::Render(SystemContext& context)
 	{
 		if (!IsEntered())
 		{
@@ -173,7 +173,7 @@ namespace TUK
 				continue;
 			}
 
-			const Entity* owner = activeCamera->GetOwner();
+			const Actor* owner = activeCamera->GetOwner();
 			ASSERT_FMT(owner, "활성화된 카메라의 소유자가 nullptr입니다.");
 
 			if (!owner->IsEnabled() || owner->IsDestroyed())
@@ -227,28 +227,28 @@ namespace TUK
 
 			const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(cameraConstants.view, cameraConstants.projection);
 			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
-			RenderEntities(&Entity::Render, context);
+			RenderActors(&Actor::Render, context);
 			renderFrustum = previousFrustum;
 #ifdef _DEBUG
-			RenderEntities(&Entity::DrawGizmos, context);
+			RenderActors(&Actor::DrawGizmos, context);
 #endif
 		}
 	}
 
-	const BoundingFrustum* World::GetRenderFrustum() const noexcept
+	const BoundingFrustum* WorldBase::GetRenderFrustum() const noexcept
 	{
 		return renderFrustum;
 	}
 
-	void World::PostRender(SystemContext& context)
+	void WorldBase::PostRender(SystemContext& context)
 	{
 		if (IsEntered())
 		{
-			RenderEntities(&Entity::PostRender, context);
+			RenderActors(&Actor::PostRender, context);
 		}
 	}
 
-	bool World::Exit() noexcept
+	bool WorldBase::Exit() noexcept
 	{
 		if (state != State::ENTER && state != State::ENTER_COMPLETE)
 		{
@@ -259,7 +259,7 @@ namespace TUK
 		return true;
 	}
 
-	void World::ExitComplete()
+	void WorldBase::ExitComplete()
 	{
 		if (state != State::EXIT)
 		{
@@ -268,124 +268,124 @@ namespace TUK
 
 		state = State::EXIT_COMPLETE;
 		OnExit(GetSystemContext());
-		ClearEntities();
+		ClearActors();
 		state = State::IDLE;
 	}
 
-	void World::UpdateEntities(WorldCallback worldCallback, EntityCallback entityCallback)
+	void WorldBase::UpdateActors(WorldCallback worldCallback, ActorCallback actorCallback)
 	{
 		ASSERT_FMT(worldCallback, "worldCallback이 nullptr입니다.");
-		ASSERT_FMT(entityCallback, "entityCallback이 nullptr입니다.");
+		ASSERT_FMT(actorCallback, "actorCallback이 nullptr입니다.");
 
 		if (!IsEntered())
 		{
 			return;
 		}
 
-		DestroyEntities();
+		DestroyActors();
 		if (!IsEntered())
 		{
 			return;
 		}
 
 		(this->*worldCallback)(GetSystemContext());
-		ForEachEntity(
-			[entityCallback](Entity& entity)
+		ForEachActor(
+			[actorCallback](Actor& actor)
 			{
-				(entity.*entityCallback)();
+				(actor.*actorCallback)();
 			});
 	}
 
-	void World::RenderEntities(RenderCallback callback, SystemContext& context)
+	void WorldBase::RenderActors(RenderCallback callback, SystemContext& context)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
-		ForEachEntity(
-			[callback, &context](Entity& entity)
+		ForEachActor(
+			[callback, &context](Actor& actor)
 			{
-				(entity.*callback)(context);
+				(actor.*callback)(context);
 			});
 	}
 
-	Entity* World::Instantiate()
+	Actor* WorldBase::Instantiate()
 	{
-		ASSERT_FMT(IsEntered(), "진입하지 않은 월드에는 엔티티를 추가할 수 없습니다.");
+		ASSERT_FMT(IsEntered(), "진입하지 않은 월드에는 액터를 추가할 수 없습니다.");
 
-		auto    entity = std::make_unique<Entity>(this);
-		Entity* result = entity.get();
-		entities.push_back(std::move(entity));
+		auto    actor = std::make_unique<Actor>(this);
+		Actor*  result = actor.get();
+		actors.push_back(std::move(actor));
 		result->AddComponent<Transform>();
 		return result;
 	}
 
-	Entity* World::Instantiate(const Vector3D<F32>& position, const Quaternion<F32>& rotation)
+	Actor* WorldBase::Instantiate(const Vector3D<F32>& position, const Quaternion<F32>& rotation)
 	{
 		return Instantiate(position, rotation, nullptr);
 	}
 
-	Entity* World::Instantiate(const Vector3D<F32>& position)
+	Actor* WorldBase::Instantiate(const Vector3D<F32>& position)
 	{
-		Entity* entity = Instantiate();
-		entity->GetTransform()->SetLocalPosition(position);
-		return entity;
+		Actor* actor = Instantiate();
+		actor->GetTransform()->SetLocalPosition(position);
+		return actor;
 	}
 
-	Entity* World::Instantiate(const Quaternion<F32>& rotation)
+	Actor* WorldBase::Instantiate(const Quaternion<F32>& rotation)
 	{
-		Entity* entity = Instantiate();
-		entity->GetTransform()->SetLocalRotation(rotation);
-		return entity;
+		Actor* actor = Instantiate();
+		actor->GetTransform()->SetLocalRotation(rotation);
+		return actor;
 	}
 
-	Entity* World::Instantiate(Transform* parent)
+	Actor* WorldBase::Instantiate(Transform* parent)
 	{
-		Entity* entity = Instantiate();
-		entity->GetTransform()->SetParent(parent);
-		return entity;
+		Actor* actor = Instantiate();
+		actor->GetTransform()->SetParent(parent);
+		return actor;
 	}
 
-	Entity* World::Instantiate(const Vector3D<F32>& position, const Quaternion<F32>& rotation, Transform* parent)
+	Actor* WorldBase::Instantiate(const Vector3D<F32>& position, const Quaternion<F32>& rotation, Transform* parent)
 	{
-		Entity*    entity = Instantiate(parent);
-		Transform* transform = entity->GetTransform();
+		Actor*     actor = Instantiate(parent);
+		Transform* transform = actor->GetTransform();
 		transform->SetLocalPosition(position);
 		transform->SetLocalRotation(rotation);
-		return entity;
+		return actor;
 	}
 
-	Entity* World::Instantiate(const ModelAsset* model)
+	Actor* WorldBase::Instantiate(const ModelAsset* model)
 	{
 		return Instantiate(model, static_cast<Transform*>(nullptr));
 	}
 
-	Entity* World::Instantiate(const ModelAsset* model, const Vector3D<F32>& position, const Quaternion<F32>& rotation)
+	Actor* WorldBase::Instantiate(const ModelAsset* model, const Vector3D<F32>& position, const Quaternion<F32>& rotation)
 	{
 		return Instantiate(model, position, rotation, nullptr);
 	}
 
-	Entity* World::Instantiate(const ModelAsset* model, const Vector3D<F32>& position)
+	Actor* WorldBase::Instantiate(const ModelAsset* model, const Vector3D<F32>& position)
 	{
-		Entity* entity = Instantiate(model);
-		if (entity)
+		Actor* actor = Instantiate(model);
+		if (actor)
 		{
-			entity->GetTransform()->SetLocalPosition(position);
+			actor->GetTransform()->SetLocalPosition(position);
 		}
 
-		return entity;
+		return actor;
 	}
 
-	Entity* World::Instantiate(const ModelAsset* model, const Quaternion<F32>& rotation)
+	Actor* WorldBase::Instantiate(const ModelAsset* model, const Quaternion<F32>& rotation)
 	{
-		Entity* entity = Instantiate(model);
-		if (entity)
+		Actor* actor = Instantiate(model);
+		if (actor)
 		{
-			entity->GetTransform()->SetLocalRotation(rotation);
+			actor->GetTransform()->SetLocalRotation(rotation);
 		}
 
-		return entity;
+		return actor;
 	}
 
-	Entity* World::Instantiate(const ModelAsset* modelAsset, Transform* parent)
+	Actor* WorldBase::Instantiate(const ModelAsset* modelAsset, Transform* parent)
 	{
 		ASSERT_FMT(modelAsset, "인스턴스화할 모델이 nullptr입니다.");
 
@@ -407,16 +407,16 @@ namespace TUK
 			}
 		}
 
-		std::vector<Entity*>    nodeObjects(submodels.size(), nullptr);
+		std::vector<Actor*>     nodeObjects(submodels.size(), nullptr);
 		std::vector<Transform*> nodeTransforms(submodels.size(), nullptr);
 		for (USize index = 0; index < submodels.size(); ++index)
 		{
 			const Submodel& node = submodels[index];
 
-			Entity* entity = Instantiate();
-			entity->SetName(index == 0 ? model.GetName() : std::string_view(node.name));
+			Actor* actor = Instantiate();
+			actor->SetName(index == 0 ? model.GetName() : std::string_view(node.name));
 
-			Transform* transform = entity->GetTransform();
+			Transform* transform = actor->GetTransform();
 			if (node.parentIndex >= 0 && static_cast<USize>(node.parentIndex) < index)
 			{
 				transform->SetParent(nodeTransforms[static_cast<USize>(node.parentIndex)]);
@@ -432,43 +432,43 @@ namespace TUK
 
 			if (node.mesh && node.material)
 			{
-				MeshRenderer* renderer = entity->AddComponent<MeshRenderer>();
+				MeshRenderer* renderer = actor->AddComponent<MeshRenderer>();
 				renderer->SetMesh(node.mesh);
 				renderer->SetMaterial(node.material);
 			}
 
-			nodeObjects[index] = entity;
+			nodeObjects[index] = actor;
 			nodeTransforms[index] = transform;
 		}
 
 		return nodeObjects.front();
 	}
 
-	Entity* World::Instantiate(
+	Actor* WorldBase::Instantiate(
 		const ModelAsset*      model,
 		const Vector3D<F32>&   position,
 		const Quaternion<F32>& rotation,
 		Transform*             parent)
 	{
-		Entity* entity = Instantiate(model, parent);
-		if (entity)
+		Actor* actor = Instantiate(model, parent);
+		if (actor)
 		{
-			Transform* transform = entity->GetTransform();
+			Transform* transform = actor->GetTransform();
 			transform->SetLocalPosition(position);
 			transform->SetLocalRotation(rotation);
 		}
 
-		return entity;
+		return actor;
 	}
 
-	void World::Destroy(Entity* entity) noexcept
+	void WorldBase::Destroy(Actor* actor) noexcept
 	{
-		ASSERT_FMT(entity, "삭제할 엔티티가 nullptr입니다.");
+		ASSERT_FMT(actor, "삭제할 액터가 nullptr입니다.");
 
-		entity->Destroy();
+		actor->Destroy();
 	}
 
-	void World::DestroyEntities()
+	void WorldBase::DestroyActors()
 	{
 		if (!IsEntered())
 		{
@@ -476,67 +476,67 @@ namespace TUK
 		}
 
 		const auto destroyedCount = std::ranges::count_if(
-			entities,
-			[](const auto& entity)
+			actors,
+			[](const auto& actor)
 			{
-				return entity->IsDestroyed();
+				return actor->IsDestroyed();
 			});
 		if (destroyedCount == 0)
 		{
 			return;
 		}
 
-		std::vector<std::unique_ptr<Entity>> destroyed;
+		std::vector<std::unique_ptr<Actor>> destroyed;
 		destroyed.reserve(static_cast<USize>(destroyedCount));
 
 		USize remainingCount = 0;
-		for (USize index = 0; index < entities.size(); ++index)
+		for (USize index = 0; index < actors.size(); ++index)
 		{
-			if (entities[index]->IsDestroyed())
+			if (actors[index]->IsDestroyed())
 			{
-				destroyed.push_back(std::move(entities[index]));
+				destroyed.push_back(std::move(actors[index]));
 			}
 			else
 			{
 				if (remainingCount != index)
 				{
-					entities[remainingCount] = std::move(entities[index]);
+					actors[remainingCount] = std::move(actors[index]);
 				}
 
 				++remainingCount;
 			}
 		}
 
-		entities.resize(remainingCount);
+		actors.resize(remainingCount);
 	}
 
-	void World::ClearEntities()
+	void WorldBase::ClearActors()
 	{
-		if (entities.empty())
+		if (actors.empty())
 		{
 			activeCameras.clear();
 			activeLights.clear();
 			return;
 		}
 
-		std::vector<std::unique_ptr<Entity>> removing = std::move(entities);
-		entities.clear();
+		std::vector<std::unique_ptr<Actor>> removing = std::move(actors);
+		actors.clear();
 
-		for (const auto& entity : removing)
+		for (const auto& actor : removing)
 		{
-			entity->Destroy();
+			actor->Destroy();
 		}
 
-		for (auto& entity : removing | std::views::reverse)
+		for (auto& actor : removing | std::views::reverse)
 		{
-			entity.reset();
+			actor.reset();
 		}
 
 		activeCameras.clear();
 		activeLights.clear();
 	}
 
-	void World::AddCamera(Camera* camera)
+	void WorldBase::AddCamera(Camera* camera)
 	{
 		ASSERT_FMT(camera, "등록할 카메라가 nullptr입니다.");
 
@@ -546,14 +546,14 @@ namespace TUK
 		}
 	}
 
-	void World::RemoveCamera(const Camera* camera)
+	void WorldBase::RemoveCamera(const Camera* camera)
 	{
 		ASSERT_FMT(camera, "등록 해제할 카메라가 nullptr입니다.");
 
 		std::erase(activeCameras, camera);
 	}
 
-	void World::AddLight(LightBase* light)
+	void WorldBase::AddLight(LightBase* light)
 	{
 		ASSERT_FMT(light, "등록할 광원이 nullptr입니다.");
 
@@ -565,14 +565,14 @@ namespace TUK
 		activeLights.push_back(light);
 	}
 
-	void World::RemoveLight(const LightBase* light)
+	void WorldBase::RemoveLight(const LightBase* light)
 	{
 		ASSERT_FMT(light, "등록 해제할 광원이 nullptr입니다.");
 
 		std::erase(activeLights, light);
 	}
 
-	std::vector<std::unique_ptr<Entity>> World::ExtractPersistentEntities()
+	std::vector<std::unique_ptr<Actor>> WorldBase::ExtractPersistentActors()
 	{
 		const auto shouldPersist = [](const Transform* node)
 		{
@@ -587,11 +587,11 @@ namespace TUK
 			return false;
 		};
 
-		std::vector<std::unique_ptr<Entity>> extracted;
-		for (auto& entity : entities)
+		std::vector<std::unique_ptr<Actor>> extracted;
+		for (auto& actor : actors)
 		{
-			Transform* transform = entity->GetTransform();
-			if (entity->IsDestroyed() || !shouldPersist(transform))
+			Transform* transform = actor->GetTransform();
+			if (actor->IsDestroyed() || !shouldPersist(transform))
 			{
 				continue;
 			}
@@ -607,7 +607,7 @@ namespace TUK
 				transform->SetLocalScale(scale);
 			}
 
-			for (Component* component : entity->GetComponents())
+			for (ComponentBase* component : actor->GetComponents())
 			{
 				if (auto* camera = dynamic_cast<Camera*>(component))
 				{
@@ -620,29 +620,29 @@ namespace TUK
 				}
 			}
 
-			extracted.push_back(std::move(entity));
+			extracted.push_back(std::move(actor));
 		}
 
 		std::erase_if(
-			entities,
-			[](const auto& entity)
+			actors,
+			[](const auto& actor)
 			{
-				return !entity;
+				return !actor;
 			});
 		return extracted;
 	}
 
-	void World::AdoptEntities(std::vector<std::unique_ptr<Entity>>&& adopted)
+	void WorldBase::AdoptActors(std::vector<std::unique_ptr<Actor>>&& adopted)
 	{
-		for (std::unique_ptr<Entity>& entity : adopted)
+		for (std::unique_ptr<Actor>& actor : adopted)
 		{
-			if (!entity)
+			if (!actor)
 			{
 				continue;
 			}
 
-			entity->world = this;
-			for (Component* component : entity->GetComponents())
+			actor->world = this;
+			for (ComponentBase* component : actor->GetComponents())
 			{
 				if (!component->IsEnabled() || component->IsDestroyed())
 				{
@@ -660,112 +660,112 @@ namespace TUK
 				}
 			}
 
-			entities.push_back(std::move(entity));
+			actors.push_back(std::move(actor));
 		}
 	}
 
-	Entity* World::FindEntityByName(std::string_view name) noexcept
+	Actor* WorldBase::FindActorByName(std::string_view name) noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : entities)
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->GetName() == name)
+			if (!actor->IsDestroyed() && actor->GetName() == name)
 			{
-				return entity.get();
+				return actor.get();
 			}
 		}
 
 		return nullptr;
 	}
 
-	const Entity* World::FindEntityByName(std::string_view name) const noexcept
+	const Actor* WorldBase::FindActorByName(std::string_view name) const noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : entities)
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->GetName() == name)
+			if (!actor->IsDestroyed() && actor->GetName() == name)
 			{
-				return entity.get();
+				return actor.get();
 			}
 		}
 
 		return nullptr;
 	}
 
-	std::vector<Entity*> World::FindEntitiesByName(std::string_view name)
+	std::vector<Actor*> WorldBase::FindActorsByName(std::string_view name)
 	{
-		std::vector<Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : entities)
+		std::vector<Actor*> result;
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->GetName() == name)
+			if (!actor->IsDestroyed() && actor->GetName() == name)
 			{
-				result.push_back(entity.get());
+				result.push_back(actor.get());
 			}
 		}
 
 		return result;
 	}
 
-	std::vector<const Entity*> World::FindEntitiesByName(std::string_view name) const
+	std::vector<const Actor*> WorldBase::FindActorsByName(std::string_view name) const
 	{
-		std::vector<const Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : entities)
+		std::vector<const Actor*> result;
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->GetName() == name)
+			if (!actor->IsDestroyed() && actor->GetName() == name)
 			{
-				result.push_back(entity.get());
+				result.push_back(actor.get());
 			}
 		}
 
 		return result;
 	}
 
-	Entity* World::FindEntityByTag(std::string_view tag) noexcept
+	Actor* WorldBase::FindActorByTag(std::string_view tag) noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : entities)
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->CompareTag(tag))
+			if (!actor->IsDestroyed() && actor->CompareTag(tag))
 			{
-				return entity.get();
+				return actor.get();
 			}
 		}
 
 		return nullptr;
 	}
 
-	const Entity* World::FindEntityByTag(std::string_view tag) const noexcept
+	const Actor* WorldBase::FindActorByTag(std::string_view tag) const noexcept
 	{
-		for (const std::unique_ptr<Entity>& entity : entities)
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->CompareTag(tag))
+			if (!actor->IsDestroyed() && actor->CompareTag(tag))
 			{
-				return entity.get();
+				return actor.get();
 			}
 		}
 
 		return nullptr;
 	}
 
-	std::vector<Entity*> World::FindEntitiesByTag(std::string_view tag)
+	std::vector<Actor*> WorldBase::FindActorsByTag(std::string_view tag)
 	{
-		std::vector<Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : entities)
+		std::vector<Actor*> result;
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->CompareTag(tag))
+			if (!actor->IsDestroyed() && actor->CompareTag(tag))
 			{
-				result.push_back(entity.get());
+				result.push_back(actor.get());
 			}
 		}
 
 		return result;
 	}
 
-	std::vector<const Entity*> World::FindEntitiesByTag(std::string_view tag) const
+	std::vector<const Actor*> WorldBase::FindActorsByTag(std::string_view tag) const
 	{
-		std::vector<const Entity*> result;
-		for (const std::unique_ptr<Entity>& entity : entities)
+		std::vector<const Actor*> result;
+		for (const std::unique_ptr<Actor>& actor : actors)
 		{
-			if (!entity->IsDestroyed() && entity->CompareTag(tag))
+			if (!actor->IsDestroyed() && actor->CompareTag(tag))
 			{
-				result.push_back(entity.get());
+				result.push_back(actor.get());
 			}
 		}
 

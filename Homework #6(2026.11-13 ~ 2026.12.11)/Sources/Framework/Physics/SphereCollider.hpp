@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티의 변환을 반영한 구형 충돌 범위와 디버그 표시를 선언합니다.
+ * @brief 액터의 변환을 반영한 구형 충돌 범위와 디버그 표시를 선언합니다.
  */
 
 #pragma once
@@ -13,7 +13,7 @@ namespace TUK
 {
 	/**
 	 * @class SphereCollider
-	 * @brief 엔티티의 변환을 반영한 구형 충돌 범위와 디버그 표시를 제공합니다.
+	 * @brief 액터의 변환을 반영한 구형 충돌 범위와 디버그 표시를 제공합니다.
 	 */
 	class SphereCollider final : public Collider
 	{
@@ -31,13 +31,13 @@ namespace TUK
 
 		/**
 		 * @brief 구형 충돌 영역의 로컬 중심 좌표를 반환합니다.
-		 * @return 소유 엔티티의 로컬 좌표계 기준 구 중심 좌표
+		 * @return 소유 액터의 로컬 좌표계 기준 구 중심 좌표
 		 */
 		[[nodiscard]] Vector3D<F32> GetCenter() const noexcept;
 
 		/**
 		 * @brief 지정한 좌표로 구형 충돌 영역의 로컬 중심을 설정합니다.
-		 * @param[in] value 소유 엔티티의 로컬 좌표계 기준 새 구 중심 좌표
+		 * @param[in] value 소유 액터의 로컬 좌표계 기준 새 구 중심 좌표
 		 */
 		void SetCenter(const Vector3D<F32>& value) noexcept;
 
@@ -60,7 +60,7 @@ namespace TUK
 		[[nodiscard]] bool IsValid() const noexcept override;
 
 		/**
-		 * @brief 소유 엔티티의 월드 변환을 구형 충돌 영역에 적용해 반환합니다.
+		 * @brief 소유 액터의 월드 변환을 구형 충돌 영역에 적용해 반환합니다.
 		 * @return 월드 공간으로 변환된 경계 구
 		 */
 		[[nodiscard]] BoundingSphere GetWorldSphere() const noexcept;

@@ -12,7 +12,7 @@
 namespace TUK
 {
 	class Collider;
-	class Entity;
+	class Actor;
 	class Transform;
 
 	/**
@@ -101,9 +101,9 @@ namespace TUK
 	struct RaycastHit final
 	{
 		/**
-		 * @brief 충돌한 엔티티.
+		 * @brief 충돌한 액터.
 		 */
-		Entity* entity = nullptr;
+		Actor* actor = nullptr;
 
 		/**
 		 * @brief 충돌한 콜라이더.
@@ -111,7 +111,7 @@ namespace TUK
 		Collider* collider = nullptr;
 
 		/**
-		 * @brief 충돌한 엔티티의 변환 컴포넌트.
+		 * @brief 충돌한 액터의 변환 컴포넌트.
 		 */
 		Transform* transform = nullptr;
 
@@ -133,9 +133,9 @@ namespace TUK
 	struct Collision final
 	{
 		/**
-		 * @brief 충돌한 상대 엔티티.
+		 * @brief 충돌한 상대 액터.
 		 */
-		Entity* entity = nullptr;
+		Actor* actor = nullptr;
 
 		/**
 		 * @brief 충돌한 상대 콜라이더.
@@ -148,7 +148,7 @@ namespace TUK
 		Collider* selfCollider = nullptr;
 
 		/**
-		 * @brief 충돌한 상대 엔티티의 변환 컴포넌트.
+		 * @brief 충돌한 상대 액터의 변환 컴포넌트.
 		 */
 		Transform* transform = nullptr;
 	};

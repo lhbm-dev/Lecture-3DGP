@@ -5,14 +5,14 @@
 
 #pragma once
 
-#include "Framework/Objects.hpp"
+#include "Framework/Actors.hpp"
 #include "Framework/Platform.hpp"
 
 /**
  * @class World_LevelFail
  * @brief 게임 실패 화면과 타이틀 복귀 입력 구성 기능을 제공합니다.
  */
-class World_LevelFail final : public TUK::World
+class World_LevelFail final : public TUK::WorldBase
 {
 protected:
 	/**

@@ -17,9 +17,9 @@
 #include "../Components/PlayerTankController.hpp"
 #include "../Components/TargetTracker.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Physics.hpp"
 
 using namespace TUK;
@@ -42,13 +42,13 @@ namespace
 	 * @return 생성한 플레이어 전차의 제어 컴포넌트
 	 */
 	[[nodiscard]] PlayerTankController* SpawnPlayerTank(
-		World&                  world,
+		WorldBase&              world,
 		AssetSubsystem*         assets,
 		const Vector3D<F32>&    spawnPosition,
 		PlayerCameraController* cameraController)
 	{
 		const ModelAsset* playerModel = assets->LoadAsset<ModelAsset>("Content/Models/E_50.tukmodel");
-		Entity*           playerObject = world.Instantiate(playerModel);
+		Actor*            playerObject = world.Instantiate(playerModel);
 		ASSERT_FMT(playerObject, "플레이어 전차 모델을 생성하지 못했습니다.");
 
 		playerObject->SetName("Tank");
@@ -77,7 +77,7 @@ namespace
 	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPositions 각 적 전차의 시작 위치 목록
 	 */
-	void SpawnEnemyTanks(World& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)
+	void SpawnEnemyTanks(WorldBase& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)
 	{
 		constexpr F32       ENEMY_SCALE = 2.0f;
 		const Vector3D<F32> muzzleLocalOffset(0.0f, 1.99f, 3.71f);
@@ -85,7 +85,7 @@ namespace
 
 		for (USize index = 0; index < spawnPositions.size(); ++index)
 		{
-			Entity* enemyObject = world.Instantiate(enemyModel);
+			Actor* enemyObject = world.Instantiate(enemyModel);
 			ASSERT_FMT(enemyObject, "적군 모델을 생성하지 못했습니다.");
 
 			enemyObject->SetName(std::format("Enemy Tank {}", index + 1));

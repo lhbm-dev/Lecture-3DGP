@@ -8,17 +8,17 @@
 #include "Framework/Core.hpp"
 #include "Framework/Content.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 
 /**
  * @class TitleAnimationSequence
  * @brief 타이틀 화면의 카메라 궤도와 배경 낮밤 전환 연출 기능을 제공합니다.
  */
-class TitleAnimationSequence final : public TUK::Component
+class TitleAnimationSequence final : public TUK::ComponentBase
 {
 public:
-	using Component::Component;
+	using ComponentBase::ComponentBase;
 
 	/**
 	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
@@ -26,16 +26,16 @@ public:
 	void OnLateUpdate(TUK::SystemContext&) override;
 
 	/**
-	 * @brief 타이틀 화면 카메라의 위치 기준이 되는 엔티티를 반환합니다.
-	 * @return 카메라 위치 기준 엔티티 포인터
+	 * @brief 타이틀 화면 카메라의 위치 기준이 되는 액터를 반환합니다.
+	 * @return 카메라 위치 기준 액터 포인터
 	 */
-	[[nodiscard]] const TUK::Entity* GetTarget() const noexcept;
+	[[nodiscard]] const TUK::Actor* GetTarget() const noexcept;
 
 	/**
-	 * @brief 지정한 엔티티를 타이틀 화면 카메라의 위치 기준으로 설정합니다.
-	 * @param[in] value 카메라 위치 기준으로 삼을 대상 엔티티
+	 * @brief 지정한 액터를 타이틀 화면 카메라의 위치 기준으로 설정합니다.
+	 * @param[in] value 카메라 위치 기준으로 삼을 대상 액터
 	 */
-	void SetTarget(const TUK::Entity* value) noexcept;
+	void SetTarget(const TUK::Actor* value) noexcept;
 
 	/**
 	 * @brief 밤하늘 스카이박스 렌더러를 반환합니다.
@@ -66,9 +66,9 @@ private:
 	static constexpr TUK::F32 SKYBOX_CYCLE_DURATION = 30.0f;
 
 	/**
-	 * @brief 타이틀 화면에서 카메라 위치의 기준으로 삼는 엔티티.
+	 * @brief 타이틀 화면에서 카메라 위치의 기준으로 삼는 액터.
 	 */
-	const TUK::Entity* target = nullptr;
+	const TUK::Actor* target = nullptr;
 
 	/**
 	 * @brief 타이틀 화면의 밤하늘을 표시하는 렌더러.
@@ -86,12 +86,12 @@ private:
 	TUK::AnimationPlayback skyboxPlayback;
 };
 
-inline const TUK::Entity* TitleAnimationSequence::GetTarget() const noexcept
+inline const TUK::Actor* TitleAnimationSequence::GetTarget() const noexcept
 {
 	return target;
 }
 
-inline void TitleAnimationSequence::SetTarget(const TUK::Entity* value) noexcept
+inline void TitleAnimationSequence::SetTarget(const TUK::Actor* value) noexcept
 {
 	target = value;
 	orbitPlayback.Reset();

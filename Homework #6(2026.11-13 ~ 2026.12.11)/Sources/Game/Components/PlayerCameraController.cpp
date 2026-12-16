@@ -22,9 +22,9 @@ namespace
 	using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
 
 	/**
-	 * @brief 트랜스폼과 소유 엔티티가 모두 파괴되지 않은 유효 상태인지 확인합니다.
+	 * @brief 트랜스폼과 소유 액터가 모두 파괴되지 않은 유효 상태인지 확인합니다.
 	 * @param[in] candidate 검사할 트랜스폼
-	 * @return 트랜스폼과 소유 엔티티가 모두 유효한지 여부
+	 * @return 트랜스폼과 소유 액터가 모두 유효한지 여부
 	 */
 	[[nodiscard]] bool IsAliveTransform(const Transform* candidate) noexcept
 	{

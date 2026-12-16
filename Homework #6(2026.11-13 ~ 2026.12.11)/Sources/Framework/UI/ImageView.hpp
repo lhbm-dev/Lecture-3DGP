@@ -11,7 +11,7 @@
 
 #include "../Math/ColorRGBA.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -22,10 +22,10 @@ namespace TUK
 	 * @class ImageView
 	 * @brief 사용자 인터페이스 이미지의 텍스처와 색상을 화면에 렌더링하는 기능을 제공합니다.
 	 */
-	class ImageView final : public Component
+	class ImageView final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.

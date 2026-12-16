@@ -11,16 +11,16 @@
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
-#include "Framework/Objects.hpp"
+#include "Framework/Actors.hpp"
 
 /**
  * @class TankControllerBase
  * @brief 플레이어와 적 전차가 공유하는 모델 연결, 조준 및 궤도 애니메이션을 제공합니다.
  */
-class TankControllerBase : public TUK::Component
+class TankControllerBase : public TUK::ComponentBase
 {
 protected:
-	using Component::Component;
+	using ComponentBase::ComponentBase;
 
 	/**
 	 * @brief 차체 모델의 좌우 궤도와 조준 부품을 연결합니다.

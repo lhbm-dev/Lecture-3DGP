@@ -18,8 +18,8 @@
 	#include "../Graphics/RenderSubsystem.hpp"
 #endif
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Terrain.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Terrain.hpp"
 
 namespace TUK
 {

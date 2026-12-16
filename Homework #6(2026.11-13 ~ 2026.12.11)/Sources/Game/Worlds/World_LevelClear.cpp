@@ -8,10 +8,10 @@
 
 #include "../Core/MyGame.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
@@ -27,11 +27,11 @@ void World_LevelClear::OnEnter(SystemContext& context)
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	{
-		Entity* cameraEntity = Instantiate();
-		cameraEntity->SetName("Camera");
-		cameraEntity->SetTag("Main Camera");
+		Actor* cameraActor = Instantiate();
+		cameraActor->SetName("Camera");
+		cameraActor->SetTag("Main Camera");
 
-		Transform* cameraTransform = cameraEntity->GetTransform();
+		Transform* cameraTransform = cameraActor->GetTransform();
 		cameraTransform->SetLocalRotation(Quaternion<F32>{});
 		cameraTransform->SetLocalPosition(Vector3D<F32>(0.0f, 0.0f, -10.0f));
 
@@ -42,7 +42,7 @@ void World_LevelClear::OnEnter(SystemContext& context)
 		ASSERT_FMT(display, "게임 클리어 화면을 표시할 디스플레이가 없습니다.");
 
 		const Vector2D<I32> clientSize = display->GetClientSize();
-		Camera*             camera = cameraEntity->AddComponent<Camera>();
+		Camera*             camera = cameraActor->AddComponent<Camera>();
 		camera->SetViewport(
 			CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
 		camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
@@ -50,15 +50,15 @@ void World_LevelClear::OnEnter(SystemContext& context)
 	}
 
 	{
-		Entity* titleEntity = Instantiate();
-		titleEntity->SetName("Game Clear Text");
+		Actor* titleActor = Instantiate();
+		titleActor->SetName("Game Clear Text");
 
-		Transform* titleTransform = titleEntity->GetTransform();
+		Transform* titleTransform = titleActor->GetTransform();
 		titleTransform->SetLocalPosition({ 0.0f, -48.0f, 0.0f });
 		titleTransform->SetLocalRotation(Quaternion<F32>{});
 		titleTransform->SetLocalScale({ 400.0f, 72.0f, 1.0f });
 
-		TextView* titleText = titleEntity->AddComponent<TextView>();
+		TextView* titleText = titleActor->AddComponent<TextView>();
 		titleText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 		titleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 		titleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
@@ -69,15 +69,15 @@ void World_LevelClear::OnEnter(SystemContext& context)
 	}
 
 	{
-		Entity* returnEntity = Instantiate();
-		returnEntity->SetName("Return To Title Button");
+		Actor* returnActor = Instantiate();
+		returnActor->SetName("Return To Title Button");
 
-		Transform* returnTransform = returnEntity->GetTransform();
+		Transform* returnTransform = returnActor->GetTransform();
 		returnTransform->SetLocalPosition({ 0.0f, 56.0f, 0.0f });
 		returnTransform->SetLocalRotation(Quaternion<F32>{});
 		returnTransform->SetLocalScale({ 400.0f, 56.0f, 1.0f });
 
-		TextView* returnText = returnEntity->AddComponent<TextView>();
+		TextView* returnText = returnActor->AddComponent<TextView>();
 		returnText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 		returnText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 		returnText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
@@ -86,7 +86,7 @@ void World_LevelClear::OnEnter(SystemContext& context)
 		returnText->SetFontSize(36.0f);
 		returnText->SetColor(ColorRGBA<F32>::GetWhite());
 
-		ButtonUI* returnButton = returnEntity->AddComponent<ButtonUI>();
+		ButtonUI* returnButton = returnActor->AddComponent<ButtonUI>();
 		returnButton->OnEnter() += [returnText]()
 		{
 			returnText->SetColor(ColorRGBA<F32>::GetYellow());

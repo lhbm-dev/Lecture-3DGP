@@ -62,14 +62,14 @@ namespace
 	 * @param[in] position 폭발 그림의 월드 위치
 	 * @param[in] size 폭발 그림의 표시 크기
 	 */
-	void SpawnExplosionBillboard(SystemContext& context, World* world, const Vector3D<F32>& position, F32 size)
+	void SpawnExplosionBillboard(SystemContext& context, WorldBase* world, const Vector3D<F32>& position, F32 size)
 	{
 		ASSERT_FMT(world, "월드가 nullptr입니다.");
 
 		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 		ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-		Entity* explosion = world->Instantiate(position);
+		Actor* explosion = world->Instantiate(position);
 		explosion->SetName("ExplosionBillboard");
 
 		BillboardRenderer* billboard = explosion->AddComponent<BillboardRenderer>();
@@ -83,7 +83,7 @@ namespace
 		animator->Play(
 			EXPLOSION_FRAME_TRACK,
 			EXPLOSION_DURATION,
-			[](Entity* target, F32 frame)
+			[](Actor* target, F32 frame)
 			{
 				if (BillboardRenderer* targetBillboard = target->GetComponent<BillboardRenderer>())
 				{
@@ -91,7 +91,7 @@ namespace
 					targetBillboard->SetFrameIndex(frameIndex);
 				}
 			},
-			[](Entity* target)
+			[](Actor* target)
 			{
 				target->Destroy();
 			});
@@ -120,7 +120,7 @@ void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
 
 void ProjectileController::OnUpdate(SystemContext& context)
 {
-	Entity*              owner = GetOwner();
+	Actor*               owner = GetOwner();
 	const F32            previousTime = elapsedTime;
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
@@ -140,8 +140,8 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	{
 		const auto isProjectileTarget = [this](const Collider* collider)
 		{
-			const Entity* hitEntity = collider->GetOwner();
-			return hitEntity->CompareTag(targetTag) || hitEntity->CompareTag("Terrain");
+			const Actor* hitActor = collider->GetOwner();
+			return hitActor->CompareTag(targetTag) || hitActor->CompareTag("Terrain");
 		};
 
 		static_cast<void>(physics->Raycast(
@@ -152,7 +152,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 			isProjectileTarget));
 	}
 
-	if (!nearestHit.entity)
+	if (!nearestHit.actor)
 	{
 		GetTransform()->SetWorldPosition(position);
 
@@ -164,7 +164,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		return;
 	}
 
-	const bool isTargetHit = nearestHit.entity->CompareTag(targetTag);
+	const bool isTargetHit = nearestHit.actor->CompareTag(targetTag);
 	SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
 
 	if (!isTargetHit)
@@ -173,22 +173,22 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		return;
 	}
 
-	if (HealthComponent* health = nearestHit.entity->GetComponent<HealthComponent>())
+	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
 		health->TakeDamage(1);
-		LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.entity->GetName(), health->GetHealth());
+		LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.actor->GetName(), health->GetHealth());
 	}
 	else
 	{
-		nearestHit.entity->Destroy();
+		nearestHit.actor->Destroy();
 	}
 
 	LOG_INFO(
 		"발사체 명중: 발사체 이름={}, 태그={}; 대상 이름={}, 태그={}",
 		owner->GetName(),
 		owner->GetTag(),
-		nearestHit.entity->GetName(),
-		nearestHit.entity->GetTag());
+		nearestHit.actor->GetName(),
+		nearestHit.actor->GetTag());
 
 	owner->Destroy();
 }

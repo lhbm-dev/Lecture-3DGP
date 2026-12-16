@@ -21,8 +21,8 @@
 #include "../Graphics/GPUTarget.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Transform.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Transform.hpp"
 
 namespace TUK
 {

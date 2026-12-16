@@ -15,12 +15,12 @@ namespace TUK
 {
 	/**
 	 * @class PointLight
-	 * @brief 소유 엔티티의 월드 위치에서 사방으로 빛을 비추는 점광원 기능을 제공합니다.
+	 * @brief 소유 액터의 월드 위치에서 사방으로 빛을 비추는 점광원 기능을 제공합니다.
 	 */
 	class PointLight final : public LightBase
 	{
 	public:
-		explicit PointLight(Entity* entity) noexcept;
+		explicit PointLight(Actor* actor) noexcept;
 
 		/**
 		 * @brief 해당 광원의 종류를 반환합니다.
@@ -35,7 +35,7 @@ namespace TUK
 		[[nodiscard]] LightConstants GetLightConstants() const noexcept override;
 
 		/**
-		 * @brief 소유 엔티티의 월드 위치를 반환합니다.
+		 * @brief 소유 액터의 월드 위치를 반환합니다.
 		 * @return 빛이 시작되는 월드 좌표
 		 */
 		[[nodiscard]] Vector3D<F32> GetPosition() const noexcept;

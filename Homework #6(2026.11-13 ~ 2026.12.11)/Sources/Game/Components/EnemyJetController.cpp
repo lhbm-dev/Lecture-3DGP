@@ -19,7 +19,7 @@
 
 using namespace TUK;
 
-EnemyJetController::EnemyJetController(Entity* owner) noexcept
+EnemyJetController::EnemyJetController(Actor* owner) noexcept
 	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
 {
 }
@@ -41,7 +41,7 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 	const Vector3D<F32> position = transform->GetWorldPosition();
 
 	const TargetTracker* targetTracker = GetComponent<TargetTracker>();
-	const Entity*        player = targetTracker ? targetTracker->GetTarget() : nullptr;
+	const Actor*         player = targetTracker ? targetTracker->GetTarget() : nullptr;
 	const Transform*     playerTransform = player ? player->GetTransform() : nullptr;
 	if (playerTransform)
 	{
@@ -95,7 +95,7 @@ void EnemyJetController::OnLateUpdate(SystemContext& context)
 	fireTimeRemaining = std::max(0.0f, fireTimeRemaining - deltaTime);
 
 	const TargetTracker* targetTracker = GetComponent<TargetTracker>();
-	const Entity*        attackTarget = targetTracker ? targetTracker->GetTarget() : nullptr;
+	const Actor*         attackTarget = targetTracker ? targetTracker->GetTarget() : nullptr;
 	const Transform*     targetTransform = attackTarget ? attackTarget->GetTransform() : nullptr;
 	if (!targetTransform)
 	{
@@ -126,8 +126,8 @@ void EnemyJetController::OnLateUpdate(SystemContext& context)
 
 const Terrain* EnemyJetController::GetTerrain() const noexcept
 {
-	const Entity*  terrainEntity = GetWorld()->FindEntityByTag("Terrain");
-	const Terrain* terrain = terrainEntity ? terrainEntity->GetComponent<Terrain>() : nullptr;
+	const Actor*   terrainActor = GetWorld()->FindActorByTag("Terrain");
+	const Terrain* terrain = terrainActor ? terrainActor->GetComponent<Terrain>() : nullptr;
 	return terrain && terrain->IsValid() ? terrain : nullptr;
 }
 

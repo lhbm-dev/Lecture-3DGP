@@ -1,20 +1,20 @@
 ﻿/**
  * @file
- * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 엔티티를 유지·갱신하는 기능을 정의합니다.
+ * @brief 탐지 거리와 해제 거리를 기준으로 추적 대상 액터를 유지·갱신하는 기능을 정의합니다.
  */
 
 #include "Precompiled.hpp"
 #include "TargetTracker.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 using namespace TUK;
 
 void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& context)
 {
-	const Entity*       owner = GetOwner();
-	World*              world = GetWorld();
+	const Actor*        owner = GetOwner();
+	WorldBase*          world = GetWorld();
 	const Vector3D<F32> position = GetTransform()->GetWorldPosition();
 
 	target = GetTarget();
@@ -29,7 +29,7 @@ void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& context)
 
 	target = nullptr;
 	F32 closestDistance = detectionRange * detectionRange;
-	for (Entity* candidate : world->GetEntities())
+	for (Actor* candidate : world->GetActors())
 	{
 		const bool isValidCandidate = candidate != owner && !candidate->IsDestroyed() && candidate->IsEnabled() &&
 									  candidate->CompareTag(targetTag);
@@ -47,18 +47,18 @@ void TargetTracker::OnUpdate([[maybe_unused]] SystemContext& context)
 	}
 }
 
-Entity* TargetTracker::GetTarget() const noexcept
+Actor* TargetTracker::GetTarget() const noexcept
 {
 	if (!target || !IsEnabled() || target == GetOwner())
 	{
 		return nullptr;
 	}
 
-	for (const Entity* entity : GetWorld()->GetEntities())
+	for (const Actor* actor : GetWorld()->GetActors())
 	{
-		if (entity == target)
+		if (actor == target)
 		{
-			return !entity->IsDestroyed() && entity->IsEnabled() && entity->CompareTag(targetTag) ? target : nullptr;
+			return !actor->IsDestroyed() && actor->IsEnabled() && actor->CompareTag(targetTag) ? target : nullptr;
 		}
 	}
 

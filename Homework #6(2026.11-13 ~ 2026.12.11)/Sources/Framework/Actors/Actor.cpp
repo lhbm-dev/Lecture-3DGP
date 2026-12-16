@@ -4,22 +4,22 @@
  */
 
 #include "Precompiled.hpp"
-#include "Entity.hpp"
+#include "Actor.hpp"
 
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 
 #include "Transform.hpp"
-#include "World.hpp"
+#include "WorldBase.hpp"
 
 namespace TUK
 {
-	Entity::~Entity() noexcept
+	Actor::~Actor() noexcept
 	{
 		DestroyAllComponents();
 	}
 
-	void Entity::Destroy() noexcept
+	void Actor::Destroy() noexcept
 	{
 		if (isDestroyed)
 		{
@@ -36,14 +36,14 @@ namespace TUK
 		}
 	}
 
-	SystemContext& Entity::GetSystemContext() const noexcept
+	SystemContext& Actor::GetSystemContext() const noexcept
 	{
-		ASSERT_FMT(world, "Entity has no world.");
+		ASSERT_FMT(world, "Actor has no world.");
 
 		return world->GetSystemContext();
 	}
 
-	void Component::Destroy() noexcept
+	void ComponentBase::Destroy() noexcept
 	{
 		if (GetOwner()->GetTransform() == this)
 		{
@@ -53,84 +53,84 @@ namespace TUK
 		isDestroyed = true;
 	}
 
-	const Transform* Component::GetTransform() const noexcept
+	const Transform* ComponentBase::GetTransform() const noexcept
 	{
 		return GetOwner()->GetTransform();
 	}
 
-	Transform* Component::GetTransform() noexcept
+	Transform* ComponentBase::GetTransform() noexcept
 	{
 		return GetOwner()->GetTransform();
 	}
 
-	const World* Component::GetWorld() const noexcept
+	const WorldBase* ComponentBase::GetWorld() const noexcept
 	{
 		return GetOwner()->GetWorld();
 	}
 
-	World* Component::GetWorld() noexcept
+	WorldBase* ComponentBase::GetWorld() noexcept
 	{
 		return GetOwner()->GetWorld();
 	}
 
-	bool Component::CompareTag(std::string_view value) const noexcept
+	bool ComponentBase::CompareTag(std::string_view value) const noexcept
 	{
 		return GetOwner()->CompareTag(value);
 	}
 
-	U8 Component::GetLayer() const noexcept
+	U8 ComponentBase::GetLayer() const noexcept
 	{
 		return GetOwner()->GetLayer();
 	}
 
-	SystemContext& Component::GetSystemContext() const noexcept
+	SystemContext& ComponentBase::GetSystemContext() const noexcept
 	{
-		ASSERT_FMT(owner, "Component has no owner.");
+		ASSERT_FMT(owner, "ComponentBase has no owner.");
 
 		return owner->GetSystemContext();
 	}
 
-	void Entity::FixedUpdate()
+	void Actor::FixedUpdate()
 	{
-		UpdateComponents(&Component::OnFixedUpdate);
+		UpdateComponents(&ComponentBase::OnFixedUpdate);
 	}
 
-	void Entity::Update()
+	void Actor::Update()
 	{
-		UpdateComponents(&Component::OnUpdate);
+		UpdateComponents(&ComponentBase::OnUpdate);
 	}
 
-	void Entity::LateUpdate()
+	void Actor::LateUpdate()
 	{
-		UpdateComponents(&Component::OnLateUpdate);
+		UpdateComponents(&ComponentBase::OnLateUpdate);
 	}
 
-	void Entity::PreRender(SystemContext& context)
+	void Actor::PreRender(SystemContext& context)
 	{
-		RenderComponents(&Component::OnPreRender, context);
+		RenderComponents(&ComponentBase::OnPreRender, context);
 	}
 
-	void Entity::Render(SystemContext& context)
+	void Actor::Render(SystemContext& context)
 	{
-		RenderComponents(&Component::OnRender, context);
+		RenderComponents(&ComponentBase::OnRender, context);
 	}
 
-	void Entity::PostRender(SystemContext& context)
+	void Actor::PostRender(SystemContext& context)
 	{
-		RenderComponents(&Component::OnPostRender, context);
+		RenderComponents(&ComponentBase::OnPostRender, context);
 	}
 
 #ifdef _DEBUG
-	void Entity::DrawGizmos(SystemContext& context)
+	void Actor::DrawGizmos(SystemContext& context)
 	{
-		RenderComponents(&Component::OnDrawGizmos, context);
+		RenderComponents(&ComponentBase::OnDrawGizmos, context);
 	}
 #endif
 
-	void Entity::UpdateComponents(ComponentCallback callback)
+	void Actor::UpdateComponents(ComponentCallback callback)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
-		ASSERT_FMT(world, "엔티티의 월드가 nullptr입니다.");
+		ASSERT_FMT(world, "액터의 월드가 nullptr입니다.");
 
 		if (!world->IsEntered() || isDestroyed)
 		{
@@ -142,7 +142,7 @@ namespace TUK
 		const USize count = components.size();
 		for (USize index = 0; index < count && world->IsEntered() && isEnabled && !isDestroyed; ++index)
 		{
-			Component* component = components[index].get();
+			ComponentBase* component = components[index].get();
 			if (!component->IsEnabled() || component->IsDestroyed())
 			{
 				continue;
@@ -163,14 +163,14 @@ namespace TUK
 		}
 	}
 
-	void Entity::RenderComponents(ComponentCallback callback, SystemContext& context)
+	void Actor::RenderComponents(ComponentCallback callback, SystemContext& context)
 	{
 		ASSERT_FMT(callback, "callback이 비어 있습니다.");
 
 		const USize count = components.size();
 		for (USize index = 0; index < count && world->IsEntered() && isEnabled && !isDestroyed; ++index)
 		{
-			Component* component = components[index].get();
+			ComponentBase* component = components[index].get();
 			if (component->IsStarted() && component->IsEnabled() && !component->IsDestroyed())
 			{
 				(component->*callback)(context);
@@ -178,7 +178,7 @@ namespace TUK
 		}
 	}
 
-	void Entity::DestroyComponents()
+	void Actor::DestroyComponents()
 	{
 		const auto destroyedCount = std::ranges::count_if(
 			components,
@@ -191,7 +191,7 @@ namespace TUK
 			return;
 		}
 
-		std::vector<std::unique_ptr<Component>> destroyed;
+		std::vector<std::unique_ptr<ComponentBase>> destroyed;
 		destroyed.reserve(static_cast<USize>(destroyedCount));
 		std::erase_if(
 			componentsByType,
@@ -236,7 +236,7 @@ namespace TUK
 		}
 	}
 
-	void Entity::DestroyAllComponents()
+	void Actor::DestroyAllComponents()
 	{
 		if (components.empty())
 		{
@@ -245,7 +245,7 @@ namespace TUK
 
 		isDestroyed = true;
 		componentsByType.clear();
-		std::vector<std::unique_ptr<Component>> removing = std::move(components);
+		std::vector<std::unique_ptr<ComponentBase>> removing = std::move(components);
 		components.clear();
 
 		for (const auto& component : removing | std::views::reverse)

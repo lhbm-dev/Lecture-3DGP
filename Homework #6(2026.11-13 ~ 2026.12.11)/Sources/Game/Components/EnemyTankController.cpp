@@ -49,7 +49,7 @@ void EnemyTankController::OnUpdate(SystemContext& context)
 	F32                 movementDistance = moveSpeed * deltaTime;
 
 	const TargetTracker* targetTracker = GetComponent<TargetTracker>();
-	const Entity*        player = targetTracker ? targetTracker->GetTarget() : nullptr;
+	const Actor*         player = targetTracker ? targetTracker->GetTarget() : nullptr;
 	const Transform*     playerTransform = player ? player->GetTransform() : nullptr;
 	if (playerTransform)
 	{
@@ -103,7 +103,7 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 	fireTimeRemaining = std::max(0.0f, fireTimeRemaining - deltaTime);
 
 	const TargetTracker* targetTracker = GetComponent<TargetTracker>();
-	const Entity*        attackTarget = targetTracker ? targetTracker->GetTarget() : nullptr;
+	const Actor*         attackTarget = targetTracker ? targetTracker->GetTarget() : nullptr;
 	const Transform*     targetTransform = attackTarget ? attackTarget->GetTransform() : nullptr;
 	const F32            yawStep = TURRET_TURN_SPEED * deltaTime;
 	const F32            pitchStep = GUN_TURN_SPEED * deltaTime;
@@ -166,7 +166,7 @@ void EnemyTankController::Fire(const Vector3D<F32>& position, const Vector3D<F32
 		return;
 	}
 
-	World* world = GetWorld();
+	WorldBase* world = GetWorld();
 
 	const Quaternion<F32> aimRotation = ProjectileController::ComputeAimRotation(direction);
 	for (I32 index = -1; index <= 1; ++index)
@@ -176,7 +176,7 @@ void EnemyTankController::Fire(const Vector3D<F32>& position, const Vector3D<F32
 		const Vector3D<F32>   shotDirection = rotation * Vector3D<F32>::GetForward();
 		const Quaternion<F32> projectileRotation = Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * rotation;
 
-		Entity* projectile = world->Instantiate(position, projectileRotation);
+		Actor* projectile = world->Instantiate(position, projectileRotation);
 		projectile->SetName("Enemy Projectile");
 		projectile->SetTag("EnemyProjectile");
 		projectile->GetTransform()->SetLocalScale(ProjectileController::SampleVisualScale());

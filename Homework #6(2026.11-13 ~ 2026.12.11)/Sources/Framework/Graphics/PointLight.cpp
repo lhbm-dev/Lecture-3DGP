@@ -8,12 +8,12 @@
 
 #include <cmath>
 
-#include "../Objects/Transform.hpp"
+#include "../Actors/Transform.hpp"
 
 namespace TUK
 {
-	PointLight::PointLight(Entity* entity) noexcept
-		: LightBase(entity)
+	PointLight::PointLight(Actor* actor) noexcept
+		: LightBase(actor)
 	{
 	}
 

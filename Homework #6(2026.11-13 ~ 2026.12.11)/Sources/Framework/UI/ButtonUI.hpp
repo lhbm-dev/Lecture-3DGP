@@ -7,7 +7,7 @@
 
 #include "../Core/Delegate.hpp"
 
-#include "../Objects/Component.hpp"
+#include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
@@ -19,10 +19,10 @@ namespace TUK
 	 * @class ButtonUI
 	 * @brief 화면 위치를 검사해 버튼의 진입·이탈·클릭 상태와 이벤트를 제공합니다.
 	 */
-	class ButtonUI final : public Component
+	class ButtonUI final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.

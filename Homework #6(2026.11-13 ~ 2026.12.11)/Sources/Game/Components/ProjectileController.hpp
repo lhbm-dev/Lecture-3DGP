@@ -8,17 +8,17 @@
 #include <string>
 #include <string_view>
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 /**
  * @class ProjectileController
  * @brief 발사체 이동, 명중 판정과 피격 대상 처리 기능을 제공합니다.
  */
-class ProjectileController final : public TUK::Component
+class ProjectileController final : public TUK::ComponentBase
 {
 public:
-	using Component::Component;
+	using ComponentBase::ComponentBase;
 
 	/**
 	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.

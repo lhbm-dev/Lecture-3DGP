@@ -11,7 +11,7 @@
 
 namespace TUK
 {
-	class World;
+	class WorldBase;
 }
 
 /**
@@ -46,13 +46,13 @@ public:
 	 * @param[in] targetWorld 교체할 등록 월드
 	 * @return 교체를 예약했으면 참, 요청이 진행 중이거나 대상이 유효하지 않으면 거짓
 	 */
-	[[nodiscard]] bool RequestWorldChange(TUK::World* targetWorld);
+	[[nodiscard]] bool RequestWorldChange(TUK::WorldBase* targetWorld);
 
 private:
 	/**
 	 * @brief 암전을 마친 뒤 교체할 대상 월드.
 	 */
-	TUK::World* pendingWorld = nullptr;
+	TUK::WorldBase* pendingWorld = nullptr;
 
 	/**
 	 * @brief 월드가 교체되는 동안 화면에 그리는 로딩 화면.

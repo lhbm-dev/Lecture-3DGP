@@ -10,7 +10,7 @@
 #include "../Math/Vector2D.hpp"
 #include "../Math/Vector3D.hpp"
 
-#include "Component.hpp"
+#include "ComponentBase.hpp"
 
 namespace TUK
 {
@@ -23,10 +23,10 @@ namespace TUK
 	 * @class Terrain
 	 * @brief 지형 에셋과 월드 좌표를 연결해 표면 높이와 법선 조회 기능을 제공합니다.
 	 */
-	class Terrain final : public Component
+	class Terrain final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 해당 컴포넌트가 참조하는 지형 에셋을 반환합니다.

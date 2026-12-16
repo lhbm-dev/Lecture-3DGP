@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-#include "../Objects/World.hpp"
+#include "../Actors/WorldBase.hpp"
 
 namespace TUK
 {

@@ -12,7 +12,7 @@
 #include "../Core/Logger.hpp"
 #include "../Core/Types.hpp"
 
-#include "../Objects/Entity.hpp"
+#include "../Actors/Actor.hpp"
 
 #include "../Platform/Display.hpp"
 #include "../Platform/DisplayEvents.hpp"
@@ -191,7 +191,7 @@ namespace TUK
 
 		for (const LightBase* light : lights)
 		{
-			const Entity* owner = light->GetOwner();
+			const Actor*  owner = light->GetOwner();
 			const bool    isActive = light->IsEnabled() && !light->IsDestroyed() &&
 			                         owner->IsEnabled() && !owner->IsDestroyed();
 

@@ -16,10 +16,10 @@
 
 #include "../Core/MyGame.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
@@ -125,16 +125,16 @@ Terrain* World_LevelBase::CreateTerrain(
 	const std::filesystem::path& terrainPath,
 	const std::filesystem::path& materialPath)
 {
-	Entity* terrainEntity = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{});
-	terrainEntity->SetName("Terrain");
-	terrainEntity->SetTag("Terrain");
+	Actor* terrainActor = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{});
+	terrainActor->SetName("Terrain");
+	terrainActor->SetTag("Terrain");
 
-	Terrain* terrain = terrainEntity->AddComponent<Terrain>();
+	Terrain* terrain = terrainActor->AddComponent<Terrain>();
 	terrain->SetTerrain(assets->LoadAsset<TerrainAsset>(terrainPath));
 
-	MeshRenderer* terrainRenderer = terrainEntity->AddComponent<MeshRenderer>();
+	MeshRenderer* terrainRenderer = terrainActor->AddComponent<MeshRenderer>();
 	terrainRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>(materialPath));
-	terrainEntity->AddComponent<TerrainCollider>();
+	terrainActor->AddComponent<TerrainCollider>();
 	return terrain;
 }
 
@@ -164,17 +164,17 @@ PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& conte
 	input->SetCursorBoundary(context, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
 	input->EnableCursorBlock(context, true);
 
-	Entity* cameraEntity = Instantiate(Vector3D<F32>(0.0f, height, -10.0f), Quaternion<F32>{});
-	cameraEntity->SetName("Camera");
-	cameraEntity->SetTag("Main Camera");
+	Actor* cameraActor = Instantiate(Vector3D<F32>(0.0f, height, -10.0f), Quaternion<F32>{});
+	cameraActor->SetName("Camera");
+	cameraActor->SetTag("Main Camera");
 
-	Camera* camera = cameraEntity->AddComponent<Camera>();
+	Camera* camera = cameraActor->AddComponent<Camera>();
 	camera->SetFarPlane(1500.0f);
 	camera->SetViewport(
 		CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
 	camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
 	camera->SetClearColor(ColorRGBA<F32>::GetBlue());
-	return cameraEntity->AddComponent<PlayerCameraController>();
+	return cameraActor->AddComponent<PlayerCameraController>();
 }
 
 void World_LevelBase::CreateSkybox(
@@ -182,7 +182,7 @@ void World_LevelBase::CreateSkybox(
 	std::string_view             name,
 	const std::filesystem::path& cubemapPath)
 {
-	Entity* skybox = Instantiate();
+	Actor* skybox = Instantiate();
 	skybox->SetName(name);
 	skybox->SetTag("Skybox");
 
@@ -198,11 +198,11 @@ void World_LevelBase::CreateDirectionalLight(
 	F32                   intensity,
 	const ColorRGBA<F32>& ambientColor)
 {
-	Entity* lightEntity = Instantiate(Vector3D<F32>(0.0f, height, 0.0f), Quaternion<F32>::Euler(angles));
-	lightEntity->SetName("Directional Light");
-	lightEntity->SetTag("Light");
+	Actor* lightActor = Instantiate(Vector3D<F32>(0.0f, height, 0.0f), Quaternion<F32>::Euler(angles));
+	lightActor->SetName("Directional Light");
+	lightActor->SetTag("Light");
 
-	DirectionalLight* light = lightEntity->AddComponent<DirectionalLight>();
+	DirectionalLight* light = lightActor->AddComponent<DirectionalLight>();
 	light->SetColor(color);
 	light->SetIntensity(intensity);
 	light->SetAmbientColor(ambientColor);
@@ -256,15 +256,15 @@ TextView* World_LevelBase::CreateHudTextView(
 	const F32           firstRowY = -static_cast<F32>(clientSize.GetY()) * 0.5f + HUD_ROW_HEIGHT * 0.5f + HUD_MARGIN_Y;
 	const F32           hudY = firstRowY + static_cast<F32>(row) * (HUD_ROW_HEIGHT + HUD_ROW_GAP);
 
-	Entity* hudEntity = Instantiate();
-	hudEntity->SetName(name);
+	Actor* hudActor = Instantiate();
+	hudActor->SetName(name);
 
-	Transform* hudTransform = hudEntity->GetTransform();
+	Transform* hudTransform = hudActor->GetTransform();
 	hudTransform->SetLocalPosition(Vector3D<F32>(hudX, hudY, 0.0f));
 	hudTransform->SetLocalRotation(Quaternion<F32>{});
 	hudTransform->SetLocalScale(Vector3D<F32>(HUD_WIDTH, HUD_ROW_HEIGHT, 1.0f));
 
-	TextView* textView = hudEntity->AddComponent<TextView>();
+	TextView* textView = hudActor->AddComponent<TextView>();
 	textView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
 	textView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
 	textView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
@@ -288,20 +288,20 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 void World_LevelBase::BindHealthEvents()
 {
-	for (Entity* entity : GetEntities())
+	for (Actor* actor : GetActors())
 	{
-		if (entity->IsDestroyed())
+		if (actor->IsDestroyed())
 		{
 			continue;
 		}
 
-		HealthComponent* health = entity->GetComponent<HealthComponent>();
+		HealthComponent* health = actor->GetComponent<HealthComponent>();
 		if (!health)
 		{
 			continue;
 		}
 
-		if (entity->CompareTag("Player"))
+		if (actor->CompareTag("Player"))
 		{
 			if (hpTextView)
 			{
@@ -317,18 +317,18 @@ void World_LevelBase::BindHealthEvents()
 					}
 				});
 			health->OnDead().AddListener(
-				[this, entity]()
+				[this, actor]()
 				{
-					entity->Destroy();
+					actor->Destroy();
 					OnPlayerDead();
 				});
 		}
-		else if (entity->CompareTag("Enemy"))
+		else if (actor->CompareTag("Enemy"))
 		{
 			health->OnDead().AddListener(
-				[this, entity]()
+				[this, actor]()
 				{
-					entity->Destroy();
+					actor->Destroy();
 					OnEnemyDead();
 				});
 		}
@@ -339,9 +339,9 @@ void World_LevelBase::OnPlayerDead()
 {
 	hasPlayerDied = true;
 
-	for (Entity* entity : GetEntities())
+	for (Actor* actor : GetActors())
 	{
-		if (PlayerCameraController* camera = entity->GetComponent<PlayerCameraController>())
+		if (PlayerCameraController* camera = actor->GetComponent<PlayerCameraController>())
 		{
 			camera->SetTarget(nullptr);
 		}

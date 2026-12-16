@@ -10,7 +10,7 @@
 
 #include "../Math/Quaternion.hpp"
 
-#include "../Objects/Transform.hpp"
+#include "../Actors/Transform.hpp"
 
 namespace TUK
 {

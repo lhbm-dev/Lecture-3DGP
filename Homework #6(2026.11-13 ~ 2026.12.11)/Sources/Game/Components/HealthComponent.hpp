@@ -1,24 +1,24 @@
 ﻿/**
  * @file
- * @brief 엔티티의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 인터페이스를 선언합니다.
+ * @brief 액터의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 인터페이스를 선언합니다.
  */
 
 #pragma once
 
 #include <algorithm>
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 
 /**
  * @class HealthComponent
- * @brief 엔티티의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 기능을 제공합니다.
+ * @brief 액터의 체력 보관, 피해 적용 및 체력 변경·사망 이벤트 통지 기능을 제공합니다.
  * @note 생성 시 한 번 초기화합니다. 사망하거나 체력 이벤트를 통지하는 동안에는 체력 변경 요청을 무시합니다.
  */
-class HealthComponent final : public TUK::Component
+class HealthComponent final : public TUK::ComponentBase
 {
 public:
-	using Component::Component;
+	using ComponentBase::ComponentBase;
 
 	/**
 	 * @brief 해당 컴포넌트가 제거될 때 호출됩니다.
@@ -95,12 +95,12 @@ private:
 	void ApplyHealth(TUK::I32 nextHealth, TUK::I32 nextMaxHealth) noexcept;
 
 	/**
-	 * @brief 엔티티의 현재 체력.
+	 * @brief 액터의 현재 체력.
 	 */
 	TUK::I32 health = 0;
 
 	/**
-	 * @brief 엔티티의 최대 체력.
+	 * @brief 액터의 최대 체력.
 	 */
 	TUK::I32 maxHealth = 0;
 

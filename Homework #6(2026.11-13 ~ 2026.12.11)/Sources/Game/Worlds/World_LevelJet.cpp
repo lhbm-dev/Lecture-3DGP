@@ -16,9 +16,9 @@
 #include "../Components/PlayerJetController.hpp"
 #include "../Components/TargetTracker.hpp"
 
+#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Objects.hpp"
 #include "Framework/Physics.hpp"
 
 using namespace TUK;
@@ -40,13 +40,13 @@ namespace
 	 * @param[in,out] cameraController 플레이어를 추적할 카메라 컨트롤러
 	 */
 	void SpawnPlayerJet(
-		World&                  world,
+		WorldBase&              world,
 		AssetSubsystem*         assets,
 		const Vector3D<F32>&    spawnPosition,
 		PlayerCameraController* cameraController)
 	{
 		const ModelAsset* playerModel = assets->LoadAsset<ModelAsset>("Content/Models/StarSparrow1.tukmodel");
-		Entity*           playerObject = world.Instantiate(playerModel);
+		Actor*            playerObject = world.Instantiate(playerModel);
 		ASSERT_FMT(playerObject, "플레이어 제트 모델을 생성하지 못했습니다.");
 
 		playerObject->SetName("Jet");
@@ -71,13 +71,13 @@ namespace
 	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
 	 * @param[in] spawnPositions 각 적 제트기의 시작 위치 목록
 	 */
-	void SpawnEnemyJets(World& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)
+	void SpawnEnemyJets(WorldBase& world, AssetSubsystem* assets, std::span<const Vector3D<F32>> spawnPositions)
 	{
 		const ModelAsset* enemyModel = assets->LoadAsset<ModelAsset>("Content/Models/StarSparrow40.tukmodel");
 
 		for (USize index = 0; index < spawnPositions.size(); ++index)
 		{
-			Entity* enemyObject = world.Instantiate(enemyModel);
+			Actor* enemyObject = world.Instantiate(enemyModel);
 			ASSERT_FMT(enemyObject, "적군 모델을 생성하지 못했습니다.");
 
 			enemyObject->SetName(std::format("Enemy Jet {}", index + 1));

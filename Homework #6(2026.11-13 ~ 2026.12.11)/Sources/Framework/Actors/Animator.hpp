@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 소유 엔티티 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 인터페이스를 선언합니다.
+ * @brief 소유 액터 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 인터페이스를 선언합니다.
  */
 
 #pragma once
@@ -18,23 +18,23 @@
 #include "../Content/AnimationPlayback.hpp"
 #include "../Content/AnimationTrack.hpp"
 
-#include "Component.hpp"
+#include "ComponentBase.hpp"
 
 namespace TUK
 {
 	class AnimationClip;
 	class AnimationSet;
-	class Entity;
+	class Actor;
 	class Transform;
 
 	/**
 	 * @class Animator
-	 * @brief 소유 엔티티 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 기능을 제공합니다.
+	 * @brief 소유 액터 계층의 변환 클립과 스칼라 트랙 애니메이션 재생 기능을 제공합니다.
 	 */
-	class Animator final : public Component
+	class Animator final : public ComponentBase
 	{
 	public:
-		using Component::Component;
+		using ComponentBase::ComponentBase;
 
 		/**
 		 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
@@ -66,10 +66,10 @@ namespace TUK
 			EAnimationLoopMode  mode = EAnimationLoopMode::ONCE) noexcept;
 
 		/**
-		 * @brief 스칼라 트랙을 게임 시간으로 재생하여 소유 엔티티에 적용합니다.
+		 * @brief 스칼라 트랙을 게임 시간으로 재생하여 소유 액터에 적용합니다.
 		 * @param[in] track 재생할 스칼라 트랙
 		 * @param[in] duration 초 단위 재생 시간
-		 * @param[in] apply 샘플링한 값을 소유 엔티티에 적용하는 콜백
+		 * @param[in] apply 샘플링한 값을 소유 액터에 적용하는 콜백
 		 * @param[in] onComplete 단발 재생에서 마지막 값을 적용한 뒤 실행할 콜백
 		 * @param[in] mode 반복 재생 방식
 		 * @return 재생을 시작했는지 여부
@@ -78,8 +78,8 @@ namespace TUK
 		bool Play(
 			const FloatTrack&    track,
 			F32                  duration,
-			Action<Entity*, F32> apply,
-			Action<Entity*>      onComplete = {},
+			Action<Actor*, F32> apply,
+			Action<Actor*>       onComplete = {},
 			EAnimationLoopMode   mode = EAnimationLoopMode::ONCE);
 
 		/**
@@ -89,10 +89,10 @@ namespace TUK
 
 		/**
 		 * @brief 스칼라 트랙의 첫 값을 적용하고 외부 입력으로 진행할 반복 재생을 시작합니다.
-		 * @param[in] targetPath 값을 적용할 엔티티의 상대 경로
+		 * @param[in] targetPath 값을 적용할 액터의 상대 경로
 		 * @param[in] track 재생할 스칼라 트랙
 		 * @param[in] duration 반복 구간의 길이
-		 * @param[in] apply 대상 엔티티에 샘플링한 값을 적용하는 콜백
+		 * @param[in] apply 대상 액터에 샘플링한 값을 적용하는 콜백
 		 * @return 해당 애니메이터에서 사용할 트랙 번호, 재생할 수 없으면 빈 값
 		 * @note 키는 재생을 시작할 때 복사합니다.
 		 */
@@ -100,7 +100,7 @@ namespace TUK
 			std::string_view     targetPath,
 			const FloatTrack&    track,
 			F32                  duration,
-			Action<Entity*, F32> apply);
+			Action<Actor*, F32> apply);
 
 		/**
 		 * @brief 외부 입력만큼 반복 재생을 진행해 대상에 보간 값을 적용합니다.
@@ -110,11 +110,11 @@ namespace TUK
 		void AdvanceDriven(USize trackIndex, F64 delta);
 
 		/**
-		 * @brief 스칼라 트랙을 비스케일 시간으로 한 번 재생하여 소유 엔티티에 적용합니다.
+		 * @brief 스칼라 트랙을 비스케일 시간으로 한 번 재생하여 소유 액터에 적용합니다.
 		 * @param[in] track 재생할 스칼라 트랙
 		 * @param[in] duration 초 단위 재생 시간
 		 * @param[in] maxDeltaTime 한 프레임에 재생할 최대 시간
-		 * @param[in] apply 샘플링한 값을 소유 엔티티에 적용하는 콜백
+		 * @param[in] apply 샘플링한 값을 소유 액터에 적용하는 콜백
 		 * @param[in] onComplete 마지막 값을 적용한 뒤 실행할 콜백
 		 * @return 재생을 시작했는지 여부
 		 * @note 키는 재생을 시작할 때 복사합니다.
@@ -123,8 +123,8 @@ namespace TUK
 			const FloatTrack&    track,
 			F32                  duration,
 			F32                  maxDeltaTime,
-			Action<Entity*, F32> apply,
-			Action<Entity*>      onComplete = {});
+			Action<Actor*, F32> apply,
+			Action<Actor*>      onComplete = {});
 
 		/**
 		 * @brief 시간 기반 클립 또는 스칼라 트랙을 재생하고 있는지 확인합니다.
@@ -147,8 +147,8 @@ namespace TUK
 		void UpdateTimedTrack(F32 deltaTime, F32 unscaledDeltaTime);
 
 		/**
-		 * @brief 소유 엔티티 아래에서 슬래시 구분 경로로 대상 변환을 찾습니다.
-		 * @param[in] path 대상 노드의 상대 경로, 빈 경로는 소유 엔티티
+		 * @brief 소유 액터 아래에서 슬래시 구분 경로로 대상 변환을 찾습니다.
+		 * @param[in] path 대상 노드의 상대 경로, 빈 경로는 소유 액터
 		 * @return 대상 변환, 경로를 찾을 수 없거나 이름이 모호하면 널 값
 		 */
 		[[nodiscard]] Transform* FindTargetByPath(std::string_view path) noexcept;
@@ -198,7 +198,7 @@ namespace TUK
 		struct DrivenTrack
 		{
 			/**
-			 * @brief 값을 적용할 엔티티의 상대 경로.
+			 * @brief 값을 적용할 액터의 상대 경로.
 			 */
 			std::string targetPath;
 
@@ -213,9 +213,9 @@ namespace TUK
 			F32 duration = 0.0f;
 
 			/**
-			 * @brief 대상 엔티티에 값을 적용하는 콜백.
+			 * @brief 대상 액터에 값을 적용하는 콜백.
 			 */
-			Action<Entity*, F32> apply;
+			Action<Actor*, F32> apply;
 
 			/**
 			 * @brief 해당 트랙의 독립적인 반복 재생 상태.
@@ -250,14 +250,14 @@ namespace TUK
 			F32 maxDeltaTime = 0.0f;
 
 			/**
-			 * @brief 소유 엔티티에 값을 적용하는 콜백.
+			 * @brief 소유 액터에 값을 적용하는 콜백.
 			 */
-			Action<Entity*, F32> apply;
+			Action<Actor*, F32> apply;
 
 			/**
 			 * @brief 마지막 값을 적용한 뒤 호출할 완료 콜백.
 			 */
-			Action<Entity*> onComplete;
+			Action<Actor*> onComplete;
 
 			/**
 			 * @brief 초 단위 재생 상태.

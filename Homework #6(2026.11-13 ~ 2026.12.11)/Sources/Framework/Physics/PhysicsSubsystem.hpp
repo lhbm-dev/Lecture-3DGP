@@ -262,7 +262,7 @@ namespace TUK
 		[[nodiscard]] static ColliderPair MakePair(Collider* a, Collider* b) noexcept;
 
 		/**
-		 * @brief 접촉 쌍의 양쪽 엔티티 컴포넌트에 트리거 또는 충돌 콜백을 전달합니다.
+		 * @brief 접촉 쌍의 양쪽 액터 컴포넌트에 트리거 또는 충돌 콜백을 전달합니다.
 		 * @param[in] pair 대상 콜라이더 쌍
 		 * @param[in] isTrigger 트리거 이벤트로 전달하려면 참
 		 * @param[in] phase 진입·유지·이탈 단계
@@ -270,13 +270,13 @@ namespace TUK
 		void DispatchContactEvent(const ColliderPair& pair, bool isTrigger, EContactPhase phase);
 
 		/**
-		 * @brief 한쪽 엔티티의 활성 컴포넌트들에 트리거 또는 충돌 콜백을 전달합니다.
+		 * @brief 한쪽 액터의 활성 컴포넌트들에 트리거 또는 충돌 콜백을 전달합니다.
 		 * @param[in] selfCollider 이벤트가 발생한 자신의 콜라이더
 		 * @param[in] otherCollider 접촉한 상대 콜라이더
 		 * @param[in] isTrigger 트리거 이벤트로 전달하려면 참
 		 * @param[in] phase 진입·유지·이탈 단계
 		 */
-		void NotifyEntity(Collider* selfCollider, Collider* otherCollider, bool isTrigger, EContactPhase phase);
+		void NotifyActor(Collider* selfCollider, Collider* otherCollider, bool isTrigger, EContactPhase phase);
 
 		/**
 		 * @brief 콜백 실행 도중 제거된 콜라이더인지 확인합니다.

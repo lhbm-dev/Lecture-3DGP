@@ -12,9 +12,9 @@
 #include "../Math/Quaternion.hpp"
 #include "../Math/Vector3D.hpp"
 
-#include "../Objects/Entity.hpp"
-#include "../Objects/Transform.hpp"
-#include "../Objects/World.hpp"
+#include "../Actors/Actor.hpp"
+#include "../Actors/Transform.hpp"
+#include "../Actors/WorldBase.hpp"
 
 #include "GPUCommandBuffer.hpp"
 #include "GPUDevice.hpp"
