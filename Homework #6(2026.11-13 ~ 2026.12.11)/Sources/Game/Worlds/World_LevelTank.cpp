@@ -20,6 +20,7 @@
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
 
 using namespace TUK;
 
@@ -126,5 +127,16 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	}
 
 	SpawnEnemyTanks(*this, assets, enemyPositions);
+
+	Vector3D<F32> emitterPosition(2.5f, groundSpawn.GetY(), 6.0f);
+	if (terrain && terrain->IsValid())
+	{
+		emitterPosition.SetY(terrain->SampleHeightAtWorldPosition(emitterPosition));
+	}
+
+	Actor* emitter = Instantiate(emitterPosition + Vector3D<F32>(0.0f, 0.25f, 0.0f));
+	emitter->SetName("Particle Fountain");
+	emitter->AddComponent<ParticleRenderer>();
+
 	return ENEMY_TANK_COUNT;
 }

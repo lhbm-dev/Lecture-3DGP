@@ -86,8 +86,8 @@ namespace TUK
 		[[nodiscard]] std::expected<Microsoft::WRL::ComPtr<ID3D12RootSignature>, std::string> CreateSharedRootSignature(
 			ID3D12Device& d3dDevice)
 		{
-			constexpr U32                                                         CONSTANT_BUFFER_SLOT_COUNT = 3;
-			std::array<CD3DX12_ROOT_PARAMETER1, LightConstants::ROOT_SLOT + 1> parameters{};
+			constexpr U32                                                                CONSTANT_BUFFER_SLOT_COUNT = 3;
+			std::array<CD3DX12_ROOT_PARAMETER1, GPUCommandBuffer::PARTICLE_STATE_ROOT_SLOT + 1> parameters{};
 			for (U32 index = 0; index < CONSTANT_BUFFER_SLOT_COUNT; ++index)
 			{
 				parameters[index].InitAsConstantBufferView(
@@ -119,6 +119,12 @@ namespace TUK
 				0,
 				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC_WHILE_SET_AT_EXECUTE,
 				D3D12_SHADER_VISIBILITY_ALL);
+
+			parameters[GPUCommandBuffer::PARTICLE_STATE_ROOT_SLOT].InitAsShaderResourceView(
+				0,
+				1,
+				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_VOLATILE,
+				D3D12_SHADER_VISIBILITY_VERTEX);
 
 			const auto samplers = CreateSharedSamplers();
 

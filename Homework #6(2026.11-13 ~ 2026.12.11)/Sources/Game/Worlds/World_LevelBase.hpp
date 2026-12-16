@@ -16,6 +16,7 @@
 
 #include "Framework/Actors.hpp"
 
+#include "Framework/Graphics.hpp"
 #include "Framework/Platform.hpp"
 
 #include "Framework/UI.hpp"
@@ -169,9 +170,16 @@ private:
 	void OnPlayerDead();
 
 	/**
-	 * @brief 적이 사망했을 때 남은 적 수와 HUD를 갱신합니다.
+	 * @brief 지정한 위치에 단발성 파편 파티클을 배치합니다.
+	 * @param[in] position 파편을 방출할 월드 위치
 	 */
-	void OnEnemyDead();
+	void SpawnEnemyDebris(const TUK::Vector3D<TUK::F32>& position);
+
+	/**
+	 * @brief 파괴된 적의 위치에서 폭발을 재생하고 남은 적 수를 갱신합니다.
+	 * @param[in,out] actor 파괴할 적 액터
+	 */
+	void OnEnemyDead(TUK::Actor* actor);
 
 	/**
 	 * @brief 해당 스테이지에 남아 있는 적의 수.
@@ -184,6 +192,11 @@ private:
 	TUK::USize totalEnemyCount = 0;
 
 	/**
+	 * @brief 결과 화면으로 전환하기 전에 재생 종료를 기다릴 폭발 수.
+	 */
+	TUK::USize activeEnemyExplosions = 0;
+
+	/**
 	 * @brief 해당 스테이지에서 플레이어가 사망했는지 여부.
 	 */
 	bool hasPlayerDied = false;
@@ -192,6 +205,11 @@ private:
 	 * @brief 해당 스테이지의 결과 화면 전환이 예약되었는지 여부.
 	 */
 	bool isGameOver = false;
+
+	/**
+	 * @brief 폭발 재생이 끝난 뒤 표시할 결과 월드.
+	 */
+	TUK::WorldBase* resultWorld = nullptr;
 
 	/**
 	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.

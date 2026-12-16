@@ -24,6 +24,7 @@
 #include "Graphics/LightBase.hpp"
 #include "Graphics/MeshRenderer.hpp"
 #include "Graphics/MeshVertex.hpp"
+#include "Graphics/ParticleRenderer.hpp"
 #include "Graphics/PointLight.hpp"
 #include "Graphics/RenderPlugin.hpp"
 #include "Graphics/RenderSubsystem.hpp"

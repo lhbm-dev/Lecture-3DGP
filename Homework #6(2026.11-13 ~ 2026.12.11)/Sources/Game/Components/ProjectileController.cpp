@@ -7,96 +7,17 @@
 #include "ProjectileController.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 
-#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Graphics.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
 
+#include "ExplosionEffect.hpp"
 #include "HealthComponent.hpp"
 
 using namespace TUK;
-
-namespace
-{
-	/**
-	 * @brief 폭발 그림의 가로 프레임 수.
-	 */
-	constexpr U32 EXPLOSION_COLUMNS = 8;
-
-	/**
-	 * @brief 폭발 그림의 세로 프레임 수.
-	 */
-	constexpr U32 EXPLOSION_ROWS = 8;
-
-	/**
-	 * @brief 폭발 그림의 전체 프레임 수.
-	 */
-	constexpr U32 EXPLOSION_FRAME_COUNT = EXPLOSION_COLUMNS * EXPLOSION_ROWS;
-
-	/**
-	 * @brief 폭발 그림의 재생 시간(초).
-	 */
-	constexpr F32 EXPLOSION_DURATION = 0.8f;
-
-	/**
-	 * @brief 폭발 스프라이트 프레임 진행 키 목록.
-	 */
-	constexpr std::array EXPLOSION_FRAME_KEYS{ FloatKey{ 0.0f, 0.0f },
-											   FloatKey{ EXPLOSION_DURATION,
-														 static_cast<F32>(EXPLOSION_FRAME_COUNT) } };
-
-	/**
-	 * @brief 폭발 스프라이트 프레임 인덱스를 선형 보간하는 트랙.
-	 */
-	constexpr FloatTrack EXPLOSION_FRAME_TRACK{ EXPLOSION_FRAME_KEYS, EFloatInterpolation::LINEAR };
-
-	/**
-	 * @brief 지정한 위치에 폭발 그림을 생성하고 재생이 끝나면 제거하도록 설정합니다.
-	 * @param[in,out] context 폭발 그림에 필요한 리소스를 조회할 시스템 컨텍스트
-	 * @param[in,out] world 폭발 그림을 배치할 월드
-	 * @param[in] position 폭발 그림의 월드 위치
-	 * @param[in] size 폭발 그림의 표시 크기
-	 */
-	void SpawnExplosionBillboard(SystemContext& context, WorldBase* world, const Vector3D<F32>& position, F32 size)
-	{
-		ASSERT_FMT(world, "월드가 nullptr입니다.");
-
-		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
-		ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
-
-		Actor* explosion = world->Instantiate(position);
-		explosion->SetName("ExplosionBillboard");
-
-		BillboardRenderer* billboard = explosion->AddComponent<BillboardRenderer>();
-		billboard->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/Billboard.tukmat"));
-		billboard->SetTexture(assets->LoadAsset<TextureAsset>("Content/Textures/Fire_Explosion.dds"));
-		billboard->SetSize(Vector2D<F32>(size, size));
-		billboard->SetColumns(EXPLOSION_COLUMNS);
-		billboard->SetRows(EXPLOSION_ROWS);
-
-		Animator* animator = explosion->AddComponent<Animator>();
-		animator->Play(
-			EXPLOSION_FRAME_TRACK,
-			EXPLOSION_DURATION,
-			[](Actor* target, F32 frame)
-			{
-				if (BillboardRenderer* targetBillboard = target->GetComponent<BillboardRenderer>())
-				{
-					const U32 frameIndex = std::min(static_cast<U32>(std::max(0.0f, frame)), EXPLOSION_FRAME_COUNT - 1);
-					targetBillboard->SetFrameIndex(frameIndex);
-				}
-			},
-			[](Actor* target)
-			{
-				target->Destroy();
-			});
-	}
-}
 
 Quaternion<F32> ProjectileController::ComputeAimRotation(const Vector3D<F32>& direction) noexcept
 {
@@ -165,22 +86,29 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	}
 
 	const bool isTargetHit = nearestHit.actor->CompareTag(targetTag);
-	SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, isTargetHit ? 8.0f : 5.0f);
 
 	if (!isTargetHit)
 	{
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 5.0f));
 		owner->Destroy();
 		return;
 	}
 
+	bool hasEnemyDied = false;
 	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
 		health->TakeDamage(1);
+		hasEnemyDied = nearestHit.actor->CompareTag("Enemy") && nearestHit.actor->IsDestroyed();
 		LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.actor->GetName(), health->GetHealth());
 	}
 	else
 	{
 		nearestHit.actor->Destroy();
+	}
+
+	if (!hasEnemyDied)
+	{
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 8.0f));
 	}
 
 	LOG_INFO(

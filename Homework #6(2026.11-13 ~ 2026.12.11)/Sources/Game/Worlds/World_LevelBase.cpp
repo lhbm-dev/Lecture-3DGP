@@ -7,12 +7,14 @@
 #include "World_LevelBase.hpp"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <string>
 #include <utility>
 
 #include "../Actors/CombatActor.hpp"
 
+#include "../Components/ExplosionEffect.hpp"
 #include "../Components/HealthComponent.hpp"
 #include "../Components/PlayerCameraController.hpp"
 
@@ -45,8 +47,10 @@ void World_LevelBase::OnEnter(SystemContext& context)
 
 	enemyCount = 0;
 	totalEnemyCount = 0;
+	activeEnemyExplosions = 0;
 	hasPlayerDied = false;
 	isGameOver = false;
+	resultWorld = nullptr;
 	hpTextView = nullptr;
 	leftTextView = nullptr;
 
@@ -78,27 +82,32 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
-	if (!hasPlayerDied && enemyCount != 0)
+	if (!resultWorld)
 	{
-		return;
-	}
-
-	MyGame&         game = static_cast<MyGame&>(context.GetApp());
-	WorldSubsystem* worlds = GetWorldSubsystem();
-
-	// 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
-	if (hasPlayerDied)
-	{
-		isGameOver = game.RequestWorldChange(worlds->FindWorldByType<World_LevelFail>());
-		if (isGameOver)
+		if (!hasPlayerDied && enemyCount != 0)
 		{
-			LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
+			return;
 		}
 
+		WorldSubsystem* worlds = GetWorldSubsystem();
+
+		// 결과를 먼저 확정하며, 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
+		resultWorld = hasPlayerDied
+			? static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelFail>())
+			: static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelClear>());
+	}
+
+	if (activeEnemyExplosions != 0)
+	{
 		return;
 	}
 
-	isGameOver = game.RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
+	MyGame& game = static_cast<MyGame&>(context.GetApp());
+	isGameOver = game.RequestWorldChange(resultWorld);
+	if (isGameOver && dynamic_cast<World_LevelFail*>(resultWorld))
+	{
+		LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
+	}
 }
 
 void World_LevelBase::OnExit(SystemContext& context)
@@ -335,8 +344,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 		health->OnDead().AddListener(
 			[this, actor]()
 			{
-				actor->Destroy();
-				OnEnemyDead();
+				OnEnemyDead(actor);
 			});
 	}
 }
@@ -354,8 +362,55 @@ void World_LevelBase::OnPlayerDead()
 	}
 }
 
-void World_LevelBase::OnEnemyDead()
+void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
 {
+	static constexpr std::array MESH_PATHS{
+		"Content/Meshes/ExplosionDebris_01.tukmesh",
+		"Content/Meshes/ExplosionDebris_02.tukmesh",
+		"Content/Meshes/ExplosionDebris_03.tukmesh"
+	};
+
+	AssetSubsystem* assets = GetSystemContext().GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	const MeshAsset*    mesh = assets->LoadAsset<MeshAsset>(MESH_PATHS[enemyCount % MESH_PATHS.size()]);
+	const TextureAsset* baseColor = assets->LoadAsset<TextureAsset>("Content/Textures/ExplosionDebris_BaseColor.dds");
+	const TextureAsset* roughness = assets->LoadAsset<TextureAsset>("Content/Textures/ExplosionDebris_Roughness.dds");
+	if (!mesh || !baseColor || !roughness)
+	{
+		return;
+	}
+
+	Actor* effect = Instantiate(position);
+	effect->SetName("Enemy Debris");
+	ParticleRenderer* particles = effect->AddComponent<ParticleRenderer>();
+	particles->SetDebrisEffect(
+		mesh,
+		baseColor,
+		roughness,
+		[this]()
+		{
+			--activeEnemyExplosions;
+		});
+	++activeEnemyExplosions;
+}
+
+void World_LevelBase::OnEnemyDead(Actor* actor)
+{
+	const Transform* transform = actor->GetTransform();
+	Vector3D<F32>    position = transform->GetWorldPosition();
+	if (const BoxCollider* collider = actor->GetComponent<BoxCollider>())
+	{
+		position = transform->TransformPoint(collider->GetCenter());
+	}
+
+	SpawnEnemyDebris(position);
+
+	constexpr F32 EXPLOSION_SIZE = 12.0f;
+	static_cast<void>(SpawnExplosionBillboard(GetSystemContext(), this, position, EXPLOSION_SIZE));
+
+	actor->Destroy();
+
 	if (enemyCount > 0)
 	{
 		--enemyCount;

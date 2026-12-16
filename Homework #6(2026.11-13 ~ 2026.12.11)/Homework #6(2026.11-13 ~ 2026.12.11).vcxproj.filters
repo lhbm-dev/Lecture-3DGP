@@ -306,6 +306,9 @@
     <ClInclude Include="Sources\Framework\Graphics\RenderSubsystem.hpp">
       <Filter>Sources\Framework\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\ParticleRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Framework\Graphics\BillboardRenderer.hpp">
       <Filter>Sources\Framework\Graphics</Filter>
     </ClInclude>
@@ -585,6 +588,9 @@
     <ClInclude Include="Sources\Game\Components\PlayerTankController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Game\Components\ExplosionEffect.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Game\Components\ProjectileController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
@@ -690,6 +696,9 @@
       <Filter>Sources\Framework\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Framework\Graphics\RenderSubsystem.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\ParticleRenderer.cpp">
       <Filter>Sources\Framework\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Framework\Graphics\BillboardRenderer.cpp">
@@ -890,6 +899,9 @@
     <ClCompile Include="Sources\Game\Components\PlayerTankController.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Sources\Game\Components\ExplosionEffect.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Sources\Game\Components\ProjectileController.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
@@ -950,6 +962,15 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Content\Shaders\ParticleState.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+    <CustomBuild Include="Content\Shaders\DebrisParticle.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Particle.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\Billboard.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>

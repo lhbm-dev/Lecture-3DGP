@@ -68,6 +68,11 @@ namespace TUK
 		 */
 		static constexpr U32 TERRAIN_HEIGHT_ROOT_SLOT = 5;
 
+		/**
+		 * @brief 정점 셰이더에 제공할 파티클 상태 버퍼의 루트 파라미터 슬롯.
+		 */
+		static constexpr U32 PARTICLE_STATE_ROOT_SLOT = 7;
+
 		explicit GPUCommandBuffer(GPUCommandBufferCreateInfo&& createInfo) noexcept;
 
 		GPUCommandBuffer(const GPUCommandBuffer&) = delete;
