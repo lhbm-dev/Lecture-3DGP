@@ -7,6 +7,7 @@
 #include "RenderSubsystem.hpp"
 
 #include <array>
+#include <cstring>
 
 #include "../Core/Logger.hpp"
 #include "../Core/Types.hpp"
@@ -86,7 +87,7 @@ namespace TUK
 			ID3D12Device& d3dDevice)
 		{
 			constexpr U32                                                         CONSTANT_BUFFER_SLOT_COUNT = 3;
-			std::array<CD3DX12_ROOT_PARAMETER1, LightingConstants::ROOT_SLOT + 1> parameters{};
+			std::array<CD3DX12_ROOT_PARAMETER1, LightConstants::ROOT_SLOT + 1> parameters{};
 			for (U32 index = 0; index < CONSTANT_BUFFER_SLOT_COUNT; ++index)
 			{
 				parameters[index].InitAsConstantBufferView(
@@ -113,8 +114,8 @@ namespace TUK
 				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC,
 				D3D12_SHADER_VISIBILITY_DOMAIN);
 
-			parameters[LightingConstants::ROOT_SLOT].InitAsConstantBufferView(
-				LightingConstants::SHADER_REGISTER,
+			parameters[LightConstants::ROOT_SLOT].InitAsConstantBufferView(
+				LightConstants::SHADER_REGISTER,
 				0,
 				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC_WHILE_SET_AT_EXECUTE,
 				D3D12_SHADER_VISIBILITY_ALL);
@@ -179,8 +180,14 @@ namespace TUK
 		const Matrix4x4<F32>& view,
 		std::span<const LightBase* const> lights)
 	{
-		LightingConstants constants{};
-		bool              hasMainLight = false;
+		std::array<LightConstants, LightConstants::MAX_LIGHT_COUNT> constants{};
+		U32                                                         lightCount = 1;
+		bool                                                        hasMainLight = false;
+
+		constants.front() = {
+			.direction = { -0.5f, -1.0f, 0.5f },
+			.ambientColor = { 0.15f, 0.15f, 0.15f, 1.0f }
+		};
 
 		for (const LightBase* light : lights)
 		{
@@ -198,37 +205,36 @@ namespace TUK
 			{
 				if (!hasMainLight)
 				{
-					const LightConstants lightConstants = light->GetLightConstants();
-					constants.lightDirection = lightConstants.direction;
-					constants.lightIntensity = lightConstants.intensity;
-					constants.lightColor = lightConstants.color;
-					constants.ambientLightColor = lightConstants.ambientColor;
+					constants.front() = light->GetLightConstants();
 					hasMainLight = true;
 				}
 			}
-			else if (lightType == LightType::POINT && constants.pointLightCount < LightingConstants::MAX_POINT_LIGHT_COUNT)
+			else if (lightType == LightType::POINT && lightCount < LightConstants::MAX_LIGHT_COUNT)
 			{
-				const LightConstants lightConstants = light->GetLightConstants();
-				const bool           canUsePointLight = lightConstants.range > 0.0f && lightConstants.intensity > 0.0f;
+				LightConstants lightConstants = light->GetLightConstants();
+				const bool     canUsePointLight = lightConstants.range > 0.0f && lightConstants.intensity > 0.0f;
 
 				if (canUsePointLight)
 				{
-					constants.pointLights[constants.pointLightCount] = {
-						.position = view.MultiplyPoint(lightConstants.position),
-						.range = lightConstants.range,
-						.color = lightConstants.color * lightConstants.intensity
-					};
-					++constants.pointLightCount;
+					lightConstants.position = view.MultiplyPoint(lightConstants.position);
+					constants[lightCount] = lightConstants;
+					++lightCount;
 				}
 			}
 
-			if (hasMainLight && constants.pointLightCount == LightingConstants::MAX_POINT_LIGHT_COUNT)
+			if (hasMainLight && lightCount == LightConstants::MAX_LIGHT_COUNT)
 			{
 				break;
 			}
 		}
 
-		return GetGPUCommandBuffer().SetGraphicsConstants(constants);
+		// LightBuffer의 배열 끝에 셰이더가 순회할 광원 수를 기록합니다.
+		constexpr USize COUNT_OFFSET = sizeof(LightConstants) * LightConstants::MAX_LIGHT_COUNT;
+
+		std::array<Byte, COUNT_OFFSET + sizeof(U32)> bytes;
+		std::memcpy(bytes.data(), constants.data(), COUNT_OFFSET);
+		std::memcpy(bytes.data() + COUNT_OFFSET, &lightCount, sizeof(lightCount));
+		return GetGPUCommandBuffer().SetGraphicsConstants(LightConstants::ROOT_SLOT, std::span<const Byte>{ bytes });
 	}
 
 	SystemStatus RenderSubsystem::OnStartup([[maybe_unused]] SystemContext& context)

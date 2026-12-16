@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include <array>
-
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
@@ -19,10 +17,26 @@ namespace TUK
 {
 	/**
 	 * @struct LightConstants
-	 * @brief 광원 하나의 공통 조명 속성을 정의합니다.
+	 * @brief 광원 하나를 셰이더에 전달하는 공통 상수 레이아웃을 정의합니다.
 	 */
 	struct LightConstants final
 	{
+		/**
+		 * @brief 루트 서명의 광원 배열 바인딩 슬롯 번호.
+		 */
+		static constexpr U32 ROOT_SLOT = 6;
+
+		/**
+		 * @brief 셰이더의 광원 상수 버퍼 레지스터 번호.
+		 */
+		static constexpr U32 SHADER_REGISTER = 4;
+
+		/**
+		 * @brief 상수 버퍼가 담는 최대 광원 수.
+		 * @note 첫 슬롯에는 주 방향광을 배치합니다.
+		 */
+		static constexpr U32 MAX_LIGHT_COUNT = 17;
+
 		/**
 		 * @brief 광원의 위치.
 		 * @note 점광원은 상수 버퍼에 쓸 때 월드 공간에서 뷰 공간으로 변환합니다.
@@ -56,28 +70,6 @@ namespace TUK
 	};
 
 	/**
-	 * @struct PointLightConstants
-	 * @brief 점광원의 뷰 공간 위치, 범위 및 유효 색상을 전달하는 레이아웃을 정의합니다.
-	 */
-	struct PointLightConstants final
-	{
-		/**
-		 * @brief 뷰 공간의 광원 위치.
-		 */
-		Vector3D<F32> position{};
-
-		/**
-		 * @brief 광원에서 빛이 도달하는 최대 거리.
-		 */
-		F32 range = 0.0f;
-
-		/**
-		 * @brief 밝기 배율을 반영한 광원 색상.
-		 */
-		ColorRGBA<F32> color{};
-	};
-
-	/**
 	 * @struct CameraConstants
 	 * @brief 뷰 행렬과 투영 행렬을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
 	 */
@@ -97,58 +89,6 @@ namespace TUK
 		 * @brief 카메라 공간 좌표를 클립 공간으로 변환하는 투영 행렬.
 		 */
 		Matrix4x4<F32> projection{};
-	};
-
-	/**
-	 * @struct LightingConstants
-	 * @brief 렌더링에 사용하는 방향광, 주변광 및 점광원 상수를 정의합니다.
-	 */
-	struct LightingConstants final
-	{
-		/**
-		 * @brief 루트 서명의 조명 상수 바인딩 슬롯 번호.
-		 */
-		static constexpr U32 ROOT_SLOT = 6;
-
-		/**
-		 * @brief 셰이더의 조명 상수 버퍼 레지스터 번호.
-		 */
-		static constexpr U32 SHADER_REGISTER = 4;
-
-		/**
-		 * @brief 카메라별로 전달할 최대 점광원 수.
-		 */
-		static constexpr U32 MAX_POINT_LIGHT_COUNT = 16;
-
-		/**
-		 * @brief 주 방향광의 빛 진행 방향 벡터.
-		 */
-		Vector3D<F32> lightDirection{ -0.5f, -1.0f, 0.5f };
-
-		/**
-		 * @brief 주 방향광 색상에 곱하는 밝기 세기.
-		 */
-		F32 lightIntensity = 1.0f;
-
-		/**
-		 * @brief 주 방향광이 표면에 비추는 색상.
-		 */
-		ColorRGBA<F32> lightColor{ 1.0f, 1.0f, 1.0f, 1.0f };
-
-		/**
-		 * @brief 간접 조명 계산에 적용하는 주변광 색상.
-		 */
-		ColorRGBA<F32> ambientLightColor{ 0.15f, 0.15f, 0.15f, 1.0f };
-
-		/**
-		 * @brief 해당 카메라로 렌더링할 때 사용할 점광원 상수.
-		 */
-		std::array<PointLightConstants, MAX_POINT_LIGHT_COUNT> pointLights{};
-
-		/**
-		 * @brief 점광원 배열에 채워진 유효 원소 수.
-		 */
-		U32 pointLightCount = 0;
 	};
 
 	/**

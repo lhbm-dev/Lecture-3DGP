@@ -108,6 +108,53 @@ float3 EvaluateDirectLight(
 	return (diffuse + specular) * (nDotL * radiance);
 }
 
+float3 EvaluateDirectionalLight(
+	LightConstants light,
+	float3 toLight,
+	float3 normal,
+	float3 viewDirection,
+	float3 diffuse,
+	float3 reflectance,
+	float shininess)
+{
+	return EvaluateDirectLight(
+		normal,
+		viewDirection,
+		toLight,
+		diffuse,
+		reflectance,
+		shininess,
+		light.color.rgb * light.intensity);
+}
+
+float3 EvaluatePointLight(
+	LightConstants light,
+	float3 viewPosition,
+	float3 normal,
+	float3 viewDirection,
+	float3 diffuse,
+	float3 reflectance,
+	float shininess)
+{
+	float3 offset = light.position - viewPosition;
+	float distanceToLight = length(offset);
+	if (distanceToLight <= 0.0f || distanceToLight >= light.range)
+	{
+		return 0.0f;
+	}
+
+	float falloff = 1.0f - distanceToLight / light.range;
+	float attenuation = falloff * falloff;
+	return EvaluateDirectLight(
+		normal,
+		viewDirection,
+		offset / distanceToLight,
+		diffuse,
+		reflectance,
+		shininess,
+		(light.color.rgb * light.intensity) * attenuation);
+}
+
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {
@@ -163,37 +210,27 @@ float4 PSMain(VSOutput input)
 
 	float3 diffuse = surfaceColor.rgb * (1.0f - metalness);
 	float3 reflectance = lerp(dielectricSpecular, surfaceColor.rgb, metalness);
-	float3 ambient = surfaceColor.rgb * (ambientLightColor.rgb * ambientOcclusion);
-	float3 directLight = EvaluateDirectLight(
+	LightConstants mainLight = lights[0];
+	float3 ambient = surfaceColor.rgb * (mainLight.ambientColor.rgb * ambientOcclusion);
+	float3 directLight = EvaluateDirectionalLight(
+		mainLight,
+		input.lightDirection,
 		normal,
 		viewDirection,
-		input.lightDirection,
 		diffuse,
 		reflectance,
-		shininess,
-		lightColor.rgb * lightIntensity);
+		shininess);
 
-	for (uint index = 0u; index < pointLightCount; ++index)
+	for (uint index = 1u; index < lightCount; ++index)
 	{
-		PointLightConstants light = pointLights[index];
-		float3 offset = light.position - input.viewPosition;
-		float distanceToLight = length(offset);
-		if (distanceToLight <= 0.0f || distanceToLight >= light.range)
-		{
-			continue;
-		}
-
-		// 범위 경계에서 조명 기여도가 부드럽게 0으로 수렴합니다.
-		float falloff = 1.0f - distanceToLight / light.range;
-		float attenuation = falloff * falloff;
-		directLight += EvaluateDirectLight(
+		directLight += EvaluatePointLight(
+			lights[index],
+			input.viewPosition,
 			normal,
 			viewDirection,
-			offset / distanceToLight,
 			diffuse,
 			reflectance,
-			shininess,
-			light.color.rgb * attenuation);
+			shininess);
 	}
 
 	float3 litColor = ambient + directLight + emissive;

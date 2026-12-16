@@ -5,18 +5,44 @@
 
 #pragma pack_matrix(row_major)
 
-// LightingConstants::MAX_POINT_LIGHT_COUNT와 같은 배열 길이를 사용합니다.
-static const uint MAX_POINT_LIGHT_COUNT = 16u;
+// LightConstants::MAX_LIGHT_COUNT와 같은 배열 길이를 사용하며 첫 슬롯은 주 방향광입니다.
+static const uint MAX_LIGHT_COUNT = 17u;
 
 /**
- * @struct PointLightConstants
- * @brief 점광원의 뷰 공간 위치, 범위 및 유효 색상을 정의합니다.
+ * @struct LightConstants
+ * @brief 광원 하나의 공통 셰이더 상수를 정의합니다.
  */
-struct PointLightConstants
+struct LightConstants
 {
+	/**
+	 * @brief 뷰 공간으로 변환된 광원의 위치.
+	 */
 	float3 position;
-	float  range;
+
+	/**
+	 * @brief 점광원의 유효 범위.
+	 */
+	float range;
+
+	/**
+	 * @brief 빛이 진행하는 월드 방향.
+	 */
+	float3 direction;
+
+	/**
+	 * @brief 광원 색상에 곱하는 밝기 배율.
+	 */
+	float intensity;
+
+	/**
+	 * @brief 밝기 배율을 적용하기 전의 광원 색상.
+	 */
 	float4 color;
+
+	/**
+	 * @brief 주 방향광과 함께 적용할 주변광 색상.
+	 */
+	float4 ambientColor;
 };
 
 cbuffer CameraConstants : register(b0)
@@ -25,14 +51,10 @@ cbuffer CameraConstants : register(b0)
 	float4x4 projection;
 };
 
-cbuffer LightingConstants : register(b4)
+cbuffer LightBuffer : register(b4)
 {
-	float3   lightDirection;
-	float    lightIntensity;
-	float4   lightColor;
-	float4   ambientLightColor;
-	PointLightConstants pointLights[MAX_POINT_LIGHT_COUNT];
-	uint     pointLightCount;
+	LightConstants lights[MAX_LIGHT_COUNT];
+	uint lightCount;
 };
 
 cbuffer ObjectConstants : register(b1)
@@ -122,6 +144,6 @@ VSOutput BuildRasterVertex(VSInput input)
 	output.textureScrollMask = GetTextureScrollMask(input.uv0);
 
 	output.viewPosition = position.xyz;
-	output.lightDirection = normalize(mul(float4(-lightDirection, 0.0f), view).xyz);
+	output.lightDirection = normalize(mul(float4(-lights[0].direction, 0.0f), view).xyz);
 	return output;
 }
