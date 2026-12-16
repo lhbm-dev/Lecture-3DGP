@@ -122,7 +122,7 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
 
-	CreateSkybox(assets, "Skybox Day", "Content/Cubemaps/Polyverse Skies - Blue Sky/Polyverse Skies - Blue Sky.dds");
+	CreateSkybox(assets, "Skybox Day", "Content/Cubemaps/Atmospheric Sky/Atmospheric Day.dds");
 	CreateDirectionalLight(
 		groundSpawn.GetY() + 100.0f,
 		{ 55.0f, -45.0f, 0.0f },

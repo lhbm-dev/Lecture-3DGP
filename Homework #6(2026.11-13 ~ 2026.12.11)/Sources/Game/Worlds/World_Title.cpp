@@ -128,7 +128,7 @@ namespace
 
 			SkyboxRenderer* dayRenderer = daySkybox->AddComponent<SkyboxRenderer>();
 			dayRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(
-				"Content/Cubemaps/Polyverse Skies - Blue Sky/Polyverse Skies - Blue Sky.dds"));
+				"Content/Cubemaps/Atmospheric Sky/Atmospheric Day.dds"));
 			dayRenderer->SetMaterial(skyboxMaterial);
 		}
 
@@ -139,7 +139,7 @@ namespace
 
 			SkyboxRenderer* nightRenderer = nightSkybox->AddComponent<SkyboxRenderer>();
 			nightRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(
-				"Content/Cubemaps/Polyverse Skies - Night Sky/Polyverse Skies - Night Sky.dds"));
+				"Content/Cubemaps/Atmospheric Sky/Atmospheric Night.dds"));
 			nightRenderer->SetMaterial(skyboxMaterial);
 			sequence->SetNightSkybox(nightRenderer);
 		}

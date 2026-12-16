@@ -112,10 +112,7 @@ USize World_LevelJet::CreateLevel(SystemContext& context, AssetSubsystem* assets
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
 	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + FLIGHT_ALTITUDE);
 
-	CreateSkybox(
-		assets,
-		"Skybox Night",
-		"Content/Cubemaps/Polyverse Skies - Night Sky/Polyverse Skies - Night Sky.dds");
+	CreateSkybox(assets, "Skybox Night", "Content/Cubemaps/Atmospheric Sky/Atmospheric Night.dds");
 	CreateDirectionalLight(
 		groundSpawn.GetY() + 200.0f,
 		{ 65.0f, 135.0f, 0.0f },
