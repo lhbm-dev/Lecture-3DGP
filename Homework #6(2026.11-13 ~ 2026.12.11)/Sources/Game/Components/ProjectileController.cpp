@@ -14,6 +14,8 @@
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
 
+#include "../Worlds/World_LevelBase.hpp"
+
 #include "ExplosionEffect.hpp"
 #include "HealthComponent.hpp"
 #include "TerrainDecalRenderer.hpp"
@@ -99,18 +101,19 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		return;
 	}
 
-	if (!nearestHit.actor->CompareTag(targetTag))
-	{
-		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 5.0f));
-		owner->Destroy();
-		return;
-	}
-
 	bool hasEnemyDied = false;
 	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
 		health->TakeDamage(1);
 		hasEnemyDied = nearestHit.actor->CompareTag("Enemy") && nearestHit.actor->IsDestroyed();
+		if (nearestHit.actor->CompareTag("Player") || nearestHit.actor->CompareTag("Enemy"))
+		{
+			if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
+			{
+				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = launchDirection });
+			}
+		}
+
 		LOG_INFO("대상 피격: 이름={}, 현재 체력={}", nearestHit.actor->GetName(), health->GetHealth());
 	}
 	else

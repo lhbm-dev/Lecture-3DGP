@@ -591,6 +591,9 @@
     <ClInclude Include="Sources\Game\Components\TerrainDecalRenderer.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Game\Components\ImpactScorchRenderer.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Game\Components\ExplosionEffect.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
@@ -905,6 +908,9 @@
     <ClCompile Include="Sources\Game\Components\TerrainDecalRenderer.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Sources\Game\Components\ImpactScorchRenderer.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Sources\Game\Components\ExplosionEffect.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
@@ -972,6 +978,9 @@
       <Filter>Content\Shaders</Filter>
     </None>
     <CustomBuild Include="Content\Shaders\DebrisParticle.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ImpactScorch.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\TerrainDecal.hlsl">

@@ -16,6 +16,7 @@
 
 #include "../Components/ExplosionEffect.hpp"
 #include "../Components/HealthComponent.hpp"
+#include "../Components/ImpactScorchRenderer.hpp"
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/TerrainDecalRenderer.hpp"
 
@@ -36,6 +37,16 @@
 
 using namespace TUK;
 
+void World_LevelBase::AddImpactScorch(Actor* target, const Ray& ray)
+{
+	if (!impactScorchPipeline || !impactScorchTexture || target->IsDestroyed())
+	{
+		return;
+	}
+
+	ImpactScorchRenderer::PlaceMark(target, ray, impactScorchTexture, *impactScorchPipeline);
+}
+
 void World_LevelBase::OnEnter(SystemContext& context)
 {
 	MyGame& game = static_cast<MyGame&>(context.GetApp());
@@ -54,6 +65,21 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	resultWorld = nullptr;
 	hpTextView = nullptr;
 	leftTextView = nullptr;
+
+	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/ImpactScorch.dds");
+	const RenderSubsystem* renderer = context.GetEngineSubsystem<RenderSubsystem>();
+	if (renderer && impactScorchTexture)
+	{
+		auto pipeline = ImpactScorchRenderer::CreatePipeline(assets, renderer->GetGPUDevice());
+		if (pipeline)
+		{
+			impactScorchPipeline.emplace(std::move(*pipeline));
+		}
+		else
+		{
+			LOG_ERROR("피격 자국 파이프라인을 생성하지 못했습니다: {}", pipeline.error());
+		}
+	}
 
 	totalEnemyCount = CreateLevel(context, assets);
 	enemyCount = totalEnemyCount;
@@ -132,6 +158,8 @@ void World_LevelBase::OnExit(SystemContext& context)
 	hpTextView = nullptr;
 	leftTextView = nullptr;
 	OnLevelExit();
+	impactScorchPipeline.reset();
+	impactScorchTexture = nullptr;
 }
 
 TerrainDecalRenderer* World_LevelBase::GetTerrainDecalRenderer() noexcept

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -17,6 +18,7 @@
 #include "Framework/Actors.hpp"
 
 #include "Framework/Graphics.hpp"
+#include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
 #include "Framework/UI.hpp"
@@ -36,6 +38,13 @@ public:
 	 * @return 남아 있는 적의 수
 	 */
 	[[nodiscard]] TUK::USize GetEnemyCount() const noexcept;
+
+	/**
+	 * @brief 피격된 전투 액터의 표면에 그을음을 배치합니다.
+	 * @param[in,out] target 피격된 플레이어 또는 적 액터
+	 * @param[in] ray 피격을 일으킨 광선
+	 */
+	void AddImpactScorch(TUK::Actor* target, const TUK::Ray& ray);
 
 protected:
 	/**
@@ -233,6 +242,16 @@ private:
 	 * @brief 폭발 재생이 끝난 뒤 표시할 결과 월드.
 	 */
 	TUK::WorldBase* resultWorld = nullptr;
+
+	/**
+	 * @brief 해당 스테이지의 피격 자국을 그리는 공용 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> impactScorchPipeline;
+
+	/**
+	 * @brief 피격 자국에 사용하는 그을음 텍스처.
+	 */
+	const TUK::TextureAsset* impactScorchTexture = nullptr;
 
 	/**
 	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.
