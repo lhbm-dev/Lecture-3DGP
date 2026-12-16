@@ -94,11 +94,11 @@ SystemStatus MyGame::Startup(SystemContext& context)
 
 	worldSubsystem->OnWorldEnterCompleted() += [this](const World*)
 	{
-		worldTransition.Close();
+		worldTransition.EnterComplete();
 	};
 	worldSubsystem->OnWorldExitCompleted() += [this](const World*)
 	{
-		worldTransition.OpenComplete();
+		worldTransition.ExitComplete();
 	};
 
 	if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
@@ -115,8 +115,8 @@ SystemStatus MyGame::Startup(SystemContext& context)
 
 SystemStatus MyGame::Routine(SystemContext& context)
 {
-	// 직전 프레임에서 암전을 마친 뒤 월드 교체를 요청합니다.
-	if (pendingWorld && worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
+	// 직전 프레임의 렌더링에서 문구를 완전히 표시한 뒤 월드 교체를 요청합니다.
+	if (pendingWorld && worldTransition.IsLoadingLogoFullyVisible())
 	{
 		WorldSubsystem* worlds = GetSubsystem<WorldSubsystem>();
 		ASSERT_FMT(worlds, "월드 서브시스템이 nullptr입니다.");
@@ -126,7 +126,7 @@ SystemStatus MyGame::Routine(SystemContext& context)
 
 		if (!accepted)
 		{
-			worldTransition.Close();
+			worldTransition.EnterComplete();
 		}
 	}
 
@@ -136,7 +136,7 @@ SystemStatus MyGame::Routine(SystemContext& context)
 		return status;
 	}
 
-	worldTransition.Update(context);
+	worldTransition.UpdateOverlay(context);
 	return status;
 }
 
@@ -177,6 +177,6 @@ bool MyGame::RequestWorldChange(World* targetWorld)
 	}
 
 	pendingWorld = targetWorld;
-	worldTransition.Open();
+	worldTransition.Exit();
 	return true;
 }
