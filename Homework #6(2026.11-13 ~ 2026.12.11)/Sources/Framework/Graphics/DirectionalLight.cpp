@@ -49,7 +49,7 @@ namespace TUK
 	DirectionalLightConstants DirectionalLight::GetConstants() const noexcept
 	{
 		return DirectionalLightConstants{ .direction = GetDirection(),
-										  .intensity = intensity,
+										  .intensity = GetIntensity(),
 										  .color = GetEffectiveColor(),
 										  .ambientColor = GetEffectiveAmbientColor() };
 	}

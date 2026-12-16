@@ -21,6 +21,7 @@
 #include "Graphics/GPUSwapChain.hpp"
 #include "Graphics/GPUTarget.hpp"
 #include "Graphics/GPUTexture2D.hpp"
+#include "Graphics/LightBase.hpp"
 #include "Graphics/MeshRenderer.hpp"
 #include "Graphics/MeshVertex.hpp"
 #include "Graphics/RenderPlugin.hpp"
