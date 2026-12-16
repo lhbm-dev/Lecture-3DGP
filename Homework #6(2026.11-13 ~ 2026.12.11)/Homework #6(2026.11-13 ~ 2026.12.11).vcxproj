@@ -309,7 +309,6 @@
     <ClInclude Include="Sources\Game\Components\TitleAnimationSequence.hpp" />
     <ClInclude Include="Sources\Game\Core\MyEngine.hpp" />
     <ClInclude Include="Sources\Game\Core\MyGame.hpp" />
-    <ClInclude Include="Sources\Game\Core\MyWorldSubsystem.hpp" />
     <ClInclude Include="Sources\Game\Worlds\World_LevelClear.hpp" />
     <ClInclude Include="Sources\Game\Worlds\World_LevelFail.hpp" />
     <ClInclude Include="Sources\Game\Worlds\World_LevelBase.hpp" />
@@ -416,7 +415,6 @@
     <ClCompile Include="Sources\Game\Components\TitleAnimationSequence.cpp" />
     <ClCompile Include="Sources\Game\Core\MyEngine.cpp" />
     <ClCompile Include="Sources\Game\Core\MyGame.cpp" />
-    <ClCompile Include="Sources\Game\Core\MyWorldSubsystem.cpp" />
     <ClCompile Include="Sources\Game\Main.cpp" />
     <ClCompile Include="Sources\Game\Worlds\World_LevelClear.cpp" />
     <ClCompile Include="Sources\Game\Worlds\World_LevelFail.cpp" />

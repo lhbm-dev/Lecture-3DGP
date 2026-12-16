@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "World_LevelFail.hpp"
 
+#include "../Core/MyGame.hpp"
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -19,6 +21,8 @@ using namespace TUK;
 
 void World_LevelFail::OnEnter(SystemContext& context)
 {
+	MyGame& game = static_cast<MyGame&>(context.GetApp());
+
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
@@ -91,10 +95,10 @@ void World_LevelFail::OnEnter(SystemContext& context)
 		{
 			returnText->SetColor(ColorRGBA<F32>::GetWhite());
 		};
-		returnButton->OnClick() += [this]()
+		returnButton->OnClick() += [this, &game]()
 		{
 			WorldSubsystem* worlds = GetWorldSubsystem();
-			static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+			static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_Title>()));
 		};
 	}
 
@@ -104,10 +108,10 @@ void World_LevelFail::OnEnter(SystemContext& context)
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
 		returnListenerId = cancelAction->OnStarted().AddListener(
-			[this](const InputActionContext&)
+			[this, &game](const InputActionContext&)
 			{
 				WorldSubsystem* worlds = GetWorldSubsystem();
-				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_Title>()));
 			});
 	}
 }

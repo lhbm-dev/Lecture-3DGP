@@ -9,6 +9,7 @@
 #include <array>
 
 #include "../Components/TitleAnimationSequence.hpp"
+#include "../Core/MyGame.hpp"
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -210,9 +211,10 @@ namespace
 	 * @brief 타이틀 화면의 메뉴 버튼 3종을 생성하고 페이드 및 클릭 동작을 연결합니다.
 	 * @param[in,out] world UI를 배치할 월드
 	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
-	 * @param[in,out] worlds 스테이지 전환과 종료를 처리할 월드 서브시스템
+	 * @param[in,out] worlds 스테이지 조회와 종료를 처리할 월드 서브시스템
+	 * @param[in,out] game 암전과 월드 교체를 조율할 게임
 	 */
-	void CreateTitleButtons(World& world, AssetSubsystem* assets, WorldSubsystem* worlds)
+	void CreateTitleButtons(World& world, AssetSubsystem* assets, WorldSubsystem* worlds, MyGame& game)
 	{
 		{
 			Entity* tankEntity = world.Instantiate();
@@ -244,9 +246,9 @@ namespace
 			{
 				tankText->SetColor(ColorRGBA<F32>::GetWhite());
 			};
-			tankButton->OnClick() += [worlds]()
+			tankButton->OnClick() += [worlds, &game]()
 			{
-				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelTank>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelTank>()));
 			};
 		}
 
@@ -280,9 +282,9 @@ namespace
 			{
 				jetText->SetColor(ColorRGBA<F32>::GetWhite());
 			};
-			jetButton->OnClick() += [worlds]()
+			jetButton->OnClick() += [worlds, &game]()
 			{
-				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelJet>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelJet>()));
 			};
 		}
 
@@ -355,6 +357,6 @@ void World_Title::OnEnter(SystemContext& context)
 	CreateTitleSkyboxes(*this, assets, sequence);
 	CreateTitleLight(*this);
 	CreateTitleLogo(*this, assets);
-	CreateTitleButtons(*this, assets, GetWorldSubsystem());
+	CreateTitleButtons(*this, assets, GetWorldSubsystem(), static_cast<MyGame&>(context.GetApp()));
 	CreateStudentInfo(*this, assets);
 }

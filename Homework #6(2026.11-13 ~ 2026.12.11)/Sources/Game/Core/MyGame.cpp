@@ -14,11 +14,10 @@
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
 #include "Framework/Objects.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
-
-#include "MyWorldSubsystem.hpp"
 
 using namespace TUK;
 
@@ -29,7 +28,7 @@ SystemStatus MyGame::Startup(SystemContext& context)
 		return SystemStatus::FAILURE;
 	}
 
-	if (!AddPlugin<WorldPlugin<MyWorldSubsystem>>(context))
+	if (!AddPlugin<WorldPlugin<>>(context))
 	{
 		return SystemStatus::FAILURE;
 	}
@@ -58,7 +57,7 @@ SystemStatus MyGame::Startup(SystemContext& context)
 		cancelAction->AddButtonBinding(KeyCode::ESCAPE);
 	}
 
-	MyWorldSubsystem* worldSubsystem = GetSubsystem<MyWorldSubsystem>();
+	WorldSubsystem* worldSubsystem = GetSubsystem<WorldSubsystem>();
 	ASSERT_FMT(worldSubsystem, "월드 서브시스템이 nullptr입니다.");
 
 	worldSubsystem->AddWorld(std::make_unique<World_Title>());
@@ -90,5 +89,94 @@ SystemStatus MyGame::Startup(SystemContext& context)
 
 	result.value()->SetClientSize(options.size);
 
+	worldTransition.Reset();
+	pendingWorld = nullptr;
+
+	worldSubsystem->OnWorldEnterCompleted() += [this](const World*)
+	{
+		worldTransition.Close();
+	};
+	worldSubsystem->OnWorldExitCompleted() += [this](const World*)
+	{
+		worldTransition.OpenComplete();
+	};
+
+	if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
+	{
+		renderTransitionListenerId = renderSubsystem->OnRender().AddListener(
+			[this](SystemContext& renderContext)
+			{
+				worldTransition.Render(renderContext);
+			});
+	}
+
 	return App::Startup(context);
+}
+
+SystemStatus MyGame::Routine(SystemContext& context)
+{
+	// 직전 프레임에서 암전을 마친 뒤 월드 교체를 요청합니다.
+	if (pendingWorld && worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
+	{
+		WorldSubsystem* worlds = GetSubsystem<WorldSubsystem>();
+		ASSERT_FMT(worlds, "월드 서브시스템이 nullptr입니다.");
+
+		const bool accepted = worlds->RequestWorldChange(pendingWorld);
+		pendingWorld = nullptr;
+
+		if (!accepted)
+		{
+			worldTransition.Close();
+		}
+	}
+
+	const SystemStatus status = App::Routine(context);
+	if (status != SystemStatus::CONTINUE)
+	{
+		return status;
+	}
+
+	worldTransition.Update(context);
+	return status;
+}
+
+void MyGame::Shutdown(SystemContext& context)
+{
+	if (renderTransitionListenerId != 0)
+	{
+		if (RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>())
+		{
+			renderSubsystem->OnRender().RemoveListener(renderTransitionListenerId);
+		}
+
+		renderTransitionListenerId = 0;
+	}
+
+	pendingWorld = nullptr;
+	App::Shutdown(context);
+}
+
+bool MyGame::RequestWorldChange(World* targetWorld)
+{
+	if (pendingWorld || worldTransition.GetState() == TransitionState::OPEN_COMPLETE)
+	{
+		return false;
+	}
+
+	const WorldSubsystem* worlds = GetSubsystem<WorldSubsystem>();
+	ASSERT_FMT(worlds, "월드 서브시스템이 nullptr입니다.");
+
+	if (!targetWorld || targetWorld == worlds->GetCurrentWorld())
+	{
+		return false;
+	}
+
+	if (!targetWorld->IsRegisteredWith(worlds))
+	{
+		return false;
+	}
+
+	pendingWorld = targetWorld;
+	worldTransition.Open();
+	return true;
 }

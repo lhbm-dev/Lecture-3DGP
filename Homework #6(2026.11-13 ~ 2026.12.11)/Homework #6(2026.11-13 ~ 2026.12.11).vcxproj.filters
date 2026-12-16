@@ -582,9 +582,6 @@
     <ClInclude Include="Sources\Game\Core\MyGame.hpp">
       <Filter>Sources\Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Game\Core\MyWorldSubsystem.hpp">
-      <Filter>Sources\Game\Core</Filter>
-    </ClInclude>
     <ClInclude Include="Sources\Game\Worlds\World_LevelClear.hpp">
       <Filter>Sources\Game\Worlds</Filter>
     </ClInclude>
@@ -858,9 +855,6 @@
       <Filter>Sources\Game\Core</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\Core\MyGame.cpp">
-      <Filter>Sources\Game\Core</Filter>
-    </ClCompile>
-    <ClCompile Include="Sources\Game\Core\MyWorldSubsystem.cpp">
       <Filter>Sources\Game\Core</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\Main.cpp">

@@ -14,6 +14,8 @@
 #include "../Components/HealthComponent.hpp"
 #include "../Components/PlayerCameraController.hpp"
 
+#include "../Core/MyGame.hpp"
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -31,6 +33,8 @@ using namespace TUK;
 
 void World_LevelBase::OnEnter(SystemContext& context)
 {
+	MyGame& game = static_cast<MyGame&>(context.GetApp());
+
 	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
@@ -52,10 +56,10 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
 		cancelListenerId = cancelAction->OnStarted().AddListener(
-			[this](const InputActionContext&)
+			[this, &game](const InputActionContext&)
 			{
 				WorldSubsystem* worlds = GetWorldSubsystem();
-				static_cast<void>(worlds->RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_Title>()));
 			});
 	}
 }
@@ -77,11 +81,13 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
-	// 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
+	MyGame&         game = static_cast<MyGame&>(context.GetApp());
 	WorldSubsystem* worlds = GetWorldSubsystem();
+
+	// 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
 	if (hasPlayerDied)
 	{
-		isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelFail>());
+		isGameOver = game.RequestWorldChange(worlds->FindWorldByType<World_LevelFail>());
 		if (isGameOver)
 		{
 			LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
@@ -90,7 +96,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
-	isGameOver = worlds->RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
+	isGameOver = game.RequestWorldChange(worlds->FindWorldByType<World_LevelClear>());
 }
 
 void World_LevelBase::OnExit(SystemContext& context)
