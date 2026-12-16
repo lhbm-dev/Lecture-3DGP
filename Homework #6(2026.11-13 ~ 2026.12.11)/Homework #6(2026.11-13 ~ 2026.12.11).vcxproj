@@ -213,6 +213,7 @@
     <ClInclude Include="Sources\Framework\Content\AnimationTrack.hpp" />
     <ClInclude Include="Sources\Framework\Graphics\GPUComputePipeline.hpp" />
     <ClInclude Include="Sources\Framework\Graphics\LightBase.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\PointLight.hpp" />
     <ClInclude Include="Sources\Framework\Objects.hpp" />
     <ClInclude Include="Sources\Framework\Objects\Component.hpp" />
     <ClInclude Include="Sources\Framework\Objects\Entity.hpp" />
@@ -365,6 +366,7 @@
     <ClCompile Include="Sources\Framework\Graphics\Camera.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\DirectionalLight.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\LightBase.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\PointLight.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\GPUCommandBuffer.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\GPUDevice.cpp" />
     <ClCompile Include="Sources\Framework\Graphics\GPUSwapChain.cpp" />

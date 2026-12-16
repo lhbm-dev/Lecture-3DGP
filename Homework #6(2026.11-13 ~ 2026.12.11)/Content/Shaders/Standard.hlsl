@@ -90,6 +90,24 @@ float3 GetSurfaceNormal(VSOutput input, float2 sampleUV)
 	return normalize(tangent * tangentNormal.x + bitangent * tangentNormal.y + normal * tangentNormal.z);
 }
 
+float3 EvaluateDirectLight(
+	float3 normal,
+	float3 viewDirection,
+	float3 toLight,
+	float3 diffuse,
+	float3 reflectance,
+	float shininess,
+	float3 radiance)
+{
+	float3 halfDirection = viewDirection + toLight;
+	halfDirection *= rsqrt(max(dot(halfDirection, halfDirection), 1e-6f));
+
+	float nDotL = saturate(dot(normal, toLight));
+	float nDotH = saturate(dot(normal, halfDirection));
+	float3 specular = reflectance * pow(nDotH, shininess);
+	return (diffuse + specular) * (nDotL * radiance);
+}
+
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {
@@ -140,19 +158,44 @@ float4 PSMain(VSOutput input)
 
 	float3 normal = GetSurfaceNormal(input, sampleUV);
 	float3 viewDirection = projection._44 == 1.0f ? float3(0.0f, 0.0f, -1.0f) : normalize(-input.viewPosition);
-	float3 halfDirection = viewDirection + input.lightDirection;
-	halfDirection *= rsqrt(max(dot(halfDirection, halfDirection), 1e-6f));
-
-	float nDotL = saturate(dot(normal, input.lightDirection));
-	float nDotH = saturate(dot(normal, halfDirection));
 	float smoothness = 1.0f - surfaceRoughness;
 	float shininess = lerp(4.0f, 128.0f, smoothness * smoothness);
 
 	float3 diffuse = surfaceColor.rgb * (1.0f - metalness);
 	float3 reflectance = lerp(dielectricSpecular, surfaceColor.rgb, metalness);
-	float3 specular = reflectance * pow(nDotH, shininess);
 	float3 ambient = surfaceColor.rgb * (ambientLightColor.rgb * ambientOcclusion);
-	float3 directLight = (diffuse + specular) * (nDotL * lightColor.rgb * lightIntensity);
+	float3 directLight = EvaluateDirectLight(
+		normal,
+		viewDirection,
+		input.lightDirection,
+		diffuse,
+		reflectance,
+		shininess,
+		lightColor.rgb * lightIntensity);
+
+	for (uint index = 0u; index < pointLightCount; ++index)
+	{
+		PointLightConstants light = pointLights[index];
+		float3 offset = light.position - input.viewPosition;
+		float distanceToLight = length(offset);
+		if (distanceToLight <= 0.0f || distanceToLight >= light.range)
+		{
+			continue;
+		}
+
+		// 범위 경계에서 조명 기여도가 부드럽게 0으로 수렴합니다.
+		float falloff = 1.0f - distanceToLight / light.range;
+		float attenuation = falloff * falloff;
+		directLight += EvaluateDirectLight(
+			normal,
+			viewDirection,
+			offset / distanceToLight,
+			diffuse,
+			reflectance,
+			shininess,
+			light.color.rgb * attenuation);
+	}
+
 	float3 litColor = ambient + directLight + emissive;
 	return float4(litColor, surfaceColor.a);
 }

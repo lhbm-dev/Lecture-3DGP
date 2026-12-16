@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <array>
+
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
@@ -15,6 +17,28 @@
 
 namespace TUK
 {
+	/**
+	 * @struct PointLightConstants
+	 * @brief 점광원의 뷰 공간 위치, 범위 및 유효 색상을 전달하는 레이아웃을 정의합니다.
+	 */
+	struct alignas(16) PointLightConstants final
+	{
+		/**
+		 * @brief 뷰 공간의 광원 위치.
+		 */
+		Vector3D<F32> position{};
+
+		/**
+		 * @brief 광원에서 빛이 도달하는 최대 거리.
+		 */
+		F32 range = 0.0f;
+
+		/**
+		 * @brief 밝기 배율을 반영한 광원 색상.
+		 */
+		ColorRGBA<F32> color{};
+	};
+
 	/**
 	 * @struct CameraConstants
 	 * @brief 카메라 행렬과 조명 값을 셰이더에 전달하는 상수 레이아웃을 정의합니다.
@@ -37,6 +61,11 @@ namespace TUK
 		Matrix4x4<F32> projection{};
 
 		/**
+		 * @brief 카메라별로 전달할 최대 점광원 수.
+		 */
+		static constexpr U32 MAX_POINT_LIGHT_COUNT = 16;
+
+		/**
 		 * @brief 주 방향광의 빛 진행 방향 벡터.
 		 */
 		Vector3D<F32> lightDirection{ -0.5f, -1.0f, 0.5f };
@@ -55,6 +84,21 @@ namespace TUK
 		 * @brief 간접 조명 계산에 적용하는 주변광 색상.
 		 */
 		ColorRGBA<F32> ambientLightColor{ 0.15f, 0.15f, 0.15f, 1.0f };
+
+		/**
+		 * @brief 점광원 배열에 채워진 유효 원소 수.
+		 */
+		U32 pointLightCount = 0;
+
+		/**
+		 * @brief 점광원 배열을 16바이트 경계에 맞추기 위한 패딩.
+		 */
+		std::array<U32, 3> pointLightPadding{};
+
+		/**
+		 * @brief 해당 카메라로 렌더링할 때 사용할 점광원 상수.
+		 */
+		std::array<PointLightConstants, MAX_POINT_LIGHT_COUNT> pointLights{};
 	};
 
 	/**

@@ -1,6 +1,6 @@
 ﻿/**
  * @file
- * @brief 엔티티·카메라·방향광의 관리와 월드 생명주기 및 렌더링 실행 인터페이스를 선언합니다.
+ * @brief 엔티티·카메라·광원의 관리와 월드 생명주기 및 렌더링 실행 인터페이스를 선언합니다.
  */
 
 #pragma once
@@ -23,13 +23,14 @@ namespace TUK
 	class DirectionalLight;
 	class Entity;
 	class ModelAsset;
+	class PointLight;
 	class Transform;
 	class SystemContext;
 	class WorldSubsystem;
 
 	/**
 	 * @class World
-	 * @brief 엔티티·카메라·방향광의 관리와 월드 생명주기 및 렌더링 실행 기능을 제공합니다.
+	 * @brief 엔티티·카메라·광원의 관리와 월드 생명주기 및 렌더링 실행 기능을 제공합니다.
 	 */
 	class World
 	{
@@ -244,6 +245,18 @@ namespace TUK
 		 * @param[in] light 활성 목록에서 제거할 방향광
 		 */
 		void RemoveDirectionalLight(const DirectionalLight* light);
+
+		/**
+		 * @brief 활성 점광원을 해당 월드에 등록합니다.
+		 * @param[in] light 등록할 점광원
+		 */
+		void AddPointLight(PointLight* light);
+
+		/**
+		 * @brief 지정한 점광원을 해당 월드의 활성 목록에서 제거합니다.
+		 * @param[in] light 등록 해제할 점광원
+		 */
+		void RemovePointLight(const PointLight* light);
 
 		/**
 		 * @brief 해당 월드의 주 방향광을 반환합니다.
@@ -524,6 +537,11 @@ namespace TUK
 		 * @brief 해당 월드의 활성 광원 목록.
 		 */
 		std::vector<DirectionalLight*> activeLights{};
+
+		/**
+		 * @brief 해당 월드의 활성 점광원 목록.
+		 */
+		std::vector<PointLight*> activePointLights;
 
 		/**
 		 * @brief 해당 월드의 활성 카메라 목록.
