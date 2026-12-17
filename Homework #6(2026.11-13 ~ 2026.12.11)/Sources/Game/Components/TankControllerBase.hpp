@@ -43,6 +43,19 @@ public:
 	 */
 	[[nodiscard]] TreadFootprint GetTreadFootprint(TUK::USize side) const noexcept;
 
+#ifdef _DEBUG
+	/**
+	 * @brief 디버그 시각화용 포구 월드 위치와 포신 조준 방향을 구합니다.
+	 * @param[in] muzzleOffset 중립 자세 차체 로컬 기준 포구 오프셋
+	 * @param[out] outOrigin 계산된 포구 월드 위치
+	 * @param[out] outDirection 정규화된 포신 전방 벡터
+	 */
+	void GetDebugAimRay(
+		const TUK::Vector3D<TUK::F32>& muzzleOffset,
+		TUK::Vector3D<TUK::F32>&       outOrigin,
+		TUK::Vector3D<TUK::F32>&       outDirection) const noexcept;
+#endif
+
 protected:
 	using ComponentBase::ComponentBase;
 
@@ -89,8 +102,9 @@ protected:
 	 * @brief 포탑과 포방패에 입력 각도만큼의 회전을 적용합니다.
 	 * @param[in] yawDelta 포탑에 더할 수평 각도
 	 * @param[in] pitchDelta 포방패에 더할 상하 각도
+	 * @param[in] maxYawDegrees 차체 정면 기준 포탑 좌우 최대 회전 각도(도), 0 이하이면 360도 자유 회전
 	 */
-	void RotateAimBy(TUK::F32 yawDelta, TUK::F32 pitchDelta) noexcept;
+	void RotateAimBy(TUK::F32 yawDelta, TUK::F32 pitchDelta, TUK::F32 maxYawDegrees = 0.0f) noexcept;
 
 	/**
 	 * @brief 제한된 각도 변화로 조준점을 향하거나 중립 자세로 돌아갑니다.

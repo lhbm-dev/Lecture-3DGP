@@ -25,8 +25,8 @@ void EnemyJet::SetAnimatorController(const AnimatorController* value) noexcept
 void EnemyJet::OnStart(SystemContext& context)
 {
 	constexpr I32 MAX_HEALTH = 30;
-	constexpr F32 DETECTION_RANGE = 120.0f;
-	constexpr F32 RELEASE_RANGE = 160.0f;
+	constexpr F32 DETECTION_RANGE = 175.0f;
+	constexpr F32 RELEASE_RANGE = 230.0f;
 
 	SetTag("Enemy");
 

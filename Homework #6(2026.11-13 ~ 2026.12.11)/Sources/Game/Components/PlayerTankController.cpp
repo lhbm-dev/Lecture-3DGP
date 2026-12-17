@@ -57,18 +57,20 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 
 	const bool          isFirstPerson = cameraController && cameraController->IsFirstPerson();
 	const InputAction*  moveAction = input->GetAction("Move");
-	const Vector2D<F32> axis = (!isFirstPerson && moveAction) ? moveAction->GetValue() : Vector2D<F32>{};
+	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
 	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
 
 	yawRotation *= Quaternion<F32>::Euler(Vector3D<F32>::GetDown() * (axis.GetX() * rotationSpeed * deltaTime));
 	if (GetBarrel())
 	{
+		constexpr F32 THIRD_PERSON_MAX_TURRET_YAW = 90.0f;
 		RotateAimBy(
 			static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity,
-			static_cast<F32>(mouseDelta.GetY()) * mouseSensitivity);
+			static_cast<F32>(mouseDelta.GetY()) * mouseSensitivity,
+			isFirstPerson ? 0.0f : THIRD_PERSON_MAX_TURRET_YAW);
 	}
-	else if (!isFirstPerson)
+	else
 	{
 		yawRotation *= Quaternion<F32>::Euler(0.0f, static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity, 0.0f);
 	}

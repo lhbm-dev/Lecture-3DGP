@@ -235,14 +235,17 @@ Vector3D<F32> TankControllerBase::ToBarrelLocal(const Vector3D<F32>& hullOffset)
 	return hullToBarrelAtRest.MultiplyPoint(hullOffset);
 }
 
-void TankControllerBase::RotateAimBy(F32 yawDelta, F32 pitchDelta) noexcept
+void TankControllerBase::RotateAimBy(F32 yawDelta, F32 pitchDelta, F32 maxYawDegrees) noexcept
 {
 	if (!barrel)
 	{
 		return;
 	}
 
-	SetTurretYaw(std::remainder(yaw + yawDelta, 360.0f));
+	const F32 nextYaw = maxYawDegrees > 0.0f
+		? std::clamp(std::remainder(yaw, 360.0f) + yawDelta, -maxYawDegrees, maxYawDegrees)
+		: std::remainder(yaw + yawDelta, 360.0f);
+	SetTurretYaw(nextYaw);
 	SetGunPitch(std::clamp(pitch + pitchDelta, MIN_PITCH, MANUAL_MAX_PITCH));
 }
 
@@ -495,3 +498,22 @@ void TankControllerBase::SetGunPitch(F32 angle) noexcept
 		mantlet->SetLocalRotation(Quaternion<F32>::Euler(pitch, 0.0f, 0.0f) * mantletRest);
 	}
 }
+
+#ifdef _DEBUG
+void TankControllerBase::GetDebugAimRay(
+	const Vector3D<F32>& muzzleOffset,
+	Vector3D<F32>&       outOrigin,
+	Vector3D<F32>&       outDirection) const noexcept
+{
+	if (barrel)
+	{
+		outOrigin = barrel->GetWorldMatrix().MultiplyPoint3x4(ToBarrelLocal(muzzleOffset));
+		outDirection = barrel->GetForward().GetNormalized();
+		return;
+	}
+
+	const Transform* transform = GetTransform();
+	outOrigin = transform->GetWorldMatrix().MultiplyPoint3x4(muzzleOffset);
+	outDirection = transform->GetForward().GetNormalized();
+}
+#endif

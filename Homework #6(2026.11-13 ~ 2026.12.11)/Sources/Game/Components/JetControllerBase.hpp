@@ -241,6 +241,11 @@ private:
 	static constexpr TUK::F32 DEFAULT_MAX_FLIGHT_ALTITUDE = 88.0f;
 
 	/**
+	 * @brief 추적탄 점광원을 부착할 발사 주기(발).
+	 */
+	static constexpr TUK::U32 TRACER_SHOT_INTERVAL = 5;
+
+	/**
 	 * @brief 포구의 월드 위치에 섬광 빌보드와 점광원을 생성합니다.
 	 * @param[in] position 포구의 월드 위치
 	 */
@@ -320,4 +325,9 @@ private:
 	 * @brief 발사체를 그릴 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
+
+	/**
+	 * @brief 추적탄 주기를 계산하기 위해 누적한 발사 횟수.
+	 */
+	TUK::U32 firedShotCount = 0;
 };

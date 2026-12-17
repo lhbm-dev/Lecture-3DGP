@@ -24,8 +24,8 @@ void EnemyTank::SetAnimatorController(const AnimatorController* value) noexcept
 void EnemyTank::OnStart(SystemContext& context)
 {
 	constexpr I32 MAX_HEALTH = 30;
-	constexpr F32 DETECTION_RANGE = 70.0f;
-	constexpr F32 RELEASE_RANGE = 100.0f;
+	constexpr F32 DETECTION_RANGE = 140.0f;
+	constexpr F32 RELEASE_RANGE = 190.0f;
 	constexpr F32 SCALE = 2.0f;
 
 	SetTag("Enemy");

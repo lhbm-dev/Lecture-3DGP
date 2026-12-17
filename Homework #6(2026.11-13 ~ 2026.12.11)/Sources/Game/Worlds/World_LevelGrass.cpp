@@ -30,26 +30,6 @@ namespace
 	constexpr USize RELOAD_HUD_ROW = 1;
 
 	/**
-	 * @brief 제트기의 배기구 주변을 비추는 점광원을 연결합니다.
-	 * @param[in,out] world 광원 액터를 생성할 월드
-	 * @param[in,out] jet 광원이 따라갈 제트기
-	 * @param[in] localPosition 제트기 기준으로 배기구 뒤쪽 위의 위치
-	 */
-	void AttachJetExhaustLight(WorldBase& world, Actor* jet, const Vector3D<F32>& localPosition)
-	{
-		constexpr F32 EXHAUST_LIGHT_RANGE = 5.5f;
-		constexpr F32 EXHAUST_LIGHT_INTENSITY = 4.0f;
-
-		Actor* lightActor = world.Instantiate(localPosition, Quaternion<F32>{}, jet->GetTransform());
-		lightActor->SetName("Jet Exhaust Light");
-
-		PointLight* light = lightActor->AddComponent<PointLight>();
-		light->SetColor(ColorRGBA<F32>{ 1.0f, 0.45f, 0.18f, 1.0f });
-		light->SetRange(EXHAUST_LIGHT_RANGE);
-		light->SetIntensity(EXHAUST_LIGHT_INTENSITY);
-	}
-
-	/**
 	 * @brief 플레이어 헬기의 로터 회전 상태 머신을 구성합니다.
 	 * @param[in,out] assets 애니메이션 클립을 불러올 에셋 서브시스템
 	 * @return 구성된 플레이어 헬기 애니메이터 컨트롤러
@@ -133,7 +113,6 @@ namespace
 		playerJet->GetTransform()->SetLocalPosition(spawnPosition);
 		playerJet->SetCameraController(cameraController);
 		playerJet->SetAnimatorController(animatorController);
-		AttachJetExhaustLight(world, playerJet, { 0.0f, 0.55f, -1.8f });
 		return playerJet;
 	}
 
@@ -161,7 +140,6 @@ namespace
 			enemyJet->SetName(std::format("Enemy Jet {}", index + 1));
 			enemyJet->GetTransform()->SetLocalPosition(spawnPositions[index]);
 			enemyJet->SetAnimatorController(animatorController);
-			AttachJetExhaustLight(world, enemyJet, { 0.0f, 0.90f, -2.0f });
 		}
 	}
 }

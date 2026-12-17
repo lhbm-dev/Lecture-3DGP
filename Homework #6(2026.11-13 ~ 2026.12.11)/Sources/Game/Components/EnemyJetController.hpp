@@ -133,22 +133,22 @@ private:
 	/**
 	 * @brief 기본 공격 사거리.
 	 */
-	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 75.0f;
+	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 135.0f;
 
 	/**
 	 * @brief 교전 시 표적과 유지하려는 이상적 수평 거리.
 	 */
-	static constexpr TUK::F32 PREFERRED_COMBAT_DISTANCE = 42.0f;
+	static constexpr TUK::F32 PREFERRED_COMBAT_DISTANCE = 85.0f;
 
 	/**
 	 * @brief 표적에게 더 이상 다가가지 않고 후진으로 거리를 벌릴 최소 수평 거리.
 	 */
-	static constexpr TUK::F32 MIN_COMBAT_DISTANCE = 26.0f;
+	static constexpr TUK::F32 MIN_COMBAT_DISTANCE = 52.0f;
 
 	/**
 	 * @brief 기본 발사 간격(초).
 	 */
-	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 1.0f;
+	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 0.45f;
 
 	/**
 	 * @brief 기본 탄막 확산 각도(도).
@@ -161,9 +161,19 @@ private:
 	static constexpr TUK::F32 MIN_FIRE_HORIZONTAL_ALIGNMENT = 0.9848f;
 
 	/**
-	 * @brief 기관포 사격이 가능한 최대 상하 고저각 35도의 사인.
+	 * @brief 발사에 허용하는 기체 실제 전방과 표적 방향의 3D 정렬 오차 15도의 코사인.
 	 */
-	static constexpr TUK::F32 MAX_FIRE_PITCH_SIN = 0.5736f;
+	static constexpr TUK::F32 MIN_FIRE_3D_ALIGNMENT = 0.9659f;
+
+	/**
+	 * @brief 기관포 사격이 가능한 최대 상하 고저각 15도의 사인.
+	 */
+	static constexpr TUK::F32 MAX_FIRE_PITCH_SIN = 0.2588f;
+
+	/**
+	 * @brief 표적 바로 아래·위에서 수직 사격을 막기 위한 최소 수평 사격 거리.
+	 */
+	static constexpr TUK::F32 MIN_FIRE_HORIZONTAL_DISTANCE = 18.0f;
 
 	/**
 	 * @brief 전후 이동 시 기수가 기울어지는 최대 각도(도).

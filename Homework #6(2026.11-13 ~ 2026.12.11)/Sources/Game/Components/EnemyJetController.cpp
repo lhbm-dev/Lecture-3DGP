@@ -107,7 +107,7 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 			}
 		}
 
-		desiredY = std::clamp(playerPosition.GetY() + 4.0f, minAllowedY, maxAllowedY);
+		desiredY = std::clamp(playerPosition.GetY(), minAllowedY, maxAllowedY);
 		directionChangeTimeRemaining = 0.0f;
 	}
 	else
@@ -258,15 +258,21 @@ void EnemyJetController::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
-	Vector3D<F32> horizontalAim = aimDirection;
-	horizontalAim.SetY(0.0f);
-	if (horizontalAim.IsZero())
+	Vector3D<F32> horizontalOffset = direction;
+	horizontalOffset.SetY(0.0f);
+	if (horizontalOffset.GetSqrMagnitude() < MIN_FIRE_HORIZONTAL_DISTANCE * MIN_FIRE_HORIZONTAL_DISTANCE)
 	{
 		return;
 	}
 
 	const Vector3D<F32> horizontalForward = Quaternion<F32>::Euler(0.0f, yawDegrees, 0.0f) * Vector3D<F32>::GetForward();
-	if (horizontalForward.Dot(horizontalAim.GetNormalized()) < MIN_FIRE_HORIZONTAL_ALIGNMENT)
+	if (horizontalForward.Dot(horizontalOffset.GetNormalized()) < MIN_FIRE_HORIZONTAL_ALIGNMENT)
+	{
+		return;
+	}
+
+	const Vector3D<F32> actualForward = transform->GetForward().GetNormalized();
+	if (actualForward.Dot(aimDirection) < MIN_FIRE_3D_ALIGNMENT)
 	{
 		return;
 	}

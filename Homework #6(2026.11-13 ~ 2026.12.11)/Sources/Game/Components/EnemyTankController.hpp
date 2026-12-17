@@ -213,7 +213,7 @@ private:
 	/**
 	 * @brief 최대 사거리보다 안쪽에서 추적을 멈출 거리의 배율.
 	 */
-	static constexpr TUK::F32 ENGAGEMENT_RANGE_RATIO = 0.95f;
+	static constexpr TUK::F32 ENGAGEMENT_RANGE_RATIO = 0.80f;
 
 	/**
 	 * @brief 기본 차체 경사 정렬 속도.
@@ -228,7 +228,7 @@ private:
 	/**
 	 * @brief 기본 공격 사거리.
 	 */
-	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 45.0f;
+	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 110.0f;
 
 	/**
 	 * @brief 기본 발사 간격.

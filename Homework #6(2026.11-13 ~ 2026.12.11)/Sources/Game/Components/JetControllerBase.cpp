@@ -126,6 +126,19 @@ void JetControllerBase::SpawnProjectile(
 	controller->SetLifetime(projectileLifetime);
 	controller->SetTargetTag(isPlayerProjectile ? "Enemy" : "Player");
 
+	++firedShotCount;
+	if (firedShotCount % TRACER_SHOT_INTERVAL == 0)
+	{
+		constexpr F32 TRACER_LIGHT_RANGE = 22.0f;
+		constexpr F32 TRACER_LIGHT_INTENSITY = 6.0f;
+
+		PointLight* tracerLight = projectile->AddComponent<PointLight>();
+		tracerLight->SetColor(
+			isPlayerProjectile ? ColorRGBA<F32>(0.35f, 0.88f, 1.0f, 1.0f) : ColorRGBA<F32>(1.0f, 0.36f, 0.18f, 1.0f));
+		tracerLight->SetRange(TRACER_LIGHT_RANGE);
+		tracerLight->SetIntensity(TRACER_LIGHT_INTENSITY);
+	}
+
 	if (emitFlash)
 	{
 		SpawnMuzzleFlash(position);
