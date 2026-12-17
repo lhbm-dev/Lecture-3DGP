@@ -1300,4 +1300,30 @@
       <Filter>Content\Textures\RetroVehicles</Filter>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Cubemaps">
+      <UniqueIdentifier>{AEE98178-CC04-5E1A-ACAA-40B8C05FB123}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Cubemaps\RetroSky">
+      <UniqueIdentifier>{8BED2B37-F25A-5C5A-8BC9-7EACE56EA6E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Materials\RetroTerrain">
+      <UniqueIdentifier>{2477384A-6AD6-5FA8-99E6-6E59B9E1CBB1}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Cubemaps\RetroSky\RetroDaySky.dds">
+      <Filter>Content\Cubemaps\RetroSky</Filter>
+    </None>
+    <None Include="Content\Cubemaps\RetroSky\RetroCloudLayer.dds">
+      <Filter>Content\Cubemaps\RetroSky</Filter>
+    </None>
+    <None Include="Content\Cubemaps\RetroSky\RetroNightSky.dds">
+      <Filter>Content\Cubemaps\RetroSky</Filter>
+    </None>
+    <None Include="Content\Textures\RetroTerrain\RetroGrassland_BaseColor.dds">
+      <Filter>Content\Textures\RetroTerrain</Filter>
+    </None>
+    <None Include="Content\Materials\RetroTerrain\RetroGrasslandTessellated.tukmat">
+      <Filter>Content\Materials\RetroTerrain</Filter>
+    </None>
+  </ItemGroup>
 </Project>

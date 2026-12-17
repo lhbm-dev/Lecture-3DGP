@@ -721,4 +721,11 @@
     <None Include="Content\Textures\RetroVehicles\Vehicle_Occlusion.dds" />
     <None Include="Content\Textures\RetroVehicles\Vehicle_Roughness.dds" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Cubemaps\RetroSky\RetroDaySky.dds" />
+    <None Include="Content\Cubemaps\RetroSky\RetroCloudLayer.dds" />
+    <None Include="Content\Cubemaps\RetroSky\RetroNightSky.dds" />
+    <None Include="Content\Textures\RetroTerrain\RetroGrassland_BaseColor.dds" />
+    <None Include="Content\Materials\RetroTerrain\RetroGrasslandTessellated.tukmat" />
+  </ItemGroup>
 </Project>
