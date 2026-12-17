@@ -8,8 +8,8 @@
 
 #include "../Worlds/World_LevelClear.hpp"
 #include "../Worlds/World_LevelFail.hpp"
-#include "../Worlds/World_LevelJet.hpp"
-#include "../Worlds/World_LevelTank.hpp"
+#include "../Worlds/World_LevelGrass.hpp"
+#include "../Worlds/World_LevelRock.hpp"
 #include "../Worlds/World_Title.hpp"
 
 #include "Framework/Actors.hpp"
@@ -61,8 +61,8 @@ SystemStatus MyGame::Startup(SystemContext& context)
 	ASSERT_FMT(worldSubsystem, "월드 서브시스템이 nullptr입니다.");
 
 	worldSubsystem->AddWorld(std::make_unique<World_Title>());
-	worldSubsystem->AddWorld(std::make_unique<World_LevelJet>());
-	worldSubsystem->AddWorld(std::make_unique<World_LevelTank>());
+	worldSubsystem->AddWorld(std::make_unique<World_LevelGrass>());
+	worldSubsystem->AddWorld(std::make_unique<World_LevelRock>());
 	worldSubsystem->AddWorld(std::make_unique<World_LevelFail>());
 	worldSubsystem->AddWorld(std::make_unique<World_LevelClear>());
 
@@ -75,7 +75,7 @@ SystemStatus MyGame::Startup(SystemContext& context)
 	DisplayOptions options{};
 	options.caption = caption;
 	options.position = Vector2D(100, 100);
-	options.size = Vector2D(800, 600);
+	options.size = Vector2D(1280, 720);
 	options.style = WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
 	options.styleEx = WS_EX_APPWINDOW;
 	options.show = SW_SHOW;

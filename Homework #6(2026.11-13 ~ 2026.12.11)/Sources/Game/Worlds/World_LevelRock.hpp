@@ -8,16 +8,17 @@
 #include <array>
 #include <optional>
 
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
 #include "World_LevelBase.hpp"
 
 /**
- * @class World_LevelTank
- * @brief 전차 스테이지의 전차와 지형 배치를 제공합니다.
+ * @class World_LevelRock
+ * @brief 암석 스테이지의 전차와 지형 배치를 제공합니다.
  */
-class World_LevelTank : public World_LevelBase
+class World_LevelRock : public World_LevelBase
 {
 private:
 	/**
@@ -63,13 +64,28 @@ private:
 	 * @param[in,out] decals 자국을 추가할 지형 데칼 컴포넌트
 	 */
 	void UpdateTreadPath(
-		TreadPath&                     path,
+		TreadPath& path,
 		const TUK::Vector3D<TUK::F32>& contact,
-		TUK::F32                      width,
-		TerrainDecalRenderer&         decals);
+		TUK::F32 width,
+		TUK::DecalProjector& decals);
 
 	/**
 	 * @brief 플레이어의 좌우 궤도별 이동 경로.
 	 */
 	std::array<TreadPath, 2> treadPaths{};
+
+	/**
+	 * @brief 지형 위에 투영할 궤도 자국 텍스처.
+	 */
+	const TUK::TextureAsset* treadMarkTexture = nullptr;
+
+	/**
+	 * @brief 플레이어 전차의 주행·발사 상태 머신 컨트롤러.
+	 */
+	TUK::AnimatorController playerAnimatorController;
+
+	/**
+	 * @brief 적 전차 편대가 공유하는 주행·발사 상태 머신 컨트롤러.
+	 */
+	TUK::AnimatorController enemyAnimatorController;
 };

@@ -7,24 +7,21 @@
 
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
-
-#include "Framework/Core.hpp"
-#include "Framework/Content.hpp"
-
-#include "Framework/Math.hpp"
+#include <unordered_set>
 
 #include "Framework/Actors.hpp"
-
+#include "Framework/Content.hpp"
+#include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
-
 #include "Framework/UI.hpp"
 
 class PlayerCameraController;
-class TerrainDecalRenderer;
 
 /**
  * @class World_LevelBase
@@ -46,7 +43,90 @@ public:
 	 */
 	void AddImpactScorch(TUK::Actor* target, const TUK::Ray& ray);
 
+	/**
+	 * @brief 포구의 월드 위치에서 단발성 연기를 방출합니다.
+	 * @param[in] position 포구의 월드 위치
+	 * @param[in] direction 발사체의 월드 공간 진행 방향
+	 */
+	void SpawnMuzzleSmoke(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
+
+	/**
+	 * @brief 건물 충돌체와 겹치는 이동 위치를 건물 바깥으로 밀어냅니다.
+	 * @param[in] physics 충돌체를 조회할 물리 서브시스템
+	 * @param[in,out] position 검사하고 보정할 기체의 월드 위치
+	 * @param[in] radius 기체의 수평 충돌 반경
+	 * @param[in] bottomOffset 기체 기준점에서 바닥까지의 수직 오프셋
+	 * @param[in] topOffset 기체 기준점에서 상단까지의 수직 오프셋
+	 * @return 건물 충돌이 발생해 위치를 보정했는지 여부
+	 */
+	[[nodiscard]] static bool ResolveBuildingCollision(
+		const TUK::PhysicsSubsystem& physics,
+		TUK::Vector3D<TUK::F32>&     position,
+		TUK::F32                     radius,
+		TUK::F32                     bottomOffset,
+		TUK::F32                     topOffset);
+
 protected:
+	/**
+	 * @struct HudGauge
+	 * @brief 배경·채움·프레임 레이어로 구성된 대기 시간 게이지 바 HUD 요소를 묶습니다.
+	 */
+	struct HudGauge final
+	{
+		/**
+		 * @brief 게이지 내부 텍스처에서 좌측 불투명 영역이 시작하는 가로 비율.
+		 */
+		static constexpr TUK::F32 INNER_LEFT_RATIO = 9.0f / 512.0f;
+
+		/**
+		 * @brief 남은 대기 시간에 맞춰 게이지 표시 여부와 채움 폭을 갱신합니다.
+		 * @param[in] remainingSeconds 완료까지 남은 시간(초)
+		 * @param[in] totalDuration 전체 대기 시간(초)
+		 */
+		void Update(TUK::F32 remainingSeconds, TUK::F32 totalDuration) const noexcept;
+
+		/**
+		 * @brief 게이지 바를 구성하는 모든 레이어의 활성화 상태를 설정합니다.
+		 * @param[in] visible 화면에 표시하려면 참, 숨기려면 거짓
+		 */
+		void SetVisible(bool visible) const noexcept;
+
+		/**
+		 * @brief 게이지 내부 배경 레이어 액터.
+		 */
+		TUK::Actor* backgroundActor = nullptr;
+
+		/**
+		 * @brief 진행률에 따라 가로 폭이 변하는 채움 레이어 액터.
+		 */
+		TUK::Actor* fillActor = nullptr;
+
+		/**
+		 * @brief 게이지 외곽 테두리 프레임 레이어 액터.
+		 */
+		TUK::Actor* frameActor = nullptr;
+
+		/**
+		 * @brief 화면 좌표계에서 게이지 바의 좌측 끝 X 좌표.
+		 */
+		TUK::F32 left = 0.0f;
+
+		/**
+		 * @brief 화면 좌표계에서 게이지 바의 중심 Y 좌표.
+		 */
+		TUK::F32 centerY = 0.0f;
+
+		/**
+		 * @brief 게이지 바 전체 가로 폭(픽셀).
+		 */
+		TUK::F32 width = 0.0f;
+
+		/**
+		 * @brief 게이지 바 전체 세로 높이(픽셀).
+		 */
+		TUK::F32 height = 0.0f;
+	};
+
 	/**
 	 * @brief 해당 스테이지에 들어갈 때 호출됩니다.
 	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
@@ -60,6 +140,12 @@ protected:
 	void OnLateUpdate(TUK::SystemContext& context) final;
 
 	/**
+	 * @brief 각 카메라의 장면을 그린 뒤 화면 후처리 전에 호출됩니다.
+	 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
+	 */
+	void OnRenderTransparent(TUK::SystemContext& context) final;
+
+	/**
 	 * @brief 해당 스테이지를 벗어날 때 호출됩니다.
 	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
@@ -67,9 +153,9 @@ protected:
 
 	/**
 	 * @brief 해당 스테이지에서 지형에 자국을 추가할 컴포넌트를 반환합니다.
-	 * @return 사용 가능한 지형 데칼 컴포넌트, 없으면 널 값
+	 * @return 사용 가능한 데칼 투영 컴포넌트, 없으면 널 값
 	 */
-	[[nodiscard]] TerrainDecalRenderer* GetTerrainDecalRenderer() noexcept;
+	[[nodiscard]] TUK::DecalProjector* GetDecalProjector() noexcept;
 
 	/**
 	 * @brief 스테이지별 환경과 플레이어 및 적을 배치합니다.
@@ -97,7 +183,7 @@ protected:
 	 * @return 생성한 지형 컴포넌트
 	 */
 	[[nodiscard]] TUK::Terrain* CreateTerrain(
-		TUK::AssetSubsystem*         assets,
+		TUK::AssetSubsystem* assets,
 		const std::filesystem::path& terrainPath,
 		const std::filesystem::path& materialPath);
 
@@ -133,10 +219,10 @@ protected:
 	 * @param[in] ambientColor 주변광 색상
 	 */
 	void CreateDirectionalLight(
-		TUK::F32                        height,
-		const TUK::Vector3D<TUK::F32>&  angles,
+		TUK::F32 height,
+		const TUK::Vector3D<TUK::F32>& angles,
 		const TUK::ColorRGBA<TUK::F32>& color,
-		TUK::F32                        intensity,
+		TUK::F32 intensity,
 		const TUK::ColorRGBA<TUK::F32>& ambientColor);
 
 	/**
@@ -150,9 +236,22 @@ protected:
 	 */
 	[[nodiscard]] static TUK::Vector3D<TUK::F32> GetEnemySpawnPosition(
 		const TUK::Terrain* terrain,
-		TUK::I32            index,
-		TUK::I32            spawnCount,
-		TUK::F32            altitude);
+		TUK::I32 index,
+		TUK::I32 spawnCount,
+		TUK::F32 altitude);
+
+	/**
+	 * @brief 지형을 위에서 직교 투영한 수평 영역에 6종 건물 모델을 겹치지 않게 무작위 배치합니다.
+	 * @param[in,out] assets 건물 모델을 불러올 에셋 서브시스템
+	 * @param[in] terrain 건물을 올릴 지형
+	 * @param[in] reservedPositions 건물이 겹치지 않도록 비워 둘 월드 위치 목록
+	 * @param[in] buildingCount 배치할 목표 건물 수
+	 */
+	void PopulateBuildings(
+		TUK::AssetSubsystem*                         assets,
+		const TUK::Terrain*                          terrain,
+		std::span<const TUK::Vector3D<TUK::F32>>     reservedPositions,
+		TUK::USize                                   buildingCount);
 
 	/**
 	 * @brief 지정한 HUD 행에 텍스트를 표시합니다.
@@ -166,12 +265,45 @@ protected:
 	 */
 	[[nodiscard]] TUK::TextView* CreateHudTextView(
 		const TUK::SystemContext& context,
-		TUK::AssetSubsystem*      assets,
-		TUK::USize                row,
-		std::string_view          name,
-		std::string               text);
+		TUK::AssetSubsystem* assets,
+		TUK::USize row,
+		std::string_view name,
+		std::string text);
+
+	/**
+	 * @brief 화면 하단 중앙의 지정한 게이지 행에 대기 시간 게이지 바를 생성하고 초기에는 숨김 상태로 둡니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] assets 게이지 에셋을 불러올 서브시스템
+	 * @param[in] row 하단 중앙 기준 위치에서 위부터 0으로 시작하는 게이지 행 번호
+	 * @param[in] namePrefix 게이지 레이어 액터에 붙일 이름 접두사
+	 * @param[in] fillColor 채움 바에 적용할 색상
+	 * @return 생성한 게이지 바 묶음, 디스플레이나 에셋이 없으면 빈 값
+	 */
+	[[nodiscard]] std::optional<HudGauge> CreateHudGauge(
+		const TUK::SystemContext& context,
+		TUK::AssetSubsystem* assets,
+		TUK::USize row,
+		std::string_view namePrefix,
+		const TUK::ColorRGBA<TUK::F32>& fillColor);
 
 private:
+	/**
+	 * @brief 스테이지 일시정지 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view PAUSE_ACTION_NAME = "ToggleLevelPause";
+
+	/**
+	 * @brief 해당 스테이지의 전투 진행을 일시정지합니다.
+	 * @param[in,out] context 시간 서브시스템에 접근할 컨텍스트
+	 */
+	void PauseGameplay(TUK::SystemContext& context);
+
+	/**
+	 * @brief 일시정지 직전의 시간 배율과 컴포넌트 상태를 복원합니다.
+	 * @param[in,out] context 시간 서브시스템에 접근할 컨텍스트
+	 */
+	void ResumeGameplay(TUK::SystemContext& context);
+
 	/**
 	 * @brief 플레이어 체력과 남은 적의 수를 표시할 HUD를 생성합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
@@ -208,6 +340,12 @@ private:
 	void SpawnEnemyDebris(const TUK::Vector3D<TUK::F32>& position);
 
 	/**
+	 * @brief 지정한 위치에 여러 빌보드 입자로 구성된 폭발을 배치합니다.
+	 * @param[in] position 폭발 입자를 방출할 월드 위치
+	 */
+	void SpawnEnemyExplosion(const TUK::Vector3D<TUK::F32>& position);
+
+	/**
 	 * @brief 파괴된 적의 위치에서 폭발을 재생하고 남은 적 수를 갱신합니다.
 	 * @param[in,out] actor 파괴할 적 액터
 	 */
@@ -224,9 +362,9 @@ private:
 	TUK::USize totalEnemyCount = 0;
 
 	/**
-	 * @brief 결과 화면으로 전환하기 전에 재생 종료를 기다릴 폭발 수.
+	 * @brief 결과 화면으로 전환하기 전에 재생 종료를 기다릴 파편 및 폭발 효과 수.
 	 */
-	TUK::USize activeEnemyExplosions = 0;
+	TUK::USize activeEnemyDestructionEffects = 0;
 
 	/**
 	 * @brief 해당 스테이지에서 플레이어가 사망했는지 여부.
@@ -254,6 +392,11 @@ private:
 	const TUK::TextureAsset* impactScorchTexture = nullptr;
 
 	/**
+	 * @brief 기체 파괴 시 지형에 남기는 대형 그을음 텍스처.
+	 */
+	const TUK::TextureAsset* destructionScorchTexture = nullptr;
+
+	/**
 	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.
 	 */
 	TUK::TextView* hpTextView = nullptr;
@@ -267,6 +410,16 @@ private:
 	 * @brief 메뉴 복귀 입력 콜백을 해제할 때 사용하는 식별자.
 	 */
 	TUK::InputAction::ActionCallback::ListenerId cancelListenerId = -1;
+
+	/**
+	 * @brief 일시정지 전에 적용되던 시간 배율.
+	 */
+	std::optional<TUK::F32> timeScaleBeforePause;
+
+	/**
+	 * @brief 일시정지로 비활성화한 전투 컴포넌트.
+	 */
+	std::unordered_set<TUK::ComponentBase*> pausedComponents;
 };
 
 inline TUK::USize World_LevelBase::GetEnemyCount() const noexcept

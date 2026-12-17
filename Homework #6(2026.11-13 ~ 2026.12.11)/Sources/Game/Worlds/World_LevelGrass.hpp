@@ -5,15 +5,16 @@
 
 #pragma once
 
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 
 #include "World_LevelBase.hpp"
 
 /**
- * @class World_LevelJet
- * @brief 제트 스테이지의 전투기 배치를 제공합니다.
+ * @class World_LevelGrass
+ * @brief 초원 스테이지의 전투기 배치를 제공합니다.
  */
-class World_LevelJet : public World_LevelBase
+class World_LevelGrass : public World_LevelBase
 {
 private:
 	/**
@@ -23,4 +24,19 @@ private:
 	 * @return 배치한 적의 수
 	 */
 	[[nodiscard]] TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) override;
+
+	/**
+	 * @brief 제트 스테이지를 나갈 때 호출됩니다.
+	 */
+	void OnLevelExit() noexcept override;
+
+	/**
+	 * @brief 플레이어 헬기의 로터 상태 머신 컨트롤러.
+	 */
+	TUK::AnimatorController playerAnimatorController;
+
+	/**
+	 * @brief 적 헬기 편대가 공유하는 로터 상태 머신 컨트롤러.
+	 */
+	TUK::AnimatorController enemyAnimatorController;
 };

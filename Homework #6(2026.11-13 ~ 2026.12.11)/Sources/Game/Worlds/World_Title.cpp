@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "World_Title.hpp"
 
-#include <array>
-
 #include "../Components/TitleAnimationSequence.hpp"
 #include "../Core/MyGame.hpp"
 
@@ -18,8 +16,8 @@
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
-#include "World_LevelJet.hpp"
-#include "World_LevelTank.hpp"
+#include "World_LevelGrass.hpp"
+#include "World_LevelRock.hpp"
 
 using namespace TUK;
 
@@ -29,25 +27,56 @@ namespace
 	constexpr F32 TITLE_FADE_END = 1.10f;
 	constexpr F32 MAX_FADE_STEP = 1.0f / 30.0f;
 
-	constexpr std::array LOGO_FADE_KEYS{ FloatKey{ 0.0f, 0.0f }, FloatKey{ LOGO_FADE_END, 1.0f } };
-	constexpr std::array BUTTON_FADE_KEYS{ FloatKey{ LOGO_FADE_END, 0.0f }, FloatKey{ TITLE_FADE_END, 1.0f } };
-	constexpr FloatTrack LOGO_FADE_TRACK{ LOGO_FADE_KEYS, EFloatInterpolation::SMOOTH_STEP };
-	constexpr FloatTrack BUTTON_FADE_TRACK{ BUTTON_FADE_KEYS, EFloatInterpolation::SMOOTH_STEP };
+	/**
+	 * @brief 지정한 구간에서 투명도를 부드럽게 올리는 타이틀 페이드 클립을 생성합니다.
+	 * @param[in] clipName 생성할 클립 이름
+	 * @param[in] startTime 투명도가 올라가기 시작하는 시각(초)
+	 * @param[in] endTime 투명도가 완료되는 시각(초)
+	 * @return 투명도 커브와 완료 이벤트를 포함한 클립
+	 */
+	[[nodiscard]] std::unique_ptr<AnimationClip> CreateTitleFadeClip(std::string clipName, F32 startTime, F32 endTime)
+	{
+		auto clip = std::make_unique<AnimationClip>(std::move(clipName), TITLE_FADE_END);
+		clip->AddCurveTrack("Alpha", AnimationCurve::SmoothStep(startTime, 0.0f, endTime, 1.0f));
+		clip->AddEventAtTime(TITLE_FADE_END, "FadeComplete");
+		return clip;
+	}
 
 	/**
-	 * @brief 지정한 타이틀 UI 요소에서 투명도 트랙을 재생합니다.
-	 * @param[in,out] text 페이드를 적용할 텍스트
-	 * @param[in] track 로고 또는 버튼의 투명도 트랙
+	 * @brief 타이틀 로고와 부제목에 사용할 페이드 클립을 반환합니다.
+	 * @return 로고 페이드 클립 참조
 	 */
-	void PlayTitleFade(TextView* text, const FloatTrack& track)
+	[[nodiscard]] const AnimationClip& GetLogoFadeClip()
 	{
-		Actor*     owner = text->GetOwner();
-		Animator*  animator = owner->AddComponent<Animator>();
-		const F32  visibleAlpha = text->GetColor().GetA();
-		const bool started = animator->PlayUnscaled(
-			track,
-			TITLE_FADE_END,
-			MAX_FADE_STEP,
+		static const auto CLIP = CreateTitleFadeClip("TitleLogoFade", 0.0f, LOGO_FADE_END);
+		return *CLIP;
+	}
+
+	/**
+	 * @brief 타이틀 메뉴 버튼에 사용할 페이드 클립을 반환합니다.
+	 * @return 버튼 페이드 클립 참조
+	 */
+	[[nodiscard]] const AnimationClip& GetButtonFadeClip()
+	{
+		static const auto CLIP = CreateTitleFadeClip("TitleButtonFade", LOGO_FADE_END, TITLE_FADE_END);
+		return *CLIP;
+	}
+
+	/**
+	 * @brief 지정한 타이틀 UI 요소에서 투명도 페이드 클립을 재생합니다.
+	 * @param[in,out] text 페이드를 적용할 텍스트
+	 * @param[in] clip 로고 또는 버튼의 투명도 페이드 클립
+	 */
+	void PlayTitleFade(TextView* text, const AnimationClip& clip)
+	{
+		Actor*    owner = text->GetOwner();
+		Animator* animator = owner->AddComponent<Animator>();
+		const F32 visibleAlpha = text->GetColor().GetA();
+
+		animator->SetUpdateMode(EAnimatorUpdateMode::UNSCALED);
+		animator->SetMaxDeltaTime(MAX_FADE_STEP);
+		animator->BindProperty(
+			"Alpha",
 			[visibleAlpha](Actor* target, F32 alpha)
 			{
 				TextView* targetText = target->GetComponent<TextView>();
@@ -59,10 +88,12 @@ namespace
 				ColorRGBA<F32> color = targetText->GetColor();
 				color.SetA(visibleAlpha * alpha);
 				targetText->SetColor(color);
-			},
-			[](Actor* target)
+			});
+		animator->BindEvent(
+			"FadeComplete",
+			[owner](const AnimationEvent&)
 			{
-				ButtonUI* targetButton = target->GetComponent<ButtonUI>();
+				ButtonUI* targetButton = owner->GetComponent<ButtonUI>();
 				if (!targetButton)
 				{
 					return;
@@ -71,7 +102,8 @@ namespace
 				targetButton->SetEnabled(true);
 			});
 
-		ButtonUI* button = owner->GetComponent<ButtonUI>();
+		const bool started = animator->Play(&clip, EAnimationLoopMode::ONCE);
+		ButtonUI*  button = owner->GetComponent<ButtonUI>();
 		if (started && button)
 		{
 			button->SetEnabled(false);
@@ -128,9 +160,18 @@ namespace
 			daySkybox->SetTag("Skybox");
 
 			SkyboxRenderer* dayRenderer = daySkybox->AddComponent<SkyboxRenderer>();
-			dayRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(
-				"Content/Cubemaps/Atmospheric Sky/Atmospheric Day.dds"));
+			dayRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroDaySky.dds"));
 			dayRenderer->SetMaterial(skyboxMaterial);
+		}
+
+		{
+			Actor* cloudSkybox = world.Instantiate();
+			cloudSkybox->SetName("Skybox Cloud");
+			cloudSkybox->SetTag("Skybox");
+
+			SkyboxRenderer* cloudRenderer = cloudSkybox->AddComponent<SkyboxRenderer>();
+			cloudRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroCloudLayer.dds"));
+			cloudRenderer->SetMaterial(skyboxMaterial);
 		}
 
 		{
@@ -139,8 +180,7 @@ namespace
 			nightSkybox->SetTag("Skybox");
 
 			SkyboxRenderer* nightRenderer = nightSkybox->AddComponent<SkyboxRenderer>();
-			nightRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(
-				"Content/Cubemaps/Atmospheric Sky/Atmospheric Night.dds"));
+			nightRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroNightSky.dds"));
 			nightRenderer->SetMaterial(skyboxMaterial);
 			sequence->SetNightSkybox(nightRenderer);
 		}
@@ -185,7 +225,7 @@ namespace
 			titleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			titleText->SetText("3D GAME PROGRAMMING");
 			titleText->SetFontSize(48.0f);
-			PlayTitleFade(titleText, LOGO_FADE_TRACK);
+			PlayTitleFade(titleText, GetLogoFadeClip());
 		}
 
 		{
@@ -203,7 +243,7 @@ namespace
 			subtitleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			subtitleText->SetText("2nd Homework");
 			subtitleText->SetFontSize(20.0f);
-			PlayTitleFade(subtitleText, LOGO_FADE_TRACK);
+			PlayTitleFade(subtitleText, GetLogoFadeClip());
 		}
 	}
 
@@ -234,7 +274,7 @@ namespace
 			tankText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 
 			ButtonUI* tankButton = tankActor->AddComponent<ButtonUI>();
-			PlayTitleFade(tankText, BUTTON_FADE_TRACK);
+			PlayTitleFade(tankText, GetButtonFadeClip());
 #ifdef _DEBUG
 			tankButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
 #endif
@@ -248,7 +288,7 @@ namespace
 			};
 			tankButton->OnClick() += [worlds, &game]()
 			{
-				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelTank>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelRock>()));
 			};
 		}
 
@@ -270,7 +310,7 @@ namespace
 			jetText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
 
 			ButtonUI* jetButton = jetActor->AddComponent<ButtonUI>();
-			PlayTitleFade(jetText, BUTTON_FADE_TRACK);
+			PlayTitleFade(jetText, GetButtonFadeClip());
 #ifdef _DEBUG
 			jetButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
 #endif
@@ -284,7 +324,7 @@ namespace
 			};
 			jetButton->OnClick() += [worlds, &game]()
 			{
-				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelJet>()));
+				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelGrass>()));
 			};
 		}
 
@@ -305,7 +345,7 @@ namespace
 			exitText->SetFontSize(32.0f);
 
 			ButtonUI* exitButton = exitActor->AddComponent<ButtonUI>();
-			PlayTitleFade(exitText, BUTTON_FADE_TRACK);
+			PlayTitleFade(exitText, GetButtonFadeClip());
 #ifdef _DEBUG
 			exitButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
 #endif
