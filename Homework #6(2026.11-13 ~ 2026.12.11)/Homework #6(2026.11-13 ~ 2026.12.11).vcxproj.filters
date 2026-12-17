@@ -1066,64 +1066,16 @@
     <None Include="Content\Fonts\BMYEONSUNG_ttf.tukfont">
       <Filter>Content\Fonts</Filter>
     </None>
-    <None Include="Content\Materials\Carro_Armato_L6_40.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Carro_Armato_M13_40.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Chi_Ha.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Cromwell_IV.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\E_50.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Ha_Go.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Hotchkiss_H35.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\ImageUI.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
-    <None Include="Content\Materials\KV_2(1940).tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\M4A3(75)_Sherman.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\M5A1_Stuart.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Matilda_II.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Panzer_II_F.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Panzer_VI_E.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Renault_ZB.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\Skybox.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
-    <None Include="Content\Materials\SOMUA_S35.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\T_28_85.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\T_34_76(1942).tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Terrain.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\TextUI.tukmat">
@@ -1133,9 +1085,6 @@
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\Track.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Vickers_MK_E_Type_B.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Meshes\E_50\E_50_Gun.tukmesh">
@@ -1583,9 +1532,6 @@
     <None Include="Content\Materials\ForrestGroundTessellated.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
-    <None Include="Content\Materials\ForrestGround.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_diff_4k.dds">
       <Filter>Content\Textures\RockyTerrain</Filter>
     </None>
@@ -1599,9 +1545,6 @@
       <Filter>Content\Textures\RockyTerrain</Filter>
     </None>
     <None Include="Content\Materials\RockyTerrainTessellated.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\RockyTerrain.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
   </ItemGroup>
@@ -1656,34 +1599,10 @@
     <None Include="Content\Materials\WorldTransition.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
-    <None Include="Content\Materials\StarSparrow_Black.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Blue.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Cyan.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Green.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Grey.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Orange.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\StarSparrow_Purple.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\StarSparrow_Red.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_White.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Yellow.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Meshes\StarSparrow1\StarSparrow1.tukmesh">
