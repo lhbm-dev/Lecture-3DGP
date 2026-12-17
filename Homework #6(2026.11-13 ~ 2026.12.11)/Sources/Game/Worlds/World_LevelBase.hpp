@@ -626,6 +626,41 @@ private:
 	void OnBuildingDead(TUK::Actor* actor);
 
 	/**
+	 * @brief 건물 모델과 LOD를 불러오고 배치에 사용할 경계를 계산합니다.
+	 * @param[in,out] assets 건물 에셋을 불러올 서브시스템
+	 * @return 모델을 정상적으로 불러온 건물 원형 목록
+	 */
+	[[nodiscard]] std::vector<BuildingPrototype> LoadBuildingPrototypes(TUK::AssetSubsystem* assets) const;
+
+	/**
+	 * @brief 이미 점유된 영역과 지형 경사를 고려해 건물 위치를 찾습니다.
+	 * @param[in] terrain 경사와 높이를 샘플링할 지형
+	 * @param[in] prototype 건물 크기와 필요 여유 범위
+	 * @param[in] occupiedZones 기존 건물과 시작 지점의 점유 영역
+	 * @param[in] halfWidth 건물 배치에 사용할 지형의 반너비
+	 * @param[in] halfDepth 건물 배치에 사용할 지형의 반깊이
+	 * @return 배치 가능한 위치, 찾지 못하면 빈 값
+	 */
+	[[nodiscard]] std::optional<TUK::Vector3D<TUK::F32>> FindBuildingPosition(
+		const TUK::Terrain* terrain,
+		const BuildingPrototype& prototype,
+		std::span<const OccupiedCircle> occupiedZones,
+		TUK::F32 halfWidth,
+		TUK::F32 halfDepth) const;
+
+	/**
+	 * @brief 확정된 위치에 건물을 생성하고 충돌체·상세도·체력을 구성합니다.
+	 * @param[in] prototype 건물에 적용할 모델과 구성 정보
+	 * @param[in] position 건물의 배치 위치
+	 * @param[in] index 건물 이름에 사용할 0부터 시작하는 배치 번호
+	 * @return 건물을 생성했으면 참
+	 */
+	[[nodiscard]] bool SpawnBuilding(
+		const BuildingPrototype& prototype,
+		const TUK::Vector3D<TUK::F32>& position,
+		TUK::USize index);
+
+	/**
 	 * @brief 해당 스테이지에 남아 있는 적의 수.
 	 */
 	TUK::USize enemyCount = 0;

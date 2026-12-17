@@ -163,7 +163,8 @@ void World_Title::OnEnter(SystemContext& context)
 	isTurnToAircraft = false;
 	turnProgress = 1.0f;
 	ApplyEnvironment(0.0f);
-	CreateMenu(assets, static_cast<MyGame&>(context.GetApp()), clientSize);
+	CreateMenuLayout(assets, clientSize);
+	BindMenuEvents(static_cast<MyGame&>(context.GetApp()));
 }
 
 TextWidget* World_Title::CreateMenuText(
@@ -258,11 +259,14 @@ void World_Title::SelectPreview(bool selectAircraft)
 	ActivateMenuEntry(selectAircraft ? 1 : 0);
 }
 
-void World_Title::CreateMenu(AssetSubsystem* assets, MyGame& game, const Vector2D<I32>& clientSize)
+void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& clientSize)
 {
 	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
 	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
+	ASSERT_FMT(fontTexture, "타이틀 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/BMHANNAPro_0.dds");
+	ASSERT_FMT(font, "타이틀 글꼴을 불러오지 못했습니다: Content/Fonts/BMHANNAPro.tukfont");
+	ASSERT_FMT(textMaterial, "타이틀 텍스트 머티리얼을 불러오지 못했습니다: Content/Materials/TextUI.tukmat");
 
 	constexpr F32        SCREEN_MARGIN_X = 48.0f;
 	constexpr F32        TOP_MARGIN = 44.0f;
@@ -351,7 +355,10 @@ void World_Title::CreateMenu(AssetSubsystem* assets, MyGame& game, const Vector2
 		bottomRowCenter - MENU_ROW_STEP);
 	menuEntries[2] = CreateMenuEntry(fontTexture, font, textMaterial, "Exit Button", "EXIT", bottomRowCenter);
 	ActivateMenuEntry(0);
+}
 
+void World_Title::BindMenuEvents(MyGame& game)
+{
 	WorldSubsystem* worlds = GetWorldSubsystem();
 
 	ButtonUI* tankButton = menuEntries[0].widget->GetButton();

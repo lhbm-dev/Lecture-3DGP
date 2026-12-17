@@ -5,12 +5,15 @@
 
 #pragma once
 
+#include <array>
 #include <string_view>
 
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
 #include "World_LevelBase.hpp"
+
+class PlayerTank;
 
 /**
  * @class World_LevelRock
@@ -22,6 +25,11 @@ public:
 	using World_LevelBase::World_LevelBase;
 
 private:
+	/**
+	 * @brief 스테이지 시작 시 배치할 적의 수.
+	 */
+	static constexpr TUK::I32 ENEMY_TANK_COUNT = 10;
+
 	/**
 	 * @struct WallSide
 	 * @brief 정사각 외곽 성벽의 한 변 배치 기준 정보를 정의합니다.
@@ -56,6 +64,34 @@ private:
 	 * @return 적 유닛 복수 영문 명칭("mechs")
 	 */
 	[[nodiscard]] std::string_view GetEnemyUnitPluralName() const noexcept override;
+
+	/**
+	 * @brief 스테이지의 하늘과 방향광을 배치합니다.
+	 * @param[in] groundHeight 플레이어 시작 지점의 지면 높이
+	 */
+	void CreateEnvironment(TUK::F32 groundHeight);
+
+	/**
+	 * @brief 지정한 위치에 플레이어 기체를 배치하고 추적 카메라를 연결합니다.
+	 * @param[in,out] assets 기체 모델을 불러올 서브시스템
+	 * @param[in] position 플레이어 시작 위치
+	 * @param[in,out] cameraController 플레이어를 추적할 카메라 컨트롤러
+	 * @return 배치한 플레이어 기체
+	 */
+	[[nodiscard]] PlayerTank* SpawnPlayer(
+		TUK::AssetSubsystem* assets,
+		const TUK::Vector3D<TUK::F32>& position,
+		PlayerCameraController* cameraController);
+
+	/**
+	 * @brief 지형을 기준으로 적 기체를 배치합니다.
+	 * @param[in,out] assets 적 기체 모델을 불러올 서브시스템
+	 * @param[in] terrain 시작 위치를 계산할 지형
+	 * @return 건물 배치에서 제외할 적의 시작 위치 목록
+	 */
+	[[nodiscard]] std::array<TUK::Vector3D<TUK::F32>, ENEMY_TANK_COUNT> SpawnEnemies(
+		TUK::AssetSubsystem* assets,
+		const TUK::Terrain* terrain);
 
 	/**
 	 * @brief 스테이지 외곽을 따라 석조 성벽과 보루 망루 경계를 배치합니다.

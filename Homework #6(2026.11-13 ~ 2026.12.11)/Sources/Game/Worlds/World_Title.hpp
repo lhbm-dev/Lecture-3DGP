@@ -69,12 +69,17 @@ private:
 	void CreateSkyboxes();
 
 	/**
-	 * @brief 우상단 타이틀과 메뉴를 배치하고 미리보기 및 레벨 시작 동작을 연결합니다.
+	 * @brief 화면 크기에 맞춰 타이틀 텍스트와 메뉴를 배치합니다.
 	 * @param[in,out] assets 글꼴과 머티리얼을 불러올 서브시스템
-	 * @param[in,out] game 레벨 시작을 요청할 게임
 	 * @param[in] clientSize 타이틀을 표시할 클라이언트 영역의 크기
 	 */
-	void CreateMenu(TUK::AssetSubsystem* assets, MyGame& game, const TUK::Vector2D<TUK::I32>& clientSize);
+	void CreateMenuLayout(TUK::AssetSubsystem* assets, const TUK::Vector2D<TUK::I32>& clientSize);
+
+	/**
+	 * @brief 배치된 메뉴에 미리보기, 레벨 시작과 종료 동작을 연결합니다.
+	 * @param[in,out] game 레벨 전환을 요청할 게임
+	 */
+	void BindMenuEvents(MyGame& game);
 
 	/**
 	 * @brief 공통 글꼴과 머티리얼을 적용한 타이틀 텍스트 위젯을 생성합니다.

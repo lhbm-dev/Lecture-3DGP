@@ -26,7 +26,6 @@ using namespace TUK;
 
 USize World_LevelRock::CreateLevel(const SystemContext& context)
 {
-	constexpr I32   ENEMY_TANK_COUNT = 10;
 	constexpr USize BUILDING_COUNT = 120;
 
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
@@ -40,27 +39,53 @@ USize World_LevelRock::CreateLevel(const SystemContext& context)
 	PlayerCameraController* cameraController = CreatePlayerCamera(groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
 
+	CreateEnvironment(groundSpawn.GetY());
+	PlayerTank* playerTank = SpawnPlayer(assets, groundSpawn, cameraController);
+	CreateWeaponGauges<PlayerTankController>(context, assets, playerTank, "COOLDOWN...");
+
+	const auto enemyPositions = SpawnEnemies(assets, terrain);
+	PopulateBuildings(assets, terrain, enemyPositions, BUILDING_COUNT);
+	PopulateFortressWall(assets, terrain);
+	return ENEMY_TANK_COUNT;
+}
+
+void World_LevelRock::CreateEnvironment(F32 groundHeight)
+{
 	CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
 	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
 	CreateDirectionalLight(
-		groundSpawn.GetY() + 100.0f,
+		groundHeight + 100.0f,
 		{ 55.0f, -45.0f, 0.0f },
 		{ 1.0f, 0.98f, 0.92f, 1.0f },
 		1.2f,
 		{ 0.18f, 0.20f, 0.24f, 1.0f });
+}
 
+PlayerTank* World_LevelRock::SpawnPlayer(
+	AssetSubsystem* assets,
+	const Vector3D<F32>& position,
+	PlayerCameraController* cameraController)
+{
 	const ModelAsset* playerModel =
 		assets->LoadAsset<ModelAsset>("Content/Models/RetroPlayerTank.tukmodel");
+	ASSERT_FMT(playerModel, "플레이어 전차 모델을 불러오지 못했습니다: Content/Models/RetroPlayerTank.tukmodel");
+
 	PlayerTank* playerTank = Instantiate<PlayerTank>(playerModel);
 	ASSERT_FMT(playerTank, "플레이어 전차 모델을 생성하지 못했습니다.");
 
-	playerTank->GetTransform()->SetLocalPosition(groundSpawn);
+	playerTank->GetTransform()->SetLocalPosition(position);
 	playerTank->SetCameraController(cameraController);
+	return playerTank;
+}
 
-	CreateWeaponGauges<PlayerTankController>(context, assets, playerTank, "COOLDOWN...");
-
+std::array<Vector3D<F32>, World_LevelRock::ENEMY_TANK_COUNT> World_LevelRock::SpawnEnemies(
+	AssetSubsystem* assets,
+	const Terrain* terrain)
+{
 	const ModelAsset* enemyModel =
 		assets->LoadAsset<ModelAsset>("Content/Models/RetroEnemyTank.tukmodel");
+	ASSERT_FMT(enemyModel, "적 전차 모델을 불러오지 못했습니다: Content/Models/RetroEnemyTank.tukmodel");
+
 	std::array<Vector3D<F32>, ENEMY_TANK_COUNT> enemyPositions{};
 	for (I32 index = 0; index < ENEMY_TANK_COUNT; ++index)
 	{
@@ -74,9 +99,7 @@ USize World_LevelRock::CreateLevel(const SystemContext& context)
 		enemyTank->GetTransform()->SetLocalPosition(spawnPosition);
 	}
 
-	PopulateBuildings(assets, terrain, enemyPositions, BUILDING_COUNT);
-	PopulateFortressWall(assets, terrain);
-	return ENEMY_TANK_COUNT;
+	return enemyPositions;
 }
 
 std::string_view World_LevelRock::GetEnemyUnitPluralName() const noexcept
@@ -113,6 +136,7 @@ void World_LevelRock::SpawnFortressTower(
 	Actor*    tower = Instantiate(towerModel, Vector3D<F32>(x, baseY, z), Quaternion<F32>{});
 	if (!tower)
 	{
+		Logger::LogWarning("성벽 망루 {}를 생성하지 못해 배치를 생략합니다.", towerIndex);
 		return;
 	}
 
@@ -128,15 +152,14 @@ void World_LevelRock::SpawnFortressTower(
 
 void World_LevelRock::PopulateFortressWall(AssetSubsystem* assets, const Terrain* terrain)
 {
-	if (!assets || !terrain || !terrain->IsValid())
-	{
-		return;
-	}
+	ASSERT_FMT(assets, "성벽 에셋을 불러올 AssetSubsystem을 찾을 수 없습니다.");
+	ASSERT_FMT(terrain && terrain->IsValid(), "성벽을 배치할 스테이지 지형이 유효하지 않습니다.");
 
 	const ModelAsset* wallModel = assets->LoadAsset<ModelAsset>("Content/Models/FortressWallSegment.tukmodel");
 	const ModelAsset* towerModel = assets->LoadAsset<ModelAsset>("Content/Models/FortressWallTower.tukmodel");
 	if (!wallModel || !towerModel)
 	{
+		Logger::LogWarning("성벽 또는 망루 모델을 불러오지 못해 성곽 배치를 생략합니다.");
 		return;
 	}
 
@@ -144,6 +167,13 @@ void World_LevelRock::PopulateFortressWall(AssetSubsystem* assets, const Terrain
 	const MeshAsset* wallLod2Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/FortressWallSegment_LOD2.tukmesh");
 	const MeshAsset* towerLod1Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/FortressWallTower_LOD1.tukmesh");
 	const MeshAsset* towerLod2Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/FortressWallTower_LOD2.tukmesh");
+	const bool       hasWallLods = wallLod1Mesh && wallLod2Mesh;
+	const bool       hasTowerLods = towerLod1Mesh && towerLod2Mesh;
+
+	if (!hasWallLods || !hasTowerLods)
+	{
+		Logger::LogWarning("성벽 또는 망루의 일부 LOD 메시를 불러오지 못해 사용 가능한 LOD만 적용합니다.");
+	}
 
 	constexpr F32       SEGMENT_LENGTH = 48.0f;
 	constexpr I32       SEGMENTS_PER_SIDE = 24;
@@ -157,6 +187,7 @@ void World_LevelRock::PopulateFortressWall(AssetSubsystem* assets, const Terrain
 	const F32 maxAllowedExtent = std::min(terrain->GetLocalWidth(), terrain->GetLocalDepth()) * 0.49f;
 	if (HALF_EXTENT >= maxAllowedExtent)
 	{
+		Logger::LogWarning("지형이 성곽을 배치하기에 작아 성곽 배치를 생략합니다.");
 		return;
 	}
 

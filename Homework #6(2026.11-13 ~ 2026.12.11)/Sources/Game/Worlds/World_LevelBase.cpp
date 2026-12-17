@@ -689,12 +689,21 @@ Terrain* World_LevelBase::CreateTerrain(
 	const std::filesystem::path& terrainPath,
 	const std::filesystem::path& materialPath)
 {
+	ASSERT_FMT(assets, "지형 에셋을 불러올 AssetSubsystem을 찾을 수 없습니다.");
+
+	const TerrainAsset* terrainAsset = assets->LoadAsset<TerrainAsset>(terrainPath);
+	ASSERT_FMT(terrainAsset, "스테이지 지형을 불러오지 못했습니다: {}", terrainPath.generic_string());
+
 	TerrainActor* terrainActor = Instantiate<TerrainActor>();
 	terrainActor->SetName("Terrain");
-	terrainActor->SetTerrainAsset(assets->LoadAsset<TerrainAsset>(terrainPath));
+	terrainActor->SetTerrainAsset(terrainAsset);
 	terrainActor->SetMaterialPath(materialPath);
 	terrainActor->SetColliderEnabled(true);
-	return terrainActor->GetTerrain();
+
+	Terrain* terrain = terrainActor->GetTerrain();
+	ASSERT_FMT(terrain->IsValid(), "스테이지 지형이 유효하지 않습니다: {}", terrainPath.generic_string());
+
+	return terrain;
 }
 
 Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noexcept
@@ -799,11 +808,58 @@ void World_LevelBase::PopulateBuildings(
 	std::span<const Vector3D<F32>> reservedPositions,
 	USize                          buildingCount)
 {
-	if (!assets || !terrain || !terrain->IsValid() || buildingCount == 0)
+	if (buildingCount == 0)
 	{
 		return;
 	}
 
+	ASSERT_FMT(assets, "건물 에셋을 불러올 AssetSubsystem을 찾을 수 없습니다.");
+	ASSERT_FMT(terrain && terrain->IsValid(), "건물을 배치할 스테이지 지형이 유효하지 않습니다.");
+
+	const auto prototypes = LoadBuildingPrototypes(assets);
+	if (prototypes.empty())
+	{
+		Logger::LogWarning("사용할 수 있는 건물 모델이 없어 스테이지 건물 배치를 생략합니다.");
+		return;
+	}
+
+	constexpr F32 PLAYER_CLEARANCE_RADIUS = 24.0f;
+	constexpr F32 ENEMY_CLEARANCE_RADIUS = 16.0f;
+	constexpr F32 TERRAIN_USAGE_RATIO = 0.72f;
+
+	std::vector<OccupiedCircle> occupiedZones;
+	occupiedZones.reserve(1 + reservedPositions.size() + buildingCount);
+	occupiedZones.push_back(OccupiedCircle{ .x = 0.0f, .z = 0.0f, .radius = PLAYER_CLEARANCE_RADIUS });
+	for (const Vector3D<F32>& reserved : reservedPositions)
+	{
+		occupiedZones.push_back(
+			OccupiedCircle{ .x = reserved.GetX(), .z = reserved.GetZ(), .radius = ENEMY_CLEARANCE_RADIUS });
+	}
+
+	const F32 halfWidth = terrain->GetLocalWidth() * TERRAIN_USAGE_RATIO * 0.5f;
+	const F32 halfDepth = terrain->GetLocalDepth() * TERRAIN_USAGE_RATIO * 0.5f;
+
+	for (USize index = 0; index < buildingCount; ++index)
+	{
+		const BuildingPrototype& prototype = prototypes[index % prototypes.size()];
+		const auto position = FindBuildingPosition(terrain, prototype, occupiedZones, halfWidth, halfDepth);
+		if (!position)
+		{
+			continue;
+		}
+
+		if (SpawnBuilding(prototype, *position, index))
+		{
+			occupiedZones.push_back(OccupiedCircle{
+				.x = position->GetX(),
+				.z = position->GetZ(),
+				.radius = prototype.clearanceRadius });
+		}
+	}
+}
+
+std::vector<World_LevelBase::BuildingPrototype> World_LevelBase::LoadBuildingPrototypes(AssetSubsystem* assets) const
+{
 	static constexpr std::array<BuildingAssetPaths, 6> BUILDING_ASSET_PATHS{
 		BuildingAssetPaths{
 			.modelPath = "Content/Models/Apartment.tukmodel",
@@ -830,16 +886,7 @@ void World_LevelBase::PopulateBuildings(
 			.lod1MeshPath = "Content/Meshes/Workshop_LOD1.tukmesh",
 			.lod2MeshPath = "Content/Meshes/Workshop_LOD2.tukmesh" }
 	};
-
 	constexpr F32 BUILDING_SPACING_PADDING = 4.0f;
-	constexpr F32 PLAYER_CLEARANCE_RADIUS = 24.0f;
-	constexpr F32 ENEMY_CLEARANCE_RADIUS = 16.0f;
-	constexpr F32 TERRAIN_USAGE_RATIO = 0.72f;
-	constexpr F32 MIN_BUILDING_NORMAL_Y = 0.82f;
-	constexpr U32 MAX_PLACEMENT_ATTEMPTS = 96;
-	constexpr F32 BUILDING_LOD1_MAX_SCREEN_HEIGHT = 0.22f;
-	constexpr F32 BUILDING_LOD2_MAX_SCREEN_HEIGHT = 0.10f;
-	constexpr F32 BUILDING_CULL_SCREEN_HEIGHT = 0.022f;
 
 	std::vector<BuildingPrototype> prototypes;
 	prototypes.reserve(BUILDING_ASSET_PATHS.size());
@@ -848,11 +895,16 @@ void World_LevelBase::PopulateBuildings(
 		const ModelAsset* model = assets->LoadAsset<ModelAsset>(assetPaths.modelPath);
 		if (!model)
 		{
+			Logger::LogWarning("건물 모델을 불러오지 못해 해당 유형을 배치에서 제외합니다: {}", assetPaths.modelPath);
 			continue;
 		}
 
 		const MeshAsset* lod1Mesh = assets->LoadAsset<MeshAsset>(assetPaths.lod1MeshPath);
 		const MeshAsset* lod2Mesh = assets->LoadAsset<MeshAsset>(assetPaths.lod2MeshPath);
+		if (!lod1Mesh || !lod2Mesh)
+		{
+			Logger::LogWarning("건물에 사용 가능한 LOD만 적용합니다: {}", assetPaths.modelPath);
+		}
 
 		F32           maxFootprintRadius = 8.0f;
 		F32           maxHeight = 6.0f;
@@ -914,116 +966,117 @@ void World_LevelBase::PopulateBuildings(
 				.colliderSize = colliderSize });
 	}
 
-	if (prototypes.empty())
+	return prototypes;
+}
+
+std::optional<Vector3D<F32>> World_LevelBase::FindBuildingPosition(
+	const Terrain* terrain,
+	const BuildingPrototype& prototype,
+	std::span<const OccupiedCircle> occupiedZones,
+	F32 halfWidth,
+	F32 halfDepth) const
+{
+	constexpr F32 MIN_BUILDING_NORMAL_Y = 0.82f;
+	constexpr U32 MAX_PLACEMENT_ATTEMPTS = 96;
+
+	const F32 maxX = halfWidth - prototype.clearanceRadius;
+	const F32 maxZ = halfDepth - prototype.clearanceRadius;
+	if (maxX <= 0.0f || maxZ <= 0.0f)
 	{
-		return;
+		return std::nullopt;
 	}
 
-	std::vector<OccupiedCircle> occupiedZones;
-	occupiedZones.reserve(1 + reservedPositions.size() + buildingCount);
-	occupiedZones.push_back(OccupiedCircle{ .x = 0.0f, .z = 0.0f, .radius = PLAYER_CLEARANCE_RADIUS });
-	for (const Vector3D<F32>& reserved : reservedPositions)
+	for (U32 attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS; ++attempt)
 	{
-		occupiedZones.push_back(
-			OccupiedCircle{ .x = reserved.GetX(), .z = reserved.GetZ(), .radius = ENEMY_CLEARANCE_RADIUS });
-	}
+		const F32 candidateX = Random::RandFloat(-maxX, maxX);
+		const F32 candidateZ = Random::RandFloat(-maxZ, maxZ);
 
-	const F32 halfWidth = terrain->GetLocalWidth() * TERRAIN_USAGE_RATIO * 0.5f;
-	const F32 halfDepth = terrain->GetLocalDepth() * TERRAIN_USAGE_RATIO * 0.5f;
-
-	for (USize index = 0; index < buildingCount; ++index)
-	{
-		const BuildingPrototype& prototype = prototypes[index % prototypes.size()];
-		const F32                maxX = halfWidth - prototype.clearanceRadius;
-		const F32                maxZ = halfDepth - prototype.clearanceRadius;
-		if (maxX <= 0.0f || maxZ <= 0.0f)
-		{
-			continue;
-		}
-
-		for (U32 attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS; ++attempt)
-		{
-			const F32 candidateX = Random::RandFloat(-maxX, maxX);
-			const F32 candidateZ = Random::RandFloat(-maxZ, maxZ);
-
-			bool overlaps = false;
-			for (const OccupiedCircle& zone : occupiedZones)
+		const bool overlaps = std::ranges::any_of(
+			occupiedZones,
+			[&prototype, candidateX, candidateZ](const OccupiedCircle& zone)
 			{
 				const F32 deltaX = candidateX - zone.x;
 				const F32 deltaZ = candidateZ - zone.z;
 				const F32 minDistance = prototype.clearanceRadius + zone.radius;
-				if (deltaX * deltaX + deltaZ * deltaZ < minDistance * minDistance)
-				{
-					overlaps = true;
-					break;
-				}
-			}
-
-			if (overlaps)
-			{
-				continue;
-			}
-
-			const Vector3D<F32> candidateGround(candidateX, 0.0f, candidateZ);
-			if (terrain->SampleNormalAtWorldPosition(candidateGround).GetY() < MIN_BUILDING_NORMAL_Y)
-			{
-				continue;
-			}
-
-			const F32 centerY = terrain->SampleHeightAtWorldPosition(candidateGround);
-			const F32 sampleRadius = prototype.footprintRadius * 0.65f;
-			F32       minCornerY = centerY;
-			minCornerY = std::min(
-				minCornerY,
-				terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX + sampleRadius, 0.0f, candidateZ)));
-			minCornerY = std::min(
-				minCornerY,
-				terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX - sampleRadius, 0.0f, candidateZ)));
-			minCornerY = std::min(
-				minCornerY,
-				terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX, 0.0f, candidateZ + sampleRadius)));
-			minCornerY = std::min(
-				minCornerY,
-				terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX, 0.0f, candidateZ - sampleRadius)));
-
-			const F32             embedDepth = std::min(std::max(0.0f, centerY - minCornerY), prototype.height * 0.30f);
-			const F32             groundY = centerY - embedDepth - 0.15f;
-			const Quaternion<F32> rotation = Quaternion<F32>::Euler(0.0f, Random::RandFloat(0.0f, 360.0f), 0.0f);
-
-			if (Actor* building = Instantiate(prototype.model, Vector3D<F32>(candidateX, groundY, candidateZ), rotation))
-			{
-				building->SetName(std::format("Building {}", index + 1));
-				building->SetTag("Building");
-				building->SetLayer(BUILDING_LAYER);
-
-				AttachHierarchyLODs(
-					building,
-					prototype.lod1Mesh,
-					prototype.lod2Mesh,
-					BUILDING_LOD1_MAX_SCREEN_HEIGHT,
-					BUILDING_LOD2_MAX_SCREEN_HEIGHT,
-					BUILDING_CULL_SCREEN_HEIGHT);
-
-				BoxCollider* collider = building->AddComponent<BoxCollider>();
-				collider->SetCenter(prototype.colliderCenter);
-				collider->SetSize(prototype.colliderSize);
-
-				constexpr I32    BUILDING_MAX_HEALTH = 999;
-				HealthComponent* health = building->AddComponent<HealthComponent>();
-				health->InitializeHealth(BUILDING_MAX_HEALTH);
-				health->OnDead().AddListener(
-					[this, building]()
-					{
-						OnBuildingDead(building);
-					});
-
-				occupiedZones.push_back(
-					OccupiedCircle{ .x = candidateX, .z = candidateZ, .radius = prototype.clearanceRadius });
-			}
-
-			break;
+				return deltaX * deltaX + deltaZ * deltaZ < minDistance * minDistance;
+			});
+		if (overlaps)
+		{
+			continue;
 		}
+
+		const Vector3D<F32> candidateGround(candidateX, 0.0f, candidateZ);
+		if (terrain->SampleNormalAtWorldPosition(candidateGround).GetY() < MIN_BUILDING_NORMAL_Y)
+		{
+			continue;
+		}
+
+		const F32 centerY = terrain->SampleHeightAtWorldPosition(candidateGround);
+		const F32 sampleRadius = prototype.footprintRadius * 0.65f;
+		F32       minCornerY = centerY;
+		minCornerY = std::min(
+			minCornerY,
+			terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX + sampleRadius, 0.0f, candidateZ)));
+		minCornerY = std::min(
+			minCornerY,
+			terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX - sampleRadius, 0.0f, candidateZ)));
+		minCornerY = std::min(
+			minCornerY,
+			terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX, 0.0f, candidateZ + sampleRadius)));
+		minCornerY = std::min(
+			minCornerY,
+			terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX, 0.0f, candidateZ - sampleRadius)));
+
+		const F32 embedDepth = std::min(std::max(0.0f, centerY - minCornerY), prototype.height * 0.30f);
+		const F32 groundY = centerY - embedDepth - 0.15f;
+		return Vector3D<F32>(candidateX, groundY, candidateZ);
 	}
+
+	return std::nullopt;
+}
+
+bool World_LevelBase::SpawnBuilding(
+	const BuildingPrototype& prototype,
+	const Vector3D<F32>& position,
+	USize index)
+{
+	const Quaternion<F32> rotation = Quaternion<F32>::Euler(0.0f, Random::RandFloat(0.0f, 360.0f), 0.0f);
+	Actor*                building = Instantiate(prototype.model, position, rotation);
+	if (!building)
+	{
+		Logger::LogWarning("스테이지 건물 {}을 생성하지 못해 배치를 생략합니다.", index + 1);
+		return false;
+	}
+
+	constexpr F32 BUILDING_LOD1_MAX_SCREEN_HEIGHT = 0.22f;
+	constexpr F32 BUILDING_LOD2_MAX_SCREEN_HEIGHT = 0.10f;
+	constexpr F32 BUILDING_CULL_SCREEN_HEIGHT = 0.022f;
+	constexpr I32 BUILDING_MAX_HEALTH = 999;
+
+	building->SetName(std::format("Building {}", index + 1));
+	building->SetTag("Building");
+	building->SetLayer(BUILDING_LAYER);
+	AttachHierarchyLODs(
+		building,
+		prototype.lod1Mesh,
+		prototype.lod2Mesh,
+		BUILDING_LOD1_MAX_SCREEN_HEIGHT,
+		BUILDING_LOD2_MAX_SCREEN_HEIGHT,
+		BUILDING_CULL_SCREEN_HEIGHT);
+
+	BoxCollider* collider = building->AddComponent<BoxCollider>();
+	collider->SetCenter(prototype.colliderCenter);
+	collider->SetSize(prototype.colliderSize);
+
+	HealthComponent* health = building->AddComponent<HealthComponent>();
+	health->InitializeHealth(BUILDING_MAX_HEALTH);
+	health->OnDead().AddListener(
+		[this, building]()
+		{
+			OnBuildingDead(building);
+		});
+
+	return true;
 }
 
 HudGaugeActor* World_LevelBase::CreateHudGauge(
@@ -1040,6 +1093,7 @@ HudGaugeActor* World_LevelBase::CreateHudGauge(
 
 	if (!displays->GetDisplay(0))
 	{
+		Logger::LogWarning("디스플레이가 없어 HUD 게이지를 생략합니다: {}", namePrefix);
 		return nullptr;
 	}
 
@@ -1048,6 +1102,7 @@ HudGaugeActor* World_LevelBase::CreateHudGauge(
 	const bool initialized = gauge->Initialize(assets, row, fillColor, labelText, extraOffsetY);
 	if (!initialized)
 	{
+		Logger::LogWarning("게이지 이미지나 머티리얼을 불러오지 못해 HUD 게이지를 생략합니다: {}", namePrefix);
 		gauge->Destroy();
 		return nullptr;
 	}
@@ -1101,12 +1156,19 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 	if (!displays->GetDisplay(0))
 	{
+		Logger::LogWarning("디스플레이가 없어 스테이지 HUD 텍스트를 생략합니다.");
 		return;
 	}
 
 	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
 	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
+	const bool             hasTextAssets = fontTexture && font && textMaterial;
+	if (!hasTextAssets)
+	{
+		Logger::LogWarning("글꼴 또는 텍스트 머티리얼을 불러오지 못해 스테이지 HUD 텍스트를 생략합니다.");
+		return;
+	}
 
 	const auto createTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
 	{
