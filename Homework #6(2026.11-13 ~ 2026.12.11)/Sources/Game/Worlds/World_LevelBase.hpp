@@ -34,6 +34,8 @@ class PlayerCameraController;
 class World_LevelBase : public TUK::WorldBase
 {
 public:
+	TUK_FRAMEWORK_WORLD;
+
 	/**
 	 * @brief 해당 스테이지에 남아 있는 적의 수를 반환합니다.
 	 * @return 남아 있는 적의 수
@@ -54,22 +56,6 @@ public:
 	 * @param[in] direction 발사체의 월드 공간 진행 방향
 	 */
 	void SpawnMuzzleSmoke(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
-
-	/**
-	 * @brief 건물 충돌체와 겹치는 이동 위치를 건물 바깥으로 밀어냅니다.
-	 * @param[in] physics 충돌체를 조회할 물리 서브시스템
-	 * @param[in,out] position 검사하고 보정할 기체의 월드 위치
-	 * @param[in] radius 기체의 수평 충돌 반경
-	 * @param[in] bottomOffset 기체 기준점에서 바닥까지의 수직 오프셋
-	 * @param[in] topOffset 기체 기준점에서 상단까지의 수직 오프셋
-	 * @return 건물 충돌이 발생해 위치를 보정했는지 여부
-	 */
-	[[nodiscard]] static bool ResolveBuildingCollision(
-		const TUK::PhysicsSubsystem& physics,
-		TUK::Vector3D<TUK::F32>&     position,
-		TUK::F32                     radius,
-		TUK::F32                     bottomOffset,
-		TUK::F32                     topOffset);
 
 protected:
 	/**
@@ -335,6 +321,97 @@ protected:
 
 private:
 	/**
+	 * @struct BuildingAssetPaths
+	 * @brief 건물 모델과 대응하는 하위 LOD 메시 경로를 묶습니다.
+	 */
+	struct BuildingAssetPaths final
+	{
+		/**
+		 * @brief 기본 건물 모델 에셋 경로.
+		 */
+		std::string_view modelPath;
+
+		/**
+		 * @brief 중거리 단순화 LOD1 메시 경로.
+		 */
+		std::string_view lod1MeshPath;
+
+		/**
+		 * @brief 원거리 초경량 LOD2 메시 경로.
+		 */
+		std::string_view lod2MeshPath;
+	};
+
+	/**
+	 * @struct BuildingPrototype
+	 * @brief 건물 모델과 수평 점유 반경 및 높이 정보를 묶습니다.
+	 */
+	struct BuildingPrototype final
+	{
+		/**
+		 * @brief 인스턴스화할 건물 모델 에셋.
+		 */
+		const TUK::ModelAsset* model = nullptr;
+
+		/**
+		 * @brief 중거리 렌더링에 사용할 LOD1 메시.
+		 */
+		const TUK::MeshAsset* lod1Mesh = nullptr;
+
+		/**
+		 * @brief 원거리 및 미니맵 렌더링에 사용할 LOD2 메시.
+		 */
+		const TUK::MeshAsset* lod2Mesh = nullptr;
+
+		/**
+		 * @brief 모델 바닥의 수평 외접 반경.
+		 */
+		TUK::F32 footprintRadius = 10.0f;
+
+		/**
+		 * @brief 다른 건물과 겹치지 않도록 확보할 수평 점유 반경.
+		 */
+		TUK::F32 clearanceRadius = 16.0f;
+
+		/**
+		 * @brief 건물 모델의 전체 높이.
+		 */
+		TUK::F32 height = 10.0f;
+
+		/**
+		 * @brief 건물 콜라이더의 로컬 중심 좌표.
+		 */
+		TUK::Vector3D<TUK::F32> colliderCenter{};
+
+		/**
+		 * @brief 건물 콜라이더의 로컬 크기.
+		 */
+		TUK::Vector3D<TUK::F32> colliderSize{ 10.0f, 10.0f, 10.0f };
+	};
+
+	/**
+	 * @struct OccupiedCircle
+	 * @brief 위에서 직교 투영한 XZ 평면에서 이미 점유된 원형 범위를 정의합니다.
+	 */
+	struct OccupiedCircle final
+	{
+		/**
+		 * @brief 점유 영역 중심의 X 좌표.
+		 */
+		TUK::F32 x = 0.0f;
+
+		/**
+		 * @brief 점유 영역 중심의 Z 좌표.
+		 */
+		TUK::F32 z = 0.0f;
+
+		/**
+		 * @brief 점유 영역의 수평 반경.
+		 */
+		TUK::F32 radius = 0.0f;
+	};
+
+	/**
 	 * @brief 스테이지 일시정지 입력 동작의 등록 이름.
 	 */
 	static constexpr std::string_view PAUSE_ACTION_NAME = "ToggleLevelPause";
@@ -579,12 +656,6 @@ private:
 	void UpdateMinimapCamera(const TUK::SystemContext& context);
 
 	/**
-	 * @brief 구름 스카이박스가 배치되어 있을 때 일정한 방향과 속도로 회전시킵니다.
-	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
-	 */
-	void UpdateCloudSkybox(const TUK::SystemContext& context);
-
-	/**
 	 * @brief 자가 수리 입력을 유지한 시간에 비례해 플레이어의 체력을 회복합니다.
 	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
 	 * @return 이번 갱신 후에도 수리 중이면 참
@@ -690,11 +761,6 @@ private:
 	 * @brief 스테이지 제한 시간까지 남은 시간(초).
 	 */
 	TUK::F64 stageTimeRemaining = STAGE_TIME_LIMIT_SECONDS;
-
-	/**
-	 * @brief 해당 스테이지의 피격 자국을 그리는 공용 파이프라인.
-	 */
-	std::optional<TUK::GPUGraphicsPipeline> impactScorchPipeline;
 
 	/**
 	 * @brief 미니맵 외곽 드롭 섀도우와 내부 가장자리 음영을 그리는 파이프라인.
@@ -828,16 +894,6 @@ private:
 	 * @brief 우하단 미니맵을 렌더링하는 직교 투영 카메라.
 	 */
 	TUK::Camera* minimapCamera = nullptr;
-
-	/**
-	 * @brief 하늘 위를 천천히 회전하는 구름 스카이박스의 변환.
-	 */
-	TUK::Transform* cloudSkyboxTransform = nullptr;
-
-	/**
-	 * @brief 구름 스카이박스의 현재 수평 회전 각도(도).
-	 */
-	TUK::F32 cloudYaw = 0.0f;
 
 	/**
 	 * @brief 미니맵 상단에 X, Y, Z 축 이름을 표시하는 텍스트 뷰.

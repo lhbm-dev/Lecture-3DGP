@@ -6,14 +6,13 @@
 #include "Precompiled.hpp"
 #include "TankControllerBase.hpp"
 
-#include "Framework/Core.hpp"
-#include "Framework/Content.hpp"
-
-#include "Framework/Graphics.hpp"
-
-#include "Framework/Math.hpp"
+#include <format>
 
 #include "Framework/Actors.hpp"
+#include "Framework/Content.hpp"
+#include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
 
 using namespace TUK;
 
@@ -132,6 +131,55 @@ namespace
 		}
 
 		return Quaternion<F32>::LookRotation(alignedForward, up);
+	}
+}
+
+void TankControllerBase::AttachPartLODs(AssetSubsystem* assets, std::string_view meshFolder)
+{
+	AttachPartLODsRecursive(assets, GetTransform(), meshFolder);
+}
+
+void TankControllerBase::AttachPartLODsRecursive(
+	AssetSubsystem*  assets,
+	Transform*       root,
+	std::string_view meshFolder) const
+{
+	constexpr F32 TANK_PART_LOD1_MAX_SCREEN_HEIGHT = 0.085f;
+	constexpr F32 MANTLET_CULL_SCREEN_HEIGHT = 0.030f;
+	constexpr F32 BARREL_CULL_SCREEN_HEIGHT = 0.018f;
+
+	if (!assets || !root)
+	{
+		return;
+	}
+
+	if (MeshRenderer* renderer = root->GetOwner()->GetComponent<MeshRenderer>())
+	{
+		if (const MeshAsset* mesh = renderer->GetMesh())
+		{
+			const std::string_view partName = mesh->GetName();
+			if (partName == "GunMantlet")
+			{
+				renderer->SetCullScreenHeightRatio(MANTLET_CULL_SCREEN_HEIGHT);
+			}
+			else if (
+				partName == "Hull" || partName == "Turret" || partName == "LeftTrack" || partName == "RightTrack" ||
+				partName == "GunBarrel")
+			{
+				const MeshAsset* lod1Mesh =
+					assets->LoadAsset<MeshAsset>(std::format("{}/{}_LOD1.tukmesh", meshFolder, partName));
+				renderer->AddLODLevel(lod1Mesh, TANK_PART_LOD1_MAX_SCREEN_HEIGHT);
+				if (partName == "GunBarrel")
+				{
+					renderer->SetCullScreenHeightRatio(BARREL_CULL_SCREEN_HEIGHT);
+				}
+			}
+		}
+	}
+
+	for (Transform* child : root->GetChildren())
+	{
+		AttachPartLODsRecursive(assets, child, meshFolder);
 	}
 }
 

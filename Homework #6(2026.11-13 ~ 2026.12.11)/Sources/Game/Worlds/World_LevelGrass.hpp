@@ -7,7 +7,6 @@
 
 #include <string_view>
 
-#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 
 #include "World_LevelBase.hpp"
@@ -18,6 +17,9 @@
  */
 class World_LevelGrass : public World_LevelBase
 {
+public:
+	using World_LevelBase::World_LevelBase;
+
 private:
 	/**
 	 * @brief 스테이지의 환경과 전투 객체를 배치합니다.
@@ -32,19 +34,4 @@ private:
 	 * @return 적 유닛 복수 영문 명칭("aircraft")
 	 */
 	[[nodiscard]] std::string_view GetEnemyUnitPluralName() const noexcept override;
-
-	/**
-	 * @brief 제트 스테이지를 나갈 때 호출됩니다.
-	 */
-	void OnLevelExit() noexcept override;
-
-	/**
-	 * @brief 플레이어 헬기의 로터 상태 머신 컨트롤러.
-	 */
-	TUK::AnimatorController playerAnimatorController;
-
-	/**
-	 * @brief 적 헬기 편대가 공유하는 로터 상태 머신 컨트롤러.
-	 */
-	TUK::AnimatorController enemyAnimatorController;
 };

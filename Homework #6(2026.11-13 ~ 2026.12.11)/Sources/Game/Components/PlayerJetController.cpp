@@ -14,7 +14,7 @@
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
-#include "../Worlds/World_LevelBase.hpp"
+#include "BuildingCollisionResolver.hpp"
 
 #include "HealthComponent.hpp"
 #include "PlayerAfterimage.hpp"
@@ -191,7 +191,9 @@ bool PlayerJetController::UpdateMovement(
 		constexpr F32 HELI_COLLISION_RADIUS = 2.6f;
 		constexpr F32 HELI_COLLISION_BOTTOM = -1.1f;
 		constexpr F32 HELI_COLLISION_TOP = 1.6f;
-		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+		const BuildingCollisionResolver* buildingCollision = GetComponent<BuildingCollisionResolver>();
+		const bool                       hitBuilding =
+			buildingCollision && buildingCollision->Resolve(
 			*physics,
 			nextPosition,
 			HELI_COLLISION_RADIUS,

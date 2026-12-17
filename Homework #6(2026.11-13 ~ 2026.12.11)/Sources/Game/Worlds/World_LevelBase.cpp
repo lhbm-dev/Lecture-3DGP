@@ -10,11 +10,14 @@
 #include <format>
 #include <numbers>
 
-#include "../Actors/CombatActor.hpp"
+#include "../Actors/CameraActor.hpp"
+#include "../Actors/DirectionalLightActor.hpp"
+#include "../Actors/ParticleEffectActor.hpp"
+#include "../Actors/SkyboxActor.hpp"
+#include "../Actors/TerrainActor.hpp"
 
 #include "../Components/ExplosionEffect.hpp"
 #include "../Components/HealthComponent.hpp"
-#include "../Components/ImpactScorchRenderer.hpp"
 #include "../Components/JetControllerBase.hpp"
 #include "../Components/PlayerAfterimage.hpp"
 #include "../Components/PlayerCameraController.hpp"
@@ -65,449 +68,25 @@ namespace
 	 * @brief 미니맵 좌표를 표시하는 순서와 축 이름.
 	 */
 	constexpr std::array<std::string_view, 3> MINIMAP_AXIS_LABELS{ "X:", "Y:", "Z:" };
-
-	/**
-	 * @enum SmokeSource
-	 * @brief 연기가 발생한 위치와 상황을 정의합니다.
-	 */
-	enum class SmokeSource
-	{
-		/**
-		 * @brief 전차 포구에서 발사할 때 생기는 연기를 의미합니다.
-		 */
-		MUZZLE,
-
-		/**
-		 * @brief 체력이 15 이하로 떨어진 전투 액터에서 천천히 피어오르는 연기를 의미합니다.
-		 */
-		DAMAGE_LIGHT,
-
-		/**
-		 * @brief 체력이 5 이하로 떨어진 전투 액터에서 강하게 피어오르는 검은 연기를 의미합니다.
-		 */
-		DAMAGE_HEAVY
-	};
-
-	/**
-	 * @brief 지정한 변환 계층에서 이름이 일치하는 모든 하위 노드의 월드 위치를 수집합니다.
-	 * @param[in] parent 탐색을 시작할 부모 변환
-	 * @param[in] nodeName 찾을 액터 이름
-	 * @param[out] results 찾은 노드의 월드 위치를 추가할 목록
-	 */
-	void CollectDescendantPositionsByName(
-		const Transform*            parent,
-		std::string_view            nodeName,
-		std::vector<Vector3D<F32>>& results)
-	{
-		if (!parent)
-		{
-			return;
-		}
-
-		for (const Transform* child : parent->GetChildren())
-		{
-			if (!child || child->IsDestroyed())
-			{
-				continue;
-			}
-
-			if (const Actor* owner = child->GetOwner(); owner && !owner->IsDestroyed() && owner->GetName() == nodeName)
-			{
-				results.push_back(child->GetWorldPosition());
-			}
-
-			CollectDescendantPositionsByName(child, nodeName, results);
-		}
-	}
-
-	/**
-	 * @brief 지정한 월드 위치에서 연기 입자를 한 묶음 방출합니다.
-	 * @param[in,out] context 연기 에셋에 접근할 실행 컨텍스트
-	 * @param[in,out] world 연기를 배치할 월드
-	 * @param[in] position 연기가 처음 나타날 월드 위치
-	 * @param[in] direction 방향성 연기의 진행 방향
-	 * @param[in] source 연기의 모양과 움직임을 정할 발생 원인
-	 * @param[in] scaleFactor 기체 크기에 맞춰 연기 입자 크기에 곱할 배율
-	 */
-	void SpawnSmoke(
-		SystemContext&       context,
-		WorldBase*           world,
-		const Vector3D<F32>& position,
-		const Vector3D<F32>& direction,
-		SmokeSource          source,
-		F32                  scaleFactor = 1.0f)
-	{
-		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
-		ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
-
-		const MaterialAsset* material = assets->LoadAsset<MaterialAsset>("Content/Materials/SmokeParticle.tukmat");
-		const ShaderAsset*   compute = assets->LoadAsset<ShaderAsset>("Content/Shaders/ParticlesSimulation.comp.cso");
-		if (!material || !compute)
-		{
-			return;
-		}
-
-		const bool IS_MUZZLE = source == SmokeSource::MUZZLE;
-		const bool IS_HEAVY = source == SmokeSource::DAMAGE_HEAVY;
-		Actor*     smoke = world->Instantiate(position);
-		smoke->SetName(IS_MUZZLE ? "Muzzle Smoke" : "Damage Smoke");
-
-		ParticleSimulator* simulator = smoke->AddComponent<ParticleSimulator>();
-		simulator->SetComputeShader(compute);
-		simulator->SetMode(ParticleMode::SMOKE);
-
-		if (IS_MUZZLE)
-		{
-			simulator->SetEmissionSettings({
-				.particleCount = 12u,
-				.minLifetime = 1.15f,
-				.maxLifetime = 1.55f,
-				.burstDuration = 1.65f
-			});
-			simulator->SetMotionSettings({
-				.minSpreadSpeed = 0.65f,
-				.maxSpreadSpeed = 1.65f,
-				.minRiseSpeed = 1.0f,
-				.maxRiseSpeed = 1.7f,
-				.gravity = 0.0f
-			});
-			simulator->SetSmokeSettings({
-				.maxSpawnDelay = 0.10f,
-				.minForwardDistance = 0.7f,
-				.maxForwardDistance = 1.55f,
-				.forwardDamping = 5.0f
-			});
-		}
-		else if (IS_HEAVY)
-		{
-			simulator->SetEmissionSettings({
-				.particleCount = 18u,
-				.minLifetime = 1.80f,
-				.maxLifetime = 2.60f,
-				.burstDuration = 2.70f
-			});
-			simulator->SetMotionSettings({
-				.minSpreadSpeed = 0.65f * scaleFactor,
-				.maxSpreadSpeed = 1.60f * scaleFactor,
-				.minRiseSpeed = 3.2f * scaleFactor,
-				.maxRiseSpeed = 5.2f * scaleFactor,
-				.gravity = 0.0f
-			});
-			simulator->SetSmokeSettings({
-				.maxSpawnDelay = 0.06f,
-				.minForwardDistance = 0.0f,
-				.maxForwardDistance = 0.0f,
-				.forwardDamping = 5.0f
-			});
-		}
-		else
-		{
-			simulator->SetEmissionSettings({
-				.particleCount = 10u,
-				.minLifetime = 1.40f,
-				.maxLifetime = 2.00f,
-				.burstDuration = 2.10f
-			});
-			simulator->SetMotionSettings({
-				.minSpreadSpeed = 0.35f * scaleFactor,
-				.maxSpreadSpeed = 0.90f * scaleFactor,
-				.minRiseSpeed = 1.8f * scaleFactor,
-				.maxRiseSpeed = 3.0f * scaleFactor,
-				.gravity = 0.0f
-			});
-			simulator->SetSmokeSettings({
-				.maxSpawnDelay = 0.10f,
-				.minForwardDistance = 0.0f,
-				.maxForwardDistance = 0.0f,
-				.forwardDamping = 5.0f
-			});
-		}
-
-		simulator->SetLaunchDirection(direction);
-
-		ParticleRenderer* renderer = smoke->AddComponent<ParticleRenderer>();
-		renderer->SetMaterial(material);
-
-		if (IS_MUZZLE)
-		{
-			renderer->SetSizeSettings({
-				.minSize = 0.714f,
-				.maxSize = 2.38f,
-				.minInstanceScale = 0.8f,
-				.maxInstanceScale = 1.2f
-			});
-			renderer->SetAppearanceSettings({
-				.startColor = ColorRGBA<F32>{ 1.0f, 1.0f, 1.0f, 0.75f },
-				.endColor = ColorRGBA<F32>{ 1.0f, 1.0f, 1.0f, 0.75f },
-				.fadeStart = 0.50f,
-				.fadeEnd = 1.0f
-			});
-		}
-		else if (IS_HEAVY)
-		{
-			renderer->SetSizeSettings({
-				.minSize = 1.35f * scaleFactor,
-				.maxSize = 3.80f * scaleFactor,
-				.minInstanceScale = 0.85f,
-				.maxInstanceScale = 1.30f
-			});
-			renderer->SetAppearanceSettings({
-				.startColor = ColorRGBA<F32>{ 0.16f, 0.15f, 0.15f, 0.95f },
-				.endColor = ColorRGBA<F32>{ 0.24f, 0.23f, 0.22f, 0.80f },
-				.fadeStart = 0.55f,
-				.fadeEnd = 1.0f
-			});
-		}
-		else
-		{
-			renderer->SetSizeSettings({
-				.minSize = 0.85f * scaleFactor,
-				.maxSize = 2.40f * scaleFactor,
-				.minInstanceScale = 0.8f,
-				.maxInstanceScale = 1.2f
-			});
-			renderer->SetAppearanceSettings({
-				.startColor = ColorRGBA<F32>{ 0.48f, 0.46f, 0.45f, 0.78f },
-				.endColor = ColorRGBA<F32>{ 0.36f, 0.35f, 0.34f, 0.60f },
-				.fadeStart = 0.50f,
-				.fadeEnd = 1.0f
-			});
-		}
-
-		renderer->SetAnimationSettings({ .smokeFrameEase = 0.25f, .explosionGrowthEnd = 0.0f });
-	}
-
-	/**
-	 * @class DamageSmokeEmitter
-	 * @brief 체력이 낮은 전투 액터에서 연기를 주기적으로 방출합니다.
-	 */
-	class DamageSmokeEmitter final : public ComponentBase
-	{
-	public:
-		using ComponentBase::ComponentBase;
-
-		/**
-		 * @brief 이동과 피해 처리가 끝난 뒤 연기를 방출할 때 호출됩니다.
-		 * @param[in,out] context 경과 시간과 연기 에셋에 접근할 실행 컨텍스트
-		 */
-		void OnLateUpdate(SystemContext& context) override;
-
-	private:
-		/**
-		 * @brief 다음 연기 방출까지 진행된 비율. 1이면 즉시 방출합니다.
-		 */
-		F32 emissionProgress = 1.0f;
-
-		/**
-		 * @brief 배기구가 여러 개인 기체에서 경증 시 교대 방출할 인덱스.
-		 */
-		USize exhaustIndex = 0;
-	};
-
-	void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
-	{
-		constexpr I32 LIGHT_SMOKE_HEALTH = 15;
-		constexpr I32 HEAVY_SMOKE_HEALTH = 5;
-		constexpr F32 LIGHT_MAX_INTERVAL = 0.44f;
-		constexpr F32 LIGHT_MIN_INTERVAL = 0.26f;
-		constexpr F32 HEAVY_EMISSION_INTERVAL = 0.11f;
-
-		const HealthComponent* health = GetComponent<HealthComponent>();
-		const bool             SHOULD_EMIT = health && health->IsAlive() && health->GetHealth() < health->GetMaxHealth() &&
-								 health->GetHealth() <= LIGHT_SMOKE_HEALTH;
-		if (!SHOULD_EMIT)
-		{
-			emissionProgress = 1.0f;
-			return;
-		}
-
-		const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
-		if (!time || time->GetDeltaTime() <= 0.0f)
-		{
-			return;
-		}
-
-		const I32  CURRENT_HEALTH = health->GetHealth();
-		const bool IS_HEAVY = CURRENT_HEALTH <= HEAVY_SMOKE_HEALTH;
-		F32        emissionInterval = HEAVY_EMISSION_INTERVAL;
-		if (!IS_HEAVY)
-		{
-			const F32 LIGHT_RANGE = static_cast<F32>(LIGHT_SMOKE_HEALTH - HEAVY_SMOKE_HEALTH);
-			const F32 RATIO = std::clamp(static_cast<F32>(CURRENT_HEALTH - HEAVY_SMOKE_HEALTH) / LIGHT_RANGE, 0.0f, 1.0f);
-			emissionInterval = LIGHT_MIN_INTERVAL + (LIGHT_MAX_INTERVAL - LIGHT_MIN_INTERVAL) * RATIO;
-		}
-
-		emissionProgress += time->GetDeltaTime() / emissionInterval;
-		if (emissionProgress < 1.0f)
-		{
-			return;
-		}
-
-		const Transform*           transform = GetTransform();
-		const F32                  SCALE_FACTOR = std::clamp(transform->GetWorldScale().GetY(), 1.0f, 1.5f);
-		const SmokeSource          SOURCE = IS_HEAVY ? SmokeSource::DAMAGE_HEAVY : SmokeSource::DAMAGE_LIGHT;
-		std::vector<Vector3D<F32>> emitPositions;
-		CollectDescendantPositionsByName(transform, "Exhaust", emitPositions);
-
-		if (!emitPositions.empty())
-		{
-			if (IS_HEAVY)
-			{
-				for (const Vector3D<F32>& emitPosition : emitPositions)
-				{
-					SpawnSmoke(context, GetWorld(), emitPosition, Vector3D<F32>::GetUp(), SOURCE, SCALE_FACTOR);
-				}
-			}
-			else
-			{
-				const Vector3D<F32>& emitPosition = emitPositions[exhaustIndex % emitPositions.size()];
-				++exhaustIndex;
-				SpawnSmoke(context, GetWorld(), emitPosition, Vector3D<F32>::GetUp(), SOURCE, SCALE_FACTOR);
-			}
-
-			emissionProgress = 0.0f;
-			return;
-		}
-
-		Vector3D<F32> localPosition{ 0.0f, 1.0f, -0.5f };
-		if (const MeshRenderer* meshRenderer = GetComponent<MeshRenderer>(); meshRenderer && meshRenderer->GetMesh())
-		{
-			const MeshAsset*    mesh = meshRenderer->GetMesh();
-			const Vector3D<F32> center = mesh->GetBoundsCenter();
-			const Vector3D<F32> extents = mesh->GetBoundsExtents();
-			const F32           topY = center.GetY() + extents.GetY();
-			const F32           rearZ = center.GetZ() - extents.GetZ();
-			localPosition = Vector3D<F32>{ center.GetX(), topY + 0.05f, rearZ * 0.72f };
-		}
-		else if (const BoxCollider* collider = GetComponent<BoxCollider>())
-		{
-			const Vector3D<F32> size = collider->GetSize();
-			localPosition = collider->GetCenter() + Vector3D<F32>{ 0.0f, size.GetY() * 0.35f, -size.GetZ() * 0.35f };
-		}
-
-		const Vector3D<F32> position = transform->TransformPoint(localPosition);
-		SpawnSmoke(context, GetWorld(), position, Vector3D<F32>::GetUp(), SOURCE, SCALE_FACTOR);
-		emissionProgress = 0.0f;
-	}
 }
 
 void World_LevelBase::AddImpactScorch(Actor* target, const Ray& ray, F32 markSize)
 {
-	if (!target || !impactScorchPipeline || !impactScorchTexture || target->IsDestroyed())
+	DecalProjector* decals = GetDecalProjector();
+	if (!decals || !target || !impactScorchTexture || target->IsDestroyed())
 	{
 		return;
 	}
 
-	ImpactScorchRenderer::PlaceMark(target, ray, impactScorchTexture, *impactScorchPipeline, markSize);
+	decals->ProjectOnMesh(GetSystemContext(), target, ray, impactScorchTexture, markSize);
 }
 
 void World_LevelBase::SpawnMuzzleSmoke(const Vector3D<F32>& position, const Vector3D<F32>& direction)
 {
-	SpawnSmoke(GetSystemContext(), this, position, direction, SmokeSource::MUZZLE);
-}
-
-bool World_LevelBase::ResolveBuildingCollision(
-	const PhysicsSubsystem& physics,
-	Vector3D<F32>&          position,
-	F32                     radius,
-	F32                     bottomOffset,
-	F32                     topOffset)
-{
-	const F32           centerYOffset = (bottomOffset + topOffset) * 0.5f;
-	const F32           halfHeight = std::max(0.0f, (topOffset - bottomOffset) * 0.5f);
-	const Vector3D<F32> queryCenter = position + Vector3D<F32>(0.0f, centerYOffset, 0.0f);
-	const F32           queryRadius = std::hypot(radius, halfHeight) + 0.5f;
-
-	const std::vector<Collider*> overlaps =
-		physics.OverlapSphere(queryCenter, queryRadius, LayerMask::FromLayer(BUILDING_LAYER));
-	bool                         collided = false;
-
-	for (const Collider* collider : overlaps)
-	{
-		if (!collider || collider->IsTrigger() || !collider->CompareTag("Building"))
-		{
-			continue;
-		}
-
-		const BoxCollider* box = dynamic_cast<const BoxCollider*>(collider);
-		if (!box)
-		{
-			continue;
-		}
-
-		const Transform*    buildingTransform = box->GetTransform();
-		const Vector3D<F32> boxCenter = box->GetCenter();
-		const Vector3D<F32> halfSize = box->GetSize() * 0.5f;
-		const Vector3D<F32> boxMin = boxCenter - halfSize;
-		const Vector3D<F32> boxMax = boxCenter + halfSize;
-
-		Vector3D<F32> localPos = buildingTransform->InverseTransformPoint(position);
-		const F32     actorBottomY = localPos.GetY() + bottomOffset;
-		const F32     actorTopY = localPos.GetY() + topOffset;
-		if (actorBottomY >= boxMax.GetY() || actorTopY <= boxMin.GetY())
-		{
-			continue;
-		}
-
-		const F32 closestX = std::clamp(localPos.GetX(), boxMin.GetX(), boxMax.GetX());
-		const F32 closestZ = std::clamp(localPos.GetZ(), boxMin.GetZ(), boxMax.GetZ());
-		const F32 deltaX = localPos.GetX() - closestX;
-		const F32 deltaZ = localPos.GetZ() - closestZ;
-		const F32 distSq = deltaX * deltaX + deltaZ * deltaZ;
-		if (distSq >= radius * radius)
-		{
-			continue;
-		}
-
-		const F32 penetrationTop = boxMax.GetY() - actorBottomY;
-		if (distSq > 1.0e-6f)
-		{
-			const F32 distance = std::sqrt(distSq);
-			const F32 penetrationHorizontal = radius - distance;
-			if (penetrationTop > 0.0f && penetrationTop < penetrationHorizontal && penetrationTop < 1.5f)
-			{
-				localPos.SetY(boxMax.GetY() - bottomOffset);
-			}
-			else
-			{
-				localPos.SetX(localPos.GetX() + (deltaX / distance) * penetrationHorizontal);
-				localPos.SetZ(localPos.GetZ() + (deltaZ / distance) * penetrationHorizontal);
-			}
-		}
-		else
-		{
-			const F32 toMinX = localPos.GetX() - boxMin.GetX();
-			const F32 toMaxX = boxMax.GetX() - localPos.GetX();
-			const F32 toMinZ = localPos.GetZ() - boxMin.GetZ();
-			const F32 toMaxZ = boxMax.GetZ() - localPos.GetZ();
-			const F32 minHorizontal = std::min({ toMinX, toMaxX, toMinZ, toMaxZ });
-			if (penetrationTop > 0.0f && penetrationTop < minHorizontal + radius && penetrationTop < 1.5f)
-			{
-				localPos.SetY(boxMax.GetY() - bottomOffset);
-			}
-			else if (minHorizontal == toMinX)
-			{
-				localPos.SetX(boxMin.GetX() - radius);
-			}
-			else if (minHorizontal == toMaxX)
-			{
-				localPos.SetX(boxMax.GetX() + radius);
-			}
-			else if (minHorizontal == toMinZ)
-			{
-				localPos.SetZ(boxMin.GetZ() - radius);
-			}
-			else
-			{
-				localPos.SetZ(boxMax.GetZ() + radius);
-			}
-		}
-
-		position = buildingTransform->TransformPoint(localPos);
-		collided = true;
-	}
-
-	return collided;
+	ParticleEffectActor* smoke = Instantiate<ParticleEffectActor>();
+	smoke->GetTransform()->SetLocalPosition(position);
+	smoke->SetSmokePreset(SmokeEffectPreset::MUZZLE);
+	smoke->SetLaunchDirection(direction);
 }
 
 void World_LevelBase::OnEnter(SystemContext& context)
@@ -551,31 +130,16 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	enemyRemainingTextView = nullptr;
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
-	cloudSkyboxTransform = nullptr;
-	cloudYaw = 0.0f;
 	minimapCoordinateLabels.fill(nullptr);
 	minimapCoordinateValues.fill(nullptr);
 	isMinimapExpanded = false;
 
-	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
+	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroImpactScorch.dds");
 	playerDestructionScorchTexture = assets->LoadAsset<TextureAsset>(
-		"Content/Textures/RetroDecals/RetroPlayerDestructionScorch.dds");
+		"Content/Textures/RetroPlayerDestructionScorch.dds");
 	enemyDestructionScorchTexture = assets->LoadAsset<TextureAsset>(
-		"Content/Textures/RetroDecals/RetroEnemyDestructionScorch.dds");
+		"Content/Textures/RetroEnemyDestructionScorch.dds");
 	const RenderSubsystem* renderer = context.GetEngineSubsystem<RenderSubsystem>();
-	if (renderer && impactScorchTexture)
-	{
-		auto pipeline = ImpactScorchRenderer::CreatePipeline(assets, renderer->GetGPUDevice());
-		if (pipeline)
-		{
-			impactScorchPipeline.emplace(std::move(*pipeline));
-		}
-		else
-		{
-			LOG_ERROR("피격 자국 파이프라인을 생성하지 못했습니다: {}", pipeline.error());
-		}
-	}
-
 	if (renderer)
 	{
 		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/MinimapBorderShadow.vert.cso");
@@ -831,7 +395,20 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	}
 
 	OnLevelLateUpdate();
-	UpdateCloudSkybox(context);
+#ifdef _DEBUG
+	if (MeshRenderer::IsTessellationDebugEnabled())
+	{
+		const InputProvider* provider = input->GetProvider();
+		const I32            wheelDelta = provider ? provider->GetMouseWheelDelta().GetY() : 0;
+		if (wheelDelta != 0)
+		{
+			constexpr F32 TESSELLATION_WHEEL_STEP = 0.05f;
+			const F32     direction = wheelDelta > 0 ? 1.0f : -1.0f;
+			MeshRenderer::SetTessellationFrustumScale(
+				MeshRenderer::GetTessellationFrustumScale() + direction * TESSELLATION_WHEEL_STEP);
+		}
+	}
+#endif
 	UpdateMinimapCamera(context);
 	UpdateEnemyRemainingBanner(context);
 
@@ -982,13 +559,10 @@ void World_LevelBase::OnExit(SystemContext& context)
 	enemyRemainingTextView = nullptr;
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
-	cloudSkyboxTransform = nullptr;
-	cloudYaw = 0.0f;
 	minimapCoordinateLabels.fill(nullptr);
 	minimapCoordinateValues.fill(nullptr);
 	isMinimapExpanded = false;
 	OnLevelExit();
-	impactScorchPipeline.reset();
 	minimapShadowPipeline.reset();
 	impactScorchTexture = nullptr;
 	playerDestructionScorchTexture = nullptr;
@@ -1162,21 +736,12 @@ Terrain* World_LevelBase::CreateTerrain(
 	const std::filesystem::path& terrainPath,
 	const std::filesystem::path& materialPath)
 {
-	Actor* terrainActor = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{});
+	TerrainActor* terrainActor = Instantiate<TerrainActor>();
 	terrainActor->SetName("Terrain");
-	terrainActor->SetTag("Terrain");
-	terrainActor->SetLayer(TERRAIN_LAYER);
-
-	Terrain* terrain = terrainActor->AddComponent<Terrain>();
-	terrain->SetTerrain(assets->LoadAsset<TerrainAsset>(terrainPath));
-
-	MeshRenderer* terrainRenderer = terrainActor->AddComponent<MeshRenderer>();
-	terrainRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>(materialPath));
-	terrainActor->AddComponent<TerrainCollider>();
-
-	DecalProjector* decals = terrainActor->AddComponent<DecalProjector>();
-	decals->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TerrainDecal.tukmat"));
-	return terrain;
+	terrainActor->SetTerrainAsset(assets->LoadAsset<TerrainAsset>(terrainPath));
+	terrainActor->SetMaterialPath(materialPath);
+	terrainActor->SetColliderEnabled(true);
+	return terrainActor->GetTerrain();
 }
 
 Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noexcept
@@ -1190,67 +755,31 @@ Vector3D<F32> World_LevelBase::GetPlayerGroundSpawn(const Terrain* terrain) noex
 	return spawn;
 }
 
-PlayerCameraController* World_LevelBase::CreatePlayerCamera(SystemContext& context, F32 height)
+PlayerCameraController* World_LevelBase::CreatePlayerCamera([[maybe_unused]] SystemContext& context, F32 height)
 {
-	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
-	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
-
-	const Display* display = displays->GetDisplay(0);
-	ASSERT_FMT(display, "스테이지를 표시할 디스플레이가 없습니다.");
-
-	const Vector2D<I32> clientSize = display->GetClientSize();
-	InputSubsystem*     input = context.GetAppSubsystem<InputSubsystem>();
-	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
-
-	input->SetCursorBoundary(context, D3D12_RECT{ 0, 0, clientSize.GetX(), clientSize.GetY() });
-	input->EnableCursorBlock(context, true);
-
-	Actor* cameraActor = Instantiate(Vector3D<F32>(0.0f, height, -10.0f), Quaternion<F32>{});
+	CameraActor* cameraActor = Instantiate<CameraActor>();
 	cameraActor->SetName("Camera");
-	cameraActor->SetTag("Main Camera");
-
-	Camera* camera = cameraActor->AddComponent<Camera>();
-	camera->SetFarPlane(1500.0f);
-	camera->SetViewport(
-		CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
-	camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
-	camera->SetClearColor(ColorRGBA<F32>::GetBlue());
-	return cameraActor->AddComponent<PlayerCameraController>();
+	cameraActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, height, -10.0f));
+	cameraActor->GetTransform()->SetLocalRotation(Quaternion<F32>{});
+	cameraActor->SetClearColor(ColorRGBA<F32>::GetBlue());
+	cameraActor->SetFarPlane(1500.0f);
+	cameraActor->SetPlayerCameraEnabled(true);
+	cameraActor->SetMissingDisplayMessage("스테이지를 표시할 디스플레이가 없습니다.");
+	return cameraActor->GetPlayerCameraController();
 }
 
 void World_LevelBase::CreateSkybox(
-	AssetSubsystem*              assets,
-	std::string_view             name,
-	const std::filesystem::path& cubemapPath)
+	[[maybe_unused]] AssetSubsystem* assets,
+	std::string_view                 name,
+	const std::filesystem::path&     cubemapPath)
 {
-	Actor* skybox = Instantiate();
+	const bool   isCloudLayer = name == "Skybox Cloud" || cubemapPath.filename() == "RetroCloudLayer.dds";
+	SkyboxActor* skybox = Instantiate<SkyboxActor>();
 	skybox->SetName(name);
-	skybox->SetTag("Skybox");
-
-	SkyboxRenderer* skyboxRenderer = skybox->AddComponent<SkyboxRenderer>();
-	skyboxRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(cubemapPath));
-	skyboxRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat"));
-
-	if (name == "Skybox Cloud" || cubemapPath.filename() == "RetroCloudLayer.dds")
-	{
-		cloudYaw = INITIAL_CLOUD_YAW;
-		cloudSkyboxTransform = skybox->GetTransform();
-		cloudSkyboxTransform->SetLocalRotation(Quaternion<F32>::Euler(0.0f, cloudYaw, 0.0f));
-	}
-}
-
-void World_LevelBase::UpdateCloudSkybox(const SystemContext& context)
-{
-	if (!cloudSkyboxTransform || cloudSkyboxTransform->IsDestroyed())
-	{
-		return;
-	}
-
-	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
-	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
-
-	cloudYaw = std::fmod(cloudYaw + CLOUD_YAW_SPEED * time->GetDeltaTime(), 360.0f);
-	cloudSkyboxTransform->SetLocalRotation(Quaternion<F32>::Euler(0.0f, cloudYaw, 0.0f));
+	skybox->SetCubemapPath(cubemapPath);
+	skybox->SetInitialYaw(isCloudLayer ? INITIAL_CLOUD_YAW : 0.0f);
+	skybox->SetYawSpeed(isCloudLayer ? CLOUD_YAW_SPEED : 0.0f);
+	skybox->SetUseUnscaledTime(false);
 }
 
 void World_LevelBase::CreateDirectionalLight(
@@ -1260,14 +789,13 @@ void World_LevelBase::CreateDirectionalLight(
 	F32                   intensity,
 	const ColorRGBA<F32>& ambientColor)
 {
-	Actor* lightActor = Instantiate(Vector3D<F32>(0.0f, height, 0.0f), Quaternion<F32>::Euler(angles));
+	DirectionalLightActor* lightActor = Instantiate<DirectionalLightActor>();
 	lightActor->SetName("Directional Light");
-	lightActor->SetTag("Light");
-
-	DirectionalLight* light = lightActor->AddComponent<DirectionalLight>();
-	light->SetColor(color);
-	light->SetIntensity(intensity);
-	light->SetAmbientColor(ambientColor);
+	lightActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, height, 0.0f));
+	lightActor->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(angles));
+	lightActor->SetColor(color);
+	lightActor->SetIntensity(intensity);
+	lightActor->SetAmbientColor(ambientColor);
 }
 
 Vector3D<F32> World_LevelBase::GetEnemySpawnPosition(const Terrain* terrain, I32 index, I32 spawnCount, F32 altitude)
@@ -1302,122 +830,31 @@ void World_LevelBase::PopulateBuildings(
 		return;
 	}
 
-	/**
-	 * @struct BuildingAssetPaths
-	 * @brief 건물 모델과 대응하는 하위 LOD 메시 경로를 묶습니다.
-	 */
-	struct BuildingAssetPaths final
-	{
-		/**
-		 * @brief 기본 건물 모델 에셋 경로.
-		 */
-		std::string_view modelPath;
-
-		/**
-		 * @brief 중거리 단순화 LOD1 메시 경로.
-		 */
-		std::string_view lod1MeshPath;
-
-		/**
-		 * @brief 원거리 초경량 LOD2 메시 경로.
-		 */
-		std::string_view lod2MeshPath;
-	};
-
 	static constexpr std::array<BuildingAssetPaths, 6> BUILDING_ASSET_PATHS{
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/Apartment.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/Apartment_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/Apartment_LOD2.tukmesh" },
+			.modelPath = "Content/Models/Apartment.tukmodel",
+			.lod1MeshPath = "Content/Meshes/Apartment_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/Apartment_LOD2.tukmesh" },
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/BrickOffice.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/BrickOffice_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/BrickOffice_LOD2.tukmesh" },
+			.modelPath = "Content/Models/BrickOffice.tukmodel",
+			.lod1MeshPath = "Content/Meshes/BrickOffice_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/BrickOffice_LOD2.tukmesh" },
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/BroadcastTower.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/BroadcastTower_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/BroadcastTower_LOD2.tukmesh" },
+			.modelPath = "Content/Models/BroadcastTower.tukmodel",
+			.lod1MeshPath = "Content/Meshes/BroadcastTower_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/BroadcastTower_LOD2.tukmesh" },
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/Depot.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/Depot_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/Depot_LOD2.tukmesh" },
+			.modelPath = "Content/Models/Depot.tukmodel",
+			.lod1MeshPath = "Content/Meshes/Depot_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/Depot_LOD2.tukmesh" },
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/SlabOffice.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/SlabOffice_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/SlabOffice_LOD2.tukmesh" },
+			.modelPath = "Content/Models/SlabOffice.tukmodel",
+			.lod1MeshPath = "Content/Meshes/SlabOffice_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/SlabOffice_LOD2.tukmesh" },
 		BuildingAssetPaths{
-			.modelPath = "Content/Models/RetroBuildings/Workshop.tukmodel",
-			.lod1MeshPath = "Content/Meshes/RetroBuildings/Workshop_LOD1.tukmesh",
-			.lod2MeshPath = "Content/Meshes/RetroBuildings/Workshop_LOD2.tukmesh" }
-	};
-
-	/**
-	 * @struct BuildingPrototype
-	 * @brief 건물 모델과 수평 점유 반경 및 높이 정보를 묶습니다.
-	 */
-	struct BuildingPrototype final
-	{
-		/**
-		 * @brief 인스턴스화할 건물 모델 에셋.
-		 */
-		const ModelAsset* model = nullptr;
-
-		/**
-		 * @brief 중거리 렌더링에 사용할 LOD1 메시.
-		 */
-		const MeshAsset* lod1Mesh = nullptr;
-
-		/**
-		 * @brief 원거리 및 미니맵 렌더링에 사용할 LOD2 메시.
-		 */
-		const MeshAsset* lod2Mesh = nullptr;
-
-		/**
-		 * @brief 모델 바닥의 수평 외접 반경.
-		 */
-		F32 footprintRadius = 10.0f;
-
-		/**
-		 * @brief 다른 건물과 겹치지 않도록 확보할 수평 점유 반경.
-		 */
-		F32 clearanceRadius = 16.0f;
-
-		/**
-		 * @brief 건물 모델의 전체 높이.
-		 */
-		F32 height = 10.0f;
-
-		/**
-		 * @brief 건물 콜라이더의 로컬 중심 좌표.
-		 */
-		Vector3D<F32> colliderCenter{};
-
-		/**
-		 * @brief 건물 콜라이더의 로컬 크기.
-		 */
-		Vector3D<F32> colliderSize{ 10.0f, 10.0f, 10.0f };
-	};
-
-	/**
-	 * @struct OccupiedCircle
-	 * @brief 위에서 직교 투영한 XZ 평면에서 이미 점유된 원형 범위를 정의합니다.
-	 */
-	struct OccupiedCircle final
-	{
-		/**
-		 * @brief 점유 영역 중심의 X 좌표.
-		 */
-		F32 x = 0.0f;
-
-		/**
-		 * @brief 점유 영역 중심의 Z 좌표.
-		 */
-		F32 z = 0.0f;
-
-		/**
-		 * @brief 점유 영역의 수평 반경.
-		 */
-		F32 radius = 0.0f;
+			.modelPath = "Content/Models/Workshop.tukmodel",
+			.lod1MeshPath = "Content/Meshes/Workshop_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/Workshop_LOD2.tukmesh" }
 	};
 
 	constexpr F32 BUILDING_SPACING_PADDING = 4.0f;
@@ -2304,7 +1741,16 @@ void World_LevelBase::UpdateDebugOverlayHud(const SystemContext& context)
 			DEBUG_TOP_OFFSET + static_cast<F32>(index) * DEBUG_ROW_STEP + DEBUG_ROW_HEIGHT * 0.5f - HALF_HEIGHT;
 
 		textView->GetTransform()->SetLocalPosition(Vector3D<F32>(LEFT_EDGE + width * 0.5f, centerY, 0.0f));
-		textView->SetText(std::format("{}: {}", label, enabled ? "ON" : "OFF"));
+		if (index == 4 && enabled)
+		{
+			const I32 rangePercent = static_cast<I32>(std::lround(MeshRenderer::GetTessellationFrustumScale() * 100.0f));
+			textView->SetText(std::format("{}: ON ({}%, Wheel)", label, rangePercent));
+		}
+		else
+		{
+			textView->SetText(std::format("{}: {}", label, enabled ? "ON" : "OFF"));
+		}
+
 		textView->SetColor(enabled ? ACTIVE_COLOR : INACTIVE_COLOR);
 	}
 }
@@ -2813,10 +2259,10 @@ void World_LevelBase::ObserveCombatActors()
 {
 	for (Actor* actor : GetActors())
 	{
-		if (CombatActor* combatActor = dynamic_cast<CombatActor*>(actor))
+		if (Character* character = dynamic_cast<Character*>(actor))
 		{
-			combatActor->OnComponentsReady().AddListener(
-				[this](CombatActor* readyActor)
+			character->OnComponentsReady().AddListener(
+				[this](Character* readyActor)
 				{
 					BindHealthEvents(readyActor);
 				});
@@ -2828,8 +2274,6 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 {
 	HealthComponent* health = actor->GetComponent<HealthComponent>();
 	ASSERT_FMT(health, "전투 액터의 체력 컴포넌트를 찾을 수 없습니다.");
-
-	actor->AddComponent<DamageSmokeEmitter>();
 
 	if (actor->CompareTag("Player"))
 	{
@@ -2906,45 +2350,42 @@ void World_LevelBase::LeaveDestructionScorch(
 {
 	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
 
-	if (scorchTexture && impactScorchPipeline)
-	{
-		const Actor*           cameraActor = FindActorByTag("Main Camera");
-		const PhysicsSubsystem* physics = GetSystemContext().GetAppSubsystem<PhysicsSubsystem>();
-		if (cameraActor && physics)
-		{
-			const Transform*    cameraTransform = cameraActor->GetTransform();
-			const Vector3D<F32> cameraRight = cameraTransform->GetRight();
-			const Vector3D<F32> cameraUp = cameraTransform->GetUp();
-			const Vector3D<F32> cameraForward = cameraTransform->GetForward();
-
-			const std::vector<Collider*> nearbyBuildings = physics->OverlapSphere(
-				position,
-				DESTRUCTION_SCORCH_SIZE * 0.75f,
-				LayerMask::FromLayer(BUILDING_LAYER));
-			for (Collider* collider : nearbyBuildings)
-			{
-				if (!collider || collider->IsDestroyed())
-				{
-					continue;
-				}
-
-				ImpactScorchRenderer::PlaceOrthographicMark(
-					collider->GetOwner(),
-					position,
-					cameraRight,
-					cameraUp,
-					cameraForward,
-					scorchTexture,
-					*impactScorchPipeline,
-					DESTRUCTION_SCORCH_SIZE);
-			}
-		}
-	}
-
 	DecalProjector* decals = GetDecalProjector();
 	if (!decals || !scorchTexture)
 	{
 		return;
+	}
+
+	const Actor*            cameraActor = FindActorByTag("Main Camera");
+	const PhysicsSubsystem* physics = GetSystemContext().GetAppSubsystem<PhysicsSubsystem>();
+	if (cameraActor && physics)
+	{
+		const Transform*    cameraTransform = cameraActor->GetTransform();
+		const Vector3D<F32> cameraRight = cameraTransform->GetRight();
+		const Vector3D<F32> cameraUp = cameraTransform->GetUp();
+		const Vector3D<F32> cameraForward = cameraTransform->GetForward();
+
+		const std::vector<Collider*> nearbyBuildings = physics->OverlapSphere(
+			position,
+			DESTRUCTION_SCORCH_SIZE * 0.75f,
+			LayerMask::FromLayer(BUILDING_LAYER));
+		for (Collider* collider : nearbyBuildings)
+		{
+			if (!collider || collider->IsDestroyed())
+			{
+				continue;
+			}
+
+			decals->ProjectOnMeshOrthographic(
+				GetSystemContext(),
+				collider->GetOwner(),
+				position,
+				cameraRight,
+				cameraUp,
+				cameraForward,
+				scorchTexture,
+				DESTRUCTION_SCORCH_SIZE);
+		}
 	}
 
 	constexpr F32 MAX_GROUND_SCORCH_HEIGHT = 4.0f;
@@ -2966,14 +2407,14 @@ void World_LevelBase::SpawnDestructionDebris(
 	bool isPlayerDebris)
 {
 	static constexpr std::array ENEMY_MESH_PATHS{
-		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_01.tukmesh",
-		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_02.tukmesh",
-		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_03.tukmesh"
+		"Content/Meshes/EnemyArmorShard_01.tukmesh",
+		"Content/Meshes/EnemyArmorShard_02.tukmesh",
+		"Content/Meshes/EnemyArmorShard_03.tukmesh"
 	};
 	static constexpr std::array PLAYER_MESH_PATHS{
-		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_01.tukmesh",
-		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_02.tukmesh",
-		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_03.tukmesh"
+		"Content/Meshes/PlayerArmorShard_01.tukmesh",
+		"Content/Meshes/PlayerArmorShard_02.tukmesh",
+		"Content/Meshes/PlayerArmorShard_03.tukmesh"
 	};
 
 	AssetSubsystem* assets = GetSystemContext().GetAppSubsystem<AssetSubsystem>();
@@ -2983,8 +2424,8 @@ void World_LevelBase::SpawnDestructionDebris(
 	const MeshAsset*     mesh = assets->LoadAsset<MeshAsset>(meshPaths[enemyCount % meshPaths.size()]);
 	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>(
 		isPlayerDebris
-			? "Content/Materials/RetroArmorDebris/PlayerArmorDebrisParticle.tukmat"
-			: "Content/Materials/RetroArmorDebris/EnemyArmorDebrisParticle.tukmat");
+			? "Content/Materials/PlayerArmorDebrisParticle.tukmat"
+			: "Content/Materials/EnemyArmorDebrisParticle.tukmat");
 	const ShaderAsset*   compute = assets->LoadAsset<ShaderAsset>("Content/Shaders/ParticlesSimulation.comp.cso");
 	if (!mesh || !material || !compute)
 	{

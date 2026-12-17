@@ -1,42 +1,37 @@
 ﻿/**
  * @file
- * @brief 적 전차 액터를 선언합니다.
+ * @brief 적 전차 액터의 전투 컴포넌트 구성을 선언합니다.
  */
 
 #pragma once
 
-#include "CombatActor.hpp"
-
-namespace TUK
-{
-	class AnimatorController;
-}
+#include "Framework/Actors.hpp"
+#include "Framework/Content.hpp"
 
 /**
  * @class EnemyTank
- * @brief 적 전차의 전투 컴포넌트와 초기 배치 설정을 제공합니다.
+ * @brief 적 전차의 컴포넌트와 애니메이터, 부품 LOD를 초기화합니다.
  */
-class EnemyTank final : public CombatActor
+class EnemyTank final : public TUK::Character
 {
 public:
-	using CombatActor::CombatActor;
+	using TUK::Character::Character;
 
 	/**
-	 * @brief 시작할 때 애니메이터에 연결할 상태 머신 컨트롤러를 지정합니다.
-	 * @param[in] value 전차 상태 머신 컨트롤러 포인터
-	 */
-	void SetAnimatorController(const TUK::AnimatorController* value) noexcept;
-
-protected:
-	/**
-	 * @brief 첫 갱신 전에 전투 컴포넌트를 구성하고 에셋을 연결합니다.
-	 * @param[in,out] context 에셋 서브시스템에 접근할 컨텍스트
+	 * @brief 첫 갱신 직전에 적 전차 컴포넌트와 애니메이터, 부품 LOD를 초기화합니다.
+	 * @param[in,out] context 에셋과 시스템에 접근할 실행 컨텍스트
 	 */
 	void OnStart(TUK::SystemContext& context) override;
 
 private:
 	/**
-	 * @brief 시작할 때 애니메이터에 연결할 상태 머신 컨트롤러.
+	 * @brief 적 전차의 대기·주행·발사 반동 상태 머신을 구성합니다.
+	 * @param[in,out] assets 애니메이션 클립을 불러올 에셋 서브시스템
 	 */
-	const TUK::AnimatorController* animatorController = nullptr;
+	void BuildAnimatorController(TUK::AssetSubsystem* assets);
+
+	/**
+	 * @brief 적 전차의 주행·발사 상태 머신 컨트롤러.
+	 */
+	TUK::AnimatorController animatorController;
 };

@@ -181,6 +181,18 @@ namespace TUK
 		static void SetTessellationDebugEnabled(bool enabled) noexcept;
 
 		/**
+		 * @brief 테셀레이션 분할 판정에 사용하는 화면 중앙 비율을 반환합니다.
+		 * @return 0.05와 1.0 사이의 분할 판정 화면 비율
+		 */
+		[[nodiscard]] static F32 GetTessellationFrustumScale() noexcept;
+
+		/**
+		 * @brief 테셀레이션 분할 판정에 사용하는 화면 중앙 비율을 설정합니다.
+		 * @param[in] value 새로 적용할 화면 비율(0.05~1.0 범위로 제한)
+		 */
+		static void SetTessellationFrustumScale(F32 value) noexcept;
+
+		/**
 		 * @brief 원근 카메라에서 누적된 현재 프레임의 메시 렌더·LOD 통계를 반환합니다.
 		 * @return 누적된 디버그 렌더 통계 참조
 		 */
@@ -310,6 +322,11 @@ namespace TUK
 		static inline bool tessellationDebugEnabled = false;
 
 		/**
+		 * @brief 디버그 테셀레이션 분할 판정에 사용하는 화면 중앙 비율.
+		 */
+		static inline F32 tessellationFrustumScale = 1.0f;
+
+		/**
 		 * @brief 원근 카메라에서 누적 중인 메시 렌더·LOD 통계.
 		 */
 		static inline MeshDebugRenderStats debugRenderStats{};
@@ -391,6 +408,16 @@ namespace TUK
 	inline void MeshRenderer::SetTessellationDebugEnabled(bool enabled) noexcept
 	{
 		tessellationDebugEnabled = enabled;
+	}
+
+	inline F32 MeshRenderer::GetTessellationFrustumScale() noexcept
+	{
+		return tessellationFrustumScale;
+	}
+
+	inline void MeshRenderer::SetTessellationFrustumScale(F32 value) noexcept
+	{
+		tessellationFrustumScale = value < 0.05f ? 0.05f : (value > 1.0f ? 1.0f : value);
 	}
 
 	inline const MeshDebugRenderStats& MeshRenderer::GetDebugRenderStats() noexcept

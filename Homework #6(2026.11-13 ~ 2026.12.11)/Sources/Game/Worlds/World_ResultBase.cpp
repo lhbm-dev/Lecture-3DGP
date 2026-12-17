@@ -6,12 +6,13 @@
 #include "Precompiled.hpp"
 #include "World_ResultBase.hpp"
 
+#include "../Actors/CameraActor.hpp"
+
 #include "../Core/MyGame.hpp"
 
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
-#include "Framework/Graphics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
@@ -28,85 +29,53 @@ void World_ResultBase::OnEnter(SystemContext& context)
 
 	const ResultScreenSpec spec = GetResultScreenSpec();
 
-	{
-		Actor* cameraActor = Instantiate();
-		cameraActor->SetName("Camera");
-		cameraActor->SetTag("Main Camera");
-
-		Transform* cameraTransform = cameraActor->GetTransform();
-		cameraTransform->SetLocalRotation(Quaternion<F32>{});
-		cameraTransform->SetLocalPosition(Vector3D<F32>(0.0f, 0.0f, -10.0f));
-
-		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
-		ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
-
-		const Display* display = displays->GetDisplay(0);
-		ASSERT_FMT(display, "{}", spec.missingDisplayMessage);
-
-		const Vector2D<I32> clientSize = display->GetClientSize();
-		Camera*             camera = cameraActor->AddComponent<Camera>();
-		camera->SetViewport(
-			CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
-		camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
-		camera->SetClearColor(ColorRGBA<F32>::GetBlack());
-	}
+	CameraActor* cameraActor = Instantiate<CameraActor>();
+	cameraActor->SetName("Camera");
+	cameraActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, 0.0f, -10.0f));
+	cameraActor->GetTransform()->SetLocalRotation(Quaternion<F32>{});
+	cameraActor->SetClearColor(ColorRGBA<F32>::GetBlack());
+	cameraActor->SetMissingDisplayMessage(spec.missingDisplayMessage);
 
 	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
 	const BitmapFontAsset* fontAsset = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
 
+	TextWidget* titleWidget = Instantiate<TextWidget>();
+	titleWidget->SetName(spec.titleActorName);
+	titleWidget->SetRect({ 0.0f, -48.0f }, { 400.0f, 72.0f });
+	titleWidget->SetTexture(fontTexture);
+	titleWidget->SetFont(fontAsset);
+	titleWidget->SetMaterial(textMaterial);
+	titleWidget->SetText(std::string(spec.titleText));
+	titleWidget->SetFontSize(60.0f);
+	titleWidget->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+	titleWidget->SetColor(ColorRGBA<F32>::GetWhite());
+
+	TextWidget* returnWidget = Instantiate<TextWidget>();
+	returnWidget->SetName("Return To Title Button");
+	returnWidget->SetRect({ 0.0f, 56.0f }, { 400.0f, 56.0f });
+	returnWidget->SetTexture(fontTexture);
+	returnWidget->SetFont(fontAsset);
+	returnWidget->SetMaterial(textMaterial);
+	returnWidget->SetText("RETURN TO TITLE");
+	returnWidget->SetFontSize(36.0f);
+	returnWidget->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+	returnWidget->SetColor(ColorRGBA<F32>::GetWhite());
+
+	ButtonUI* returnButton = returnWidget->GetButton();
+	returnButton->OnEnter() += [returnWidget]()
 	{
-		Actor* titleActor = Instantiate();
-		titleActor->SetName(spec.titleActorName);
-
-		Transform* titleTransform = titleActor->GetTransform();
-		titleTransform->SetLocalPosition({ 0.0f, -48.0f, 0.0f });
-		titleTransform->SetLocalRotation(Quaternion<F32>{});
-		titleTransform->SetLocalScale({ 400.0f, 72.0f, 1.0f });
-
-		TextView* titleText = titleActor->AddComponent<TextView>();
-		titleText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-		titleText->SetTexture(fontTexture);
-		titleText->SetFont(fontAsset);
-		titleText->SetMaterial(textMaterial);
-		titleText->SetText(std::string(spec.titleText));
-		titleText->SetFontSize(60.0f);
-		titleText->SetColor(ColorRGBA<F32>::GetWhite());
-	}
-
+		returnWidget->SetColor(ColorRGBA<F32>::GetYellow());
+	};
+	returnButton->OnExit() += [returnWidget]()
 	{
-		Actor* returnActor = Instantiate();
-		returnActor->SetName("Return To Title Button");
-
-		Transform* returnTransform = returnActor->GetTransform();
-		returnTransform->SetLocalPosition({ 0.0f, 56.0f, 0.0f });
-		returnTransform->SetLocalRotation(Quaternion<F32>{});
-		returnTransform->SetLocalScale({ 400.0f, 56.0f, 1.0f });
-
-		TextView* returnText = returnActor->AddComponent<TextView>();
-		returnText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-		returnText->SetTexture(fontTexture);
-		returnText->SetFont(fontAsset);
-		returnText->SetMaterial(textMaterial);
-		returnText->SetText("RETURN TO TITLE");
-		returnText->SetFontSize(36.0f);
-		returnText->SetColor(ColorRGBA<F32>::GetWhite());
-
-		ButtonUI* returnButton = returnActor->AddComponent<ButtonUI>();
-		returnButton->OnEnter() += [returnText]()
-		{
-			returnText->SetColor(ColorRGBA<F32>::GetYellow());
-		};
-		returnButton->OnExit() += [returnText]()
-		{
-			returnText->SetColor(ColorRGBA<F32>::GetWhite());
-		};
-		returnButton->OnClick() += [this, &game]()
-		{
-			WorldSubsystem* worlds = GetWorldSubsystem();
-			static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_Title>()));
-		};
-	}
+		returnWidget->SetColor(ColorRGBA<F32>::GetWhite());
+	};
+	returnButton->OnClick() += [this, &game]()
+	{
+		WorldSubsystem* worlds = GetWorldSubsystem();
+		static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_Title>()));
+	};
 
 	InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");

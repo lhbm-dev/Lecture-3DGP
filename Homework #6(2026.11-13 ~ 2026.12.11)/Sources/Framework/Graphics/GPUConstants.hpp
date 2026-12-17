@@ -118,6 +118,11 @@ namespace TUK
 		F32 textureScrollOffset = 0.0f;
 
 		/**
+		 * @brief 테셀레이션 분할 판정에 사용하는 화면 중앙 비율.
+		 */
+		F32 tessellationFrustumScale = 1.0f;
+
+		/**
 		 * @brief 원본 지형의 가로·세로 표본 수, 셀 크기와 높이 배율.
 		 */
 		alignas(16) Vector4D<F32> terrainGrid{};

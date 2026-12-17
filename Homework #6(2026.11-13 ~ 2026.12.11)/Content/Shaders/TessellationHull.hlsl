@@ -21,10 +21,12 @@ uint GetClipOutcode(float3 position)
 	clip = mul(clip, view);
 	clip = mul(clip, projection);
 
-	return (clip.x < -clip.w ? 1u : 0u)
-		 | (clip.x > clip.w ? 2u : 0u)
-		 | (clip.y < -clip.w ? 4u : 0u)
-		 | (clip.y > clip.w ? 8u : 0u)
+	const float frustumScale = tessellationFrustumScale > 0.0f ? tessellationFrustumScale : 1.0f;
+	const float sideLimit = clip.w * frustumScale;
+	return (clip.x < -sideLimit ? 1u : 0u)
+		 | (clip.x > sideLimit ? 2u : 0u)
+		 | (clip.y < -sideLimit ? 4u : 0u)
+		 | (clip.y > sideLimit ? 8u : 0u)
 		 | (clip.z < 0.0f ? 16u : 0u)
 		 | (clip.z > clip.w ? 32u : 0u);
 }

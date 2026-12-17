@@ -13,7 +13,7 @@
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
 
-#include "../Worlds/World_LevelBase.hpp"
+#include "BuildingCollisionResolver.hpp"
 
 #include "ProjectileController.hpp"
 #include "TargetTracker.hpp"
@@ -89,7 +89,9 @@ void EnemyTankController::OnUpdate(SystemContext& context)
 	{
 		constexpr F32 ENEMY_TANK_COLLISION_RADIUS = 3.6f;
 		constexpr F32 ENEMY_TANK_COLLISION_TOP = 4.5f;
-		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+		const BuildingCollisionResolver* buildingCollision = GetComponent<BuildingCollisionResolver>();
+		const bool                       hitBuilding =
+			buildingCollision && buildingCollision->Resolve(
 			*physics,
 			nextPosition,
 			ENEMY_TANK_COLLISION_RADIUS,

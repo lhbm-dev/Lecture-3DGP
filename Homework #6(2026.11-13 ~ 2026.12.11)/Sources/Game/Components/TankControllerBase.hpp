@@ -6,11 +6,16 @@
 #pragma once
 
 #include <array>
+#include <string_view>
 
+#include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
-#include "Framework/Actors.hpp"
+namespace TUK
+{
+	class AssetSubsystem;
+}
 
 /**
  * @class TankControllerBase
@@ -37,6 +42,13 @@ public:
 	};
 
 	/**
+	 * @brief 전차 모델 계층의 각 부품 렌더러에 하위 LOD 메시와 원거리 컬링을 연결합니다.
+	 * @param[in,out] assets LOD 메시를 불러올 에셋 서브시스템
+	 * @param[in] meshFolder 해당 전차 부품 메시가 위치한 디렉터리 경로
+	 */
+	void AttachPartLODs(TUK::AssetSubsystem* assets, std::string_view meshFolder);
+
+	/**
 	 * @brief 지정한 쪽에 연결된 궤도의 접지 폭과 위치를 반환합니다.
 	 * @param[in] side 왼쪽은 0, 오른쪽은 1
 	 * @return 지정한 쪽의 접지 정보
@@ -57,6 +69,17 @@ public:
 #endif
 
 protected:
+	/**
+	 * @brief 지정한 계층 이하의 전차 부품 렌더러에 하위 LOD 메시와 원거리 컬링을 재귀 연결합니다.
+	 * @param[in,out] assets LOD 메시를 불러올 에셋 서브시스템
+	 * @param[in,out] root 탐색할 루트 변환
+	 * @param[in] meshFolder 해당 전차 부품 메시가 위치한 디렉터리 경로
+	 */
+	void AttachPartLODsRecursive(
+		TUK::AssetSubsystem* assets,
+		TUK::Transform*      root,
+		std::string_view     meshFolder) const;
+
 	using ComponentBase::ComponentBase;
 
 	/**

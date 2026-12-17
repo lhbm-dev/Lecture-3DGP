@@ -5,11 +5,8 @@
 
 #pragma once
 
-#include <array>
-#include <optional>
 #include <string_view>
 
-#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
 
@@ -21,22 +18,30 @@
  */
 class World_LevelRock : public World_LevelBase
 {
+public:
+	using World_LevelBase::World_LevelBase;
+
 private:
 	/**
-	 * @struct TreadPath
-	 * @brief 한쪽 궤도의 접지점과 거리 샘플링 상태를 정의합니다.
+	 * @struct WallSide
+	 * @brief 정사각 외곽 성벽의 한 변 배치 기준 정보를 정의합니다.
 	 */
-	struct TreadPath
+	struct WallSide final
 	{
 		/**
-		 * @brief 직전 갱신에서 측정한 접지점.
+		 * @brief 해당 변의 중심 XZ 좌표.
 		 */
-		std::optional<TUK::Vector3D<TUK::F32>> previousContact;
+		TUK::Vector3D<TUK::F32> center{};
 
 		/**
-		 * @brief 다음 자국을 남길 때까지 이동할 거리.
+		 * @brief 해당 변을 따라 진행하는 단위 접선 벡터.
 		 */
-		TUK::F32 distanceToNext = 0.0f;
+		TUK::Vector3D<TUK::F32> tangent{};
+
+		/**
+		 * @brief 성벽 세그먼트에 적용할 Y축 회전 각도(도).
+		 */
+		TUK::F32 yawDegrees = 0.0f;
 	};
 
 	/**
@@ -54,16 +59,6 @@ private:
 	[[nodiscard]] std::string_view GetEnemyUnitPluralName() const noexcept override;
 
 	/**
-	 * @brief 플레이어 이동을 반영한 뒤 좌우 궤도 접지 경로를 갱신할 때 호출됩니다.
-	 */
-	void OnLevelLateUpdate() override;
-
-	/**
-	 * @brief 전차 스테이지를 나갈 때 호출됩니다.
-	 */
-	void OnLevelExit() noexcept override;
-
-	/**
 	 * @brief 스테이지 외곽을 따라 석조 성벽과 보루 망루 경계를 배치합니다.
 	 * @param[in,out] assets 성벽 모델을 불러올 에셋 서브시스템
 	 * @param[in] terrain 높이를 샘플링할 스테이지 지형
@@ -71,35 +66,50 @@ private:
 	void PopulateFortressWall(TUK::AssetSubsystem* assets, const TUK::Terrain* terrain);
 
 	/**
-	 * @brief 한쪽 궤도의 이동 구간을 일정 거리로 나누어 자국을 찍습니다.
-	 * @param[in,out] path 현재 궤도의 직전 접지점과 남은 거리
-	 * @param[in] contact 현재 갱신에서 측정한 접지점
-	 * @param[in] width 해당 궤도의 접지 폭
-	 * @param[in,out] decals 자국을 추가할 지형 데칼 컴포넌트
+	 * @brief 망루 바닥 반경 내 최대 지형 높이를 샘플링합니다.
+	 * @param[in] terrain 높이를 조회할 지형
+	 * @param[in] x 망루 중심 X 좌표
+	 * @param[in] z 망루 중심 Z 좌표
+	 * @param[in] sampleRadius 샘플링 반경
+	 * @return 망루 바닥을 배치할 월드 Y 높이
 	 */
-	void UpdateTreadPath(
-		TreadPath& path,
-		const TUK::Vector3D<TUK::F32>& contact,
-		TUK::F32 width,
-		TUK::DecalProjector& decals);
+	[[nodiscard]] TUK::F32 SampleTowerHeight(
+		const TUK::Terrain* terrain,
+		TUK::F32            x,
+		TUK::F32            z,
+		TUK::F32            sampleRadius) const noexcept;
 
 	/**
-	 * @brief 플레이어의 좌우 궤도별 이동 경로.
+	 * @brief 지정한 모델 계층의 모든 메시 렌더러에 LOD1·LOD2 메시를 재귀 연결합니다.
+	 * @param[in,out] node 탐색할 변환 노드
+	 * @param[in] lod1 1단계 LOD 메시
+	 * @param[in] lod2 2단계 LOD 메시
+	 * @param[in] lod1Ratio 1단계 LOD 전환 화면 높이 비율
+	 * @param[in] lod2Ratio 2단계 LOD 전환 화면 높이 비율
 	 */
-	std::array<TreadPath, 2> treadPaths{};
+	void AttachHierarchyLODs(
+		TUK::Transform*       node,
+		const TUK::MeshAsset* lod1,
+		const TUK::MeshAsset* lod2,
+		TUK::F32              lod1Ratio,
+		TUK::F32              lod2Ratio) const;
 
 	/**
-	 * @brief 지형 위에 투영할 궤도 자국 텍스처.
+	 * @brief 지정한 위치에 성벽 망루 액터를 생성하고 LOD와 충돌체를 부착합니다.
+	 * @param[in] terrain 높이를 조회할 지형
+	 * @param[in] towerModel 망루 모델 에셋
+	 * @param[in] lod1 1단계 LOD 메시
+	 * @param[in] lod2 2단계 LOD 메시
+	 * @param[in] x 망루 월드 X 좌표
+	 * @param[in] z 망루 월드 Z 좌표
+	 * @param[in] towerIndex 망루 이름 번호
 	 */
-	const TUK::TextureAsset* treadMarkTexture = nullptr;
-
-	/**
-	 * @brief 플레이어 전차의 주행·발사 상태 머신 컨트롤러.
-	 */
-	TUK::AnimatorController playerAnimatorController;
-
-	/**
-	 * @brief 적 전차 편대가 공유하는 주행·발사 상태 머신 컨트롤러.
-	 */
-	TUK::AnimatorController enemyAnimatorController;
+	void SpawnFortressTower(
+		const TUK::Terrain*    terrain,
+		const TUK::ModelAsset* towerModel,
+		const TUK::MeshAsset*  lod1,
+		const TUK::MeshAsset*  lod2,
+		TUK::F32               x,
+		TUK::F32               z,
+		TUK::USize             towerIndex);
 };

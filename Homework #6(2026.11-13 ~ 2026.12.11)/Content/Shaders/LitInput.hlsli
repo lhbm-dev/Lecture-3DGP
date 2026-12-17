@@ -62,6 +62,7 @@ cbuffer ObjectConstants : register(b1)
 	float4x4 world;
 	float4   textureScrollBands;
 	float    textureScrollOffset;
+	float    tessellationFrustumScale;
 	float4   terrainGrid;
 };
 

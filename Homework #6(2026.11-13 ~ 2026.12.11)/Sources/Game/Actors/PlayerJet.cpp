@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "PlayerJet.hpp"
 
+#include "../Components/BuildingCollisionResolver.hpp"
+#include "../Components/DamageSmokeEmitter.hpp"
 #include "../Components/HealthComponent.hpp"
 #include "../Components/PlayerAfterimage.hpp"
 #include "../Components/PlayerCameraController.hpp"
@@ -23,9 +25,28 @@ void PlayerJet::SetCameraController(PlayerCameraController* value) noexcept
 	cameraController = value;
 }
 
-void PlayerJet::SetAnimatorController(const AnimatorController* value) noexcept
+void PlayerJet::BuildAnimatorController(AssetSubsystem* assets)
 {
-	animatorController = value;
+	const AnimationClip* rotorClip =
+		assets->LoadAsset<AnimationClip>("Content/Animations/RetroPlayerHeli_RotorSpin.tukanim");
+	ASSERT_FMT(rotorClip, "플레이어 헬기 로터 애니메이션 클립을 불러오지 못했습니다.");
+
+	animatorController = {};
+	animatorController.AddBoolParameter("IsBoosting", false);
+	animatorController.AddState("Cruise", rotorClip, EAnimationLoopMode::LOOP, 1.0f);
+	animatorController.AddState("Boost", rotorClip, EAnimationLoopMode::LOOP, 1.45f);
+	animatorController.AddTransition(
+		"Cruise",
+		AnimatorTransition{
+			.targetState = "Boost",
+			.conditions = { AnimatorCondition::BoolTrue("IsBoosting") },
+			.transitionDuration = 0.08f });
+	animatorController.AddTransition(
+		"Boost",
+		AnimatorTransition{
+			.targetState = "Cruise",
+			.conditions = { AnimatorCondition::BoolFalse("IsBoosting") },
+			.transitionDuration = 0.08f });
 }
 
 void PlayerJet::OnStart(SystemContext& context)
@@ -48,26 +69,30 @@ void PlayerJet::OnStart(SystemContext& context)
 		cameraController->SetTarget(cameraAnchor->GetTransform());
 	}
 
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	BuildAnimatorController(assets);
 	Animator* animator = AddComponent<Animator>();
-	if (animatorController)
-	{
-		animator->SetController(animatorController);
-	}
+	animator->SetController(&animatorController);
 
 	AddComponent<HealthComponent>()->InitializeHealth(MAX_HEALTH);
+	AddComponent<BuildingCollisionResolver>();
+
 	PlayerJetController* controller = AddComponent<PlayerJetController>();
 	controller->SetCameraAnchor(cameraAnchor->GetTransform());
 	controller->SetCameraController(cameraController);
 	controller->SetMoveSpeed(MOVE_SPEED);
 	controller->SetRotationSpeed(ROTATION_SPEED);
 	controller->SetMuzzleOffset(Vector3D<F32>(0.0f, -0.72f, 5.19f));
-
-	const auto [mesh, material] = LoadJetProjectileAssets(context);
-	controller->SetProjectileAssets(mesh, material);
+	controller->SetProjectileAssets(
+		assets->LoadAsset<MeshAsset>("Content/Meshes/RetroJetBullet.tukmesh"),
+		assets->LoadAsset<MaterialAsset>("Content/Materials/RetroJetBullet.tukmat"));
 
 	BoxCollider* collider = AddComponent<BoxCollider>();
 	collider->SetSize(Vector3D<F32>(2.0f, 1.0f, 2.0f));
 
+	AddComponent<DamageSmokeEmitter>();
 	AddComponent<PlayerAfterimage>();
 	NotifyComponentsReady();
 }

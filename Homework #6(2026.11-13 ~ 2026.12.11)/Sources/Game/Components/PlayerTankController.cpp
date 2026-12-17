@@ -12,7 +12,7 @@
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
-#include "../Worlds/World_LevelBase.hpp"
+#include "BuildingCollisionResolver.hpp"
 
 #include "HealthComponent.hpp"
 #include "PlayerAfterimage.hpp"
@@ -90,7 +90,9 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 	{
 		constexpr F32 TANK_COLLISION_RADIUS = 2.0f;
 		constexpr F32 TANK_COLLISION_TOP = 2.2f;
-		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+		const BuildingCollisionResolver* buildingCollision = GetComponent<BuildingCollisionResolver>();
+		const bool                       hitBuilding =
+			buildingCollision && buildingCollision->Resolve(
 			*physics,
 			movement,
 			TANK_COLLISION_RADIUS,

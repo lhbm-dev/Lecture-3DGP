@@ -15,7 +15,7 @@
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
 
-#include "../Worlds/World_LevelBase.hpp"
+#include "BuildingCollisionResolver.hpp"
 
 #include "ProjectileController.hpp"
 #include "TargetTracker.hpp"
@@ -150,7 +150,9 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 		constexpr F32 ENEMY_HELI_COLLISION_RADIUS = 3.5f;
 		constexpr F32 ENEMY_HELI_COLLISION_BOTTOM = -1.2f;
 		constexpr F32 ENEMY_HELI_COLLISION_TOP = 2.2f;
-		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+		const BuildingCollisionResolver* buildingCollision = GetComponent<BuildingCollisionResolver>();
+		const bool                       hitBuilding =
+			buildingCollision && buildingCollision->Resolve(
 			*physics,
 			nextPosition,
 			ENEMY_HELI_COLLISION_RADIUS,
