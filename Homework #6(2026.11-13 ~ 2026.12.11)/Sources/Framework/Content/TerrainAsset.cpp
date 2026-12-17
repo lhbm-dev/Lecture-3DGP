@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "TerrainAsset.hpp"
 
-#include <cmath>
-
 namespace TUK
 {
 	F32 TerrainAsset::GetNormalizedHeightAt(U32 x, U32 z) const noexcept

@@ -6,10 +6,6 @@
 #include "Precompiled.hpp"
 #include "PhysicsSubsystem.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <functional>
-
 #include "../Math/BoundingOrientedBox.hpp"
 #include "../Math/BoundingSphere.hpp"
 

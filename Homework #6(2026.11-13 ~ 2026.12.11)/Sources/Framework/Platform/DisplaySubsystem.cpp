@@ -196,7 +196,8 @@ namespace TUK
 		windowClass.lpszClassName = wndClassName;
 		windowClass.hIconSm = windowClass.hIcon;
 
-		if (wndClass = RegisterClassExW(&windowClass); wndClass == 0)
+		wndClass = RegisterClassExW(&windowClass);
+		if (wndClass == 0)
 		{
 			LOG_ERROR("윈도우 클래스 등록에 실패했습니다 (Win32 오류: {}).", GetLastError());
 			return SystemStatus::FAILURE;

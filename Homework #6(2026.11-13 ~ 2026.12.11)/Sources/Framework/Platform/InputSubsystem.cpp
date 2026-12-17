@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "InputSubsystem.hpp"
 
-#include <utility>
-
 #include "../Core/Assert.hpp"
 #include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"

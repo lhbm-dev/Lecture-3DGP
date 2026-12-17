@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <concepts>
+#include <ranges>
+#include <typeindex>
+#include <unordered_map>
+
 #include "Delegate.hpp"
 #include "PluginBase.hpp"
 #include "Subsystem.hpp"
@@ -50,7 +55,6 @@ namespace TUK
 		 */
 		virtual void Shutdown(SystemContext& context);
 
-	protected:
 		/**
 		 * @brief 지정한 타입의 플러그인을 설치하고 해당 시스템에 등록합니다.
 		 * @tparam TPlugin 설치할 플러그인 타입
@@ -135,18 +139,6 @@ namespace TUK
 		[[nodiscard]] const TResult* FindSubsystemByType() const noexcept;
 
 		/**
-		 * @brief 등록된 서브시스템을 순회할 수 있는 범위를 반환합니다.
-		 * @return 등록된 서브시스템의 순회 범위
-		 */
-		[[nodiscard]] auto GetSubsystems() noexcept;
-
-		/**
-		 * @brief 등록된 서브시스템을 순회할 수 있는 범위를 반환합니다.
-		 * @return 등록된 서브시스템의 순회 범위
-		 */
-		[[nodiscard]] auto GetSubsystems() const noexcept;
-
-		/**
 		 * @brief 지정한 타입의 서브시스템이 추가될 때 호출할 콜백을 등록합니다.
 		 * @tparam TResult 추가 통지를 구독할 서브시스템 타입
 		 * @param[in] callback 서브시스템이 추가될 때 호출할 콜백
@@ -185,6 +177,27 @@ namespace TUK
 		 */
 		template <std::derived_from<TSubsystem> TResult, class TObject>
 		Delegate<TSubsystem*>::ListenerId OnSubsystemRemoved(TObject* object, void (TObject::*method)(TResult*));
+
+	protected:
+		/**
+		 * @brief 등록된 서브시스템을 순회할 수 있는 범위를 반환합니다.
+		 * @return 등록된 서브시스템의 순회 범위
+		 */
+		[[nodiscard]] auto GetSubsystems() noexcept;
+
+		/**
+		 * @brief 등록된 서브시스템을 순회할 수 있는 범위를 반환합니다.
+		 * @return 등록된 서브시스템의 순회 범위
+		 */
+		[[nodiscard]] auto GetSubsystems() const noexcept;
+
+		/**
+		 * @brief 등록된 각 서브시스템에 지정한 단계 메서드를 순서대로 실행합니다.
+		 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+		 * @param[in] step 각 서브시스템에서 호출할 단계 메서드 포인터
+		 * @return 각 단계에서 처음 반환된 종료 또는 실패 상태, 모두 마치면 계속 진행
+		 */
+		SystemStatus RunSubsystemStep(SystemContext& context, SystemStatus (TSubsystem::*step)(SystemContext&));
 
 	private:
 		/**
@@ -225,7 +238,8 @@ namespace TUK
 
 		for (const std::unique_ptr<TSubsystem>& subsystem : subsystems)
 		{
-			if (const SystemStatus status = subsystem->OnStartup(context); status != SystemStatus::CONTINUE)
+			const SystemStatus status = subsystem->OnStartup(context);
+			if (status != SystemStatus::CONTINUE)
 			{
 				return status;
 			}
@@ -471,26 +485,6 @@ namespace TUK
 	}
 
 	template <std::derived_from<Subsystem> TSubsystem>
-	auto System<TSubsystem>::GetSubsystems() noexcept
-	{
-		return subsystems | std::views::transform(
-								[](const auto& subsystem) -> TSubsystem*
-								{
-									return subsystem.get();
-								});
-	}
-
-	template <std::derived_from<Subsystem> TSubsystem>
-	auto System<TSubsystem>::GetSubsystems() const noexcept
-	{
-		return subsystems | std::views::transform(
-								[](const auto& subsystem) -> const TSubsystem*
-								{
-									return subsystem.get();
-								});
-	}
-
-	template <std::derived_from<Subsystem> TSubsystem>
 	template <std::derived_from<TSubsystem> TResult>
 	Delegate<TSubsystem*>::ListenerId System<TSubsystem>::OnSubsystemAdded(Action<TResult*> callback)
 	{
@@ -534,5 +528,42 @@ namespace TUK
 		void (TObject::*method)(TResult*))
 	{
 		return OnSubsystemRemoved<TResult>(std::bind_front(method, object));
+	}
+
+	template <std::derived_from<Subsystem> TSubsystem>
+	auto System<TSubsystem>::GetSubsystems() noexcept
+	{
+		return subsystems | std::views::transform(
+								[](const auto& subsystem) -> TSubsystem*
+								{
+									return subsystem.get();
+								});
+	}
+
+	template <std::derived_from<Subsystem> TSubsystem>
+	auto System<TSubsystem>::GetSubsystems() const noexcept
+	{
+		return subsystems | std::views::transform(
+								[](const auto& subsystem) -> const TSubsystem*
+								{
+									return subsystem.get();
+								});
+	}
+
+	template <std::derived_from<Subsystem> TSubsystem>
+	SystemStatus System<TSubsystem>::RunSubsystemStep(
+		SystemContext& context,
+		SystemStatus (TSubsystem::*step)(SystemContext&))
+	{
+		for (TSubsystem* subsystem : GetSubsystems())
+		{
+			const SystemStatus status = (subsystem->*step)(context);
+			if (status != SystemStatus::CONTINUE)
+			{
+				return status;
+			}
+		}
+
+		return SystemStatus::CONTINUE;
 	}
 }

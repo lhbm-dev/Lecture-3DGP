@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "LightBase.hpp"
 
-#include <algorithm>
-
 #include "../Actors/WorldBase.hpp"
 
 namespace TUK

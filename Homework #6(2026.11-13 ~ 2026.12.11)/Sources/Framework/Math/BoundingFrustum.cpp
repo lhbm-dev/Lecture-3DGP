@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "BoundingFrustum.hpp"
 
-#include <cmath>
-
 #include "BoundingBox.hpp"
 #include "Vector3D.hpp"
 

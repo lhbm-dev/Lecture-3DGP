@@ -9,12 +9,14 @@
 	#define WIN32_LEAN_AND_MEAN
 #endif
 
+#include <windows.h>
+
+#include <gameinput/gameinput.h>
+
 #include "../Core/Types.hpp"
 
 namespace TUK
 {
-	using namespace GameInput::v3;
-
 	/**
 	 * @enum KeyCode
 	 * @brief 키보드 입력을 식별하는 코드 값을 정의합니다.
@@ -511,41 +513,41 @@ namespace TUK
 		/**
 		 * @brief 지정된 마우스 버튼이 없는 상태를 의미합니다.
 		 */
-		NONE = GameInputMouseNone,
+		NONE = GameInput::v3::GameInputMouseNone,
 
 		/**
 		 * @brief 마우스 왼쪽 버튼을 의미합니다.
 		 */
-		LEFT = GameInputMouseLeftButton,
+		LEFT = GameInput::v3::GameInputMouseLeftButton,
 
 		/**
 		 * @brief 마우스 오른쪽 버튼을 의미합니다.
 		 */
-		RIGHT = GameInputMouseRightButton,
+		RIGHT = GameInput::v3::GameInputMouseRightButton,
 
 		/**
 		 * @brief 마우스 가운데 버튼을 의미합니다.
 		 */
-		MIDDLE = GameInputMouseMiddleButton,
+		MIDDLE = GameInput::v3::GameInputMouseMiddleButton,
 
 		/**
 		 * @brief 마우스의 첫 번째 보조 버튼을 의미합니다.
 		 */
-		X1 = GameInputMouseButton4,
+		X1 = GameInput::v3::GameInputMouseButton4,
 
 		/**
 		 * @brief 마우스의 두 번째 보조 버튼을 의미합니다.
 		 */
-		X2 = GameInputMouseButton5,
+		X2 = GameInput::v3::GameInputMouseButton5,
 
 		/**
 		 * @brief 마우스 휠을 왼쪽으로 기울이는 입력을 의미합니다.
 		 */
-		WHEEL_TILT_LEFT = GameInputMouseWheelTiltLeft,
+		WHEEL_TILT_LEFT = GameInput::v3::GameInputMouseWheelTiltLeft,
 
 		/**
 		 * @brief 마우스 휠을 오른쪽으로 기울이는 입력을 의미합니다.
 		 */
-		WHEEL_TILT_RIGHT = GameInputMouseWheelTiltRight
+		WHEEL_TILT_RIGHT = GameInput::v3::GameInputMouseWheelTiltRight
 	};
 }

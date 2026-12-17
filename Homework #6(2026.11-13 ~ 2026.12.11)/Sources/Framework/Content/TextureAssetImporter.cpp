@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "TextureAssetImporter.hpp"
 
+#include <directxtk12/DDSTextureLoader.h>
+
 #include "../Core/Logger.hpp"
 #include "../Core/Types.hpp"
 

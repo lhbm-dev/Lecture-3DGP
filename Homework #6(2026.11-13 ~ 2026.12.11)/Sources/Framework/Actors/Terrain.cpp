@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "Terrain.hpp"
 
-#include <cmath>
-
 #include "../Content/TerrainAsset.hpp"
 
 #include "../Math/Matrix4x4.hpp"

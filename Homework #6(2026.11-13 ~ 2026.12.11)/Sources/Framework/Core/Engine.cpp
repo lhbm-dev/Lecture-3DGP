@@ -19,30 +19,33 @@ namespace TUK
 		app = target;
 		SystemContext systemContext(*this, *app);
 
-		if (const SystemStatus status = Startup(systemContext); status != SystemStatus::CONTINUE)
+		const SystemStatus engineStartupStatus = Startup(systemContext);
+		if (engineStartupStatus != SystemStatus::CONTINUE)
 		{
 			Shutdown(systemContext);
 			app = nullptr;
-			return std::to_underlying(status);
+			return std::to_underlying(engineStartupStatus);
 		}
 
-		if (const SystemStatus status = app->Startup(systemContext); status != SystemStatus::CONTINUE)
+		const SystemStatus appStartupStatus = app->Startup(systemContext);
+		if (appStartupStatus != SystemStatus::CONTINUE)
 		{
 			app->Shutdown(systemContext);
 			Shutdown(systemContext);
 			app = nullptr;
-			return std::to_underlying(status);
+			return std::to_underlying(appStartupStatus);
 		}
 
 		while (true)
 		{
-			if (SystemStatus status = Routine(systemContext); status != SystemStatus::CONTINUE)
+			const SystemStatus routineStatus = Routine(systemContext);
+			if (routineStatus != SystemStatus::CONTINUE)
 			{
 				app->Shutdown(systemContext);
 				Shutdown(systemContext);
 
 				app = nullptr;
-				return std::to_underlying(status);
+				return std::to_underlying(routineStatus);
 			}
 		}
 
@@ -56,24 +59,28 @@ namespace TUK
 
 	SystemStatus Engine::Routine(SystemContext& context)
 	{
-		if (SystemStatus status = PreTick(context); status != SystemStatus::CONTINUE)
+		const SystemStatus preTickStatus = PreTick(context);
+		if (preTickStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return preTickStatus;
 		}
 
-		if (SystemStatus status = Tick(context); status != SystemStatus::CONTINUE)
+		const SystemStatus tickStatus = Tick(context);
+		if (tickStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return tickStatus;
 		}
 
-		if (SystemStatus status = app->Routine(context); status != SystemStatus::CONTINUE)
+		const SystemStatus appStatus = app->Routine(context);
+		if (appStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return appStatus;
 		}
 
-		if (SystemStatus status = PostTick(context); status != SystemStatus::CONTINUE)
+		const SystemStatus postTickStatus = PostTick(context);
+		if (postTickStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return postTickStatus;
 		}
 
 		return SystemStatus::CONTINUE;
@@ -86,40 +93,16 @@ namespace TUK
 
 	SystemStatus Engine::PreTick(SystemContext& context)
 	{
-		for (EngineSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnPreTick(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &EngineSubsystem::OnPreTick);
 	}
 
 	SystemStatus Engine::Tick(SystemContext& context)
 	{
-		for (EngineSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnTick(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &EngineSubsystem::OnTick);
 	}
 
 	SystemStatus Engine::PostTick(SystemContext& context)
 	{
-		for (EngineSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnPostTick(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &EngineSubsystem::OnPostTick);
 	}
 }

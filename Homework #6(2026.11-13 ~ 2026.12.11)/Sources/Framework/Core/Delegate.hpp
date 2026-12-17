@@ -64,7 +64,7 @@ namespace TUK
 		Delegate(Delegate&&) noexcept = default;
 		Delegate& operator=(Delegate&&) noexcept = default;
 
-		Delegate& operator+=(Listener callback) noexcept;
+		Delegate& operator+=(Listener callback);
 
 		/**
 		 * @brief 지정한 콜백을 해당 델리게이트의 리스너로 등록합니다.
@@ -126,7 +126,7 @@ namespace TUK
 	};
 
 	template <class... TArgs>
-	Delegate<TArgs...>& Delegate<TArgs...>::operator+=(Listener callback) noexcept
+	Delegate<TArgs...>& Delegate<TArgs...>::operator+=(Listener callback)
 	{
 		AddListener(std::move(callback));
 		return *this;
@@ -152,17 +152,6 @@ namespace TUK
 	}
 
 	template <class... TArgs>
-	void Delegate<TArgs...>::Clear() noexcept
-	{
-		for (const auto& subscription : subscriptions)
-		{
-			subscription->isConnected = false;
-		}
-
-		subscriptions.clear();
-	}
-
-	template <class... TArgs>
 	void Delegate<TArgs...>::Broadcast(TArgs... args) const
 	{
 		const auto snapshot = subscriptions;
@@ -173,5 +162,16 @@ namespace TUK
 				subscription->callback(args...);
 			}
 		}
+	}
+
+	template <class... TArgs>
+	void Delegate<TArgs...>::Clear() noexcept
+	{
+		for (const auto& subscription : subscriptions)
+		{
+			subscription->isConnected = false;
+		}
+
+		subscriptions.clear();
 	}
 }

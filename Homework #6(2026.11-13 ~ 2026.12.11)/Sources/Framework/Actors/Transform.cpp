@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "Transform.hpp"
 
-#include <cmath>
-
 #include "../Core/Assert.hpp"
 
 namespace TUK

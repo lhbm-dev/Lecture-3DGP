@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "PointLight.hpp"
 
-#include <cmath>
-
 #include "../Actors/Transform.hpp"
 
 namespace TUK

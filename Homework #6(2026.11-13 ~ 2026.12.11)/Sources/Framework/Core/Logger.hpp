@@ -59,12 +59,6 @@ namespace TUK
 		template <class TChar, class... TArgs>
 		struct Format final
 		{
-			/**
-			 * @brief 지정한 형식 문자열과 호출 위치로 로그 형식 정보를 초기화합니다.
-			 * @tparam T 문자열 뷰로 변환 가능한 형식 문자열 타입
-			 * @param[in] text 컴파일 시점에 검증할 로그 형식 문자열
-			 * @param[in] loc 로그가 호출된 소스 위치
-			 */
 			template <std::convertible_to<std::basic_string_view<TChar>> T>
 			consteval Format(const T& text, std::source_location loc = std::source_location::current()) noexcept;
 
@@ -108,8 +102,8 @@ namespace TUK
 		 * @param[in] location 로그에 표시할 파일과 줄의 소스 위치
 		 */
 		void Log(
-			Category                    level,
-			std::string_view            message,
+			Category level,
+			std::string_view message,
 			const std::source_location& location = std::source_location::current());
 
 		/**
@@ -119,8 +113,8 @@ namespace TUK
 		 * @param[in] location 로그에 표시할 파일과 줄의 소스 위치
 		 */
 		void Log(
-			Category                    level,
-			std::wstring_view           message,
+			Category level,
+			std::wstring_view message,
 			const std::source_location& location = std::source_location::current());
 
 		/**

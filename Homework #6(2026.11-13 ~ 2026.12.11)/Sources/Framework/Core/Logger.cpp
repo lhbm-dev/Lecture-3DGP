@@ -6,14 +6,8 @@
 #include "Precompiled.hpp"
 #include "Logger.hpp"
 
-#include <cstddef>
-#include <format>
 #include <iostream>
-#include <string>
 #include <syncstream>
-#include <utility>
-
-#include <Windows.h>
 
 namespace TUK
 {

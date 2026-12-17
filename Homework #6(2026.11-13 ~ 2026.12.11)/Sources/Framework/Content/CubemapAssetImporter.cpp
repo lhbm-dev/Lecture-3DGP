@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "CubemapAssetImporter.hpp"
 
+#include <directxtk12/DDSTextureLoader.h>
+
 #include "../Core/Logger.hpp"
 #include "../Core/Types.hpp"
 

@@ -20,34 +20,42 @@ namespace TUK
 
 	SystemStatus App::Routine(SystemContext& context)
 	{
-		if (SystemStatus status = EarlyUpdate(context); status != SystemStatus::CONTINUE)
+		const SystemStatus earlyStatus = EarlyUpdate(context);
+		if (earlyStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return earlyStatus;
 		}
 
 		if (TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>())
 		{
 			while (timeSubsystem->ShouldFixedStep())
 			{
-				if (SystemStatus status = FixedUpdate(context); status != SystemStatus::CONTINUE)
+				const SystemStatus fixedStatus = FixedUpdate(context);
+				if (fixedStatus != SystemStatus::CONTINUE)
 				{
-					return status;
+					return fixedStatus;
 				}
 			}
 		}
-		else if (SystemStatus status = FixedUpdate(context); status != SystemStatus::CONTINUE)
+		else
 		{
-			return status;
+			const SystemStatus fixedStatus = FixedUpdate(context);
+			if (fixedStatus != SystemStatus::CONTINUE)
+			{
+				return fixedStatus;
+			}
 		}
 
-		if (SystemStatus status = Update(context); status != SystemStatus::CONTINUE)
+		const SystemStatus updateStatus = Update(context);
+		if (updateStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return updateStatus;
 		}
 
-		if (SystemStatus status = LateUpdate(context); status != SystemStatus::CONTINUE)
+		const SystemStatus lateStatus = LateUpdate(context);
+		if (lateStatus != SystemStatus::CONTINUE)
 		{
-			return status;
+			return lateStatus;
 		}
 
 		return SystemStatus::CONTINUE;
@@ -60,53 +68,21 @@ namespace TUK
 
 	SystemStatus App::EarlyUpdate(SystemContext& context)
 	{
-		for (AppSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnEarlyUpdate(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &AppSubsystem::OnEarlyUpdate);
 	}
 
 	SystemStatus App::FixedUpdate(SystemContext& context)
 	{
-		for (AppSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnFixedUpdate(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &AppSubsystem::OnFixedUpdate);
 	}
 
 	SystemStatus App::Update(SystemContext& context)
 	{
-		for (AppSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnUpdate(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &AppSubsystem::OnUpdate);
 	}
 
 	SystemStatus App::LateUpdate(SystemContext& context)
 	{
-		for (AppSubsystem* subsystem : GetSubsystems())
-		{
-			if (const SystemStatus status = subsystem->OnLateUpdate(context); status != SystemStatus::CONTINUE)
-			{
-				return status;
-			}
-		}
-
-		return SystemStatus::CONTINUE;
+		return RunSubsystemStep(context, &AppSubsystem::OnLateUpdate);
 	}
 }

@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "WorldSubsystem.hpp"
 
-#include <utility>
-
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 

@@ -74,7 +74,8 @@ namespace TUK
 		}
 
 		const ObjectConstants constants{ .world = world };
-		if (auto result = commandBuffer.SetGraphicsConstants(constants); !result)
+		const auto            result = commandBuffer.SetGraphicsConstants(constants);
+		if (!result)
 		{
 			LOG_ERROR("콜라이더 기즈모 변환을 업로드하지 못했습니다: {}", result.error());
 			return false;
@@ -119,7 +120,8 @@ namespace TUK
 			constants.positions[index] = DirectX::XMFLOAT4{ point.GetX(), point.GetY(), point.GetZ(), 1.0f };
 		}
 
-		if (auto result = commandBuffer.SetGraphicsConstants(2, constants); !result)
+		const auto result = commandBuffer.SetGraphicsConstants(2, constants);
+		if (!result)
 		{
 			LOG_ERROR("콜라이더 기즈모 정점을 업로드하지 못했습니다: {}", result.error());
 			return;

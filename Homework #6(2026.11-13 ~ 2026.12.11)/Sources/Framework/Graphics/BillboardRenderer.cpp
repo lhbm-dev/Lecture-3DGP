@@ -6,9 +6,6 @@
 #include "Precompiled.hpp"
 #include "BillboardRenderer.hpp"
 
-#include <array>
-#include <cmath>
-
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
