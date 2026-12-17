@@ -6,52 +6,112 @@
 #include "Precompiled.hpp"
 #include "PlayerJetController.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "Framework/Core.hpp"
+#include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
+#include "../Worlds/World_LevelBase.hpp"
+
 #include "HealthComponent.hpp"
+#include "PlayerAfterimage.hpp"
+#include "PlayerCameraController.hpp"
 #include "ProjectileController.hpp"
 
 using namespace TUK;
 
+void PlayerJetController::OnStart(SystemContext&)
+{
+	const Vector3D<F32> euler = GetTransform()->GetWorldRotation().GetEulerAngles();
+	pitchDegrees = std::clamp(euler.GetX(), -MAX_PITCH_DEGREES, MAX_PITCH_DEGREES);
+	yawDegrees = euler.GetY();
+	baseRotation = Quaternion<F32>::Euler(pitchDegrees, yawDegrees, 0.0f);
+	tiltPitchDegrees = 0.0f;
+	tiltRollDegrees = 0.0f;
+	ammoRemaining = MAGAZINE_CAPACITY;
+	fireCooldownRemaining = 0.0f;
+	reloadTimeRemaining = 0.0f;
+	ApplyOrientation();
+}
+
 void PlayerJetController::OnUpdate(SystemContext& context)
 {
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+
 	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
-	if (!UpdateMovement(context, *input))
-	{
-		return;
-	}
-
 	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
-	if (mouseDelta.GetX() == 0 && mouseDelta.GetY() == 0)
+	if (mouseDelta.GetX() != 0 || mouseDelta.GetY() != 0)
+	{
+		pitchDegrees = std::clamp(
+			pitchDegrees + static_cast<F32>(mouseDelta.GetY()) * GetRotationSpeed(),
+			-MAX_PITCH_DEGREES,
+			MAX_PITCH_DEGREES);
+		yawDegrees += static_cast<F32>(mouseDelta.GetX()) * GetRotationSpeed();
+		baseRotation = Quaternion<F32>::Euler(pitchDegrees, yawDegrees, 0.0f);
+	}
+
+	const InputAction*  moveAction = input->GetAction("Move");
+	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
+	const bool          isBoosting = input->IsKeyHeld(KeyCode::LEFT_SHIFT);
+	if (Animator* animator = GetComponent<Animator>())
+	{
+		animator->SetBool("IsBoosting", isBoosting);
+	}
+
+	if (!UpdateMovement(context, axis, isBoosting, deltaTime))
 	{
 		return;
 	}
 
-	const F32 pitch = static_cast<F32>(mouseDelta.GetY()) * GetRotationSpeed();
-	const F32 yaw = static_cast<F32>(mouseDelta.GetX()) * GetRotationSpeed();
-	GetTransform()->Rotate(Vector3D<F32>(pitch, yaw, 0.0f));
+	UpdateTilt(axis, isBoosting, deltaTime);
+	ApplyOrientation();
 }
 
 void PlayerJetController::OnLateUpdate(SystemContext& context)
 {
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
 	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
-	if (!input->IsMouseButtonPressed(ButtonCode::LEFT))
+	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+	const F32 previousFireCooldown = fireCooldownRemaining;
+	const F32 previousReloadTime = reloadTimeRemaining;
+
+	fireCooldownRemaining = std::max(0.0f, fireCooldownRemaining - deltaTime);
+	if (reloadTimeRemaining > 0.0f)
 	{
-		return;
+		reloadTimeRemaining = std::max(0.0f, reloadTimeRemaining - deltaTime);
+		if (reloadTimeRemaining <= 0.0f)
+		{
+			ammoRemaining = MAGAZINE_CAPACITY;
+		}
 	}
 
-	const Transform*    transform = GetTransform();
-	const Vector3D<F32> direction = transform->GetForward();
-	SpawnProjectile(
-		GetMuzzleWorldPosition(transform),
-		ProjectileController::ComputeAimRotation(direction),
-		EProjectileSide::PLAYER);
+	const InputProvider* provider = input->GetProvider();
+	if (provider && provider->IsMouseButtonHeld(ButtonCode::LEFT))
+	{
+		Fire();
+	}
+
+	if (fireCooldownRemaining != previousFireCooldown)
+	{
+		onFireCooldownChanged.Broadcast(fireCooldownRemaining);
+	}
+
+	if (reloadTimeRemaining != previousReloadTime)
+	{
+		onReloadTimeChanged.Broadcast(reloadTimeRemaining);
+	}
 }
 
 void PlayerJetController::OnCollisionEnter(const Collision& collision)
@@ -64,17 +124,21 @@ void PlayerJetController::OnCollisionEnter(const Collision& collision)
 	CrashIntoTerrain();
 }
 
-bool PlayerJetController::UpdateMovement(SystemContext& context, const InputSubsystem& input)
+void PlayerJetController::SetCameraController(PlayerCameraController* value) noexcept
 {
-	const InputAction*  moveAction = input.GetAction("Move");
-	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
+	cameraController = value;
+}
+
+bool PlayerJetController::UpdateMovement(
+	SystemContext&       context,
+	const Vector2D<F32>& axis,
+	bool                 isBoosting,
+	F32                  deltaTime)
+{
 	if (axis.IsZero())
 	{
 		return true;
 	}
-
-	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
-	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
 	Vector3D<F32> direction(axis.GetX(), 0.0f, axis.GetY());
 	if (direction.GetSqrMagnitude() > 1.0f)
@@ -83,10 +147,10 @@ bool PlayerJetController::UpdateMovement(SystemContext& context, const InputSubs
 	}
 
 	Transform*          transform = GetTransform();
-	const F32           speedMultiplier = input.IsKeyHeld(KeyCode::LEFT_SHIFT) ? boostMultiplier : 1.0f;
-	const F32           distance = GetMoveSpeed() * speedMultiplier * timeSubsystem->GetDeltaTime();
+	const F32           speedMultiplier = isBoosting ? boostMultiplier : 1.0f;
+	const F32           distance = GetMoveSpeed() * speedMultiplier * deltaTime;
 	const Vector3D<F32> position = transform->GetWorldPosition();
-	const Vector3D<F32> movement = transform->TransformDirection(direction) * distance;
+	const Vector3D<F32> movement = (baseRotation * direction) * distance;
 	const F32           travelDistance = movement.GetMagnitude();
 
 	if (travelDistance > 0.0f)
@@ -115,14 +179,104 @@ bool PlayerJetController::UpdateMovement(SystemContext& context, const InputSubs
 		}
 	}
 
-	transform->SetWorldPosition(position + movement);
+	Vector3D<F32> nextPosition = position + movement;
+	if (const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
+	{
+		constexpr F32 HELI_COLLISION_RADIUS = 2.6f;
+		constexpr F32 HELI_COLLISION_BOTTOM = -1.1f;
+		constexpr F32 HELI_COLLISION_TOP = 1.6f;
+		static_cast<void>(World_LevelBase::ResolveBuildingCollision(
+			*physics,
+			nextPosition,
+			HELI_COLLISION_RADIUS,
+			HELI_COLLISION_BOTTOM,
+			HELI_COLLISION_TOP));
+	}
+
+	transform->SetWorldPosition(nextPosition);
+
+	const Vector3D<F32> DISPLACEMENT = transform->GetWorldPosition() - position;
+	const bool MOVED_WITH_BOOST = isBoosting && boostMultiplier > 1.0f && !DISPLACEMENT.IsZero();
+	if (MOVED_WITH_BOOST)
+	{
+		if (cameraController)
+		{
+			cameraController->NotifyBoostMovement();
+		}
+
+		if (PlayerAfterimage* afterimage = GetComponent<PlayerAfterimage>())
+		{
+			afterimage->NotifyBoostMovement();
+		}
+	}
+
 	return true;
+}
+
+void PlayerJetController::UpdateTilt(const Vector2D<F32>& axis, bool isBoosting, F32 deltaTime) noexcept
+{
+	if (cameraController && cameraController->IsFirstPerson())
+	{
+		tiltPitchDegrees = 0.0f;
+		tiltRollDegrees = 0.0f;
+		return;
+	}
+
+	Vector2D<F32> moveInput = axis;
+	if (moveInput.GetSqrMagnitude() > 1.0f)
+	{
+		moveInput.Normalize();
+	}
+
+	const F32 tiltScale = isBoosting ? BOOST_TILT_MULTIPLIER : 1.0f;
+	const F32 targetPitch = moveInput.GetY() * MOVE_TILT_PITCH_DEGREES * tiltScale;
+	const F32 targetRoll = -moveInput.GetX() * MOVE_TILT_ROLL_DEGREES * tiltScale;
+	const F32 blend = 1.0f - std::exp(-TILT_SMOOTH_SPEED * std::max(0.0f, deltaTime));
+
+	tiltPitchDegrees = Mathf::Lerp(tiltPitchDegrees, targetPitch, blend);
+	tiltRollDegrees = Mathf::Lerp(tiltRollDegrees, targetRoll, blend);
+}
+
+void PlayerJetController::ApplyOrientation() noexcept
+{
+	const Quaternion<F32> tiltRotation = Quaternion<F32>::Euler(tiltPitchDegrees, 0.0f, tiltRollDegrees);
+	GetTransform()->SetWorldRotation(tiltRotation * baseRotation);
+
+	if (cameraAnchor && !cameraAnchor->IsDestroyed())
+	{
+		cameraAnchor->SetWorldRotation(baseRotation);
+	}
+}
+
+void PlayerJetController::Fire()
+{
+	if (fireCooldownRemaining > 0.0f || reloadTimeRemaining > 0.0f || ammoRemaining <= 0)
+	{
+		return;
+	}
+
+	const Transform*    transform = GetTransform();
+	const Vector3D<F32> direction = baseRotation * Vector3D<F32>::GetForward();
+	SpawnProjectile(
+		GetMuzzleWorldPosition(transform),
+		ProjectileController::ComputeAimRotation(direction),
+		EProjectileSide::PLAYER);
+
+	--ammoRemaining;
+	if (ammoRemaining <= 0)
+	{
+		reloadTimeRemaining = RELOAD_DURATION;
+	}
+	else
+	{
+		fireCooldownRemaining = FIRE_INTERVAL;
+	}
 }
 
 void PlayerJetController::CrashIntoTerrain()
 {
 	Actor* owner = GetOwner();
-	LOG_INFO("LevelJet 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
+	LOG_INFO("LevelGrass 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
 
 	if (HealthComponent* health = GetComponent<HealthComponent>())
 	{

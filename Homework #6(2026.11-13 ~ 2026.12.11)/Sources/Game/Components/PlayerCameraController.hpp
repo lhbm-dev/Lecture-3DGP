@@ -24,6 +24,11 @@ public:
 	void OnStart(TUK::SystemContext&) override;
 
 	/**
+	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
+	 */
+	void OnUpdate(TUK::SystemContext&) override;
+
+	/**
 	 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
 	 */
 	void OnLateUpdate(TUK::SystemContext&) override;
@@ -32,6 +37,11 @@ public:
 	 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
 	 */
 	void OnPostRender(TUK::SystemContext&) override;
+
+	/**
+	 * @brief 추적 대상이 이번 프레임에 가속으로 이동했음을 기록합니다.
+	 */
+	void NotifyBoostMovement() noexcept;
 
 	/**
 	 * @brief 플레이어 카메라가 추적하는 대상의 변환을 반환합니다.
@@ -188,6 +198,11 @@ private:
 	 * @brief 다음 3인칭 갱신에서 위치와 방향을 즉시 적용할지 여부.
 	 */
 	bool shouldSnapToThirdPerson = true;
+
+	/**
+	 * @brief 이번 일반 갱신 단계에서 가속 이동이 발생했는지 여부.
+	 */
+	bool movedWithBoost = false;
 
 	/**
 	 * @brief 조준점 텍스처.

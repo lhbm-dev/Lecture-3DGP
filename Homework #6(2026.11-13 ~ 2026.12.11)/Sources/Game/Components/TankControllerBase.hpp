@@ -6,7 +6,6 @@
 #pragma once
 
 #include <array>
-#include <optional>
 
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
@@ -54,15 +53,22 @@ protected:
 	void BindTankModel(TUK::Transform& hull);
 
 	/**
-	 * @brief 차체 이동과 선회에 맞춰 애니메이터의 좌우 궤도 트랙을 진행합니다.
+	 * @brief 차체 이동과 선회에 맞춰 궤도 UV 트랙과 전차 주행 상태 머신 파라미터를 갱신합니다.
 	 * @param[in] displacement 차체가 이동한 변위
 	 * @param[in] previousRotation 이동 전 차체 회전
 	 * @param[in] currentRotation 이동 후 차체 회전
+	 * @param[in] deltaTime 프레임 경과 시간(초)
 	 */
 	void AdvanceTreads(
 		const TUK::Vector3D<TUK::F32>&   displacement,
 		const TUK::Quaternion<TUK::F32>& previousRotation,
-		const TUK::Quaternion<TUK::F32>& currentRotation);
+		const TUK::Quaternion<TUK::F32>& currentRotation,
+		TUK::F32                         deltaTime);
+
+	/**
+	 * @brief 전차 애니메이터의 발사 반동 트리거를 활성화합니다.
+	 */
+	void TriggerFireAnimation() noexcept;
 
 	/**
 	 * @brief 연결된 포신 변환을 반환합니다.
@@ -123,16 +129,26 @@ protected:
 	 * @return 지형에 맞춘 차체 회전
 	 */
 	[[nodiscard]] TUK::Quaternion<TUK::F32> AlignToTerrain(
-		TUK::Vector3D<TUK::F32>&       worldPosition,
+		TUK::Vector3D<TUK::F32>& worldPosition,
 		const TUK::Vector3D<TUK::F32>& forwardDirection,
-		TUK::F32                       blendFactor) noexcept;
+		TUK::F32 blendFactor) noexcept;
 
 private:
 	/**
-	 * @brief 모델의 각 궤도 메시를 차체 애니메이터의 UV 트랙에 연결합니다.
-	 * @param[in] hull 궤도 메시가 붙어 있는 차체 변환
+	 * @brief 포신을 위로 올리는 각도 한계.
 	 */
-	void BindTreads(const TUK::Transform& hull);
+	static constexpr TUK::F32 MIN_PITCH = -20.0f;
+
+	/**
+	 * @brief 수동 조작 시 포신을 아래로 내리는 각도 한계.
+	 */
+	static constexpr TUK::F32 MANUAL_MAX_PITCH = 8.0f;
+
+	/**
+	 * @brief 모델의 각 궤도 메시를 궤도 애니메이터의 UV 스크롤 커브에 연결합니다.
+	 * @param[in,out] hull 궤도 메시가 붙어 있는 차체 변환
+	 */
+	void BindTreads(TUK::Transform& hull);
 
 	/**
 	 * @brief 중립 자세를 기준으로 포탑의 수평 각도를 적용합니다.
@@ -145,16 +161,6 @@ private:
 	 * @param[in] angle 적용할 상하 각도
 	 */
 	void SetGunPitch(TUK::F32 angle) noexcept;
-
-	/**
-	 * @brief 포신을 위로 올리는 각도 한계.
-	 */
-	static constexpr TUK::F32 MIN_PITCH = -20.0f;
-
-	/**
-	 * @brief 수동 조작 시 포신을 아래로 내리는 각도 한계.
-	 */
-	static constexpr TUK::F32 MANUAL_MAX_PITCH = 8.0f;
 
 	/**
 	 * @brief 포탑의 로컬 회전을 적용할 변환.
@@ -198,14 +204,14 @@ private:
 
 	/**
 	 * @struct TankTreadBinding
-	 * @brief 애니메이터의 궤도 트랙 번호와 차체 이동을 재생 위치로 환산할 값을 정의합니다.
+	 * @brief 궤도 애니메이터와 차체 이동을 재생 위치로 환산할 값을 정의합니다.
 	 */
 	struct TankTreadBinding
 	{
 		/**
-		 * @brief 연결된 스칼라 트랙 번호. 해당 궤도가 없으면 빈 값.
+		 * @brief 해당 궤도 액터의 UV 스크롤을 구동하는 애니메이터. 해당 궤도가 없으면 널 값.
 		 */
-		std::optional<TUK::USize> trackIndex;
+		TUK::Animator* animator = nullptr;
 
 		/**
 		 * @brief 차체 기준의 접지면 위치와 폭.

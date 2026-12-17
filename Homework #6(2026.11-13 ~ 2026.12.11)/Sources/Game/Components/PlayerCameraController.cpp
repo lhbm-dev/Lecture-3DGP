@@ -6,6 +6,7 @@
 #include "Precompiled.hpp"
 #include "PlayerCameraController.hpp"
 
+#include <utility>
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -41,9 +42,40 @@ void PlayerCameraController::OnStart(SystemContext& context)
 	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
 }
 
-void PlayerCameraController::OnLateUpdate(SystemContext& context)
+void PlayerCameraController::OnUpdate(SystemContext& context)
 {
 	if (!IsAliveTransform(target))
+	{
+		SetFirstPerson(false);
+		return;
+	}
+
+	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
+	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
+
+	const InputProvider* provider = input->GetProvider();
+	SetFirstPerson(provider && provider->IsMouseButtonHeld(ButtonCode::RIGHT));
+}
+
+void PlayerCameraController::OnLateUpdate(SystemContext& context)
+{
+	const bool BOOST_MOVED = std::exchange(movedWithBoost, false);
+	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const F32  DELTA_TIME = timeSubsystem->GetDeltaTime();
+	const bool HAS_TARGET = IsAliveTransform(target);
+	if (Camera* camera = GetComponent<Camera>())
+	{
+		constexpr F32 FADE_IN_TIME = 0.1f;
+		const bool SHOW_BLUR = HAS_TARGET && BOOST_MOVED;
+		const F32 STRENGTH = SHOW_BLUR
+			? Mathf::Clamp(camera->GetEdgeBlurStrength() + DELTA_TIME / FADE_IN_TIME, 0.0f, 1.0f)
+			: 0.0f;
+		camera->SetEdgeBlurStrength(STRENGTH);
+	}
+
+	if (!HAS_TARGET)
 	{
 		return;
 	}
@@ -52,14 +84,6 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 	if (cameraTransform == target)
 	{
 		return;
-	}
-
-	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
-	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
-
-	if (input->IsKeyPressed(KeyCode::ENTER))
-	{
-		SetFirstPerson(!isFirstPerson);
 	}
 
 	if (isFirstPerson)
@@ -91,11 +115,7 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
-	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
-	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
-
-	const F32 deltaTime = timeSubsystem->GetDeltaTime();
-	const F32 t = Mathf::Clamp(smoothSpeed * deltaTime, 0.0f, 1.0f);
+	const F32 t = Mathf::Clamp(smoothSpeed * DELTA_TIME, 0.0f, 1.0f);
 
 	const Vector3D<F32> currentPosition = cameraTransform->GetWorldPosition();
 	const Vector3D<F32> newPosition{ Mathf::Lerp(currentPosition.GetX(), desiredPosition.GetX(), t),
@@ -105,6 +125,11 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 	const Quaternion<F32> newRotation = Quaternion<F32>::Slerp(cameraTransform->GetWorldRotation(), desiredRotation, t);
 	cameraTransform->SetWorldPosition(newPosition);
 	cameraTransform->SetWorldRotation(newRotation);
+}
+
+void PlayerCameraController::NotifyBoostMovement() noexcept
+{
+	movedWithBoost = true;
 }
 
 void PlayerCameraController::OnPostRender(SystemContext& context)

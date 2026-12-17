@@ -129,6 +129,18 @@ public:
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 플레이어 전차가 발사하는 발사체의 Y축 중력 가속도를 반환합니다.
+	 * @return 발사체 중력 가속도
+	 */
+	[[nodiscard]] TUK::F32 GetProjectileGravity() const noexcept;
+
+	/**
+	 * @brief 플레이어 전차가 발사하는 발사체의 Y축 중력 가속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 중력 가속도
+	 */
+	void SetProjectileGravity(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 지정한 메시와 머티리얼을 발사할 투사체에 연결합니다.
 	 * @param[in] mesh 투사체 메시
 	 * @param[in] material 투사체 머티리얼
@@ -148,17 +160,42 @@ public:
 	void SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
 	/**
-	 * @brief 초 단위 장전 대기 시간이 바뀔 때 호출되는 이벤트를 반환합니다.
+	 * @brief 한 탄창에 장전되는 최대 포탄 수를 반환합니다.
+	 * @return 탄창 최대 포탄 수
+	 */
+	[[nodiscard]] TUK::I32 GetMagazineCapacity() const noexcept;
+
+	/**
+	 * @brief 현재 탄창에 남아 있는 포탄 수를 반환합니다.
+	 * @return 남은 포탄 수
+	 */
+	[[nodiscard]] TUK::I32 GetAmmoRemaining() const noexcept;
+
+	/**
+	 * @brief 한 발 발사한 뒤 다음 발사까지 기다려야 하는 전체 간격(초)을 반환합니다.
+	 * @return 발사 간격(초)
+	 */
+	[[nodiscard]] TUK::F32 GetFireInterval() const noexcept;
+
+	/**
+	 * @brief 탄창을 모두 소진했을 때 필요한 전체 재장전 시간(초)을 반환합니다.
+	 * @return 전체 재장전 시간(초)
+	 */
+	[[nodiscard]] TUK::F32 GetReloadDuration() const noexcept;
+
+	/**
+	 * @brief 한 발 발사 뒤 대기 시간이 바뀔 때 호출되는 이벤트를 반환합니다.
 	 * @return 다음 발사까지 남은 초를 전달하는 델리게이트
+	 */
+	[[nodiscard]] TUK::Delegate<TUK::F32>& OnFireCooldownChanged() noexcept;
+
+	/**
+	 * @brief 탄창 재장전 대기 시간이 바뀔 때 호출되는 이벤트를 반환합니다.
+	 * @return 재장전 완료까지 남은 초를 전달하는 델리게이트
 	 */
 	[[nodiscard]] TUK::Delegate<TUK::F32>& OnReloadTimeChanged() noexcept;
 
 private:
-	/**
-	 * @brief 장전이 끝났으면 포신 방향으로 발사체를 생성하고 장전을 시작합니다.
-	 */
-	void Fire();
-
 	/**
 	 * @brief 기본 이동 속도.
 	 */
@@ -200,14 +237,54 @@ private:
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
 
 	/**
-	 * @brief 다음 발사에 필요한 장전 시간(초).
+	 * @brief 기본 발사체 Y축 중력 가속도.
 	 */
-	static constexpr TUK::F32 RELOAD_DURATION = 1.0f;
+	static constexpr TUK::F32 DEFAULT_PROJECTILE_GRAVITY = -9.81f;
+
+	/**
+	 * @brief 포탄 지형 명중 시 폭발 빌보드 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TERRAIN_EXPLOSION_SIZE = 12.5f;
+
+	/**
+	 * @brief 포탄 대상 명중 시 폭발 빌보드 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TARGET_EXPLOSION_SIZE = 18.0f;
+
+	/**
+	 * @brief 포탄 지형 명중 시 그을음 데칼 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TERRAIN_SCORCH_SIZE = 4.0f;
+
+	/**
+	 * @brief 포탄 명중 시 대상에게 입히는 피해량.
+	 */
+	static constexpr TUK::I32 SHELL_DAMAGE = 6;
+
+	/**
+	 * @brief 한 탄창에 장전되는 포탄 수.
+	 */
+	static constexpr TUK::I32 MAGAZINE_CAPACITY = 5;
+
+	/**
+	 * @brief 한 발 발사 후 다음 발사까지 필요한 대기 시간(초).
+	 */
+	static constexpr TUK::F32 FIRE_INTERVAL = 1.0f;
+
+	/**
+	 * @brief 탄창을 모두 소진했을 때 5발을 충전하는 데 필요한 재장전 시간(초).
+	 */
+	static constexpr TUK::F32 RELOAD_DURATION = 2.5f;
 
 	/**
 	 * @brief 기본 총구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 2.33f, 6.43f };
+
+	/**
+	 * @brief 장전이 끝났으면 포신 방향으로 발사체를 생성하고 장전을 시작합니다.
+	 */
+	void Fire();
 
 	/**
 	 * @brief 플레이어 전차가 이동할 때 적용할 기본 속도.
@@ -255,12 +332,32 @@ private:
 	TUK::F32 projectileLifetime = DEFAULT_PROJECTILE_LIFETIME;
 
 	/**
-	 * @brief 다음 발사까지 남은 시간(초).
+	 * @brief 플레이어 전차가 발사한 발사체에 적용할 Y축 중력 가속도.
+	 */
+	TUK::F32 projectileGravity = DEFAULT_PROJECTILE_GRAVITY;
+
+	/**
+	 * @brief 현재 탄창에 남아 있는 포탄 수.
+	 */
+	TUK::I32 ammoRemaining = MAGAZINE_CAPACITY;
+
+	/**
+	 * @brief 한 발 발사 후 다음 발사까지 남은 대기 시간(초).
+	 */
+	TUK::F32 fireCooldownRemaining = 0.0f;
+
+	/**
+	 * @brief 탄창 소진 후 재장전 완료까지 남은 시간(초).
 	 */
 	TUK::F32 reloadTimeRemaining = 0.0f;
 
 	/**
-	 * @brief 장전 대기 시간의 변경을 알리는 이벤트.
+	 * @brief 발사 간격 대기 시간 변경을 알리는 이벤트.
+	 */
+	TUK::Delegate<TUK::F32> onFireCooldownChanged;
+
+	/**
+	 * @brief 탄창 재장전 대기 시간의 변경을 알리는 이벤트.
 	 */
 	TUK::Delegate<TUK::F32> onReloadTimeChanged;
 
@@ -355,6 +452,16 @@ inline void PlayerTankController::SetProjectileLifetime(TUK::F32 value) noexcept
 	projectileLifetime = value;
 }
 
+inline TUK::F32 PlayerTankController::GetProjectileGravity() const noexcept
+{
+	return projectileGravity;
+}
+
+inline void PlayerTankController::SetProjectileGravity(TUK::F32 value) noexcept
+{
+	projectileGravity = value;
+}
+
 inline const TUK::Vector3D<TUK::F32>& PlayerTankController::GetMuzzleOffset() const noexcept
 {
 	return muzzleOffset;
@@ -363,6 +470,31 @@ inline const TUK::Vector3D<TUK::F32>& PlayerTankController::GetMuzzleOffset() co
 inline void PlayerTankController::SetMuzzleOffset(const TUK::Vector3D<TUK::F32>& value) noexcept
 {
 	muzzleOffset = value;
+}
+
+inline TUK::I32 PlayerTankController::GetMagazineCapacity() const noexcept
+{
+	return MAGAZINE_CAPACITY;
+}
+
+inline TUK::I32 PlayerTankController::GetAmmoRemaining() const noexcept
+{
+	return ammoRemaining;
+}
+
+inline TUK::F32 PlayerTankController::GetFireInterval() const noexcept
+{
+	return FIRE_INTERVAL;
+}
+
+inline TUK::F32 PlayerTankController::GetReloadDuration() const noexcept
+{
+	return RELOAD_DURATION;
+}
+
+inline TUK::Delegate<TUK::F32>& PlayerTankController::OnFireCooldownChanged() noexcept
+{
+	return onFireCooldownChanged;
 }
 
 inline TUK::Delegate<TUK::F32>& PlayerTankController::OnReloadTimeChanged() noexcept

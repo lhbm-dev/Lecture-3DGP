@@ -96,38 +96,29 @@ public:
 
 private:
 	/**
-	 * @brief 현재 월드의 유효한 지형을 조회합니다.
-	 * @return 접근할 수 있는 지형 컴포넌트
-	 * @retval nullptr 현재 월드에 유효한 지형이 없는 경우
-	 */
-	[[nodiscard]] const TUK::Terrain* GetTerrain() const noexcept;
-
-	/**
-	 * @brief 무작위 비행 방향을 선택해 목표 회전을 갱신합니다.
-	 */
-	void SelectRandomDirection();
-
-	/**
-	 * @brief 지정한 총구 위치에서 조준 방향을 중심으로 발사체 세 개를 발사합니다.
-	 * @param[in] position 총구의 월드 위치
-	 * @param[in] direction 발사 방향
-	 */
-	void Fire(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
-
-	/**
 	 * @brief 기본 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 14.0f;
 
 	/**
-	 * @brief 기본 회전 속도.
+	 * @brief 교전 거리에서 좌우 측면 기동에 사용하는 속도.
 	 */
-	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 90.0f;
+	static constexpr TUK::F32 STRAFE_SPEED = 9.0f;
+
+	/**
+	 * @brief 수직 상승·하강에 사용하는 최대 속도.
+	 */
+	static constexpr TUK::F32 VERTICAL_SPEED = 8.0f;
+
+	/**
+	 * @brief 기본 수평 회전 속도(초당 도).
+	 */
+	static constexpr TUK::F32 DEFAULT_ROTATION_SPEED = 75.0f;
 
 	/**
 	 * @brief 기본 방향 전환 주기(초).
 	 */
-	static constexpr TUK::F32 DEFAULT_DIRECTION_CHANGE_INTERVAL = 3.0f;
+	static constexpr TUK::F32 DEFAULT_DIRECTION_CHANGE_INTERVAL = 4.0f;
 
 	/**
 	 * @brief 기본 최소 비행 고도.
@@ -135,9 +126,24 @@ private:
 	static constexpr TUK::F32 DEFAULT_MIN_ALTITUDE = 25.0f;
 
 	/**
+	 * @brief 지표면 위에서 유지할 최대 순항 고도.
+	 */
+	static constexpr TUK::F32 DEFAULT_MAX_ALTITUDE = 55.0f;
+
+	/**
 	 * @brief 기본 공격 사거리.
 	 */
-	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 35.0f;
+	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 75.0f;
+
+	/**
+	 * @brief 교전 시 표적과 유지하려는 이상적 수평 거리.
+	 */
+	static constexpr TUK::F32 PREFERRED_COMBAT_DISTANCE = 42.0f;
+
+	/**
+	 * @brief 표적에게 더 이상 다가가지 않고 후진으로 거리를 벌릴 최소 수평 거리.
+	 */
+	static constexpr TUK::F32 MIN_COMBAT_DISTANCE = 26.0f;
 
 	/**
 	 * @brief 기본 발사 간격(초).
@@ -150,9 +156,58 @@ private:
 	static constexpr TUK::F32 DEFAULT_BARRAGE_ANGLE = 8.0f;
 
 	/**
+	 * @brief 발사에 허용하는 수평 정면 정렬 오차 10도의 코사인.
+	 */
+	static constexpr TUK::F32 MIN_FIRE_HORIZONTAL_ALIGNMENT = 0.9848f;
+
+	/**
+	 * @brief 기관포 사격이 가능한 최대 상하 고저각 35도의 사인.
+	 */
+	static constexpr TUK::F32 MAX_FIRE_PITCH_SIN = 0.5736f;
+
+	/**
+	 * @brief 전후 이동 시 기수가 기울어지는 최대 각도(도).
+	 */
+	static constexpr TUK::F32 MAX_TILT_PITCH_DEGREES = 14.0f;
+
+	/**
+	 * @brief 측면 이동 및 선회 시 기체가 옆으로 기울어지는 최대 각도(도).
+	 */
+	static constexpr TUK::F32 MAX_TILT_ROLL_DEGREES = 20.0f;
+
+	/**
+	 * @brief 비행 속도가 목표 속도로 수렴하는 보간 속도.
+	 */
+	static constexpr TUK::F32 VELOCITY_SMOOTH_SPEED = 3.0f;
+
+	/**
+	 * @brief 이동 기울기가 목표 각도로 수렴하는 보간 속도.
+	 */
+	static constexpr TUK::F32 TILT_SMOOTH_SPEED = 5.0f;
+
+	/**
 	 * @brief 기본 총구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 0.0f, 5.2f };
+
+	/**
+	 * @brief 현재 월드의 유효한 지형을 조회합니다.
+	 * @return 접근할 수 있는 지형 컴포넌트
+	 * @retval nullptr 현재 월드에 유효한 지형이 없는 경우
+	 */
+	[[nodiscard]] const TUK::Terrain* GetTerrain() const noexcept;
+
+	/**
+	 * @brief 순찰 시 사용할 새 수평 비행 각도와 목표 고도를 선택합니다.
+	 */
+	void SelectRandomDirection();
+
+	/**
+	 * @brief 지정한 총구 위치에서 조준 방향을 중심으로 발사체 세 개를 발사합니다.
+	 * @param[in] position 총구의 월드 위치
+	 * @param[in] direction 발사 방향
+	 */
+	void Fire(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
 
 	/**
 	 * @brief 비행 방향 전환 주기(초).
@@ -190,9 +245,44 @@ private:
 	TUK::F32 fireTimeRemaining = 0.0f;
 
 	/**
-	 * @brief 기체가 보간해 향할 목표 회전.
+	 * @brief 현재 기수가 바라보는 수평 회전 각도(도).
 	 */
-	TUK::Quaternion<TUK::F32> targetRotation{};
+	TUK::F32 yawDegrees = 0.0f;
+
+	/**
+	 * @brief 순찰 중 기수가 선회해 향할 목표 수평 각도(도).
+	 */
+	TUK::F32 targetYawDegrees = 0.0f;
+
+	/**
+	 * @brief 순찰 중 지표면 위에서 유지할 목표 고도.
+	 */
+	TUK::F32 targetAltitude = DEFAULT_MIN_ALTITUDE + 10.0f;
+
+	/**
+	 * @brief 교전 시 좌우 측면 기동 방향(+1 오른쪽, -1 왼쪽).
+	 */
+	TUK::F32 strafeDirection = 1.0f;
+
+	/**
+	 * @brief 교전 중 측면 기동 방향을 전환할 때까지 남은 시간(초).
+	 */
+	TUK::F32 strafeSwitchTimeRemaining = 0.0f;
+
+	/**
+	 * @brief 전후 이동에 따른 현재 기수 기울기 각도(도).
+	 */
+	TUK::F32 tiltPitchDegrees = 0.0f;
+
+	/**
+	 * @brief 측면 이동 및 선회에 따른 현재 동체 뱅크 각도(도).
+	 */
+	TUK::F32 tiltRollDegrees = 0.0f;
+
+	/**
+	 * @brief 관성이 반영된 현재 월드 비행 속도.
+	 */
+	TUK::Vector3D<TUK::F32> currentVelocity{};
 };
 
 inline TUK::F32 EnemyJetController::GetDirectionChangeInterval() const noexcept

@@ -6,12 +6,6 @@
 #include "Precompiled.hpp"
 #include "TankControllerBase.hpp"
 
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <numbers>
-#include <string_view>
-
 #include "Framework/Core.hpp"
 #include "Framework/Content.hpp"
 
@@ -25,8 +19,20 @@ using namespace TUK;
 
 namespace
 {
-	constexpr std::array TREAD_KEYS{ FloatKey{ 0.0f, 0.0f }, FloatKey{ 1.0f, 1.0f } };
-	constexpr FloatTrack TREAD_TRACK{ TREAD_KEYS };
+	/**
+	 * @brief 전차 궤도의 UV 스크롤 커브를 담은 정규화 클립을 반환합니다.
+	 * @return 궤도 스크롤 클립 참조
+	 */
+	[[nodiscard]] const AnimationClip& GetTreadScrollClip()
+	{
+		static const auto CLIP = []()
+		{
+			auto clip = std::make_unique<AnimationClip>("TankTreadScroll", 1.0f);
+			clip->AddCurveTrack("TreadScroll", AnimationCurve::Linear(0.0f, 0.0f, 1.0f, 1.0f));
+			return clip;
+		}();
+		return *CLIP;
+	}
 
 	/**
 	 * @struct TrackLayout
@@ -140,9 +146,17 @@ void TankControllerBase::BindTankModel(Transform& hull)
 {
 	BindTreads(hull);
 
-	Transform* foundTurret = FindChildByMeshSuffix(hull, "_Turret");
-	Transform* foundMantlet = foundTurret ? FindChildByMeshSuffix(*foundTurret, "_Mantlet") : nullptr;
-	Transform* foundBarrel = foundMantlet ? FindChildByMeshSuffix(*foundMantlet, "_Gun") : nullptr;
+	Transform* foundTurret = FindChildByMeshSuffix(hull, "Turret");
+	Transform* foundMantlet = foundTurret ? FindChildByMeshSuffix(*foundTurret, "Mantlet") : nullptr;
+	Transform* foundBarrel = nullptr;
+	if (foundMantlet)
+	{
+		foundBarrel = FindChildByMeshSuffix(*foundMantlet, "GunBarrel");
+		if (!foundBarrel)
+		{
+			foundBarrel = FindChildByMeshSuffix(*foundMantlet, "_Gun");
+		}
+	}
 	if (!foundBarrel)
 	{
 		return;
@@ -165,14 +179,9 @@ void TankControllerBase::BindTankModel(Transform& hull)
 void TankControllerBase::AdvanceTreads(
 	const Vector3D<F32>&   displacement,
 	const Quaternion<F32>& previousRotation,
-	const Quaternion<F32>& currentRotation)
+	const Quaternion<F32>& currentRotation,
+	F32                    deltaTime)
 {
-	Animator* animator = GetOwner()->GetComponent<Animator>();
-	if (!animator)
-	{
-		return;
-	}
-
 	Vector3D<F32> previousForward = previousRotation * Vector3D<F32>::GetForward();
 	Vector3D<F32> currentForward = currentRotation * Vector3D<F32>::GetForward();
 	const F32     forwardDistance = displacement.Dot(previousForward);
@@ -182,15 +191,37 @@ void TankControllerBase::AdvanceTreads(
 	const F32 yawDelta =
 		std::atan2(Vector3D<F32>::Cross(previousForward, currentForward).GetY(), previousForward.Dot(currentForward));
 
+	F32 maxTreadDistance = std::abs(forwardDistance);
 	for (const TankTreadBinding& binding : treadBindings)
 	{
-		if (!binding.trackIndex)
+		const F32 distance = forwardDistance - yawDelta * binding.footprint.lateralOffset;
+		maxTreadDistance = std::max(maxTreadDistance, std::abs(distance));
+		if (!binding.animator || binding.animator->IsDestroyed())
 		{
 			continue;
 		}
 
-		const F32 distance = forwardDistance - yawDelta * binding.footprint.lateralOffset;
-		animator->AdvanceDriven(*binding.trackIndex, static_cast<F64>(distance) / binding.signedLoopLength);
+		binding.animator->Advance(static_cast<F64>(distance) / binding.signedLoopLength);
+	}
+
+	if (Animator* animator = GetOwner()->GetComponent<Animator>())
+	{
+		constexpr F32 MOVING_SPEED_THRESHOLD = 0.25f;
+		constexpr F32 REFERENCE_DRIVE_SPEED = 12.0f;
+		const F32     driveSpeed = deltaTime > 0.0f ? maxTreadDistance / deltaTime : 0.0f;
+		const bool    isMoving = driveSpeed > MOVING_SPEED_THRESHOLD;
+		const F32     directionSign = forwardDistance < -0.001f ? -1.0f : 1.0f;
+		const F32     speedScale = std::clamp(driveSpeed / REFERENCE_DRIVE_SPEED, 0.5f, 2.2f);
+		animator->SetBool("IsMoving", isMoving);
+		animator->SetFloat("DriveSpeed", directionSign * speedScale);
+	}
+}
+
+void TankControllerBase::TriggerFireAnimation() noexcept
+{
+	if (Animator* animator = GetOwner()->GetComponent<Animator>())
+	{
+		animator->SetTrigger("Fire");
 	}
 }
 
@@ -309,18 +340,12 @@ Quaternion<F32> TankControllerBase::AlignToTerrain(
 	return ComputeSlopeAlignedRotation(forwardDirection, smoothedUp);
 }
 
-void TankControllerBase::BindTreads(const Transform& hull)
+void TankControllerBase::BindTreads(Transform& hull)
 {
-	Animator* animator = GetOwner()->GetComponent<Animator>();
-	if (!animator)
-	{
-		return;
-	}
-
 	const Vector3D<F32> hullScale = hull.GetWorldScale();
-	for (const Transform* child : hull.GetChildren())
+	for (Transform* child : hull.GetChildren())
 	{
-		const Actor*        childOwner = child->GetOwner();
+		Actor*              childOwner = child->GetOwner();
 		const MeshRenderer* renderer = childOwner->GetComponent<MeshRenderer>();
 		const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
 		if (!mesh)
@@ -328,41 +353,63 @@ void TankControllerBase::BindTreads(const Transform& hull)
 			continue;
 		}
 
+		const TrackLayout* matchedLayout = nullptr;
 		for (const TrackLayout& layout : TRACK_LAYOUTS)
 		{
-			if (mesh->GetName() != layout.meshName)
+			if (mesh->GetName() == layout.meshName)
 			{
-				continue;
-			}
-
-			const F32 loopLength = layout.signedLoopLength * std::abs(hullScale.GetZ());
-			if (loopLength == 0.0f)
-			{
+				matchedLayout = &layout;
 				break;
 			}
+		}
 
-			const Matrix4x4<F32>& localMatrix = child->GetLocalMatrix();
-			const F32             localX = localMatrix.MultiplyPoint(mesh->GetBoundsCenter()).GetX();
-			TankTreadBinding&     binding = treadBindings[localX < 0.0f ? 0 : 1];
-			binding.trackIndex = animator->PlayDrivenLoop(
-				childOwner->GetName(),
-				TREAD_TRACK,
-				1.0f,
-				[bands = layout.scrollBands](Actor* target, F32 offset)
+		const bool isRetroTrack = mesh->GetName().ends_with("Track");
+		if (!matchedLayout && !isRetroTrack)
+		{
+			continue;
+		}
+
+		const Matrix4x4<F32>& localMatrix = child->GetLocalMatrix();
+		const F32             localX = localMatrix.MultiplyPoint(mesh->GetBoundsCenter()).GetX();
+		TankTreadBinding&     binding = treadBindings[localX < 0.0f ? 0 : 1];
+		const Vector3D<F32>&  extents = mesh->GetBoundsExtents();
+		const F32             halfWidth =
+			std::abs(localMatrix.MultiplyVector({ extents.GetX(), 0.0f, 0.0f }).GetX()) +
+			std::abs(localMatrix.MultiplyVector({ 0.0f, extents.GetY(), 0.0f }).GetX()) +
+			std::abs(localMatrix.MultiplyVector({ 0.0f, 0.0f, extents.GetZ() }).GetX());
+		binding.footprint = { localX * hullScale.GetX(), 2.0f * halfWidth * std::abs(hullScale.GetX()) };
+
+		if (!matchedLayout)
+		{
+			continue;
+		}
+
+		const F32 loopLength = matchedLayout->signedLoopLength * std::abs(hullScale.GetZ());
+		if (loopLength == 0.0f)
+		{
+			continue;
+		}
+
+		Animator* treadAnimator = childOwner->GetComponent<Animator>();
+		if (!treadAnimator)
+		{
+			treadAnimator = childOwner->AddComponent<Animator>();
+		}
+
+		treadAnimator->SetSpeed(0.0f);
+		treadAnimator->BindProperty(
+			"TreadScroll",
+			[bands = matchedLayout->scrollBands](Actor* target, F32 offset)
+			{
+				if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
 				{
-					if (MeshRenderer* targetRenderer = target->GetComponent<MeshRenderer>())
-					{
-						targetRenderer->SetTextureScroll(bands, offset);
-					}
-				});
-			const Vector3D<F32>& extents = mesh->GetBoundsExtents();
-			const F32            halfWidth =
-				std::abs(localMatrix.MultiplyVector({ extents.GetX(), 0.0f, 0.0f }).GetX()) +
-				std::abs(localMatrix.MultiplyVector({ 0.0f, extents.GetY(), 0.0f }).GetX()) +
-				std::abs(localMatrix.MultiplyVector({ 0.0f, 0.0f, extents.GetZ() }).GetX());
-			binding.footprint = { localX * hullScale.GetX(), 2.0f * halfWidth * std::abs(hullScale.GetX()) };
+					targetRenderer->SetTextureScroll(bands, offset);
+				}
+			});
+		if (treadAnimator->Play(&GetTreadScrollClip(), EAnimationLoopMode::LOOP))
+		{
+			binding.animator = treadAnimator;
 			binding.signedLoopLength = loopLength;
-			break;
 		}
 	}
 }

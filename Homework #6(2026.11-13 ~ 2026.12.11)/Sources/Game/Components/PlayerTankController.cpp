@@ -6,13 +6,15 @@
 #include "Precompiled.hpp"
 #include "PlayerTankController.hpp"
 
-#include <algorithm>
-
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
+#include "../Worlds/World_LevelBase.hpp"
+
+#include "PlayerAfterimage.hpp"
 #include "PlayerCameraController.hpp"
 #include "ProjectileController.hpp"
 
@@ -52,8 +54,9 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
+	const bool          isFirstPerson = cameraController && cameraController->IsFirstPerson();
 	const InputAction*  moveAction = input->GetAction("Move");
-	const Vector2D<F32> axis = moveAction ? moveAction->GetValue() : Vector2D<F32>{};
+	const Vector2D<F32> axis = (!isFirstPerson && moveAction) ? moveAction->GetValue() : Vector2D<F32>{};
 	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
 
@@ -64,20 +67,29 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 			static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity,
 			static_cast<F32>(mouseDelta.GetY()) * mouseSensitivity);
 	}
-	else
+	else if (!isFirstPerson)
 	{
 		yawRotation *= Quaternion<F32>::Euler(0.0f, static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity, 0.0f);
 	}
 
 	yawRotation.Normalize();
 
-	const F32             speedMultiplier = input->IsKeyHeld(KeyCode::LEFT_SHIFT) ? boostMultiplier : 1.0f;
+	const bool            BOOST_HELD = input->IsKeyHeld(KeyCode::LEFT_SHIFT);
+	const F32             SPEED_MULTIPLIER = BOOST_HELD ? boostMultiplier : 1.0f;
 	const Vector3D<F32>   previousPosition = transform->GetWorldPosition();
 	const Quaternion<F32> previousRotation = transform->GetWorldRotation();
 
 	Vector3D<F32> movement = previousPosition;
 	movement +=
-		(previousRotation * Vector3D<F32>::GetForward()) * (axis.GetY() * moveSpeed * speedMultiplier * deltaTime);
+		(previousRotation * Vector3D<F32>::GetForward()) * (axis.GetY() * moveSpeed * SPEED_MULTIPLIER * deltaTime);
+
+	if (const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
+	{
+		constexpr F32 TANK_COLLISION_RADIUS = 2.0f;
+		constexpr F32 TANK_COLLISION_TOP = 2.2f;
+		static_cast<void>(
+			World_LevelBase::ResolveBuildingCollision(*physics, movement, TANK_COLLISION_RADIUS, 0.0f, TANK_COLLISION_TOP));
+	}
 
 	const F32             blendFactor = ComputeTiltBlendFactor(tiltAlignSpeed, deltaTime);
 	const Quaternion<F32> alignedRotation =
@@ -85,7 +97,23 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 
 	transform->SetWorldPosition(movement);
 	transform->SetWorldRotation(alignedRotation);
-	AdvanceTreads(movement - previousPosition, previousRotation, alignedRotation);
+	AdvanceTreads(movement - previousPosition, previousRotation, alignedRotation, deltaTime);
+
+	const Vector3D<F32> DISPLACEMENT = transform->GetWorldPosition() - previousPosition;
+	const bool MOVED_ON_GROUND = DISPLACEMENT.GetX() != 0.0f || DISPLACEMENT.GetZ() != 0.0f;
+	const bool MOVED_WITH_BOOST = BOOST_HELD && boostMultiplier > 1.0f && MOVED_ON_GROUND;
+	if (MOVED_WITH_BOOST)
+	{
+		if (cameraController)
+		{
+			cameraController->NotifyBoostMovement();
+		}
+
+		if (PlayerAfterimage* afterimage = GetComponent<PlayerAfterimage>())
+		{
+			afterimage->NotifyBoostMovement();
+		}
+	}
 }
 
 void PlayerTankController::OnLateUpdate(SystemContext& context)
@@ -96,12 +124,28 @@ void PlayerTankController::OnLateUpdate(SystemContext& context)
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
+	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+	const F32 previousFireCooldown = fireCooldownRemaining;
 	const F32 previousReloadTime = reloadTimeRemaining;
-	reloadTimeRemaining = std::max(0.0f, reloadTimeRemaining - timeSubsystem->GetDeltaTime());
+
+	fireCooldownRemaining = std::max(0.0f, fireCooldownRemaining - deltaTime);
+	if (reloadTimeRemaining > 0.0f)
+	{
+		reloadTimeRemaining = std::max(0.0f, reloadTimeRemaining - deltaTime);
+		if (reloadTimeRemaining <= 0.0f)
+		{
+			ammoRemaining = MAGAZINE_CAPACITY;
+		}
+	}
 
 	if (input->IsMouseButtonPressed(ButtonCode::LEFT))
 	{
 		Fire();
+	}
+
+	if (fireCooldownRemaining != previousFireCooldown)
+	{
+		onFireCooldownChanged.Broadcast(fireCooldownRemaining);
 	}
 
 	if (reloadTimeRemaining != previousReloadTime)
@@ -112,7 +156,7 @@ void PlayerTankController::OnLateUpdate(SystemContext& context)
 
 void PlayerTankController::Fire()
 {
-	if (reloadTimeRemaining > 0.0f)
+	if (fireCooldownRemaining > 0.0f || reloadTimeRemaining > 0.0f || ammoRemaining <= 0)
 	{
 		return;
 	}
@@ -150,8 +194,23 @@ void PlayerTankController::Fire()
 	controller->SetLaunchPosition(position);
 	controller->SetLaunchDirection(shotDirection);
 	controller->SetMoveSpeed(projectileSpeed);
+	controller->SetGravity(projectileGravity);
+	controller->SetTerrainExplosionSize(SHELL_TERRAIN_EXPLOSION_SIZE);
+	controller->SetTargetExplosionSize(SHELL_TARGET_EXPLOSION_SIZE);
+	controller->SetTerrainScorchSize(SHELL_TERRAIN_SCORCH_SIZE);
 	controller->SetLifetime(projectileLifetime);
+	controller->SetDamage(SHELL_DAMAGE);
 	controller->SetTargetTag("Enemy");
+	ProjectileController::SpawnMuzzleSmoke(world, position, shotDirection);
+	TriggerFireAnimation();
 
-	reloadTimeRemaining = RELOAD_DURATION;
+	--ammoRemaining;
+	if (ammoRemaining <= 0)
+	{
+		reloadTimeRemaining = RELOAD_DURATION;
+	}
+	else
+	{
+		fireCooldownRemaining = FIRE_INTERVAL;
+	}
 }

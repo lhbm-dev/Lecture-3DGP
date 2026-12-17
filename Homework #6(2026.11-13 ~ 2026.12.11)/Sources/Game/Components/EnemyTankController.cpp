@@ -6,13 +6,14 @@
 #include "Precompiled.hpp"
 #include "EnemyTankController.hpp"
 
-#include <algorithm>
-
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
+
+#include "../Worlds/World_LevelBase.hpp"
 
 #include "ProjectileController.hpp"
 #include "TargetTracker.hpp"
@@ -83,14 +84,29 @@ void EnemyTankController::OnUpdate(SystemContext& context)
 
 	const Vector3D<F32> forward = heading * Vector3D<F32>::GetForward();
 	const F32           alignment = std::max(0.0f, forward.Dot(direction));
-	Vector3D<F32>       nextPosition = position + forward * (movementDistance * alignment);
+	Vector3D<F32> nextPosition = position + forward * (movementDistance * alignment);
+	if (const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
+	{
+		constexpr F32 ENEMY_TANK_COLLISION_RADIUS = 3.6f;
+		constexpr F32 ENEMY_TANK_COLLISION_TOP = 4.5f;
+		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+			*physics,
+			nextPosition,
+			ENEMY_TANK_COLLISION_RADIUS,
+			0.0f,
+			ENEMY_TANK_COLLISION_TOP);
+		if (hitBuilding && !playerTransform)
+		{
+			ChooseWanderDirection();
+		}
+	}
 
 	const F32             blendFactor = ComputeTiltBlendFactor(tiltAlignSpeed, deltaTime);
 	const Quaternion<F32> alignedRotation = AlignToTerrain(nextPosition, forward, blendFactor);
 
 	transform->SetWorldRotation(alignedRotation);
 	transform->SetWorldPosition(nextPosition);
-	AdvanceTreads(nextPosition - position, previousRotation, alignedRotation);
+	AdvanceTreads(nextPosition - position, previousRotation, alignedRotation, deltaTime);
 }
 
 void EnemyTankController::OnLateUpdate(SystemContext& context)
@@ -128,6 +144,18 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 		return;
 	}
 
+	Vector3D<F32> horizontalOffset = offset;
+	horizontalOffset.SetY(0.0f);
+	if (!horizontalOffset.IsZero())
+	{
+		Vector3D<F32> hullForward = transform->GetForward();
+		hullForward.SetY(0.0f);
+		if (!hullForward.IsZero() && hullForward.GetNormalized().Dot(horizontalOffset.GetNormalized()) < MIN_HULL_FIRE_ALIGNMENT)
+		{
+			return;
+		}
+	}
+
 	const Transform*    barrel = GetBarrel();
 	const Vector3D<F32> muzzlePosition =
 		barrel ? barrel->TransformPoint(ToBarrelLocal(muzzleOffset)) : transform->TransformPoint(muzzleOffset);
@@ -138,14 +166,10 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 	}
 
 	const Vector3D<F32> aimDirection = aimOffsetFromMuzzle.GetNormalized();
-	Vector3D<F32>       shotDirection = aimDirection;
-	if (barrel)
+	Vector3D<F32>       shotDirection = barrel ? barrel->GetForward() : transform->GetForward();
+	if (shotDirection.Dot(aimDirection) < MIN_FIRE_ALIGNMENT)
 	{
-		shotDirection = barrel->GetForward();
-		if (shotDirection.Dot(aimDirection) < MIN_FIRE_ALIGNMENT)
-		{
-			return;
-		}
+		return;
 	}
 
 	Fire(muzzlePosition, shotDirection);
@@ -190,7 +214,14 @@ void EnemyTankController::Fire(const Vector3D<F32>& position, const Vector3D<F32
 		controller->SetLaunchPosition(position);
 		controller->SetLaunchDirection(shotDirection);
 		controller->SetMoveSpeed(projectileSpeed);
+		controller->SetGravity(projectileGravity);
+		controller->SetTerrainExplosionSize(SHELL_TERRAIN_EXPLOSION_SIZE);
+		controller->SetTargetExplosionSize(SHELL_TARGET_EXPLOSION_SIZE);
+		controller->SetTerrainScorchSize(SHELL_TERRAIN_SCORCH_SIZE);
 		controller->SetLifetime(projectileLifetime);
 		controller->SetTargetTag("Player");
 	}
+
+	ProjectileController::SpawnMuzzleSmoke(world, position, aimRotation * Vector3D<F32>::GetForward());
+	TriggerFireAnimation();
 }

@@ -120,6 +120,18 @@ public:
 	void SetProjectileLifetime(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 적 전차가 발사하는 발사체의 Y축 중력 가속도를 반환합니다.
+	 * @return 발사체 중력 가속도
+	 */
+	[[nodiscard]] TUK::F32 GetProjectileGravity() const noexcept;
+
+	/**
+	 * @brief 적 전차가 발사하는 발사체의 Y축 중력 가속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 중력 가속도
+	 */
+	void SetProjectileGravity(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 지정한 메시와 머티리얼을 발사할 투사체에 연결합니다.
 	 * @param[in] mesh 투사체 메시
 	 * @param[in] material 투사체 머티리얼
@@ -164,18 +176,6 @@ public:
 
 private:
 	/**
-	 * @brief 무작위 배회 방향을 선택하고 남은 배회 시간을 초기화합니다.
-	 */
-	void ChooseWanderDirection();
-
-	/**
-	 * @brief 포구에서 포신 방향을 중심으로 발사체를 생성합니다.
-	 * @param[in] position 포구의 월드 좌표
-	 * @param[in] direction 포신의 월드 방향
-	 */
-	void Fire(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
-
-	/**
 	 * @brief 기본 이동 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_MOVE_SPEED = 8.0f;
@@ -201,9 +201,14 @@ private:
 	static constexpr TUK::F32 MAX_GUN_DEPRESSION = 16.0f;
 
 	/**
-	 * @brief 발사에 허용하는 조준 오차 3도의 코사인.
+	 * @brief 발사에 허용하는 포신 조준 오차 3도의 코사인.
 	 */
 	static constexpr TUK::F32 MIN_FIRE_ALIGNMENT = 0.99863f;
+
+	/**
+	 * @brief 발사에 허용하는 차체 수평 정렬 오차 25도의 코사인.
+	 */
+	static constexpr TUK::F32 MIN_HULL_FIRE_ALIGNMENT = 0.9063f;
 
 	/**
 	 * @brief 최대 사거리보다 안쪽에서 추적을 멈출 거리의 배율.
@@ -223,7 +228,7 @@ private:
 	/**
 	 * @brief 기본 공격 사거리.
 	 */
-	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 15.0f;
+	static constexpr TUK::F32 DEFAULT_ATTACK_RANGE = 45.0f;
 
 	/**
 	 * @brief 기본 발사 간격.
@@ -246,6 +251,26 @@ private:
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_LIFETIME = 5.0f;
 
 	/**
+	 * @brief 기본 발사체 Y축 중력 가속도.
+	 */
+	static constexpr TUK::F32 DEFAULT_PROJECTILE_GRAVITY = -9.81f;
+
+	/**
+	 * @brief 포탄 지형 명중 시 폭발 빌보드 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TERRAIN_EXPLOSION_SIZE = 12.5f;
+
+	/**
+	 * @brief 포탄 대상 명중 시 폭발 빌보드 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TARGET_EXPLOSION_SIZE = 18.0f;
+
+	/**
+	 * @brief 포탄 지형 명중 시 그을음 데칼 크기.
+	 */
+	static constexpr TUK::F32 SHELL_TERRAIN_SCORCH_SIZE = 4.0f;
+
+	/**
 	 * @brief 기본 총구 로컬 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_MUZZLE_OFFSET{ 0.0f, 2.15f, 5.18f };
@@ -254,6 +279,18 @@ private:
 	 * @brief 기본 조준점 오프셋.
 	 */
 	static inline const TUK::Vector3D<TUK::F32> DEFAULT_AIM_OFFSET{ 0.0f, 1.0f, 0.0f };
+
+	/**
+	 * @brief 무작위 배회 방향을 선택하고 남은 배회 시간을 초기화합니다.
+	 */
+	void ChooseWanderDirection();
+
+	/**
+	 * @brief 포구에서 포신 방향을 중심으로 발사체를 생성합니다.
+	 * @param[in] position 포구의 월드 좌표
+	 * @param[in] direction 포신의 월드 방향
+	 */
+	void Fire(const TUK::Vector3D<TUK::F32>& position, const TUK::Vector3D<TUK::F32>& direction);
 
 	/**
 	 * @brief 적 전차가 이동할 때 적용할 기본 속도.
@@ -294,6 +331,11 @@ private:
 	 * @brief 적 전차가 발사한 발사체가 유지될 최대 시간(초).
 	 */
 	TUK::F32 projectileLifetime = DEFAULT_PROJECTILE_LIFETIME;
+
+	/**
+	 * @brief 적 전차가 발사한 발사체에 적용할 Y축 중력 가속도.
+	 */
+	TUK::F32 projectileGravity = DEFAULT_PROJECTILE_GRAVITY;
 
 	/**
 	 * @brief 발사 지점의 로컬 오프셋.
@@ -399,6 +441,16 @@ inline TUK::F32 EnemyTankController::GetProjectileLifetime() const noexcept
 inline void EnemyTankController::SetProjectileLifetime(TUK::F32 value) noexcept
 {
 	projectileLifetime = value;
+}
+
+inline TUK::F32 EnemyTankController::GetProjectileGravity() const noexcept
+{
+	return projectileGravity;
+}
+
+inline void EnemyTankController::SetProjectileGravity(TUK::F32 value) noexcept
+{
+	projectileGravity = value;
 }
 
 inline TUK::F32 EnemyTankController::GetBarrageAngle() const noexcept
