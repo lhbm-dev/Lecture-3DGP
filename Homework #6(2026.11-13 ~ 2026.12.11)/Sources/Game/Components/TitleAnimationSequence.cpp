@@ -6,10 +6,6 @@
 #include "Precompiled.hpp"
 #include "TitleAnimationSequence.hpp"
 
-#include <array>
-#include <cmath>
-#include <numbers>
-
 #include "Framework/Content.hpp"
 
 #include "Framework/Core.hpp"
@@ -24,20 +20,18 @@ void TitleAnimationSequence::OnLateUpdate(SystemContext& context)
 
 	const F32 deltaTime = timeSubsystem->GetUnscaledDeltaTime();
 
-	static constexpr std::array SKYBOX_KEYS{ FloatKey{ 0.0f, 0.0f },
-											 FloatKey{ SKYBOX_CYCLE_DURATION / 2.0f, 1.0f },
-											 FloatKey{ SKYBOX_CYCLE_DURATION, 0.0f } };
-	static constexpr FloatTrack SKYBOX_TRACK{ SKYBOX_KEYS, EFloatInterpolation::EASE_IN_OUT_SINE };
-
-	static constexpr std::array ORBIT_KEYS{ FloatKey{ 0.0f, 0.0f },
-											FloatKey{ ORBIT_DURATION, 2.0f * std::numbers::pi_v<F32> } };
-	static constexpr FloatTrack ORBIT_TRACK{ ORBIT_KEYS };
+	static const AnimationCurve SKYBOX_CURVE(
+		{ CurveKey{ 0.0f, 0.0f },
+		  CurveKey{ SKYBOX_CYCLE_DURATION / 2.0f, 1.0f },
+		  CurveKey{ SKYBOX_CYCLE_DURATION, 0.0f } },
+		ECurveInterpolation::EASE_IN_OUT_SINE);
+	static const AnimationCurve ORBIT_CURVE = AnimationCurve::Linear(0.0f, 0.0f, ORBIT_DURATION, 2.0f * std::numbers::pi_v<F32>);
 
 	if (nightSkybox && !nightSkybox->IsDestroyed())
 	{
 		skyboxPlayback.Advance(deltaTime, SKYBOX_CYCLE_DURATION, EAnimationLoopMode::LOOP);
 		ColorRGBA<F32> nightColor = nightSkybox->GetColor();
-		nightColor.SetA(SKYBOX_TRACK.Sample(skyboxPlayback.GetPosition()));
+		nightColor.SetA(SKYBOX_CURVE.Evaluate(skyboxPlayback.GetPosition()));
 		nightSkybox->SetColor(nightColor);
 	}
 
@@ -50,7 +44,7 @@ void TitleAnimationSequence::OnLateUpdate(SystemContext& context)
 	const Transform* targetTransform = target->GetTransform();
 
 	orbitPlayback.Advance(deltaTime, ORBIT_DURATION, EAnimationLoopMode::LOOP);
-	const F32           angle = ORBIT_TRACK.Sample(orbitPlayback.GetPosition());
+	const F32           angle = ORBIT_CURVE.Evaluate(orbitPlayback.GetPosition());
 	const Vector3D<F32> offset{ std::sin(angle) * ORBIT_RADIUS, 0.0f, -std::cos(angle) * ORBIT_RADIUS };
 
 	cameraTransform->SetWorldPosition(targetTransform->GetWorldPosition() + offset);

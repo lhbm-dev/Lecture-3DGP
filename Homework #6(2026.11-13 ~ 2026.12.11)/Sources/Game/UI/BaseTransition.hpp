@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #include "Framework/Core.hpp"
 
 /**

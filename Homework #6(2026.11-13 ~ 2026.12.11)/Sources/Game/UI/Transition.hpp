@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <cmath>
+#include <utility>
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 
@@ -70,6 +73,12 @@ public:
 	void SetProgress(TUK::F32 value) noexcept override;
 
 	/**
+	 * @brief 현재 진행률에 활성 커브를 적용한 보간 진행률을 반환합니다.
+	 * @return 커브가 설정되지 않았으면 선형 진행률, 설정되었으면 0에서 1 사이로 제한된 커브 평가값
+	 */
+	[[nodiscard]] TUK::F32 GetEvaluatedProgress() const noexcept;
+
+	/**
 	 * @brief 열기 전환에 걸리는 지속 시간을 반환합니다.
 	 * @return 열기 전환의 지속 시간(초)
 	 */
@@ -98,6 +107,36 @@ public:
 	 * @param[in] duration 열기와 닫기 전환에 공통으로 적용할 지속 시간(초)
 	 */
 	void SetDuration(TUK::F32 duration) noexcept;
+
+	/**
+	 * @brief 열기 전환에 적용할 커브를 반환합니다.
+	 * @return 열기 전환 커브 참조
+	 */
+	[[nodiscard]] const TUK::AnimationCurve& GetOpenCurve() const noexcept;
+
+	/**
+	 * @brief 열기 전환에 적용할 커브를 설정합니다.
+	 * @param[in] curve 0에서 1 구간의 진행률을 평가할 커브
+	 */
+	void SetOpenCurve(TUK::AnimationCurve curve) noexcept;
+
+	/**
+	 * @brief 닫기 전환에 적용할 커브를 반환합니다.
+	 * @return 닫기 전환 커브 참조
+	 */
+	[[nodiscard]] const TUK::AnimationCurve& GetCloseCurve() const noexcept;
+
+	/**
+	 * @brief 닫기 전환에 적용할 커브를 설정합니다.
+	 * @param[in] curve 0에서 1 구간의 진행률을 평가할 커브
+	 */
+	void SetCloseCurve(TUK::AnimationCurve curve) noexcept;
+
+	/**
+	 * @brief 열기와 닫기 전환에 동일한 커브를 설정합니다.
+	 * @param[in] curve 열기와 닫기 전환에 공통으로 적용할 커브
+	 */
+	void SetCurve(const TUK::AnimationCurve& curve);
 
 	/**
 	 * @brief 열기 전환을 시작할 때의 이벤트를 반환합니다.
@@ -149,6 +188,11 @@ public:
 
 private:
 	/**
+	 * @brief 한 프레임에 적용할 최대 경과 시간 상한(초).
+	 */
+	static constexpr TUK::F32 MAX_DELTA_TIME = 1.0f / 30.0f;
+
+	/**
 	 * @brief 진행률을 적용하고 값이 바뀌면 구독자에게 알립니다.
 	 * @param[in] value 적용할 진행률
 	 */
@@ -160,11 +204,6 @@ private:
 	TUK::AnimationPlayback playback;
 
 	/**
-	 * @brief 한 프레임에 적용할 최대 경과 시간 상한(초).
-	 */
-	static constexpr TUK::F32 MAX_DELTA_TIME = 1.0f / 30.0f;
-
-	/**
 	 * @brief 열기 전환의 지속 시간(초).
 	 */
 	TUK::F32 openDuration = 0.35f;
@@ -173,6 +212,16 @@ private:
 	 * @brief 닫기 전환의 지속 시간(초).
 	 */
 	TUK::F32 closeDuration = 0.35f;
+
+	/**
+	 * @brief 열기 전환의 진행률에 적용할 커브. 비어 있으면 선형 진행률을 사용합니다.
+	 */
+	TUK::AnimationCurve openCurve;
+
+	/**
+	 * @brief 닫기 전환의 진행률에 적용할 커브. 비어 있으면 선형 진행률을 사용합니다.
+	 */
+	TUK::AnimationCurve closeCurve;
 
 	/**
 	 * @brief 열기 전환을 시작할 때 알리는 이벤트.
@@ -245,6 +294,32 @@ inline void Transition::SetDuration(TUK::F32 duration) noexcept
 {
 	SetOpenDuration(duration);
 	SetCloseDuration(duration);
+}
+
+inline const TUK::AnimationCurve& Transition::GetOpenCurve() const noexcept
+{
+	return openCurve;
+}
+
+inline void Transition::SetOpenCurve(TUK::AnimationCurve curve) noexcept
+{
+	openCurve = std::move(curve);
+}
+
+inline const TUK::AnimationCurve& Transition::GetCloseCurve() const noexcept
+{
+	return closeCurve;
+}
+
+inline void Transition::SetCloseCurve(TUK::AnimationCurve curve) noexcept
+{
+	closeCurve = std::move(curve);
+}
+
+inline void Transition::SetCurve(const TUK::AnimationCurve& curve)
+{
+	openCurve = curve;
+	closeCurve = curve;
 }
 
 inline TUK::Delegate<>& Transition::OnOpenBegin() noexcept

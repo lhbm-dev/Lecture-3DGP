@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <optional>
 
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
 
@@ -25,6 +26,8 @@ namespace TUK
 class WorldTransition : public Transition
 {
 public:
+	WorldTransition();
+
 	/**
 	 * @brief 암전과 로딩 문구의 재생 상태를 초기화합니다.
 	 */
@@ -128,6 +131,11 @@ private:
 	 * @brief 로딩 문구가 서서히 나타나는 애니메이션.
 	 */
 	Transition loadingLogo;
+
+	/**
+	 * @brief 로딩 문구의 점(`...` → `.` → `..`) 반복 애니메이션 재생 상태.
+	 */
+	TUK::AnimationPlayback loadingDotPlayback;
 
 	/**
 	 * @brief 로딩 문구가 완전히 표시된 뒤 경과한 시간(초).

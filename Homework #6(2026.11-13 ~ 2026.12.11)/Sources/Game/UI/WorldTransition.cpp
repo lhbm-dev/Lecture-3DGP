@@ -6,9 +6,6 @@
 #include "Precompiled.hpp"
 #include "WorldTransition.hpp"
 
-#include <algorithm>
-#include <array>
-
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -19,14 +16,79 @@ using namespace TUK;
 namespace
 {
 	/**
-	 * @brief 로딩 문구가 나타나는 데 사용하는 재생 시간(초).
+	 * @brief 로딩 문구가 나타나고 사라지는 데 사용하는 재생 시간(초).
 	 */
 	constexpr F32 LOADING_LOGO_FADE_DURATION = 0.12f;
 
 	/**
-	 * @brief 로딩 문구가 완전히 나타난 뒤 유지할 최소 시간(초).
+	 * @brief 로딩 점 애니메이션의 단계별 전환 간격(초).
 	 */
-	constexpr F32 MIN_LOADING_LOGO_VISIBLE_TIME = 0.5f;
+	constexpr F32 LOADING_DOT_INTERVAL = 0.30f;
+
+	/**
+	 * @brief 한 프레임에 로딩 애니메이션에 반영할 최대 경과 시간(초).
+	 */
+	constexpr F32 MAX_LOADING_STEP = 1.0f / 30.0f;
+
+	/**
+	 * @brief 로딩 문구의 순환 프레임 목록.
+	 */
+	constexpr std::array<std::string_view, 3> LOADING_TEXT_FRAMES{ "LOADING...", "LOADING.", "LOADING.." };
+
+	/**
+	 * @brief 로딩 점 애니메이션 한 사이클의 전체 길이이자 최소 표시 시간(초).
+	 */
+	constexpr F32 LOADING_CYCLE_DURATION = LOADING_DOT_INTERVAL * static_cast<F32>(LOADING_TEXT_FRAMES.size());
+
+	/**
+	 * @brief 로딩 문구를 출력할 글꼴 크기.
+	 */
+	constexpr F32 LOADING_FONT_SIZE = 36.0f;
+
+	/**
+	 * @brief 비트맵 글꼴에서 지정한 ASCII 문자에 대응하는 글리프 데이터를 찾습니다.
+	 * @param[in] font 글리프를 조회할 비트맵 글꼴 에셋
+	 * @param[in] character 찾을 ASCII 문자
+	 * @return 일치하는 글리프 정보 포인터
+	 * @retval nullptr 글꼴에 해당 문자가 없는 경우
+	 */
+	[[nodiscard]] const FontCharacterData* FindGlyph(const BitmapFontAsset& font, char character) noexcept
+	{
+		const U32  unicode = static_cast<U32>(static_cast<U8>(character));
+		const auto characters = font.GetCharacters();
+		const auto it = std::ranges::find(characters, unicode, &FontCharacterData::unicode);
+		return it == characters.end() ? nullptr : &(*it);
+	}
+}
+
+WorldTransition::WorldTransition()
+{
+	const AnimationCurve smoothFade = AnimationCurve::SmoothStep(0.0f, 0.0f, 1.0f, 1.0f);
+	SetCurve(smoothFade);
+
+	loadingLogo.SetDuration(LOADING_LOGO_FADE_DURATION);
+	loadingLogo.SetCurve(smoothFade);
+
+	OnOpenComplete().AddListener(
+		[this]()
+		{
+			if (loadingLogo.GetState() == TransitionState::IDLE)
+			{
+				loadingLogo.Open();
+			}
+		});
+
+	loadingLogo.OnCloseComplete().AddListener(
+		[this]()
+		{
+			Close();
+		});
+
+	OnCloseComplete().AddListener(
+		[this]()
+		{
+			ResetLoadingLogo();
+		});
 }
 
 void WorldTransition::Reset() noexcept
@@ -60,10 +122,31 @@ void WorldTransition::ExitComplete()
 
 void WorldTransition::UpdateOverlay(SystemContext& context)
 {
+	const auto sampleStep = [&context]() -> F32
+	{
+		const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+
+		const F32 rawDelta = timeSubsystem->GetUnscaledDeltaTime();
+		if (!std::isfinite(rawDelta) || rawDelta <= 0.0f)
+		{
+			return 0.0f;
+		}
+
+		return std::min(rawDelta, MAX_LOADING_STEP);
+	};
+
 	const TransitionState logoState = loadingLogo.GetState();
 	if (logoState == TransitionState::OPEN)
 	{
 		// 문구가 처음 완전히 그려지는 프레임의 이전 경과 시간은 포함하지 않습니다.
+		loadingLogo.Update(context);
+		return;
+	}
+
+	if (logoState == TransitionState::CLOSE)
+	{
+		loadingDotPlayback.Advance(sampleStep(), LOADING_CYCLE_DURATION, EAnimationLoopMode::LOOP);
 		loadingLogo.Update(context);
 		return;
 	}
@@ -77,27 +160,19 @@ void WorldTransition::UpdateOverlay(SystemContext& context)
 			return;
 		}
 
-		const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
-		ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
+		const F32 deltaTime = sampleStep();
+		*loadingLogoVisibleTime += deltaTime;
+		loadingDotPlayback.Advance(deltaTime, LOADING_CYCLE_DURATION, EAnimationLoopMode::LOOP);
 
-		*loadingLogoVisibleTime += timeSubsystem->GetUnscaledDeltaTime();
-
-		if (isWorldReady && *loadingLogoVisibleTime >= MIN_LOADING_LOGO_VISIBLE_TIME)
+		if (isWorldReady && *loadingLogoVisibleTime >= LOADING_CYCLE_DURATION)
 		{
-			Close();
+			loadingLogo.Close();
 		}
 
 		return;
 	}
 
-	const TransitionState screenState = GetState();
 	Update(context);
-
-	if (screenState == TransitionState::OPEN && GetState() == TransitionState::OPEN_COMPLETE)
-	{
-		loadingLogo.SetOpenDuration(LOADING_LOGO_FADE_DURATION);
-		loadingLogo.Open();
-	}
 }
 
 bool WorldTransition::IsLoadingLogoFullyVisible() const noexcept
@@ -107,7 +182,7 @@ bool WorldTransition::IsLoadingLogoFullyVisible() const noexcept
 
 void WorldTransition::Render(SystemContext& context) const
 {
-	const F32 opacity = GetProgress();
+	const F32 opacity = GetEvaluatedProgress();
 	if (opacity <= 0.0f)
 	{
 		return;
@@ -136,7 +211,7 @@ void WorldTransition::Render(SystemContext& context) const
 
 	RenderBlackout(assets, commandBuffer, bounds, opacity);
 
-	const F32 logoOpacity = loadingLogo.GetProgress() * opacity;
+	const F32 logoOpacity = loadingLogo.GetEvaluatedProgress() * opacity;
 	if (logoOpacity > 0.0f)
 	{
 		RenderLoadingLogo(assets, commandBuffer, { viewport.Width, viewport.Height }, logoOpacity);
@@ -146,6 +221,7 @@ void WorldTransition::Render(SystemContext& context) const
 void WorldTransition::ResetLoadingLogo() noexcept
 {
 	loadingLogo.Reset();
+	loadingDotPlayback.Reset(0.0f);
 	loadingLogoVisibleTime.reset();
 	isWorldReady = false;
 }
@@ -188,41 +264,23 @@ void WorldTransition::RenderLoadingLogo(
 	const Vector2D<F32>& viewportSize,
 	F32 opacity) const
 {
-	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
-	const TextureAsset*  texture = assets->LoadAsset<TextureAsset>("Content/Textures/WorldLoading.dds");
-
-	if (!material || !texture || material->GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
+	const MaterialAsset*   material = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
+	const TextureAsset*    texture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont");
+	if (!material || !texture || !font || material->GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 	{
 		return;
 	}
 
-	constexpr F32 LOGO_WIDTH = 192.0f;
-	constexpr F32 LOGO_HEIGHT = 64.0f;
-
-	const F32 scale = std::min({ 1.0f, viewportSize[0] / LOGO_WIDTH, viewportSize[1] / LOGO_HEIGHT });
-
-	ObjectConstants objectConstants{ .world = Matrix4x4<F32>::GetIdentity() };
-	objectConstants.world[0] = LOGO_WIDTH * scale;
-	objectConstants.world[5] = LOGO_HEIGHT * scale;
-
-	const ImageUIConstants                                                     imageConstants{
-		.viewportSize = viewportSize,
-		.color = ColorRGBA<F32>{ 1.0f, 1.0f, 1.0f, opacity }
-	};
-	const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
-		&texture->GetGPUTexture2D()
-	};
-
+	const ObjectConstants objectConstants{ .world = Matrix4x4<F32>::GetIdentity() };
 	if (!commandBuffer.SetGraphicsConstants(objectConstants))
 	{
 		return;
 	}
 
-	if (!commandBuffer.SetGraphicsConstants(imageConstants))
-	{
-		return;
-	}
-
+	const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
+		&texture->GetGPUTexture2D()
+	};
 	if (!commandBuffer.BindTextures(textures))
 	{
 		return;
@@ -230,6 +288,60 @@ void WorldTransition::RenderLoadingLogo(
 
 	commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 	commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
-	constexpr U32 IMAGE_VERTEX_COUNT = 4;
-	commandBuffer.Draw(IMAGE_VERTEX_COUNT);
+
+	const F32 pointSize = font->GetPointSize();
+	const F32 scale = pointSize > 0.0f ? (LOADING_FONT_SIZE / pointSize) : 1.0f;
+	const F32 lineHeight = font->GetLineHeight() * scale;
+
+	// 점 개수가 변해도 LOADING 본문이 좌우로 흔들리지 않도록 가장 긴 문구 폭을 기준으로 중앙 정렬합니다.
+	F32 referenceWidth = 0.0f;
+	for (const char character : LOADING_TEXT_FRAMES.front())
+	{
+		if (const FontCharacterData* glyph = FindGlyph(*font, character))
+		{
+			referenceWidth += glyph->advance * scale;
+		}
+	}
+
+	const USize frameIndex = std::min(
+		static_cast<USize>(std::max(0.0f, loadingDotPlayback.GetPosition()) / LOADING_DOT_INTERVAL),
+		LOADING_TEXT_FRAMES.size() - 1);
+	const std::string_view text = LOADING_TEXT_FRAMES[frameIndex];
+	const ColorRGBA<F32>   textColor{ 1.0f, 1.0f, 1.0f, opacity };
+
+	F32           cursorX = -referenceWidth * 0.5f;
+	const F32     baselineY = -lineHeight * 0.5f + font->GetAscentLine() * scale;
+	constexpr U32 TEXT_VERTEX_COUNT = 4;
+
+	for (const char character : text)
+	{
+		const FontCharacterData* glyph = FindGlyph(*font, character);
+		if (!glyph)
+		{
+			continue;
+		}
+
+		const F32 glyphWidth = glyph->width * scale;
+		const F32 glyphHeight = glyph->height * scale;
+		if (glyphWidth > 0.0f && glyphHeight > 0.0f)
+		{
+			const F32             glyphX = cursorX + glyph->bearingX * scale;
+			const F32             glyphY = baselineY - glyph->bearingY * scale;
+			const TextUIConstants constants{ .viewportSize = viewportSize,
+											 .glyphRect = Vector4D<F32>{ glyphX, glyphY, glyphWidth, glyphHeight },
+											 .glyphUV = Vector4D<F32>{ glyph->uvMin[0],
+																	   glyph->uvMin[1],
+																	   glyph->uvMax[0],
+																	   glyph->uvMax[1] },
+											 .textColor = textColor };
+			if (!commandBuffer.SetGraphicsConstants(constants))
+			{
+				return;
+			}
+
+			commandBuffer.Draw(TEXT_VERTEX_COUNT);
+		}
+
+		cursorX += glyph->advance * scale;
+	}
 }

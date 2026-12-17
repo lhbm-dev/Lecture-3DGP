@@ -6,9 +6,6 @@
 #include "Precompiled.hpp"
 #include "Transition.hpp"
 
-#include <algorithm>
-#include <cmath>
-
 #include "Framework/Core.hpp"
 #include "Framework/Platform.hpp"
 
@@ -172,12 +169,25 @@ void Transition::SetProgress(F32 value) noexcept
 	ApplyProgress(playback.GetPosition());
 }
 
+F32 Transition::GetEvaluatedProgress() const noexcept
+{
+	const F32            linearProgress = GetProgress();
+	const bool           isClosing = GetState() == TransitionState::CLOSE || GetState() == TransitionState::CLOSE_COMPLETE;
+	const AnimationCurve& activeCurve = isClosing ? closeCurve : openCurve;
+	if (!activeCurve.IsValid())
+	{
+		return linearProgress;
+	}
+
+	return std::clamp(activeCurve.Evaluate(linearProgress), 0.0f, 1.0f);
+}
+
 void Transition::ApplyProgress(F32 value) noexcept
 {
 	const F32 previous = GetProgress();
 	BaseTransition::SetProgress(value);
 	if (GetProgress() != previous)
 	{
-		onProgressChanged.Broadcast(GetProgress());
+		onProgressChanged.Broadcast(GetEvaluatedProgress());
 	}
 }
