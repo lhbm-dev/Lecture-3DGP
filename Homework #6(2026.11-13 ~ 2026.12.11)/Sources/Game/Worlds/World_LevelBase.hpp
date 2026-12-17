@@ -303,6 +303,11 @@ private:
 	static constexpr std::string_view PAUSE_ACTION_NAME = "ToggleLevelPause";
 
 	/**
+	 * @brief 메시 LOD 디버그 색상 표시 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view LOD_DEBUG_TOGGLE_ACTION_NAME = "ToggleLODDebugColor";
+
+	/**
 	 * @brief 해당 스테이지의 전투 진행을 일시정지합니다.
 	 * @param[in,out] context 시간 서브시스템에 접근할 컨텍스트
 	 */

@@ -230,6 +230,7 @@ namespace TUK
 
 			const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(cameraConstants.view, cameraConstants.projection);
 			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
+			const Camera*          previousCamera = std::exchange(renderCamera, activeCamera);
 			RenderActors(&Actor::Render, context);
 			OnRenderTransparent(context);
 			if (APPLY_BLUR)
@@ -240,10 +241,14 @@ namespace TUK
 			}
 
 			OnRenderOverlay(context);
-			renderFrustum = previousFrustum;
 #ifdef _DEBUG
-			RenderActors(&Actor::DrawGizmos, context);
+			if (activeCamera->GetProjectionType() != CameraProjectionType::ORTHOGRAPHIC)
+			{
+				RenderActors(&Actor::DrawGizmos, context);
+			}
 #endif
+			renderCamera = previousCamera;
+			renderFrustum = previousFrustum;
 		}
 	}
 
@@ -252,12 +257,35 @@ namespace TUK
 		return renderFrustum;
 	}
 
+	const Camera* WorldBase::GetRenderCamera() const noexcept
+	{
+		return renderCamera;
+	}
+
 	void WorldBase::PostRender(SystemContext& context)
 	{
-		if (IsEntered())
+		if (!IsEntered())
 		{
-			RenderActors(&Actor::PostRender, context);
+			return;
 		}
+
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		const D3D12_RECT  bounds = commandBuffer.GetActiveTargetBounds();
+		if (bounds.right > bounds.left && bounds.bottom > bounds.top)
+		{
+			const CD3DX12_VIEWPORT fullViewport(
+				static_cast<F32>(bounds.left),
+				static_cast<F32>(bounds.top),
+				static_cast<F32>(bounds.right - bounds.left),
+				static_cast<F32>(bounds.bottom - bounds.top));
+			commandBuffer.SetViewport(fullViewport);
+			commandBuffer.SetScissorRect(bounds);
+		}
+
+		RenderActors(&Actor::PostRender, context);
 	}
 
 	bool WorldBase::Exit() noexcept

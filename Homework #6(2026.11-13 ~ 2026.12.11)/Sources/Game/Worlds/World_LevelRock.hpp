@@ -57,6 +57,13 @@ private:
 	void OnLevelExit() noexcept override;
 
 	/**
+	 * @brief 스테이지 외곽을 따라 석조 성벽과 보루 망루 경계를 배치합니다.
+	 * @param[in,out] assets 성벽 모델을 불러올 에셋 서브시스템
+	 * @param[in] terrain 높이를 샘플링할 스테이지 지형
+	 */
+	void PopulateFortressWall(TUK::AssetSubsystem* assets, const TUK::Terrain* terrain);
+
+	/**
 	 * @brief 한쪽 궤도의 이동 구간을 일정 거리로 나누어 자국을 찍습니다.
 	 * @param[in,out] path 현재 궤도의 직전 접지점과 남은 거리
 	 * @param[in] contact 현재 갱신에서 측정한 접지점

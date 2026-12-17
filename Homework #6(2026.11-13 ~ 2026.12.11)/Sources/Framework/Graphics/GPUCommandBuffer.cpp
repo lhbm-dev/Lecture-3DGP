@@ -294,7 +294,7 @@ namespace TUK
 		ID3D12Device& d3dDevice = device->GetD3DDevice();
 
 		constexpr U32  DECAL_TABLE_SIZE = 1 + TerrainDecalResources::MAX_GROUPS;
-		constexpr U32  DESCRIPTORS_PER_PAGE = 512;
+		constexpr U32  DESCRIPTORS_PER_PAGE = 8192;
 		constexpr auto HEAP_TYPE = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 		const U32      usedDescriptors = TEXTURE_SLOT_COUNT + (terrainDecals ? DECAL_TABLE_SIZE : 0);
 		const UINT     descriptorStride = d3dDevice.GetDescriptorHandleIncrementSize(HEAP_TYPE);

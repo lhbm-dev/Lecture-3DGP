@@ -389,6 +389,12 @@ namespace TUK
 		[[nodiscard]] const BoundingFrustum* GetRenderFrustum() const noexcept;
 
 		/**
+		 * @brief 액터를 그리는 데 사용 중인 활성 카메라를 조회합니다.
+		 * @return 현재 렌더 콜백 동안 유효한 카메라, 해당 단계 밖에서는 널 값
+		 */
+		[[nodiscard]] const Camera* GetRenderCamera() const noexcept;
+
+		/**
 		 * @brief 해당 월드에 등록된 광원 목록을 반환합니다.
 		 * @return 해당 월드의 렌더링에 등록된 광원 목록
 		 */
@@ -585,6 +591,11 @@ namespace TUK
 		 * @brief 현재 액터 렌더 단계에서 사용하는 카메라 프러스텀.
 		 */
 		const BoundingFrustum* renderFrustum = nullptr;
+
+		/**
+		 * @brief 현재 액터 렌더 단계에서 사용하는 활성 카메라.
+		 */
+		const Camera* renderCamera = nullptr;
 	};
 
 	inline WorldSubsystem* WorldBase::GetWorldSubsystem() noexcept

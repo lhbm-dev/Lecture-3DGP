@@ -9,9 +9,13 @@
 #include "../Core/Assert.hpp"
 
 #ifdef _DEBUG
+	#include "../Actors/WorldBase.hpp"
+
 	#include "../Core/SystemContext.hpp"
 
 	#include "../Graphics/RenderSubsystem.hpp"
+
+	#include "../Math/BoundingFrustum.hpp"
 #endif
 
 namespace TUK
@@ -25,6 +29,11 @@ namespace TUK
 		}
 
 		const auto corners = GetWorldBox().GetCorners();
+		if (const BoundingFrustum* frustum = GetWorld()->GetRenderFrustum();
+			frustum && frustum->IsOutside(BoundingBox::CreateFromPoints(corners)))
+		{
+			return;
+		}
 
 		/**
 		 * @brief 충돌 상자의 모서리 선분을 이루는 정점 인덱스 쌍.

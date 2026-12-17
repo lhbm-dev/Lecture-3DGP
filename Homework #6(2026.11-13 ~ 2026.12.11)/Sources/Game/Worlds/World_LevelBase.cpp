@@ -548,6 +548,21 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			PauseGameplay(levelContext);
 		});
 
+	InputAction* lodDebugAction = input->AddAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
+	lodDebugAction->AddButtonBinding(KeyCode::L);
+	lodDebugAction->OnStarted().AddListener(
+		[this, input](const InputActionContext&)
+		{
+			if (isGameOver || !input->IsKeyPressed(KeyCode::L))
+			{
+				return;
+			}
+
+			const bool enabled = !MeshRenderer::IsLODDebugColorEnabled();
+			MeshRenderer::SetLODDebugColorEnabled(enabled);
+			LOG_INFO("메시 LOD 디버그 색상 표시: {}", enabled ? "켜짐" : "꺼짐");
+		});
+
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
 		cancelListenerId = cancelAction->OnStarted().AddListener(
@@ -613,6 +628,8 @@ void World_LevelBase::OnExit(SystemContext& context)
 
 	input->EnableCursorBlock(context, false);
 	input->RemoveAction(PAUSE_ACTION_NAME);
+	input->RemoveAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
+	MeshRenderer::SetLODDebugColorEnabled(false);
 	ResumeGameplay(context);
 
 	if (cancelListenerId != -1)
@@ -849,13 +866,53 @@ void World_LevelBase::PopulateBuildings(
 		return;
 	}
 
-	static constexpr std::array<std::string_view, 6> BUILDING_MODEL_PATHS{
-		"Content/Models/RetroBuildings/Apartment.tukmodel",
-		"Content/Models/RetroBuildings/BrickOffice.tukmodel",
-		"Content/Models/RetroBuildings/BroadcastTower.tukmodel",
-		"Content/Models/RetroBuildings/Depot.tukmodel",
-		"Content/Models/RetroBuildings/SlabOffice.tukmodel",
-		"Content/Models/RetroBuildings/Workshop.tukmodel"
+	/**
+	 * @struct BuildingAssetPaths
+	 * @brief 건물 모델과 대응하는 하위 LOD 메시 경로를 묶습니다.
+	 */
+	struct BuildingAssetPaths final
+	{
+		/**
+		 * @brief 기본 건물 모델 에셋 경로.
+		 */
+		std::string_view modelPath;
+
+		/**
+		 * @brief 중거리 단순화 LOD1 메시 경로.
+		 */
+		std::string_view lod1MeshPath;
+
+		/**
+		 * @brief 원거리 초경량 LOD2 메시 경로.
+		 */
+		std::string_view lod2MeshPath;
+	};
+
+	static constexpr std::array<BuildingAssetPaths, 6> BUILDING_ASSET_PATHS{
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/Apartment.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/Apartment_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/Apartment_LOD2.tukmesh" },
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/BrickOffice.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/BrickOffice_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/BrickOffice_LOD2.tukmesh" },
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/BroadcastTower.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/BroadcastTower_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/BroadcastTower_LOD2.tukmesh" },
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/Depot.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/Depot_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/Depot_LOD2.tukmesh" },
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/SlabOffice.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/SlabOffice_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/SlabOffice_LOD2.tukmesh" },
+		BuildingAssetPaths{
+			.modelPath = "Content/Models/RetroBuildings/Workshop.tukmodel",
+			.lod1MeshPath = "Content/Meshes/RetroBuildings/Workshop_LOD1.tukmesh",
+			.lod2MeshPath = "Content/Meshes/RetroBuildings/Workshop_LOD2.tukmesh" }
 	};
 
 	/**
@@ -868,6 +925,16 @@ void World_LevelBase::PopulateBuildings(
 		 * @brief 인스턴스화할 건물 모델 에셋.
 		 */
 		const ModelAsset* model = nullptr;
+
+		/**
+		 * @brief 중거리 렌더링에 사용할 LOD1 메시.
+		 */
+		const MeshAsset* lod1Mesh = nullptr;
+
+		/**
+		 * @brief 원거리 및 미니맵 렌더링에 사용할 LOD2 메시.
+		 */
+		const MeshAsset* lod2Mesh = nullptr;
 
 		/**
 		 * @brief 모델 바닥의 수평 외접 반경.
@@ -920,18 +987,25 @@ void World_LevelBase::PopulateBuildings(
 	constexpr F32 BUILDING_SPACING_PADDING = 4.0f;
 	constexpr F32 PLAYER_CLEARANCE_RADIUS = 24.0f;
 	constexpr F32 ENEMY_CLEARANCE_RADIUS = 16.0f;
-	constexpr F32 TERRAIN_USAGE_RATIO = 0.88f;
+	constexpr F32 TERRAIN_USAGE_RATIO = 0.72f;
+	constexpr F32 MIN_BUILDING_NORMAL_Y = 0.82f;
 	constexpr U32 MAX_PLACEMENT_ATTEMPTS = 96;
+	constexpr F32 BUILDING_LOD1_MAX_SCREEN_HEIGHT = 0.22f;
+	constexpr F32 BUILDING_LOD2_MAX_SCREEN_HEIGHT = 0.10f;
+	constexpr F32 BUILDING_CULL_SCREEN_HEIGHT = 0.022f;
 
 	std::vector<BuildingPrototype> prototypes;
-	prototypes.reserve(BUILDING_MODEL_PATHS.size());
-	for (const std::string_view path : BUILDING_MODEL_PATHS)
+	prototypes.reserve(BUILDING_ASSET_PATHS.size());
+	for (const BuildingAssetPaths& assetPaths : BUILDING_ASSET_PATHS)
 	{
-		const ModelAsset* model = assets->LoadAsset<ModelAsset>(path);
+		const ModelAsset* model = assets->LoadAsset<ModelAsset>(assetPaths.modelPath);
 		if (!model)
 		{
 			continue;
 		}
+
+		const MeshAsset* lod1Mesh = assets->LoadAsset<MeshAsset>(assetPaths.lod1MeshPath);
+		const MeshAsset* lod2Mesh = assets->LoadAsset<MeshAsset>(assetPaths.lod2MeshPath);
 
 		F32           maxFootprintRadius = 8.0f;
 		F32           maxHeight = 6.0f;
@@ -984,6 +1058,8 @@ void World_LevelBase::PopulateBuildings(
 		prototypes.push_back(
 			BuildingPrototype{
 				.model = model,
+				.lod1Mesh = lod1Mesh,
+				.lod2Mesh = lod2Mesh,
 				.footprintRadius = maxFootprintRadius,
 				.clearanceRadius = maxFootprintRadius + BUILDING_SPACING_PADDING,
 				.height = maxHeight,
@@ -1041,7 +1117,13 @@ void World_LevelBase::PopulateBuildings(
 				continue;
 			}
 
-			const F32 centerY = terrain->SampleHeightAtWorldPosition(Vector3D<F32>(candidateX, 0.0f, candidateZ));
+			const Vector3D<F32> candidateGround(candidateX, 0.0f, candidateZ);
+			if (terrain->SampleNormalAtWorldPosition(candidateGround).GetY() < MIN_BUILDING_NORMAL_Y)
+			{
+				continue;
+			}
+
+			const F32 centerY = terrain->SampleHeightAtWorldPosition(candidateGround);
 			const F32 sampleRadius = prototype.footprintRadius * 0.65f;
 			F32       minCornerY = centerY;
 			minCornerY = std::min(
@@ -1066,6 +1148,22 @@ void World_LevelBase::PopulateBuildings(
 				building->SetName(std::format("Building {}", index + 1));
 				building->SetTag("Building");
 				building->SetLayer(BUILDING_LAYER);
+
+				const auto attachBuildingLods = [&](auto& self, Transform* node) -> void
+				{
+					if (MeshRenderer* renderer = node->GetOwner()->GetComponent<MeshRenderer>())
+					{
+						renderer->AddLODLevel(prototype.lod1Mesh, BUILDING_LOD1_MAX_SCREEN_HEIGHT);
+						renderer->AddLODLevel(prototype.lod2Mesh, BUILDING_LOD2_MAX_SCREEN_HEIGHT);
+						renderer->SetCullScreenHeightRatio(BUILDING_CULL_SCREEN_HEIGHT);
+					}
+
+					for (Transform* child : node->GetChildren())
+					{
+						self(self, child);
+					}
+				};
+				attachBuildingLods(attachBuildingLods, building->GetTransform());
 
 				BoxCollider* collider = building->AddComponent<BoxCollider>();
 				collider->SetCenter(prototype.colliderCenter);

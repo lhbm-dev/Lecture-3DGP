@@ -6,6 +6,10 @@
 #include "Precompiled.hpp"
 #include "MeshRenderer.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/MeshAsset.hpp"
 #include "../Content/TerrainAsset.hpp"
@@ -24,6 +28,7 @@
 #include "../Actors/Transform.hpp"
 #include "../Actors/WorldBase.hpp"
 
+#include "Camera.hpp"
 #include "GPUCommandBuffer.hpp"
 #include "GPUConstants.hpp"
 #include "GPUMesh.hpp"
@@ -37,6 +42,31 @@ namespace TUK
 		 * @brief 한 번의 메시 그리기에 바인딩할 GPU 텍스처 슬롯 배열.
 		 */
 		using TextureSlots = std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT>;
+
+		/**
+		 * @brief LOD 경계에서 깜빡임을 줄이기 위해 단계 복귀에 적용하는 완충 비율.
+		 */
+		constexpr F32 LOD_HYSTERESIS_RATIO = 0.06f;
+
+		/**
+		 * @brief LOD 단계에 대응하는 디버그 틴트 색상을 반환합니다.
+		 * @param[in] lodIndex 선택된 LOD 단계(0이 최고 상세)
+		 * @return 단계별 디버그 틴트 색상
+		 */
+		[[nodiscard]] ColorRGBA<F32> GetLODDebugTint(I32 lodIndex) noexcept
+		{
+			if (lodIndex <= 0)
+			{
+				return ColorRGBA<F32>{ 0.45f, 1.0f, 0.45f, 1.0f };
+			}
+
+			if (lodIndex == 1)
+			{
+				return ColorRGBA<F32>{ 1.0f, 0.92f, 0.28f, 1.0f };
+			}
+
+			return ColorRGBA<F32>{ 1.0f, 0.36f, 0.28f, 1.0f };
+		}
 
 		/**
 		 * @brief 머티리얼과 월드 변환을 적용해 지정한 메시를 그립니다.
@@ -116,6 +146,28 @@ namespace TUK
 		}
 	}
 
+	void MeshRenderer::AddLODLevel(const MeshAsset* lodMesh, F32 maxScreenHeightRatio)
+	{
+		if (!lodMesh || !std::isfinite(maxScreenHeightRatio) || maxScreenHeightRatio <= 0.0f)
+		{
+			return;
+		}
+
+		lodLevels.push_back(MeshLODLevel{ .mesh = lodMesh, .maxScreenHeightRatio = maxScreenHeightRatio });
+		std::ranges::sort(
+			lodLevels,
+			[](const MeshLODLevel& left, const MeshLODLevel& right) noexcept
+			{
+				return left.maxScreenHeightRatio > right.maxScreenHeightRatio;
+			});
+	}
+
+	void MeshRenderer::ClearLODLevels() noexcept
+	{
+		lodLevels.clear();
+		lastPerspectiveLodIndex = 0;
+	}
+
 	void MeshRenderer::SetTerrainDecalResources(const TerrainDecalResources* resources) noexcept
 	{
 		terrainDecalResources = resources;
@@ -137,12 +189,90 @@ namespace TUK
 		const Actor* owner = GetOwner();
 		ASSERT_FMT(owner, "렌더러의 소유 액터를 찾을 수 없습니다.");
 
-		const GPUMesh*      gpuMesh = nullptr;
-		const TerrainAsset* terrainAsset = nullptr;
-		const TerrainAsset* tessellatedTerrain = nullptr;
+		const WorldBase* world = owner->GetWorld();
+		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
+
+		const Matrix4x4<F32>& worldMatrix = owner->GetTransform()->GetWorldMatrix();
+		const GPUMesh*        gpuMesh = nullptr;
+		const TerrainAsset*   terrainAsset = nullptr;
+		const TerrainAsset*   tessellatedTerrain = nullptr;
+		ColorRGBA<F32>        drawColor = color;
+
 		if (mesh)
 		{
-			gpuMesh = &mesh->GetGPUMesh();
+			const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+			const BoundingBox WORLD_BOUNDS = LOCAL_BOUNDS.GetTransformed(worldMatrix);
+			if (const BoundingFrustum* frustum = world->GetRenderFrustum(); frustum && frustum->IsOutside(WORLD_BOUNDS))
+			{
+				return;
+			}
+
+			const MeshAsset* selectedMesh = mesh;
+			I32              selectedLodIndex = 0;
+
+			if (const Camera* camera = world->GetRenderCamera();
+				camera && (!lodLevels.empty() || cullScreenHeightRatio > 0.0f))
+			{
+				const F32 worldRadius = WORLD_BOUNDS.GetExtents().GetMagnitude();
+				if (camera->GetProjectionType() == CameraProjectionType::ORTHOGRAPHIC)
+				{
+					const F32 orthoSize = std::max(0.001f, camera->GetOrthoSize());
+					const F32 screenHeightRatio = (worldRadius * 2.0f) / orthoSize;
+					if (cullScreenHeightRatio > 0.0f && screenHeightRatio < cullScreenHeightRatio)
+					{
+						return;
+					}
+
+					if (!lodLevels.empty())
+					{
+						selectedLodIndex = static_cast<I32>(lodLevels.size());
+						selectedMesh = lodLevels.back().mesh;
+					}
+				}
+				else
+				{
+					const Vector3D<F32> cameraPosition = camera->GetTransform()->GetWorldPosition();
+					const F32           distance = (WORLD_BOUNDS.GetCenter() - cameraPosition).GetMagnitude();
+					const F32           halfFovRadians = camera->GetFieldOfView() * (std::numbers::pi_v<F32> / 360.0f);
+					const F32           halfHeightAtDistance = distance * std::tan(halfFovRadians);
+					const F32           screenHeightRatio =
+						halfHeightAtDistance > 0.001f ? (worldRadius / halfHeightAtDistance) : 1.0f;
+
+					if (cullScreenHeightRatio > 0.0f)
+					{
+						const F32 cullThreshold = lastPerspectiveLodIndex < 0
+							? cullScreenHeightRatio * (1.0f + LOD_HYSTERESIS_RATIO)
+							: cullScreenHeightRatio;
+						if (screenHeightRatio < cullThreshold)
+						{
+							lastPerspectiveLodIndex = -1;
+							return;
+						}
+					}
+
+					for (USize index = 0; index < lodLevels.size(); ++index)
+					{
+						const I32 candidateLod = static_cast<I32>(index) + 1;
+						const F32 baseThreshold = lodLevels[index].maxScreenHeightRatio;
+						const F32 effectiveThreshold = lastPerspectiveLodIndex >= candidateLod
+							? baseThreshold * (1.0f + LOD_HYSTERESIS_RATIO)
+							: baseThreshold;
+						if (screenHeightRatio < effectiveThreshold)
+						{
+							selectedLodIndex = candidateLod;
+							selectedMesh = lodLevels[index].mesh;
+						}
+					}
+
+					lastPerspectiveLodIndex = selectedLodIndex;
+				}
+			}
+
+			gpuMesh = &selectedMesh->GetGPUMesh();
+			if (lodDebugColorEnabled && !lodLevels.empty())
+			{
+				drawColor = drawColor * GetLODDebugTint(selectedLodIndex);
+			}
 		}
 		else if (const Terrain* terrain = owner->GetComponent<Terrain>(); terrain && terrain->IsValid())
 		{
@@ -158,19 +288,6 @@ namespace TUK
 		if (!gpuMesh)
 		{
 			return;
-		}
-
-		const WorldBase* world = owner->GetWorld();
-		ASSERT_FMT(world, "World를 찾을 수 없습니다.");
-
-		const Matrix4x4<F32>& worldMatrix = owner->GetTransform()->GetWorldMatrix();
-		if (const BoundingFrustum* frustum = world->GetRenderFrustum(); mesh && frustum)
-		{
-			const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
-			if (frustum->IsOutside(LOCAL_BOUNDS.GetTransformed(worldMatrix)))
-			{
-				return;
-			}
 		}
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
@@ -191,7 +308,7 @@ namespace TUK
 			commandBuffer,
 			*gpuMesh,
 			*material,
-			color,
+			drawColor,
 			objectConstants,
 			tessellatedTerrain,
 			terrainAsset ? terrainDecalResources : nullptr);

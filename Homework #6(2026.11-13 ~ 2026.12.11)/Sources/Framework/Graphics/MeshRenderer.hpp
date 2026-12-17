@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
@@ -17,6 +19,23 @@ namespace TUK
 	class MaterialAsset;
 	class MeshAsset;
 	struct TerrainDecalResources;
+
+	/**
+	 * @struct MeshLODLevel
+	 * @brief 화면 투영 높이 비율 임계값에 따라 전환할 하위 LOD 메시를 정의합니다.
+	 */
+	struct MeshLODLevel final
+	{
+		/**
+		 * @brief 화면 투영 높이 비율이 기준 미만일 때 대신 렌더링할 메시.
+		 */
+		const MeshAsset* mesh = nullptr;
+
+		/**
+		 * @brief 해당 LOD 단계로 전환되는 최대 화면 투영 높이 비율(0~1).
+		 */
+		F32 maxScreenHeightRatio = 0.0f;
+	};
 
 	/**
 	 * @class MeshRenderer
@@ -43,6 +62,42 @@ namespace TUK
 		 * @param[in] value 해당 렌더러가 화면에 그릴 메시
 		 */
 		void SetMesh(const MeshAsset* value) noexcept;
+
+		/**
+		 * @brief 화면 투영 높이 비율이 기준 미만일 때 사용할 하위 LOD 메시를 등록합니다.
+		 * @param[in] lodMesh 대체 렌더링에 사용할 하위 LOD 메시
+		 * @param[in] maxScreenHeightRatio 해당 LOD로 전환할 최대 화면 투영 높이 비율(0~1)
+		 */
+		void AddLODLevel(const MeshAsset* lodMesh, F32 maxScreenHeightRatio);
+
+		/**
+		 * @brief 등록된 모든 하위 LOD 메시를 제거합니다.
+		 */
+		void ClearLODLevels() noexcept;
+
+		/**
+		 * @brief 해당 렌더러의 그리기를 생략할 최소 화면 투영 높이 비율을 반환합니다.
+		 * @return 그리기를 생략할 화면 투영 높이 비율, 0 이하이면 컬링하지 않음
+		 */
+		[[nodiscard]] F32 GetCullScreenHeightRatio() const noexcept;
+
+		/**
+		 * @brief 지정한 비율 미만으로 작게 투영될 때 해당 렌더러의 그리기를 생략하도록 설정합니다.
+		 * @param[in] value 그리기를 생략할 최소 화면 투영 높이 비율(0~1)
+		 */
+		void SetCullScreenHeightRatio(F32 value) noexcept;
+
+		/**
+		 * @brief LOD 단계별 디버그 색상 표시가 활성화되어 있는지 반환합니다.
+		 * @return 디버그 색상 표시가 켜져 있으면 참
+		 */
+		[[nodiscard]] static bool IsLODDebugColorEnabled() noexcept;
+
+		/**
+		 * @brief 모든 메시 렌더러의 LOD 단계별 디버그 색상 표시 여부를 설정합니다.
+		 * @param[in] enabled 디버그 색상을 표시하려면 참
+		 */
+		static void SetLODDebugColorEnabled(bool enabled) noexcept;
 
 		/**
 		 * @brief 해당 메시 렌더링에 사용하는 머티리얼을 반환합니다.
@@ -111,6 +166,26 @@ namespace TUK
 		 * @brief UV 띠의 U 방향 오프셋.
 		 */
 		F32 textureScrollOffset = 0.0f;
+
+		/**
+		 * @brief 화면 투영 높이 비율 내림차순으로 정렬된 하위 LOD 메시 목록.
+		 */
+		std::vector<MeshLODLevel> lodLevels;
+
+		/**
+		 * @brief 화면 투영 높이 비율이 해당 값 미만일 때 그리기를 생략할 임계값.
+		 */
+		F32 cullScreenHeightRatio = 0.0f;
+
+		/**
+		 * @brief 원근 카메라에서 직전에 선택한 LOD 단계 인덱스(히스테리시스용, -1은 컬링).
+		 */
+		mutable I32 lastPerspectiveLodIndex = 0;
+
+		/**
+		 * @brief LOD 단계별 디버그 색상 표시 여부.
+		 */
+		static inline bool lodDebugColorEnabled = false;
 	};
 
 	inline const MeshAsset* MeshRenderer::GetMesh() const noexcept
@@ -147,5 +222,25 @@ namespace TUK
 	{
 		textureScrollBands = bands;
 		textureScrollOffset = offset;
+	}
+
+	inline F32 MeshRenderer::GetCullScreenHeightRatio() const noexcept
+	{
+		return cullScreenHeightRatio;
+	}
+
+	inline void MeshRenderer::SetCullScreenHeightRatio(F32 value) noexcept
+	{
+		cullScreenHeightRatio = value > 0.0f ? value : 0.0f;
+	}
+
+	inline bool MeshRenderer::IsLODDebugColorEnabled() noexcept
+	{
+		return lodDebugColorEnabled;
+	}
+
+	inline void MeshRenderer::SetLODDebugColorEnabled(bool enabled) noexcept
+	{
+		lodDebugColorEnabled = enabled;
 	}
 }

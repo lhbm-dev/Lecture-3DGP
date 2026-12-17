@@ -1657,4 +1657,45 @@
       <Filter>Content\Textures\RetroArmorDebris</Filter>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Meshes\RetroBuildings">
+      <UniqueIdentifier>{6F3EAAA5-4C83-5396-899B-7226A8C61BF2}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Meshes\RetroBuildings\Apartment_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\Apartment_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\BrickOffice_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\BrickOffice_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\BroadcastTower_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\BroadcastTower_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\Depot_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\Depot_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\SlabOffice_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\SlabOffice_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\Workshop_LOD1.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroBuildings\Workshop_LOD2.tukmesh">
+      <Filter>Content\Meshes\RetroBuildings</Filter>
+    </None>
+  </ItemGroup>
 </Project>

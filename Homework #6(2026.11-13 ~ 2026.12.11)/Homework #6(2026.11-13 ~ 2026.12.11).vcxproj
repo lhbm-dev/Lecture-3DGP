@@ -491,6 +491,20 @@
   <Target Name="CopyRuntimeAsset" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(Identity)')" SkipUnchangedFiles="true" />
   </Target>
+  <ItemGroup>
+    <None Include="Content\Meshes\RetroBuildings\Apartment_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\Apartment_LOD2.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\BrickOffice_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\BrickOffice_LOD2.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\BroadcastTower_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\BroadcastTower_LOD2.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\Depot_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\Depot_LOD2.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\SlabOffice_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\SlabOffice_LOD2.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\Workshop_LOD1.tukmesh" />
+    <None Include="Content\Meshes\RetroBuildings\Workshop_LOD2.tukmesh" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

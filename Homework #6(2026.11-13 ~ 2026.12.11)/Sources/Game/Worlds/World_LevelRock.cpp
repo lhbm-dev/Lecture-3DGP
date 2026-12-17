@@ -6,6 +6,9 @@
 #include "Precompiled.hpp"
 #include "World_LevelRock.hpp"
 
+#include <algorithm>
+#include <array>
+#include <format>
 #include <optional>
 
 #include "../Actors/EnemyTank.hpp"
@@ -18,6 +21,7 @@
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Physics.hpp"
 
 using namespace TUK;
 
@@ -98,6 +102,53 @@ namespace
 	}
 
 	/**
+	 * @brief 전차 모델 계층의 각 부품 렌더러에 하위 LOD 메시와 원거리 컬링을 연결합니다.
+	 * @param[in,out] assets LOD 메시를 불러올 에셋 서브시스템
+	 * @param[in,out] root 전차 루트 변환
+	 * @param[in] meshFolder 해당 전차 부품 메시가 위치한 디렉터리 경로
+	 */
+	void AttachTankPartLODs(AssetSubsystem* assets, Transform* root, std::string_view meshFolder)
+	{
+		constexpr F32 TANK_PART_LOD1_MAX_SCREEN_HEIGHT = 0.085f;
+		constexpr F32 MANTLET_CULL_SCREEN_HEIGHT = 0.030f;
+		constexpr F32 BARREL_CULL_SCREEN_HEIGHT = 0.018f;
+
+		if (!assets || !root)
+		{
+			return;
+		}
+
+		if (MeshRenderer* renderer = root->GetOwner()->GetComponent<MeshRenderer>())
+		{
+			if (const MeshAsset* mesh = renderer->GetMesh())
+			{
+				const std::string_view partName = mesh->GetName();
+				if (partName == "GunMantlet")
+				{
+					renderer->SetCullScreenHeightRatio(MANTLET_CULL_SCREEN_HEIGHT);
+				}
+				else if (
+					partName == "Hull" || partName == "Turret" || partName == "LeftTrack" || partName == "RightTrack" ||
+					partName == "GunBarrel")
+				{
+					const MeshAsset* lod1Mesh =
+						assets->LoadAsset<MeshAsset>(std::format("{}/{}_LOD1.tukmesh", meshFolder, partName));
+					renderer->AddLODLevel(lod1Mesh, TANK_PART_LOD1_MAX_SCREEN_HEIGHT);
+					if (partName == "GunBarrel")
+					{
+						renderer->SetCullScreenHeightRatio(BARREL_CULL_SCREEN_HEIGHT);
+					}
+				}
+			}
+		}
+
+		for (Transform* child : root->GetChildren())
+		{
+			AttachTankPartLODs(assets, child, meshFolder);
+		}
+	}
+
+	/**
 	 * @brief 플레이어 전차를 생성하고 시작 위치와 추적 카메라를 지정합니다.
 	 * @param[in,out] world 전차를 배치할 월드
 	 * @param[in,out] assets 모델을 불러올 에셋 서브시스템
@@ -121,6 +172,7 @@ namespace
 		playerTank->GetTransform()->SetLocalPosition(spawnPosition);
 		playerTank->SetCameraController(cameraController);
 		playerTank->SetAnimatorController(animatorController);
+		AttachTankPartLODs(assets, playerTank->GetTransform(), "Content/Meshes/RetroVehicles/RetroPlayerTank");
 
 		return playerTank;
 	}
@@ -149,6 +201,7 @@ namespace
 			enemyTank->SetName(std::format("Enemy Tank {}", index + 1));
 			enemyTank->GetTransform()->SetLocalPosition(spawnPositions[index]);
 			enemyTank->SetAnimatorController(animatorController);
+			AttachTankPartLODs(assets, enemyTank->GetTransform(), "Content/Meshes/RetroVehicles/RetroEnemyTank");
 		}
 	}
 }
@@ -234,6 +287,7 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 
 	SpawnEnemyTanks(*this, assets, enemyPositions, &enemyAnimatorController);
 	PopulateBuildings(assets, terrain, enemyPositions, BUILDING_COUNT);
+	PopulateFortressWall(assets, terrain);
 
 	treadMarkTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroTankTreadMark.dds");
 
@@ -281,6 +335,184 @@ void World_LevelRock::OnLevelExit() noexcept
 	treadMarkTexture = nullptr;
 	playerAnimatorController = {};
 	enemyAnimatorController = {};
+}
+
+void World_LevelRock::PopulateFortressWall(AssetSubsystem* assets, const Terrain* terrain)
+{
+	if (!assets || !terrain || !terrain->IsValid())
+	{
+		return;
+	}
+
+	const ModelAsset* wallModel = assets->LoadAsset<ModelAsset>("Content/Models/RetroWalls/FortressWallSegment.tukmodel");
+	const ModelAsset* towerModel = assets->LoadAsset<ModelAsset>("Content/Models/RetroWalls/FortressWallTower.tukmodel");
+	if (!wallModel || !towerModel)
+	{
+		return;
+	}
+
+	const MeshAsset* wallLod1Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/RetroWalls/FortressWallSegment_LOD1.tukmesh");
+	const MeshAsset* wallLod2Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/RetroWalls/FortressWallSegment_LOD2.tukmesh");
+	const MeshAsset* towerLod1Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/RetroWalls/FortressWallTower_LOD1.tukmesh");
+	const MeshAsset* towerLod2Mesh = assets->LoadAsset<MeshAsset>("Content/Meshes/RetroWalls/FortressWallTower_LOD2.tukmesh");
+
+	/**
+	 * @struct WallSide
+	 * @brief 정사각 외곽 성벽의 한 변 배치 기준 정보를 정의합니다.
+	 */
+	struct WallSide final
+	{
+		/**
+		 * @brief 해당 변의 중심 XZ 좌표.
+		 */
+		Vector3D<F32> center{};
+
+		/**
+		 * @brief 해당 변을 따라 진행하는 단위 접선 벡터.
+		 */
+		Vector3D<F32> tangent{};
+
+		/**
+		 * @brief 성벽 세그먼트에 적용할 Y축 회전 각도(도).
+		 */
+		F32 yawDegrees = 0.0f;
+	};
+
+	constexpr F32       SEGMENT_LENGTH = 48.0f;
+	constexpr I32       SEGMENTS_PER_SIDE = 24;
+	constexpr I32       TOWER_INTERVAL_SEGMENTS = 4;
+	constexpr F32       HALF_EXTENT = static_cast<F32>(SEGMENTS_PER_SIDE) * SEGMENT_LENGTH * 0.5f;
+	constexpr F32       TOWER_SAMPLE_RADIUS = 10.0f;
+	constexpr F32       WALL_LOD1_MAX_SCREEN_HEIGHT = 0.24f;
+	constexpr F32       WALL_LOD2_MAX_SCREEN_HEIGHT = 0.12f;
+	constexpr F32       TOWER_LOD1_MAX_SCREEN_HEIGHT = 0.26f;
+	constexpr F32       TOWER_LOD2_MAX_SCREEN_HEIGHT = 0.13f;
+	const Vector3D<F32> WALL_COLLIDER_CENTER(0.0f, 3.6f, 0.0f);
+	const Vector3D<F32> WALL_COLLIDER_SIZE(48.2f, 79.2f, 15.0f);
+	const Vector3D<F32> TOWER_COLLIDER_CENTER(0.0f, 9.6f, 0.0f);
+	const Vector3D<F32> TOWER_COLLIDER_SIZE(22.0f, 91.2f, 22.0f);
+
+	const F32 maxAllowedExtent = std::min(terrain->GetLocalWidth(), terrain->GetLocalDepth()) * 0.49f;
+	if (HALF_EXTENT >= maxAllowedExtent)
+	{
+		return;
+	}
+
+	const std::array<WallSide, 4> sides{
+		WallSide{ .center = Vector3D<F32>(0.0f, 0.0f, HALF_EXTENT), .tangent = Vector3D<F32>(1.0f, 0.0f, 0.0f), .yawDegrees = 0.0f },
+		WallSide{ .center = Vector3D<F32>(0.0f, 0.0f, -HALF_EXTENT), .tangent = Vector3D<F32>(-1.0f, 0.0f, 0.0f), .yawDegrees = 180.0f },
+		WallSide{ .center = Vector3D<F32>(HALF_EXTENT, 0.0f, 0.0f), .tangent = Vector3D<F32>(0.0f, 0.0f, -1.0f), .yawDegrees = 90.0f },
+		WallSide{ .center = Vector3D<F32>(-HALF_EXTENT, 0.0f, 0.0f), .tangent = Vector3D<F32>(0.0f, 0.0f, 1.0f), .yawDegrees = -90.0f }
+	};
+
+	const auto sampleTowerHeight = [terrain](F32 x, F32 z)
+	{
+		F32 height = terrain->SampleHeightAtWorldPosition(Vector3D<F32>(x, 0.0f, z));
+		height = std::max(height, terrain->SampleHeightAtWorldPosition(Vector3D<F32>(x + TOWER_SAMPLE_RADIUS, 0.0f, z)));
+		height = std::max(height, terrain->SampleHeightAtWorldPosition(Vector3D<F32>(x - TOWER_SAMPLE_RADIUS, 0.0f, z)));
+		height = std::max(height, terrain->SampleHeightAtWorldPosition(Vector3D<F32>(x, 0.0f, z + TOWER_SAMPLE_RADIUS)));
+		height = std::max(height, terrain->SampleHeightAtWorldPosition(Vector3D<F32>(x, 0.0f, z - TOWER_SAMPLE_RADIUS)));
+		return height;
+	};
+
+	const auto attachHierarchyLods = [](Transform* root, const MeshAsset* lod1, const MeshAsset* lod2, F32 lod1Ratio, F32 lod2Ratio)
+	{
+		const auto recurse = [&](auto& self, Transform* node) -> void
+		{
+			if (MeshRenderer* renderer = node->GetOwner()->GetComponent<MeshRenderer>())
+			{
+				renderer->AddLODLevel(lod1, lod1Ratio);
+				renderer->AddLODLevel(lod2, lod2Ratio);
+			}
+
+			for (Transform* child : node->GetChildren())
+			{
+				self(self, child);
+			}
+		};
+		recurse(recurse, root);
+	};
+
+	const auto spawnTower = [this,
+							 towerModel,
+							 towerLod1Mesh,
+							 towerLod2Mesh,
+							 &sampleTowerHeight,
+							 &attachHierarchyLods,
+							 &TOWER_COLLIDER_CENTER,
+							 &TOWER_COLLIDER_SIZE](F32 x, F32 z, USize towerIndex)
+	{
+		const F32 baseY = sampleTowerHeight(x, z);
+		if (Actor* tower = Instantiate(towerModel, Vector3D<F32>(x, baseY, z), Quaternion<F32>{}))
+		{
+			tower->SetName(std::format("Fortress Wall Tower {}", towerIndex));
+			tower->SetTag("Building");
+			tower->SetLayer(BUILDING_LAYER);
+			attachHierarchyLods(
+				tower->GetTransform(),
+				towerLod1Mesh,
+				towerLod2Mesh,
+				TOWER_LOD1_MAX_SCREEN_HEIGHT,
+				TOWER_LOD2_MAX_SCREEN_HEIGHT);
+
+			BoxCollider* collider = tower->AddComponent<BoxCollider>();
+			collider->SetCenter(TOWER_COLLIDER_CENTER);
+			collider->SetSize(TOWER_COLLIDER_SIZE);
+		}
+	};
+
+	USize wallIndex = 1;
+	USize towerIndex = 1;
+	for (const WallSide& side : sides)
+	{
+		const Quaternion<F32> wallRotation = Quaternion<F32>::Euler(0.0f, side.yawDegrees, 0.0f);
+		for (I32 segment = 0; segment < SEGMENTS_PER_SIDE; ++segment)
+		{
+			const F32           offset = -HALF_EXTENT + (static_cast<F32>(segment) + 0.5f) * SEGMENT_LENGTH;
+			const Vector3D<F32> positionXZ = side.center + side.tangent * offset;
+			const Vector3D<F32> halfSpan = side.tangent * (SEGMENT_LENGTH * 0.5f);
+
+			F32 baseY = terrain->SampleHeightAtWorldPosition(positionXZ);
+			baseY = std::max(baseY, terrain->SampleHeightAtWorldPosition(positionXZ - halfSpan));
+			baseY = std::max(baseY, terrain->SampleHeightAtWorldPosition(positionXZ + halfSpan));
+
+			const Vector3D<F32> worldPosition(positionXZ.GetX(), baseY, positionXZ.GetZ());
+			if (Actor* wall = Instantiate(wallModel, worldPosition, wallRotation))
+			{
+				wall->SetName(std::format("Fortress Wall {}", wallIndex++));
+				wall->SetTag("Building");
+				wall->SetLayer(BUILDING_LAYER);
+				attachHierarchyLods(
+					wall->GetTransform(),
+					wallLod1Mesh,
+					wallLod2Mesh,
+					WALL_LOD1_MAX_SCREEN_HEIGHT,
+					WALL_LOD2_MAX_SCREEN_HEIGHT);
+
+				BoxCollider* collider = wall->AddComponent<BoxCollider>();
+				collider->SetCenter(WALL_COLLIDER_CENTER);
+				collider->SetSize(WALL_COLLIDER_SIZE);
+			}
+		}
+
+		for (I32 segment = TOWER_INTERVAL_SEGMENTS; segment < SEGMENTS_PER_SIDE; segment += TOWER_INTERVAL_SEGMENTS)
+		{
+			const F32           offset = -HALF_EXTENT + static_cast<F32>(segment) * SEGMENT_LENGTH;
+			const Vector3D<F32> towerXZ = side.center + side.tangent * offset;
+			spawnTower(towerXZ.GetX(), towerXZ.GetZ(), towerIndex++);
+		}
+	}
+
+	const std::array<Vector2D<F32>, 4> corners{
+		Vector2D<F32>{ -HALF_EXTENT, -HALF_EXTENT },
+		Vector2D<F32>{ HALF_EXTENT, -HALF_EXTENT },
+		Vector2D<F32>{ HALF_EXTENT, HALF_EXTENT },
+		Vector2D<F32>{ -HALF_EXTENT, HALF_EXTENT }
+	};
+	for (const Vector2D<F32>& corner : corners)
+	{
+		spawnTower(corner.GetX(), corner.GetY(), towerIndex++);
+	}
 }
 
 void World_LevelRock::UpdateTreadPath(
