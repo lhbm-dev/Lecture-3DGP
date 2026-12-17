@@ -22,6 +22,7 @@ cbuffer CameraConstants : register(b0)
 cbuffer SkyboxConstants : register(b2)
 {
 	float4 color;
+	float4 worldToSkyRotation;
 };
 
 TextureCube<float4> skyboxTexture : register(t0);
@@ -55,7 +56,9 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 
 	VSOutput output;
 	output.position = float4(ndc, 1.0f, 1.0f);
-	output.direction = mul(viewDirection, transpose((float3x3)view));
+	const float3 worldDirection = mul(viewDirection, transpose((float3x3)view));
+	const float3 twiceCross = 2.0f * cross(worldToSkyRotation.xyz, worldDirection);
+	output.direction = worldDirection + worldToSkyRotation.w * twiceCross + cross(worldToSkyRotation.xyz, twiceCross);
 	return output;
 }
 

@@ -1,17 +1,23 @@
 ﻿/**
  * @file
- * @brief 타이틀 메뉴와 레벨 시작·게임 종료 사용자 인터페이스 구성 기능을 정의합니다.
+ * @brief 타이틀 메뉴와 플레이어 기체 미리보기를 구성합니다.
  */
 
 #include "Precompiled.hpp"
 #include "World_Title.hpp"
 
-#include "../Components/TitleAnimationSequence.hpp"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+
 #include "../Core/MyGame.hpp"
 
-#include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
-#include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
@@ -23,380 +29,420 @@ using namespace TUK;
 
 namespace
 {
-	constexpr F32 LOGO_FADE_END = 0.65f;
-	constexpr F32 TITLE_FADE_END = 1.10f;
-	constexpr F32 MAX_FADE_STEP = 1.0f / 30.0f;
+	constexpr F32 PREVIEW_TURN_DURATION = 0.85f;
+	constexpr F32 CAMERA_HEIGHT = 0.68f;
+	constexpr F32 CAMERA_PITCH = -3.0f;
+	constexpr F32 INITIAL_CLOUD_YAW = -28.0f;
+	constexpr F32 CLOUD_YAW_SPEED = 1.2f;
+	const ColorRGBA<F32> SELECTED_TEXT_COLOR(1.0f, 0.84f, 0.45f, 1.0f);
 
 	/**
-	 * @brief 지정한 구간에서 투명도를 부드럽게 올리는 타이틀 페이드 클립을 생성합니다.
-	 * @param[in] clipName 생성할 클립 이름
-	 * @param[in] startTime 투명도가 올라가기 시작하는 시각(초)
-	 * @param[in] endTime 투명도가 완료되는 시각(초)
-	 * @return 투명도 커브와 완료 이벤트를 포함한 클립
+	 * @brief 양쪽 착륙 스키드의 메시 바닥을 기준으로 헬기의 지면 접촉 높이를 맞춥니다.
+	 * @param[in,out] aircraft 전시용 헬기의 루트 액터
+	 * @param[in] terrain 착륙 스키드가 닿을 지형
 	 */
-	[[nodiscard]] std::unique_ptr<AnimationClip> CreateTitleFadeClip(std::string clipName, F32 startTime, F32 endTime)
+	void PlaceAircraftOnTerrain(Actor* aircraft, const Terrain* terrain)
 	{
-		auto clip = std::make_unique<AnimationClip>(std::move(clipName), TITLE_FADE_END);
-		clip->AddCurveTrack("Alpha", AnimationCurve::SmoothStep(startTime, 0.0f, endTime, 1.0f));
-		clip->AddEventAtTime(TITLE_FADE_END, "FadeComplete");
-		return clip;
-	}
-
-	/**
-	 * @brief 타이틀 로고와 부제목에 사용할 페이드 클립을 반환합니다.
-	 * @return 로고 페이드 클립 참조
-	 */
-	[[nodiscard]] const AnimationClip& GetLogoFadeClip()
-	{
-		static const auto CLIP = CreateTitleFadeClip("TitleLogoFade", 0.0f, LOGO_FADE_END);
-		return *CLIP;
-	}
-
-	/**
-	 * @brief 타이틀 메뉴 버튼에 사용할 페이드 클립을 반환합니다.
-	 * @return 버튼 페이드 클립 참조
-	 */
-	[[nodiscard]] const AnimationClip& GetButtonFadeClip()
-	{
-		static const auto CLIP = CreateTitleFadeClip("TitleButtonFade", LOGO_FADE_END, TITLE_FADE_END);
-		return *CLIP;
-	}
-
-	/**
-	 * @brief 지정한 타이틀 UI 요소에서 투명도 페이드 클립을 재생합니다.
-	 * @param[in,out] text 페이드를 적용할 텍스트
-	 * @param[in] clip 로고 또는 버튼의 투명도 페이드 클립
-	 */
-	void PlayTitleFade(TextView* text, const AnimationClip& clip)
-	{
-		Actor*    owner = text->GetOwner();
-		Animator* animator = owner->AddComponent<Animator>();
-		const F32 visibleAlpha = text->GetColor().GetA();
-
-		animator->SetUpdateMode(EAnimatorUpdateMode::UNSCALED);
-		animator->SetMaxDeltaTime(MAX_FADE_STEP);
-		animator->BindProperty(
-			"Alpha",
-			[visibleAlpha](Actor* target, F32 alpha)
-			{
-				TextView* targetText = target->GetComponent<TextView>();
-				if (!targetText)
-				{
-					return;
-				}
-
-				ColorRGBA<F32> color = targetText->GetColor();
-				color.SetA(visibleAlpha * alpha);
-				targetText->SetColor(color);
-			});
-		animator->BindEvent(
-			"FadeComplete",
-			[owner](const AnimationEvent&)
-			{
-				ButtonUI* targetButton = owner->GetComponent<ButtonUI>();
-				if (!targetButton)
-				{
-					return;
-				}
-
-				targetButton->SetEnabled(true);
-			});
-
-		const bool started = animator->Play(&clip, EAnimationLoopMode::ONCE);
-		ButtonUI*  button = owner->GetComponent<ButtonUI>();
-		if (started && button)
+		Transform*         root = aircraft->GetTransform();
+		std::optional<F32> heightOffset;
+		for (const Transform* child : root->GetChildren())
 		{
-			button->SetEnabled(false);
-		}
-	}
+			const Actor*           part = child->GetOwner();
+			const std::string_view name = part->GetName();
+			if (name != "Left Skid" && name != "Right Skid")
+			{
+				continue;
+			}
 
-	/**
-	 * @brief 타이틀 화면용 메인 카메라와 궤도 연출 시퀀스를 생성합니다.
-	 * @param[in,out] world 카메라를 배치할 월드
-	 * @param[in] context 디스플레이 크기를 조회할 시스템 컨텍스트
-	 * @return 생성된 타이틀 연출 시퀀스 컴포넌트
-	 */
-	[[nodiscard]] TitleAnimationSequence* CreateTitleCamera(WorldBase& world, const SystemContext& context)
-	{
-		const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
-		ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+			const MeshRenderer* renderer = part->GetComponent<MeshRenderer>();
+			const MeshAsset*    mesh = renderer ? renderer->GetMesh() : nullptr;
+			ASSERT_FMT(mesh, "착륙 스키드의 메시를 찾을 수 없습니다.");
 
-		const Display* display = displays->GetDisplay(0);
-		ASSERT_FMT(display, "타이틀 화면을 표시할 디스플레이가 없습니다.");
+			Vector3D<F32> bottom = mesh->GetBoundsCenter();
+			bottom.SetY(bottom.GetY() - mesh->GetBoundsExtents().GetY());
 
-		const Vector2D<I32> clientSize = display->GetClientSize();
-
-		Actor* cameraActor = world.Instantiate(Vector3D<F32>(0.0f, 0.0f, -10.0f), Quaternion<F32>{});
-		cameraActor->SetName("Camera");
-		cameraActor->SetTag("Main Camera");
-
-		Camera* camera = cameraActor->AddComponent<Camera>();
-		camera->SetViewport(
-			CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
-		camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
-		camera->SetClearColor(ColorRGBA<F32>::GetBlue());
-
-		Actor* cameraTarget = world.Instantiate(Vector3D<F32>::GetZero());
-		cameraTarget->SetName("Title Camera Target");
-
-		TitleAnimationSequence* sequence = cameraActor->AddComponent<TitleAnimationSequence>();
-		sequence->SetTarget(cameraTarget);
-		return sequence;
-	}
-
-	/**
-	 * @brief 타이틀 화면의 낮·밤 스카이박스를 생성하고 밤하늘 렌더러를 연출 시퀀스에 연결합니다.
-	 * @param[in,out] world 스카이박스를 배치할 월드
-	 * @param[in,out] assets 큐브맵과 머티리얼을 불러올 에셋 서브시스템
-	 * @param[in,out] sequence 밤하늘 전환을 제어할 타이틀 연출 시퀀스
-	 */
-	void CreateTitleSkyboxes(WorldBase& world, AssetSubsystem* assets, TitleAnimationSequence* sequence)
-	{
-		const MaterialAsset* skyboxMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat");
-
-		{
-			Actor* daySkybox = world.Instantiate();
-			daySkybox->SetName("Skybox Day");
-			daySkybox->SetTag("Skybox");
-
-			SkyboxRenderer* dayRenderer = daySkybox->AddComponent<SkyboxRenderer>();
-			dayRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroDaySky.dds"));
-			dayRenderer->SetMaterial(skyboxMaterial);
+			const Vector3D<F32> contact = child->TransformPoint(bottom);
+			const F32           OFFSET = terrain->SampleHeightAtWorldPosition(contact) - contact.GetY();
+			heightOffset = heightOffset ? std::max(*heightOffset, OFFSET) : OFFSET;
 		}
 
-		{
-			Actor* cloudSkybox = world.Instantiate();
-			cloudSkybox->SetName("Skybox Cloud");
-			cloudSkybox->SetTag("Skybox");
+		ASSERT_FMT(heightOffset.has_value(), "착륙 스키드를 찾을 수 없습니다.");
 
-			SkyboxRenderer* cloudRenderer = cloudSkybox->AddComponent<SkyboxRenderer>();
-			cloudRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroCloudLayer.dds"));
-			cloudRenderer->SetMaterial(skyboxMaterial);
-		}
-
-		{
-			Actor* nightSkybox = world.Instantiate();
-			nightSkybox->SetName("Skybox Night");
-			nightSkybox->SetTag("Skybox");
-
-			SkyboxRenderer* nightRenderer = nightSkybox->AddComponent<SkyboxRenderer>();
-			nightRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>("Content/Cubemaps/RetroSky/RetroNightSky.dds"));
-			nightRenderer->SetMaterial(skyboxMaterial);
-			sequence->SetNightSkybox(nightRenderer);
-		}
+		Vector3D<F32> position = root->GetWorldPosition();
+		position.SetY(position.GetY() + *heightOffset);
+		root->SetWorldPosition(position);
 	}
 
 	/**
-	 * @brief 타이틀 화면의 방향광을 생성합니다.
-	 * @param[in,out] world 방향광을 배치할 월드
+	 * @brief 전시 모델을 구성하는 액터 전체의 표시 상태를 설정합니다.
+	 * @param[in,out] root 전시 모델 계층의 루트 변환
+	 * @param[in] visible 모델을 표시할지 여부
 	 */
-	void CreateTitleLight(WorldBase& world)
+	void SetDisplayModelVisible(Transform* root, bool visible) noexcept
 	{
-		Actor* lightActor =
-			world.Instantiate(Vector3D<F32>(0.0f, 50.0f, 0.0f), Quaternion<F32>::Euler(50.0f, -30.0f, 0.0f));
-		lightActor->SetName("Directional Light");
-		lightActor->SetTag("Light");
+		root->GetOwner()->SetEnabled(visible);
 
-		DirectionalLight* light = lightActor->AddComponent<DirectionalLight>();
-		light->SetColor(ColorRGBA<F32>::GetWhite());
-		light->SetIntensity(1.0f);
-		light->SetAmbientColor(ColorRGBA<F32>(0.20f, 0.20f, 0.25f, 1.0f));
-	}
-
-	/**
-	 * @brief 타이틀 로고와 부제목 텍스트를 생성하고 페이드 애니메이션을 연결합니다.
-	 * @param[in,out] world UI를 배치할 월드
-	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
-	 */
-	void CreateTitleLogo(WorldBase& world, AssetSubsystem* assets)
-	{
+		for (Transform* child : root->GetChildren())
 		{
-			Actor* logoActor = world.Instantiate();
-			logoActor->SetName("Title Logo");
-
-			Transform* logoTransform = logoActor->GetTransform();
-			logoTransform->SetLocalPosition({ 0.0f, -145.0f, 0.0f });
-			logoTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-			logoTransform->SetLocalScale({ 588.0f, 60.0f, 1.0f });
-
-			TextView* titleText = logoActor->AddComponent<TextView>();
-			titleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-			titleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-			titleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-			titleText->SetText("3D GAME PROGRAMMING");
-			titleText->SetFontSize(48.0f);
-			PlayTitleFade(titleText, GetLogoFadeClip());
-		}
-
-		{
-			Actor* subtitleActor = world.Instantiate();
-			subtitleActor->SetName("Title Subtitle");
-
-			Transform* subtitleTransform = subtitleActor->GetTransform();
-			subtitleTransform->SetLocalPosition({ 219.0f, -90.0f, 0.0f });
-			subtitleTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-			subtitleTransform->SetLocalScale({ 150.0f, 25.0f, 1.0f });
-
-			TextView* subtitleText = subtitleActor->AddComponent<TextView>();
-			subtitleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-			subtitleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-			subtitleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-			subtitleText->SetText("2nd Homework");
-			subtitleText->SetFontSize(20.0f);
-			PlayTitleFade(subtitleText, GetLogoFadeClip());
+			SetDisplayModelVisible(child, visible);
 		}
 	}
+}
 
-	/**
-	 * @brief 타이틀 화면의 메뉴 버튼 3종을 생성하고 페이드 및 클릭 동작을 연결합니다.
-	 * @param[in,out] world UI를 배치할 월드
-	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
-	 * @param[in,out] worlds 스테이지 조회와 종료를 처리할 월드 서브시스템
-	 * @param[in,out] game 암전과 월드 교체를 조율할 게임
-	 */
-	void CreateTitleButtons(WorldBase& world, AssetSubsystem* assets, WorldSubsystem* worlds, MyGame& game)
+void World_Title::CreateSkyboxes(AssetSubsystem* assets)
+{
+	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat");
+	const auto createSkybox = [&](std::string_view name, const std::filesystem::path& path, F32 yaw)
 	{
-		{
-			Actor* tankActor = world.Instantiate();
-			tankActor->SetName("Play Tank Button");
+		Actor* actor = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>::Euler(0.0f, yaw, 0.0f));
+		actor->SetName(name);
+		actor->SetTag("Skybox");
 
-			Transform* tankTransform = tankActor->GetTransform();
-			tankTransform->SetLocalPosition({ 0.0f, 40.0f, 0.0f });
-			tankTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-			tankTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
+		SkyboxRenderer* renderer = actor->AddComponent<SkyboxRenderer>();
+		renderer->SetCubemap(assets->LoadAsset<CubemapAsset>(path));
+		renderer->SetMaterial(material);
+		return renderer;
+	};
 
-			TextView* tankText = tankActor->AddComponent<TextView>();
-			tankText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-			tankText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-			tankText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-			tankText->SetText("PLAY WITH TANK");
-			tankText->SetFontSize(32.0f);
-			tankText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+	createSkybox("Skybox Day", "Content/Cubemaps/RetroSky/RetroDaySky.dds", -36.0f);
+	nightSkybox = createSkybox("Skybox Night", "Content/Cubemaps/RetroSky/RetroNightSky.dds", 48.0f);
 
-			ButtonUI* tankButton = tankActor->AddComponent<ButtonUI>();
-			PlayTitleFade(tankText, GetButtonFadeClip());
-#ifdef _DEBUG
-			tankButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
-#endif
-			tankButton->OnEnter() += [tankText]()
-			{
-				tankText->SetColor(ColorRGBA<F32>::GetYellow());
-			};
-			tankButton->OnExit() += [tankText]()
-			{
-				tankText->SetColor(ColorRGBA<F32>::GetWhite());
-			};
-			tankButton->OnClick() += [worlds, &game]()
-			{
-				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelRock>()));
-			};
-		}
-
-		{
-			Actor* jetActor = world.Instantiate();
-			jetActor->SetName("Play Jet Button");
-
-			Transform* jetTransform = jetActor->GetTransform();
-			jetTransform->SetLocalPosition({ 0.0f, 120.0f, 0.0f });
-			jetTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-			jetTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
-
-			TextView* jetText = jetActor->AddComponent<TextView>();
-			jetText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-			jetText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-			jetText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-			jetText->SetText("PLAY WITH JET");
-			jetText->SetFontSize(32.0f);
-			jetText->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-
-			ButtonUI* jetButton = jetActor->AddComponent<ButtonUI>();
-			PlayTitleFade(jetText, GetButtonFadeClip());
-#ifdef _DEBUG
-			jetButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
-#endif
-			jetButton->OnEnter() += [jetText]()
-			{
-				jetText->SetColor(ColorRGBA<F32>::GetYellow());
-			};
-			jetButton->OnExit() += [jetText]()
-			{
-				jetText->SetColor(ColorRGBA<F32>::GetWhite());
-			};
-			jetButton->OnClick() += [worlds, &game]()
-			{
-				static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelGrass>()));
-			};
-		}
-
-		{
-			Actor* exitActor = world.Instantiate();
-			exitActor->SetName("Exit Button");
-
-			Transform* exitTransform = exitActor->GetTransform();
-			exitTransform->SetLocalPosition({ 0.0f, 200.0f, 0.0f });
-			exitTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-			exitTransform->SetLocalScale({ 73.6f, 44.8f, 1.0f });
-
-			TextView* exitText = exitActor->AddComponent<TextView>();
-			exitText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-			exitText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-			exitText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-			exitText->SetText("EXIT");
-			exitText->SetFontSize(32.0f);
-
-			ButtonUI* exitButton = exitActor->AddComponent<ButtonUI>();
-			PlayTitleFade(exitText, GetButtonFadeClip());
-#ifdef _DEBUG
-			exitButton->SetDebugMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/DebugUI.tukmat"));
-#endif
-			exitButton->OnEnter() += [exitText]()
-			{
-				exitText->SetColor(ColorRGBA<F32>::GetYellow());
-			};
-			exitButton->OnExit() += [exitText]()
-			{
-				exitText->SetColor(ColorRGBA<F32>::GetWhite());
-			};
-			exitButton->OnClick() += [worlds]()
-			{
-				worlds->ExitWorld();
-			};
-		}
-	}
-
-	/**
-	 * @brief 타이틀 화면 하단의 학번과 이름 안내 텍스트를 생성합니다.
-	 * @param[in,out] world UI를 배치할 월드
-	 * @param[in,out] assets 폰트와 머티리얼을 불러올 에셋 서브시스템
-	 */
-	void CreateStudentInfo(WorldBase& world, AssetSubsystem* assets)
-	{
-		Actor* studentInfoActor = world.Instantiate();
-		studentInfoActor->SetName("Student Info");
-
-		Transform* studentInfoTransform = studentInfoActor->GetTransform();
-		studentInfoTransform->SetLocalPosition({ -190.0f, 275.0f, 0.0f });
-		studentInfoTransform->SetLocalRotation({ 0.0f, 0.0f, 0.0f, 1.0f });
-		studentInfoTransform->SetLocalScale({ 400.0f, 30.0f, 1.0f });
-
-		TextView* studentInfoText = studentInfoActor->AddComponent<TextView>();
-		studentInfoText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-		studentInfoText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-		studentInfoText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-		studentInfoText->SetText("2023180030 LEE HYEOUN BEOM");
-		studentInfoText->SetFontSize(20.0f);
-	}
+	// 낮·밤 배경을 합성한 뒤 그 위에 구름을 그립니다.
+	cloudYaw = INITIAL_CLOUD_YAW;
+	cloudSkybox = createSkybox("Skybox Cloud", "Content/Cubemaps/RetroSky/RetroCloudLayer.dds", cloudYaw);
 }
 
 void World_Title::OnEnter(SystemContext& context)
 {
-	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+	AssetSubsystem*         assets = context.GetAppSubsystem<AssetSubsystem>();
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
-	TitleAnimationSequence* sequence = CreateTitleCamera(*this, context);
-	CreateTitleSkyboxes(*this, assets, sequence);
-	CreateTitleLight(*this);
-	CreateTitleLogo(*this, assets);
-	CreateTitleButtons(*this, assets, GetWorldSubsystem(), static_cast<MyGame&>(context.GetApp()));
-	CreateStudentInfo(*this, assets);
+	const Display* display = displays->GetDisplay(0);
+	ASSERT_FMT(display, "타이틀 화면을 표시할 디스플레이가 없습니다.");
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+
+	CreateSkyboxes(assets);
+	const MaterialAsset* terrainMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TitleTerrain.tukmat");
+	ASSERT_FMT(terrainMaterial, "타이틀 지형의 머티리얼을 불러오지 못했습니다.");
+
+	Actor* terrainActor = Instantiate();
+	terrainActor->SetName("Title Terrain");
+
+	Terrain* terrain = terrainActor->AddComponent<Terrain>();
+	terrain->SetTerrain(assets->LoadAsset<TerrainAsset>("Content/Terrains/Terrain_Title.tukterrain"));
+	ASSERT_FMT(terrain->IsValid(), "타이틀 지형을 불러오지 못했습니다.");
+
+	terrainRenderer = terrainActor->AddComponent<MeshRenderer>();
+	terrainRenderer->SetMaterial(terrainMaterial);
+
+	Vector3D<F32>       tankPosition(-1.8f, 0.0f, 0.0f);
+	const Vector3D<F32> AIRCRAFT_POSITION(-3.6f, 0.0f, 0.0f);
+	tankPosition.SetY(terrain->SampleHeightAtWorldPosition(tankPosition) - 0.15f);
+
+	// 전시 모델만 배치해 전투 입력과 물리 동작이 타이틀에 개입하지 않도록 합니다.
+	const ModelAsset* tank =
+		assets->LoadAsset<ModelAsset>("Content/Models/RetroVehicles/RetroPlayerTank.tukmodel");
+	const ModelAsset* aircraft =
+		assets->LoadAsset<ModelAsset>("Content/Models/RetroHelicopters/RetroPlayerHeli.tukmodel");
+	ASSERT_FMT(tank, "전시용 전차 모델을 불러오지 못했습니다.");
+	ASSERT_FMT(aircraft, "전시용 헬기 모델을 불러오지 못했습니다.");
+
+	// 포신과 로터의 길이가 달라도 두 기체의 전면과 왼쪽 면을 비슷한 각도로 담습니다.
+	Actor* tankActor = Instantiate(tank, tankPosition, Quaternion<F32>::Euler(0.0f, 206.0f, 0.0f));
+	Actor* aircraftActor = Instantiate(aircraft, AIRCRAFT_POSITION, Quaternion<F32>::Euler(0.0f, 198.0f, 0.0f));
+	ASSERT_FMT(tankActor, "전시용 전차를 생성하지 못했습니다.");
+	ASSERT_FMT(aircraftActor, "전시용 헬기를 생성하지 못했습니다.");
+
+	PlaceAircraftOnTerrain(aircraftActor, terrain);
+	tankTransform = tankActor->GetTransform();
+	aircraftTransform = aircraftActor->GetTransform();
+	SetDisplayModelVisible(aircraftTransform, false);
+
+	Vector3D<F32> cameraPosition(-0.8f, 0.0f, -11.0f);
+	cameraPosition.SetY(terrain->SampleHeightAtWorldPosition(cameraPosition) + CAMERA_HEIGHT);
+
+	Actor* cameraActor = Instantiate(cameraPosition, Quaternion<F32>::Euler(CAMERA_PITCH, 0.0f, 0.0f));
+	cameraActor->SetName("Title Camera");
+	cameraActor->SetTag("Main Camera");
+
+	Camera* camera = cameraActor->AddComponent<Camera>();
+	camera->SetViewport(
+		CD3DX12_VIEWPORT(0.0f, 0.0f, static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY())));
+	camera->SetScissorRect(CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY()));
+	camera->SetClearColor(ColorRGBA<F32>(0.06f, 0.07f, 0.10f, 1.0f));
+	camera->SetFieldOfView(48.0f);
+	cameraTransform = cameraActor->GetTransform();
+
+	Actor* lightActor = Instantiate(Vector3D<F32>(0.0f, 50.0f, 0.0f), Quaternion<F32>::Euler(40.0f, -12.0f, 0.0f));
+	lightActor->SetName("Title Directional Light");
+	titleLight = lightActor->AddComponent<DirectionalLight>();
+
+	isAircraftSelected = false;
+	isAircraftVisible = false;
+	isTurnToAircraft = false;
+	turnProgress = 1.0f;
+	ApplyEnvironment(0.0f);
+	CreateMenu(assets, static_cast<MyGame&>(context.GetApp()), clientSize);
+}
+
+void World_Title::CreateMenu(AssetSubsystem* assets, MyGame& game, const Vector2D<I32>& clientSize)
+{
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
+
+	constexpr F32 SCREEN_MARGIN_X = 48.0f;
+	constexpr F32 TOP_MARGIN = 44.0f;
+	constexpr F32 BOTTOM_MARGIN = 26.0f;
+	constexpr F32 LOGO_WIDTH = 760.0f;
+	constexpr F32 LOGO_HEIGHT = 68.0f;
+	constexpr F32 SUBTITLE_GAP = 10.0f;
+	constexpr F32 SUBTITLE_WIDTH = 280.0f;
+	constexpr F32 SUBTITLE_HEIGHT = 28.0f;
+	constexpr F32 STUDENT_INFO_WIDTH = 440.0f;
+	constexpr F32 STUDENT_INFO_HEIGHT = 28.0f;
+	constexpr F32 MENU_ROW_HEIGHT = 64.0f;
+	constexpr F32 MENU_ROW_STEP = 74.0f;
+	constexpr F32 MENU_FONT_SIZE = 58.0f;
+	constexpr F32 ACTIVE_MENU_FONT_SIZE = MENU_FONT_SIZE * 1.08f;
+	constexpr F32 MENU_GLYPH_WIDTH_SCALE = 0.88f;
+	constexpr F32 BUTTON_HIT_PADDING_X = 28.0f;
+	constexpr F32 INDICATOR_WIDTH = 36.0f;
+	constexpr F32 INDICATOR_GAP = 18.0f;
+
+	const F32 HALF_WIDTH = static_cast<F32>(clientSize.GetX()) * 0.5f;
+	const F32 HALF_HEIGHT = static_cast<F32>(clientSize.GetY()) * 0.5f;
+	const F32 LEFT_EDGE = -HALF_WIDTH + SCREEN_MARGIN_X;
+	const F32 RIGHT_EDGE = HALF_WIDTH - SCREEN_MARGIN_X;
+	const F32 LOGO_CENTER_Y = -HALF_HEIGHT + TOP_MARGIN + LOGO_HEIGHT * 0.5f;
+	const F32 SUBTITLE_CENTER_Y = LOGO_CENTER_Y + LOGO_HEIGHT * 0.5f + SUBTITLE_GAP + SUBTITLE_HEIGHT * 0.5f;
+	const F32 BOTTOM_ROW_CENTER = HALF_HEIGHT - BOTTOM_MARGIN - MENU_ROW_HEIGHT * 0.5f;
+
+	std::array<F32, 128> glyphAdvances{};
+	if (font && font->GetPointSize() > 0.0f)
+	{
+		const F32 POINT_SIZE = font->GetPointSize();
+		for (const FontCharacterData& character : font->GetCharacters())
+		{
+			if (character.unicode < glyphAdvances.size())
+			{
+				glyphAdvances[character.unicode] = character.advance / POINT_SIZE;
+			}
+		}
+	}
+
+	const auto measureTextWidth = [&glyphAdvances](std::string_view text, F32 fontSize, F32 glyphWidthScale)
+	{
+		F32 advanceSum = 0.0f;
+		for (unsigned char character : text)
+		{
+			const F32 advance = character < glyphAdvances.size() ? glyphAdvances[character] : 0.55f;
+			advanceSum += advance > 0.0f ? advance : 0.55f;
+		}
+
+		return advanceSum * fontSize * glyphWidthScale;
+	};
+
+	const auto createText = [&](
+		std::string_view name,
+		std::string label,
+		const Vector3D<F32>& position,
+		const Vector3D<F32>& size,
+		F32 fontSize,
+		TextHorizontalAlignment alignment,
+		const ColorRGBA<F32>& color = ColorRGBA<F32>::GetWhite())
+	{
+		Actor* actor = Instantiate(position, Quaternion<F32>{});
+		actor->SetName(name);
+		actor->GetTransform()->SetLocalScale(size);
+
+		TextView* view = actor->AddComponent<TextView>();
+		view->SetTexture(fontTexture);
+		view->SetFont(font);
+		view->SetMaterial(textMaterial);
+		view->SetText(std::move(label));
+		view->SetFontSize(fontSize);
+		view->SetColor(color);
+		view->SetHorizontalAlignment(alignment);
+		return view;
+	};
+
+	createText(
+		"Title Logo",
+		"3D GAME PROGRAMMING",
+		{ RIGHT_EDGE - LOGO_WIDTH * 0.5f, LOGO_CENTER_Y, 0.0f },
+		{ LOGO_WIDTH, LOGO_HEIGHT, 1.0f },
+		64.0f,
+		TextHorizontalAlignment::RIGHT);
+
+	createText(
+		"Title Subtitle",
+		"2ND HOMEWORK",
+		{ RIGHT_EDGE - SUBTITLE_WIDTH * 0.5f, SUBTITLE_CENTER_Y, 0.0f },
+		{ SUBTITLE_WIDTH, SUBTITLE_HEIGHT, 1.0f },
+		24.0f,
+		TextHorizontalAlignment::RIGHT,
+		ColorRGBA<F32>(0.88f, 0.84f, 0.72f, 0.92f));
+
+	createText(
+		"Student Info",
+		"2023180030 LEE HYEOUN BEOM",
+		{ LEFT_EDGE + STUDENT_INFO_WIDTH * 0.5f, HALF_HEIGHT - BOTTOM_MARGIN - STUDENT_INFO_HEIGHT * 0.5f, 0.0f },
+		{ STUDENT_INFO_WIDTH, STUDENT_INFO_HEIGHT, 1.0f },
+		20.0f,
+		TextHorizontalAlignment::LEFT,
+		ColorRGBA<F32>(0.92f, 0.93f, 0.96f, 0.82f));
+
+	TextView* indicatorText = createText(
+		"Menu Indicator",
+		">",
+		{ RIGHT_EDGE, BOTTOM_ROW_CENTER, 0.0f },
+		{ INDICATOR_WIDTH, MENU_ROW_HEIGHT, 1.0f },
+		ACTIVE_MENU_FONT_SIZE,
+		TextHorizontalAlignment::RIGHT,
+		SELECTED_TEXT_COLOR);
+
+	struct MenuEntry final
+	{
+		TextView* text = nullptr;
+		F32       baseTextWidth = 0.0f;
+		F32       activeTextWidth = 0.0f;
+		F32       rowCenter = 0.0f;
+	};
+
+	const auto createMenuEntry = [&](std::string_view name, std::string label, F32 rowCenter)
+	{
+		const F32 baseWidth = measureTextWidth(label, MENU_FONT_SIZE, MENU_GLYPH_WIDTH_SCALE);
+		const F32 activeWidth = measureTextWidth(label, ACTIVE_MENU_FONT_SIZE, MENU_GLYPH_WIDTH_SCALE);
+		const F32 hitWidth = std::max(140.0f, baseWidth + BUTTON_HIT_PADDING_X);
+
+		TextView* text = createText(
+			name,
+			std::move(label),
+			{ RIGHT_EDGE - hitWidth * 0.5f, rowCenter, 0.0f },
+			{ hitWidth, MENU_ROW_HEIGHT, 1.0f },
+			MENU_FONT_SIZE,
+			TextHorizontalAlignment::RIGHT);
+		text->SetGlyphWidthScale(MENU_GLYPH_WIDTH_SCALE);
+		return MenuEntry{
+			.text = text,
+			.baseTextWidth = baseWidth,
+			.activeTextWidth = activeWidth,
+			.rowCenter = rowCenter };
+	};
+
+	const MenuEntry tankEntry =
+		createMenuEntry("Play Mech Button", "PLAY WITH MECH", BOTTOM_ROW_CENTER - 2.0f * MENU_ROW_STEP);
+	const MenuEntry aircraftEntry =
+		createMenuEntry("Play Aircraft Button", "PLAY WITH AIRCRAFT", BOTTOM_ROW_CENTER - MENU_ROW_STEP);
+	const MenuEntry exitEntry = createMenuEntry("Exit Button", "EXIT", BOTTOM_ROW_CENTER);
+
+	const auto setMenuActive = [](const MenuEntry& entry, bool active)
+	{
+		entry.text->SetColor(active ? SELECTED_TEXT_COLOR : ColorRGBA<F32>::GetWhite());
+		entry.text->SetFontSize(active ? ACTIVE_MENU_FONT_SIZE : MENU_FONT_SIZE);
+	};
+	const auto activateMenu = [tankEntry, aircraftEntry, exitEntry, indicatorText, setMenuActive, RIGHT_EDGE](
+								  const MenuEntry& activeEntry)
+	{
+		setMenuActive(tankEntry, activeEntry.text == tankEntry.text);
+		setMenuActive(aircraftEntry, activeEntry.text == aircraftEntry.text);
+		setMenuActive(exitEntry, activeEntry.text == exitEntry.text);
+
+		const F32 indicatorCenterX =
+			RIGHT_EDGE - activeEntry.activeTextWidth - INDICATOR_GAP - INDICATOR_WIDTH * 0.5f;
+		indicatorText->GetTransform()->SetLocalPosition(Vector3D<F32>(indicatorCenterX, activeEntry.rowCenter, 0.0f));
+	};
+	activateMenu(tankEntry);
+
+	WorldSubsystem* worlds = GetWorldSubsystem();
+	const auto      selectPreview = [this, tankEntry, aircraftEntry, activateMenu](bool selectAircraft)
+	{
+		isAircraftSelected = selectAircraft;
+		activateMenu(selectAircraft ? aircraftEntry : tankEntry);
+	};
+
+	ButtonUI* tankButton = tankEntry.text->GetOwner()->AddComponent<ButtonUI>();
+	tankButton->OnEnter() += [selectPreview]()
+	{
+		selectPreview(false);
+	};
+	tankButton->OnClick() += [worlds, &game]()
+	{
+		static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelRock>()));
+	};
+
+	ButtonUI* aircraftButton = aircraftEntry.text->GetOwner()->AddComponent<ButtonUI>();
+	aircraftButton->OnEnter() += [selectPreview]()
+	{
+		selectPreview(true);
+	};
+	aircraftButton->OnClick() += [worlds, &game]()
+	{
+		static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelGrass>()));
+	};
+
+	ButtonUI* exitButton = exitEntry.text->GetOwner()->AddComponent<ButtonUI>();
+	exitButton->OnEnter() += [exitEntry, activateMenu]()
+	{
+		activateMenu(exitEntry);
+	};
+	exitButton->OnExit() += [this, tankEntry, aircraftEntry, activateMenu]()
+	{
+		activateMenu(isAircraftSelected ? aircraftEntry : tankEntry);
+	};
+	exitButton->OnClick() += [worlds]()
+	{
+		worlds->ExitWorld();
+	};
+}
+
+void World_Title::OnLateUpdate(SystemContext& context)
+{
+	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const F32 DELTA_TIME = time->GetUnscaledDeltaTime();
+	cloudYaw = std::fmod(cloudYaw + CLOUD_YAW_SPEED * DELTA_TIME, 360.0f);
+	cloudSkybox->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(0.0f, cloudYaw, 0.0f));
+
+	if (turnProgress >= 1.0f)
+	{
+		if (isAircraftSelected == isAircraftVisible)
+		{
+			return;
+		}
+
+		isTurnToAircraft = isAircraftSelected;
+		turnProgress = 0.0f;
+	}
+
+	turnProgress = std::min(1.0f, turnProgress + DELTA_TIME / PREVIEW_TURN_DURATION);
+	const F32 EASED_PROGRESS = turnProgress * turnProgress * (3.0f - 2.0f * turnProgress);
+	const F32 YAW = turnProgress < 1.0f ? 360.0f * EASED_PROGRESS : 0.0f;
+	cameraTransform->SetLocalRotation(Quaternion<F32>::Euler(CAMERA_PITCH, YAW, 0.0f));
+
+	// 카메라가 전시 공간의 반대편을 볼 때 기체를 교체합니다.
+	if (turnProgress >= 0.5f && isAircraftVisible != isTurnToAircraft)
+	{
+		SetDisplayModelVisible(tankTransform, !isTurnToAircraft);
+		SetDisplayModelVisible(aircraftTransform, isTurnToAircraft);
+		isAircraftVisible = isTurnToAircraft;
+	}
+
+	ApplyEnvironment(isTurnToAircraft ? EASED_PROGRESS : 1.0f - EASED_PROGRESS);
+}
+
+void World_Title::ApplyEnvironment(F32 nightBlend)
+{
+	nightSkybox->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
+	cloudSkybox->SetColor(ColorRGBA<F32>(1.0f - 0.60f * nightBlend, 1.0f - 0.52f * nightBlend, 1.0f - 0.36f * nightBlend, 1.0f));
+	terrainRenderer->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
+
+	titleLight->SetColor(ColorRGBA<F32>(1.0f - 0.28f * nightBlend, 1.0f - 0.14f * nightBlend, 1.0f, 1.0f));
+	titleLight->SetIntensity(1.0f - 0.50f * nightBlend);
+	titleLight->SetAmbientColor(ColorRGBA<F32>(0.24f - 0.09f * nightBlend, 0.24f - 0.06f * nightBlend, 0.29f, 1.0f));
 }

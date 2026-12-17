@@ -495,9 +495,6 @@
     <ClInclude Include="Sources\Game\Components\TankControllerBase.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Game\Components\TitleAnimationSequence.hpp">
-      <Filter>Sources\Game\Components</Filter>
-    </ClInclude>
     <ClInclude Include="Sources\Game\Core\MyEngine.hpp">
       <Filter>Sources\Game\Core</Filter>
     </ClInclude>
@@ -824,9 +821,6 @@
     <ClCompile Include="Sources\Game\Components\ProjectileController.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Game\Components\TitleAnimationSequence.cpp">
-      <Filter>Sources\Game\Components</Filter>
-    </ClCompile>
     <ClCompile Include="Sources\Game\Core\MyEngine.cpp">
       <Filter>Sources\Game\Core</Filter>
     </ClCompile>
@@ -947,6 +941,9 @@
     <CustomBuild Include="Content\Shaders\Lit.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TitleTerrain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\UIText.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
@@ -1043,6 +1040,9 @@
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\Skybox.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\TitleTerrain.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\TextUI.tukmat">
