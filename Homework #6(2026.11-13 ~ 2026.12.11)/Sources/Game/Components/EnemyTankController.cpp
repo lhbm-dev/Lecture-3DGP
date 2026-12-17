@@ -199,36 +199,31 @@ void EnemyTankController::Fire(const Vector3D<F32>& position, const Vector3D<F32
 	WorldBase* world = GetWorld();
 
 	const Quaternion<F32> aimRotation = ProjectileController::ComputeAimRotation(direction);
-	for (I32 index = -1; index <= 1; ++index)
-	{
-		const Quaternion<F32> rotation =
-			aimRotation * Quaternion<F32>::Euler(0.0f, static_cast<F32>(index) * barrageAngle, 0.0f);
-		const Vector3D<F32>   shotDirection = rotation * Vector3D<F32>::GetForward();
-		const Quaternion<F32> projectileRotation = Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * rotation;
+	const Vector3D<F32>   shotDirection = aimRotation * Vector3D<F32>::GetForward();
+	const Quaternion<F32> projectileRotation = Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * aimRotation;
 
-		Actor* projectile = world->Instantiate(position, projectileRotation);
-		projectile->SetName("Enemy Projectile");
-		projectile->SetTag("EnemyProjectile");
-		projectile->GetTransform()->SetLocalScale(ProjectileController::SampleVisualScale());
+	Actor* projectile = world->Instantiate(position, projectileRotation);
+	projectile->SetName("Enemy Projectile");
+	projectile->SetTag("EnemyProjectile");
+	projectile->GetTransform()->SetLocalScale(ProjectileController::SampleVisualScale());
 
-		MeshRenderer* renderer = projectile->AddComponent<MeshRenderer>();
-		renderer->SetMesh(projectileMesh);
-		renderer->SetMaterial(projectileMaterial);
-		renderer->SetColor(ColorRGBA<F32>(1.0f, 0.3f, 0.2f, 1.0f));
+	MeshRenderer* renderer = projectile->AddComponent<MeshRenderer>();
+	renderer->SetMesh(projectileMesh);
+	renderer->SetMaterial(projectileMaterial);
+	renderer->SetColor(ColorRGBA<F32>(1.0f, 0.3f, 0.2f, 1.0f));
 
-		ProjectileController* controller = projectile->AddComponent<ProjectileController>();
-		controller->SetLaunchPosition(position);
-		controller->SetLaunchDirection(shotDirection);
-		controller->SetMoveSpeed(projectileSpeed);
-		controller->SetGravity(projectileGravity);
-		controller->SetTerrainExplosionSize(SHELL_TERRAIN_EXPLOSION_SIZE);
-		controller->SetTargetExplosionSize(SHELL_TARGET_EXPLOSION_SIZE);
-		controller->SetTerrainScorchSize(SHELL_TERRAIN_SCORCH_SIZE);
-		controller->SetImpactScorchSize(SHELL_IMPACT_SCORCH_SIZE);
-		controller->SetLifetime(projectileLifetime);
-		controller->SetTargetTag("Player");
-	}
+	ProjectileController* controller = projectile->AddComponent<ProjectileController>();
+	controller->SetLaunchPosition(position);
+	controller->SetLaunchDirection(shotDirection);
+	controller->SetMoveSpeed(projectileSpeed);
+	controller->SetGravity(projectileGravity);
+	controller->SetTerrainExplosionSize(SHELL_TERRAIN_EXPLOSION_SIZE);
+	controller->SetTargetExplosionSize(SHELL_TARGET_EXPLOSION_SIZE);
+	controller->SetTerrainScorchSize(SHELL_TERRAIN_SCORCH_SIZE);
+	controller->SetImpactScorchSize(SHELL_IMPACT_SCORCH_SIZE);
+	controller->SetLifetime(projectileLifetime);
+	controller->SetTargetTag("Player");
 
-	ProjectileController::SpawnMuzzleSmoke(world, position, aimRotation * Vector3D<F32>::GetForward());
+	ProjectileController::SpawnMuzzleSmoke(world, position, shotDirection);
 	TriggerFireAnimation();
 }

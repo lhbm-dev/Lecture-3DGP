@@ -139,18 +139,6 @@ public:
 	void SetProjectileAssets(const TUK::MeshAsset* mesh, const TUK::MaterialAsset* material) noexcept;
 
 	/**
-	 * @brief 탄막 발사 시 좌우로 퍼지는 확산 각도를 반환합니다.
-	 * @return 탄막 확산 각도(도)
-	 */
-	[[nodiscard]] TUK::F32 GetBarrageAngle() const noexcept;
-
-	/**
-	 * @brief 탄막 발사 시 좌우로 퍼지는 확산 각도를 설정합니다.
-	 * @param[in] value 새로 설정할 탄막 확산 각도(도)
-	 */
-	void SetBarrageAngle(TUK::F32 value) noexcept;
-
-	/**
 	 * @brief 중립 자세의 차체 로컬 좌표에서 포구 위치를 반환합니다.
 	 * @return 차체 로컬 포구 위치
 	 */
@@ -236,11 +224,6 @@ private:
 	static constexpr TUK::F32 DEFAULT_FIRE_INTERVAL = 1.0f;
 
 	/**
-	 * @brief 기본 탄막 확산 각도.
-	 */
-	static constexpr TUK::F32 DEFAULT_BARRAGE_ANGLE = 8.0f;
-
-	/**
 	 * @brief 기본 발사체 속도.
 	 */
 	static constexpr TUK::F32 DEFAULT_PROJECTILE_SPEED = 120.0f;
@@ -291,7 +274,7 @@ private:
 	void ChooseWanderDirection();
 
 	/**
-	 * @brief 포구에서 포신 방향을 중심으로 발사체를 생성합니다.
+	 * @brief 포구에서 포신 방향으로 포탄 한 발을 발사합니다.
 	 * @param[in] position 포구의 월드 좌표
 	 * @param[in] direction 포신의 월드 방향
 	 */
@@ -321,11 +304,6 @@ private:
 	 * @brief 발사 간격(초).
 	 */
 	TUK::F32 fireInterval = DEFAULT_FIRE_INTERVAL;
-
-	/**
-	 * @brief 탄막 발사 확산 각도(도).
-	 */
-	TUK::F32 barrageAngle = DEFAULT_BARRAGE_ANGLE;
 
 	/**
 	 * @brief 발사체 비행 속도.
@@ -456,16 +434,6 @@ inline TUK::F32 EnemyTankController::GetProjectileGravity() const noexcept
 inline void EnemyTankController::SetProjectileGravity(TUK::F32 value) noexcept
 {
 	projectileGravity = value;
-}
-
-inline TUK::F32 EnemyTankController::GetBarrageAngle() const noexcept
-{
-	return barrageAngle;
-}
-
-inline void EnemyTankController::SetBarrageAngle(TUK::F32 value) noexcept
-{
-	barrageAngle = value;
 }
 
 inline const TUK::Vector3D<TUK::F32>& EnemyTankController::GetMuzzleOffset() const noexcept
