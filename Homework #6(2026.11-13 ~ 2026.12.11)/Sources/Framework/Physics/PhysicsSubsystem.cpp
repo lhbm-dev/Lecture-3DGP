@@ -6,6 +6,7 @@
 #include "Precompiled.hpp"
 #include "PhysicsSubsystem.hpp"
 
+#include "../Math/BoundingBox.hpp"
 #include "../Math/BoundingOrientedBox.hpp"
 #include "../Math/BoundingSphere.hpp"
 
@@ -339,43 +340,87 @@ namespace TUK
 
 	SystemStatus PhysicsSubsystem::OnFixedUpdate([[maybe_unused]] SystemContext& context)
 	{
-		std::map<ColliderPair, bool> currentPairs;
-		const USize                  colliderCount = colliders.size();
-		for (USize firstIndex = 0; firstIndex < colliderCount; ++firstIndex)
+		/**
+		 * @struct ActiveColliderEntry
+		 * @brief 고정 갱신 충돌 쌍 검사에 재사용할 활성 콜라이더와 월드 경계 상자를 묶습니다.
+		 */
+		struct ActiveColliderEntry final
 		{
-			Collider* first = colliders[firstIndex];
-			if (!first || !first->IsStarted() || !first->IsQueryEnabled())
+			/**
+			 * @brief 활성 상태인 콜라이더.
+			 */
+			Collider* collider = nullptr;
+
+			/**
+			 * @brief 콜라이더의 소유 액터.
+			 */
+			const Actor* owner = nullptr;
+
+			/**
+			 * @brief 소유 액터가 속한 월드.
+			 */
+			const WorldBase* world = nullptr;
+
+			/**
+			 * @brief 소유 액터의 물리 레이어 번호.
+			 */
+			U8 layer = 0;
+
+			/**
+			 * @brief 미리 계산해 둔 월드 축 정렬 경계 상자.
+			 */
+			BoundingBox worldBounds{};
+		};
+
+		std::vector<ActiveColliderEntry> activeEntries;
+		activeEntries.reserve(colliders.size());
+		for (Collider* collider : colliders)
+		{
+			if (!collider || !collider->IsStarted() || !collider->IsQueryEnabled())
 			{
 				continue;
 			}
 
-			const Actor* firstOwner = first->GetOwner();
-			for (USize secondIndex = firstIndex + 1; secondIndex < colliderCount; ++secondIndex)
+			const Actor* owner = collider->GetOwner();
+			activeEntries.push_back(
+				ActiveColliderEntry{
+					.collider = collider,
+					.owner = owner,
+					.world = owner->GetWorld(),
+					.layer = owner->GetLayer(),
+					.worldBounds = collider->GetWorldBounds() });
+		}
+
+		std::map<ColliderPair, bool> currentPairs;
+		const USize                  activeCount = activeEntries.size();
+		for (USize firstIndex = 0; firstIndex < activeCount; ++firstIndex)
+		{
+			const ActiveColliderEntry& first = activeEntries[firstIndex];
+			for (USize secondIndex = firstIndex + 1; secondIndex < activeCount; ++secondIndex)
 			{
-				Collider* second = colliders[secondIndex];
-				if (!second || !second->IsStarted() || !second->IsQueryEnabled())
+				const ActiveColliderEntry& second = activeEntries[secondIndex];
+				if (first.owner == second.owner || first.world != second.world)
 				{
 					continue;
 				}
 
-				const Actor* secondOwner = second->GetOwner();
-				if (firstOwner == secondOwner || firstOwner->GetWorld() != secondOwner->GetWorld())
+				if (!CanLayersCollide(first.layer, second.layer))
 				{
 					continue;
 				}
 
-				if (!CanLayersCollide(firstOwner->GetLayer(), secondOwner->GetLayer()))
+				if (!first.worldBounds.Intersects(second.worldBounds))
 				{
 					continue;
 				}
 
-				if (!first->Intersects(second))
+				if (!first.collider->Intersects(second.collider))
 				{
 					continue;
 				}
 
-				const ColliderPair pair = MakePair(first, second);
-				currentPairs[pair] = first->IsTrigger() || second->IsTrigger();
+				const ColliderPair pair = MakePair(first.collider, second.collider);
+				currentPairs[pair] = first.collider->IsTrigger() || second.collider->IsTrigger();
 			}
 		}
 

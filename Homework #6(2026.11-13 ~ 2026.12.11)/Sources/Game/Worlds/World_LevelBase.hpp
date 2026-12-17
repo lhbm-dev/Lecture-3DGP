@@ -68,6 +68,16 @@ public:
 
 protected:
 	/**
+	 * @brief 정적 지형 콜라이더에 할당하는 물리 레이어 번호.
+	 */
+	static constexpr TUK::U8 TERRAIN_LAYER = 1;
+
+	/**
+	 * @brief 정적 건물·성벽 콜라이더에 할당하는 물리 레이어 번호.
+	 */
+	static constexpr TUK::U8 BUILDING_LAYER = 2;
+
+	/**
 	 * @struct HudGauge
 	 * @brief 배경·채움·프레임 레이어로 구성된 대기 시간 게이지 바 HUD 요소를 묶습니다.
 	 */

@@ -389,7 +389,8 @@ bool World_LevelBase::ResolveBuildingCollision(
 	const Vector3D<F32> queryCenter = position + Vector3D<F32>(0.0f, centerYOffset, 0.0f);
 	const F32           queryRadius = std::hypot(radius, halfHeight) + 0.5f;
 
-	const std::vector<Collider*> overlaps = physics.OverlapSphere(queryCenter, queryRadius);
+	const std::vector<Collider*> overlaps =
+		physics.OverlapSphere(queryCenter, queryRadius, LayerMask::FromLayer(BUILDING_LAYER));
 	bool                         collided = false;
 
 	for (const Collider* collider : overlaps)
@@ -489,6 +490,13 @@ void World_LevelBase::OnEnter(SystemContext& context)
 
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	if (PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
+	{
+		physics->SetLayerCollision(TERRAIN_LAYER, TERRAIN_LAYER, false);
+		physics->SetLayerCollision(BUILDING_LAYER, BUILDING_LAYER, false);
+		physics->SetLayerCollision(TERRAIN_LAYER, BUILDING_LAYER, false);
+	}
 
 	enemyCount = 0;
 	totalEnemyCount = 0;
@@ -725,6 +733,7 @@ Terrain* World_LevelBase::CreateTerrain(
 	Actor* terrainActor = Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{});
 	terrainActor->SetName("Terrain");
 	terrainActor->SetTag("Terrain");
+	terrainActor->SetLayer(TERRAIN_LAYER);
 
 	Terrain* terrain = terrainActor->AddComponent<Terrain>();
 	terrain->SetTerrain(assets->LoadAsset<TerrainAsset>(terrainPath));
@@ -1056,6 +1065,7 @@ void World_LevelBase::PopulateBuildings(
 			{
 				building->SetName(std::format("Building {}", index + 1));
 				building->SetTag("Building");
+				building->SetLayer(BUILDING_LAYER);
 
 				BoxCollider* collider = building->AddComponent<BoxCollider>();
 				collider->SetCenter(prototype.colliderCenter);
