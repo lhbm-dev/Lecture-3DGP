@@ -268,7 +268,12 @@ private:
 	/**
 	 * @brief 포탄 지형 명중 시 그을음 데칼 크기.
 	 */
-	static constexpr TUK::F32 SHELL_TERRAIN_SCORCH_SIZE = 4.0f;
+	static constexpr TUK::F32 SHELL_TERRAIN_SCORCH_SIZE = 12.0f;
+
+	/**
+	 * @brief 포탄 대상·건물 명중 시 메시 표면 그을음 크기.
+	 */
+	static constexpr TUK::F32 SHELL_IMPACT_SCORCH_SIZE = 4.35f;
 
 	/**
 	 * @brief 기본 총구 로컬 오프셋.

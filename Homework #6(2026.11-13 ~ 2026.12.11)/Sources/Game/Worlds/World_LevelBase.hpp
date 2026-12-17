@@ -37,11 +37,12 @@ public:
 	[[nodiscard]] TUK::USize GetEnemyCount() const noexcept;
 
 	/**
-	 * @brief 피격된 전투 액터의 표면에 그을음을 배치합니다.
-	 * @param[in,out] target 피격된 플레이어 또는 적 액터
+	 * @brief 피격된 전투 액터나 건물의 표면에 그을음을 배치합니다.
+	 * @param[in,out] target 피격된 액터
 	 * @param[in] ray 피격을 일으킨 광선
+	 * @param[in] markSize 월드 단위 그을음 크기
 	 */
-	void AddImpactScorch(TUK::Actor* target, const TUK::Ray& ray);
+	void AddImpactScorch(TUK::Actor* target, const TUK::Ray& ray, TUK::F32 markSize = 1.45f);
 
 	/**
 	 * @brief 포구의 월드 위치에서 단발성 연기를 방출합니다.
@@ -319,6 +320,11 @@ private:
 	static constexpr std::string_view LOD_DEBUG_TOGGLE_ACTION_NAME = "ToggleLODDebugColor";
 
 	/**
+	 * @brief 플레이어 사망 후 게임 오버 화면으로 전환하기 전 대기 시간(초).
+	 */
+	static constexpr TUK::F32 PLAYER_DEATH_GAME_OVER_DELAY = 0.75f;
+
+	/**
 	 * @brief 직교 투영 미니맵 카메라를 배치할 월드 Y 고도.
 	 */
 	static constexpr TUK::F32 MINIMAP_CAMERA_HEIGHT = 450.0f;
@@ -421,10 +427,13 @@ private:
 	void OnPlayerDead();
 
 	/**
-	 * @brief 파괴 위치 바로 아래의 지형에 그을음 자국을 남깁니다.
+	 * @brief 파괴 위치 바로 아래의 지형에 지정한 그을음 자국을 남깁니다.
 	 * @param[in] position 객체가 파괴된 월드 위치
+	 * @param[in] scorchTexture 지형에 투영할 파괴 그을음 텍스처
 	 */
-	void LeaveDestructionScorch(const TUK::Vector3D<TUK::F32>& position);
+	void LeaveDestructionScorch(
+		const TUK::Vector3D<TUK::F32>& position,
+		const TUK::TextureAsset* scorchTexture);
 
 	/**
 	 * @brief 지정한 위치에 단발성 파편 파티클을 배치합니다.
@@ -465,6 +474,11 @@ private:
 	bool hasPlayerDied = false;
 
 	/**
+	 * @brief 플레이어 사망 후 게임 오버 전환까지 남은 대기 시간(초).
+	 */
+	TUK::F32 playerDeathDelayRemaining = 0.0f;
+
+	/**
 	 * @brief 해당 스테이지의 결과 화면 전환이 예약되었는지 여부.
 	 */
 	bool isGameOver = false;
@@ -490,9 +504,14 @@ private:
 	const TUK::TextureAsset* impactScorchTexture = nullptr;
 
 	/**
-	 * @brief 기체 파괴 시 지형에 남기는 대형 그을음 텍스처.
+	 * @brief 플레이어 기체 파괴 시 지형에 남기는 대형 그을음 텍스처.
 	 */
-	const TUK::TextureAsset* destructionScorchTexture = nullptr;
+	const TUK::TextureAsset* playerDestructionScorchTexture = nullptr;
+
+	/**
+	 * @brief 적 기체 파괴 시 지형에 남기는 대형 그을음 텍스처.
+	 */
+	const TUK::TextureAsset* enemyDestructionScorchTexture = nullptr;
 
 	/**
 	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.

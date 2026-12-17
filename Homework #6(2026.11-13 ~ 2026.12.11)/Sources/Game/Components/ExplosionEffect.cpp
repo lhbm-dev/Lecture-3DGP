@@ -127,7 +127,7 @@ bool SpawnExplosionBillboard(
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>("Content/Materials/Billboard.tukmat");
-	const TextureAsset*  texture = assets->LoadAsset<TextureAsset>("Content/Textures/Explosion Fire and Smoke.dds");
+	const TextureAsset*  texture = assets->LoadAsset<TextureAsset>("Content/Textures/PSXExplosionPopcornAlt1.dds");
 	if (!material || !texture)
 	{
 		return false;

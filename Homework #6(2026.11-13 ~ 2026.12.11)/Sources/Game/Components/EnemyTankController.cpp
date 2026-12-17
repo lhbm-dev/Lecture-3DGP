@@ -224,6 +224,7 @@ void EnemyTankController::Fire(const Vector3D<F32>& position, const Vector3D<F32
 		controller->SetTerrainExplosionSize(SHELL_TERRAIN_EXPLOSION_SIZE);
 		controller->SetTargetExplosionSize(SHELL_TARGET_EXPLOSION_SIZE);
 		controller->SetTerrainScorchSize(SHELL_TERRAIN_SCORCH_SIZE);
+		controller->SetImpactScorchSize(SHELL_IMPACT_SCORCH_SIZE);
 		controller->SetLifetime(projectileLifetime);
 		controller->SetTargetTag("Player");
 	}

@@ -362,14 +362,14 @@ namespace
 	}
 }
 
-void World_LevelBase::AddImpactScorch(Actor* target, const Ray& ray)
+void World_LevelBase::AddImpactScorch(Actor* target, const Ray& ray, F32 markSize)
 {
 	if (!target || !impactScorchPipeline || !impactScorchTexture || target->IsDestroyed())
 	{
 		return;
 	}
 
-	ImpactScorchRenderer::PlaceMark(target, ray, impactScorchTexture, *impactScorchPipeline);
+	ImpactScorchRenderer::PlaceMark(target, ray, impactScorchTexture, *impactScorchPipeline, markSize);
 }
 
 void World_LevelBase::SpawnMuzzleSmoke(const Vector3D<F32>& position, const Vector3D<F32>& direction)
@@ -502,6 +502,7 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	totalEnemyCount = 0;
 	activeEnemyDestructionEffects = 0;
 	hasPlayerDied = false;
+	playerDeathDelayRemaining = 0.0f;
 	isGameOver = false;
 	resultWorld = nullptr;
 	hpTextView = nullptr;
@@ -510,7 +511,10 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	isMinimapExpanded = false;
 
 	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
-	destructionScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroDestructionScorch.dds");
+	playerDestructionScorchTexture = assets->LoadAsset<TextureAsset>(
+		"Content/Textures/RetroDecals/RetroPlayerDestructionScorch.dds");
+	enemyDestructionScorchTexture = assets->LoadAsset<TextureAsset>(
+		"Content/Textures/RetroDecals/RetroEnemyDestructionScorch.dds");
 	const RenderSubsystem* renderer = context.GetEngineSubsystem<RenderSubsystem>();
 	if (renderer && impactScorchTexture)
 	{
@@ -559,7 +563,7 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	pauseAction->OnStarted().AddListener(
 		[this, input](const InputActionContext&)
 		{
-			if (isGameOver || !input->IsKeyPressed(KeyCode::SPACE))
+			if (isGameOver || hasPlayerDied || !input->IsKeyPressed(KeyCode::SPACE))
 			{
 				return;
 			}
@@ -649,7 +653,19 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 			: static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelClear>());
 	}
 
-	if (activeEnemyDestructionEffects != 0)
+	if (hasPlayerDied && playerDeathDelayRemaining > 0.0f)
+	{
+		const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+		playerDeathDelayRemaining = std::max(0.0f, playerDeathDelayRemaining - time->GetDeltaTime());
+		if (playerDeathDelayRemaining > 0.0f)
+		{
+			return;
+		}
+	}
+
+	if (!hasPlayerDied && activeEnemyDestructionEffects != 0)
 	{
 		return;
 	}
@@ -692,7 +708,8 @@ void World_LevelBase::OnExit(SystemContext& context)
 	impactScorchPipeline.reset();
 	minimapShadowPipeline.reset();
 	impactScorchTexture = nullptr;
-	destructionScorchTexture = nullptr;
+	playerDestructionScorchTexture = nullptr;
+	enemyDestructionScorchTexture = nullptr;
 }
 
 void World_LevelBase::PauseGameplay(SystemContext& context)
@@ -1573,7 +1590,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 		health->OnDead().AddListener(
 			[this, actor]()
 			{
-				LeaveDestructionScorch(actor->GetTransform()->GetWorldPosition());
+				LeaveDestructionScorch(actor->GetTransform()->GetWorldPosition(), playerDestructionScorchTexture);
 				actor->Destroy();
 				OnPlayerDead();
 			});
@@ -1591,6 +1608,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 void World_LevelBase::OnPlayerDead()
 {
 	hasPlayerDied = true;
+	playerDeathDelayRemaining = PLAYER_DEATH_GAME_OVER_DELAY;
 
 	for (Actor* actor : GetActors())
 	{
@@ -1601,10 +1619,12 @@ void World_LevelBase::OnPlayerDead()
 	}
 }
 
-void World_LevelBase::LeaveDestructionScorch(const Vector3D<F32>& position)
+void World_LevelBase::LeaveDestructionScorch(
+	const Vector3D<F32>& position,
+	const TextureAsset* scorchTexture)
 {
 	DecalProjector* decals = GetDecalProjector();
-	if (!decals)
+	if (!decals || !scorchTexture)
 	{
 		return;
 	}
@@ -1619,8 +1639,8 @@ void World_LevelBase::LeaveDestructionScorch(const Vector3D<F32>& position)
 		}
 	}
 
-	constexpr F32 DESTRUCTION_SCORCH_SIZE = 12.0f;
-	decals->Project(destructionScorchTexture, position, DESTRUCTION_SCORCH_SIZE);
+	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
+	decals->Project(scorchTexture, position, DESTRUCTION_SCORCH_SIZE);
 }
 
 void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
@@ -1776,7 +1796,7 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 		position = transform->TransformPoint(collider->GetCenter());
 	}
 
-	LeaveDestructionScorch(position);
+	LeaveDestructionScorch(position, enemyDestructionScorchTexture);
 	SpawnEnemyDebris(position);
 	SpawnEnemyExplosion(position);
 

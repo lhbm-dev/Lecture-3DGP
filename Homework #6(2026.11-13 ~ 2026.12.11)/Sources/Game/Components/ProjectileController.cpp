@@ -128,7 +128,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	{
 		if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
 		{
-			level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection });
+			level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection }, impactScorchSize);
 		}
 
 		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
@@ -145,7 +145,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		{
 			if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
 			{
-				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection });
+				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection }, impactScorchSize);
 			}
 		}
 

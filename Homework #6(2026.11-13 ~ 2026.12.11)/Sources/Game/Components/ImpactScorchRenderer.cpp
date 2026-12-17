@@ -167,7 +167,8 @@ void ImpactScorchRenderer::PlaceMark(
 	Actor* target,
 	const Ray& ray,
 	const TextureAsset* texture,
-	const GPUGraphicsPipeline& pipeline)
+	const GPUGraphicsPipeline& pipeline,
+	F32 markSize)
 {
 	SurfaceHit nearest{};
 	FindSurfaceHit(target, Ray{ ray.origin, ray.direction.GetNormalized() }, nearest);
@@ -184,8 +185,9 @@ void ImpactScorchRenderer::PlaceMark(
 		scorch->pipeline = &pipeline;
 	}
 
-	constexpr F32 MARK_SIZE = 1.45f;
-	constexpr F32 HALF_DEPTH = 0.22f;
+	constexpr F32       DEFAULT_HALF_DEPTH = 0.22f;
+	const F32           effectiveMarkSize = markSize > Mathf::EPSILON ? markSize : DEFAULT_MARK_SIZE;
+	const F32           halfDepth = DEFAULT_HALF_DEPTH * (effectiveMarkSize / DEFAULT_MARK_SIZE);
 	const Vector3D<F32> up = Vector3D<F32>::GetUp();
 	const Vector3D<F32> reference = std::abs(nearest.normal.Dot(up)) > 0.95f ? Vector3D<F32>::GetRight() : up;
 	const Vector3D<F32> horizontal = Vector3D<F32>::Cross(reference, nearest.normal).GetNormalized();
@@ -199,9 +201,9 @@ void ImpactScorchRenderer::PlaceMark(
 
 	scorch->marks[scorch->nextMark] = {
 		.center = Vector4D<F32>{ nearest.point, 0.0f },
-		.horizontal = Vector4D<F32>{ horizontal, WIDTH_SCALE / MARK_SIZE },
-		.vertical = Vector4D<F32>{ vertical, HEIGHT_SCALE / MARK_SIZE },
-		.normalDepth = Vector4D<F32>{ nearest.normal, HALF_DEPTH / std::max(1.0e-6f, DEPTH_SCALE) }
+		.horizontal = Vector4D<F32>{ horizontal, WIDTH_SCALE / effectiveMarkSize },
+		.vertical = Vector4D<F32>{ vertical, HEIGHT_SCALE / effectiveMarkSize },
+		.normalDepth = Vector4D<F32>{ nearest.normal, halfDepth / std::max(1.0e-6f, DEPTH_SCALE) }
 	};
 	scorch->nextMark = (scorch->nextMark + 1) % MAX_MARKS;
 }

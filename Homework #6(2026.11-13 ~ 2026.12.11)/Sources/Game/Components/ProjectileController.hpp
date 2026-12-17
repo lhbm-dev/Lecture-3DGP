@@ -140,6 +140,18 @@ public:
 	void SetTerrainScorchSize(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 대상·건물 메시 명중 시 투영되는 그을음 자국의 크기를 반환합니다.
+	 * @return 메시 표면 그을음 크기
+	 */
+	[[nodiscard]] TUK::F32 GetImpactScorchSize() const noexcept;
+
+	/**
+	 * @brief 대상·건물 메시 명중 시 투영할 그을음 자국의 크기를 설정합니다.
+	 * @param[in] value 새로 설정할 메시 표면 그을음 크기
+	 */
+	void SetImpactScorchSize(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 발사체가 생성된 뒤 유지되는 최대 수명을 반환합니다.
 	 * @return 발사체 최대 수명(초)
 	 */
@@ -214,6 +226,11 @@ private:
 	static constexpr TUK::F32 DEFAULT_TERRAIN_SCORCH_SIZE = 2.1f;
 
 	/**
+	 * @brief 기본 메시 표면 그을음 크기.
+	 */
+	static constexpr TUK::F32 DEFAULT_IMPACT_SCORCH_SIZE = 1.45f;
+
+	/**
 	 * @brief 지정한 경과 시간에서의 발사체 월드 위치를 계산합니다.
 	 * @param[in] time 발사 후 경과 시간(초)
 	 * @return 계산된 발사체 월드 위치
@@ -261,6 +278,11 @@ private:
 	 * @brief 지형 명중 시 투영할 그을음 데칼 크기.
 	 */
 	TUK::F32 terrainScorchSize = DEFAULT_TERRAIN_SCORCH_SIZE;
+
+	/**
+	 * @brief 대상·건물 메시 명중 시 투영할 그을음 크기.
+	 */
+	TUK::F32 impactScorchSize = DEFAULT_IMPACT_SCORCH_SIZE;
 
 	/**
 	 * @brief 발사체가 생성된 뒤 유지될 최대 시간.
@@ -355,6 +377,16 @@ inline TUK::F32 ProjectileController::GetTerrainScorchSize() const noexcept
 inline void ProjectileController::SetTerrainScorchSize(TUK::F32 value) noexcept
 {
 	terrainScorchSize = value;
+}
+
+inline TUK::F32 ProjectileController::GetImpactScorchSize() const noexcept
+{
+	return impactScorchSize;
+}
+
+inline void ProjectileController::SetImpactScorchSize(TUK::F32 value) noexcept
+{
+	impactScorchSize = value;
 }
 
 inline TUK::F32 ProjectileController::GetLifetime() const noexcept

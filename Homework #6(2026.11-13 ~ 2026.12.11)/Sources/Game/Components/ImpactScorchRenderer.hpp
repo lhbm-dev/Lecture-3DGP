@@ -28,6 +28,11 @@ namespace TUK
 class ImpactScorchRenderer final : public TUK::ComponentBase
 {
 public:
+	/**
+	 * @brief 기본 메시 표면 그을음 크기.
+	 */
+	static constexpr TUK::F32 DEFAULT_MARK_SIZE = 1.45f;
+
 	using ComponentBase::ComponentBase;
 
 	/**
@@ -46,13 +51,15 @@ public:
 	 * @param[in] ray 피격을 일으킨 광선
 	 * @param[in] texture 그을음 텍스처
 	 * @param[in] pipeline 그을음 렌더링에 사용할 파이프라인
+	 * @param[in] markSize 월드 단위 그을음 크기
 	 * @pre 텍스처와 파이프라인은 해당 스테이지의 렌더링 중 유효해야 합니다.
 	 */
 	static void PlaceMark(
 		TUK::Actor* target,
 		const TUK::Ray& ray,
 		const TUK::TextureAsset* texture,
-		const TUK::GPUGraphicsPipeline& pipeline);
+		const TUK::GPUGraphicsPipeline& pipeline,
+		TUK::F32 markSize = DEFAULT_MARK_SIZE);
 
 	/**
 	 * @brief 소유 액터의 메시 표면을 렌더링할 때 호출됩니다.
