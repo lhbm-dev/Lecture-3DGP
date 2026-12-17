@@ -192,7 +192,8 @@ namespace TUK
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
-		if (auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
+		const auto            objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
+		if (!objectResult)
 		{
 			return;
 		}
@@ -207,7 +208,8 @@ namespace TUK
 											  : (isHovered ? ColorRGBA<F32>::GetYellow() : ColorRGBA<F32>::GetGreen());
 
 		const ImageUIConstants constants{ .viewportSize = viewportSize, .color = debugColor };
-		if (auto result = commandBuffer.SetGraphicsConstants(constants); !result)
+		const auto             constantsResult = commandBuffer.SetGraphicsConstants(constants);
+		if (!constantsResult)
 		{
 			return;
 		}

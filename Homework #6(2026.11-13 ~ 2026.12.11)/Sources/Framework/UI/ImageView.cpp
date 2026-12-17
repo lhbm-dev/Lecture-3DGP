@@ -38,26 +38,33 @@ namespace TUK
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
-
-		if (auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
+		const auto            objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
+		if (!objectResult)
 		{
-			LOG_ERROR("UI 이미지 변환을 바인딩하지 못했습니다: {}", result.error());
+			LOG_ERROR("UI 이미지 변환을 바인딩하지 못했습니다: {}", objectResult.error());
 			return;
 		}
 
-		const ImageUIConstants constants{ .viewportSize = Vector2D<F32>{ 1280.0f, 960.0f }, .color = color };
-		if (auto result = commandBuffer.SetGraphicsConstants(constants); !result)
+		const D3D12_VIEWPORT& viewport = commandBuffer.GetActiveViewport();
+		const Vector2D<F32>   viewportSize = (viewport.Width > 0.0f && viewport.Height > 0.0f)
+												 ? Vector2D<F32>{ viewport.Width, viewport.Height }
+												 : Vector2D<F32>{ 1280.0f, 960.0f };
+
+		const ImageUIConstants constants{ .viewportSize = viewportSize, .color = color };
+		const auto             constantsResult = commandBuffer.SetGraphicsConstants(constants);
+		if (!constantsResult)
 		{
-			LOG_ERROR("UI 뷰포트 상수를 바인딩하지 못했습니다: {}", result.error());
+			LOG_ERROR("UI 뷰포트 상수를 바인딩하지 못했습니다: {}", constantsResult.error());
 			return;
 		}
 
 		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
 			&texture->GetGPUTexture2D()
 		};
-		if (auto result = commandBuffer.BindTextures(textures); !result)
+		const auto texturesResult = commandBuffer.BindTextures(textures);
+		if (!texturesResult)
 		{
-			LOG_ERROR("UI 이미지 텍스처를 바인딩하지 못했습니다: {}", result.error());
+			LOG_ERROR("UI 이미지 텍스처를 바인딩하지 못했습니다: {}", texturesResult.error());
 			return;
 		}
 

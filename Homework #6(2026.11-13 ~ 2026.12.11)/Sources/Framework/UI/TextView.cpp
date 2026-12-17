@@ -131,18 +131,20 @@ namespace TUK
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		if (auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
+		const auto        objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
+		if (!objectResult)
 		{
-			LOG_ERROR("UI 텍스트 변환을 바인딩하지 못했습니다: {}", result.error());
+			LOG_ERROR("UI 텍스트 변환을 바인딩하지 못했습니다: {}", objectResult.error());
 			return;
 		}
 
 		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
 			&texture->GetGPUTexture2D()
 		};
-		if (auto result = commandBuffer.BindTextures(textures); !result)
+		const auto texturesResult = commandBuffer.BindTextures(textures);
+		if (!texturesResult)
 		{
-			LOG_ERROR("UI 텍스트 텍스처를 바인딩하지 못했습니다: {}", result.error());
+			LOG_ERROR("UI 텍스트 텍스처를 바인딩하지 못했습니다: {}", texturesResult.error());
 			return;
 		}
 
@@ -230,9 +232,10 @@ namespace TUK
 																		   character->uvMax[1] },
 												 .textColor = color };
 
-				if (auto result = commandBuffer.SetGraphicsConstants(constants); !result)
+				const auto constantsResult = commandBuffer.SetGraphicsConstants(constants);
+				if (!constantsResult)
 				{
-					LOG_ERROR("UI 텍스트 상수를 바인딩하지 못했습니다: {}", result.error());
+					LOG_ERROR("UI 텍스트 상수를 바인딩하지 못했습니다: {}", constantsResult.error());
 					return;
 				}
 

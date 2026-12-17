@@ -5,9 +5,9 @@
 
 #pragma once
 
-#include "../Core/Delegate.hpp"
-
 #include "../Actors/ComponentBase.hpp"
+
+#include "../Core/Delegate.hpp"
 
 namespace TUK
 {
@@ -149,6 +149,16 @@ namespace TUK
 	}
 #endif
 
+	inline bool ButtonUI::IsHovered() const noexcept
+	{
+		return isHovered;
+	}
+
+	inline bool ButtonUI::IsPressed() const noexcept
+	{
+		return isPressed;
+	}
+
 	inline Delegate<>& ButtonUI::OnEnter() noexcept
 	{
 		return onEnter;
@@ -172,15 +182,5 @@ namespace TUK
 	inline Delegate<>& ButtonUI::OnClick() noexcept
 	{
 		return onClick;
-	}
-
-	inline bool ButtonUI::IsHovered() const noexcept
-	{
-		return isHovered;
-	}
-
-	inline bool ButtonUI::IsPressed() const noexcept
-	{
-		return isPressed;
 	}
 }
