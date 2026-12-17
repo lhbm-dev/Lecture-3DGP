@@ -45,6 +45,17 @@ public:
 	[[nodiscard]] static TUK::Vector3D<TUK::F32> SampleVisualScale();
 
 	/**
+	 * @brief 전투 스테이지의 포구 위치에서 연기를 방출합니다.
+	 * @param[in,out] world 발사체가 생성된 월드
+	 * @param[in] position 포구의 월드 위치
+	 * @param[in] direction 발사체의 월드 공간 진행 방향
+	 */
+	static void SpawnMuzzleSmoke(
+		TUK::WorldBase* world,
+		const TUK::Vector3D<TUK::F32>& position,
+		const TUK::Vector3D<TUK::F32>& direction);
+
+	/**
 	 * @brief 발사체가 출발하는 월드 위치를 반환합니다.
 	 * @return 발사 출발 위치 참조
 	 */
@@ -81,6 +92,54 @@ public:
 	void SetMoveSpeed(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 발사체에 적용되는 Y축 중력 가속도를 반환합니다.
+	 * @return 발사체 중력 가속도
+	 */
+	[[nodiscard]] TUK::F32 GetGravity() const noexcept;
+
+	/**
+	 * @brief 발사체에 적용할 Y축 중력 가속도를 설정합니다.
+	 * @param[in] value 새로 설정할 발사체 중력 가속도
+	 */
+	void SetGravity(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 지형 명중 시 생성되는 폭발 빌보드의 크기를 반환합니다.
+	 * @return 지형 명중 폭발 크기
+	 */
+	[[nodiscard]] TUK::F32 GetTerrainExplosionSize() const noexcept;
+
+	/**
+	 * @brief 지형 명중 시 생성할 폭발 빌보드의 크기를 설정합니다.
+	 * @param[in] value 새로 설정할 지형 명중 폭발 크기
+	 */
+	void SetTerrainExplosionSize(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 대상 명중 시 생성되는 폭발 빌보드의 크기를 반환합니다.
+	 * @return 대상 명중 폭발 크기
+	 */
+	[[nodiscard]] TUK::F32 GetTargetExplosionSize() const noexcept;
+
+	/**
+	 * @brief 대상 명중 시 생성할 폭발 빌보드의 크기를 설정합니다.
+	 * @param[in] value 새로 설정할 대상 명중 폭발 크기
+	 */
+	void SetTargetExplosionSize(TUK::F32 value) noexcept;
+
+	/**
+	 * @brief 지형 명중 시 투영되는 그을음 데칼의 크기를 반환합니다.
+	 * @return 지형 그을음 데칼 크기
+	 */
+	[[nodiscard]] TUK::F32 GetTerrainScorchSize() const noexcept;
+
+	/**
+	 * @brief 지형 명중 시 투영할 그을음 데칼의 크기를 설정합니다.
+	 * @param[in] value 새로 설정할 지형 그을음 데칼 크기
+	 */
+	void SetTerrainScorchSize(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 발사체가 생성된 뒤 유지되는 최대 수명을 반환합니다.
 	 * @return 발사체 최대 수명(초)
 	 */
@@ -105,6 +164,18 @@ public:
 	void SetTargetTag(std::string_view value) noexcept;
 
 	/**
+	 * @brief 발사체가 명중할 때 대상에게 입히는 피해량을 반환합니다.
+	 * @return 대상에게 입힐 피해량
+	 */
+	[[nodiscard]] TUK::I32 GetDamage() const noexcept;
+
+	/**
+	 * @brief 발사체가 명중할 때 대상에게 입힐 피해량을 설정합니다.
+	 * @param[in] value 새로 설정할 피해량
+	 */
+	void SetDamage(TUK::I32 value) noexcept;
+
+	/**
 	 * @brief 발사체가 생성된 뒤 경과한 시간을 반환합니다.
 	 * @return 발사체 생성 후 누적된 경과 시간(초)
 	 */
@@ -117,6 +188,45 @@ public:
 	void SetElapsedTime(TUK::F32 value) noexcept;
 
 private:
+	/**
+	 * @brief 기본 명중 피해량.
+	 */
+	static constexpr TUK::I32 DEFAULT_DAMAGE = 1;
+
+	/**
+	 * @brief 기본 Y축 중력 가속도.
+	 */
+	static constexpr TUK::F32 DEFAULT_GRAVITY = -9.81f;
+
+	/**
+	 * @brief 기본 지형 명중 폭발 크기.
+	 */
+	static constexpr TUK::F32 DEFAULT_TERRAIN_EXPLOSION_SIZE = 5.0f;
+
+	/**
+	 * @brief 기본 대상 명중 폭발 크기.
+	 */
+	static constexpr TUK::F32 DEFAULT_TARGET_EXPLOSION_SIZE = 8.0f;
+
+	/**
+	 * @brief 기본 지형 그을음 데칼 크기.
+	 */
+	static constexpr TUK::F32 DEFAULT_TERRAIN_SCORCH_SIZE = 2.1f;
+
+	/**
+	 * @brief 지정한 경과 시간에서의 발사체 월드 위치를 계산합니다.
+	 * @param[in] time 발사 후 경과 시간(초)
+	 * @return 계산된 발사체 월드 위치
+	 */
+	[[nodiscard]] TUK::Vector3D<TUK::F32> ComputePositionAt(TUK::F32 time) const noexcept;
+
+	/**
+	 * @brief 지정한 경과 시간에서의 발사체 순간 속도 벡터를 계산합니다.
+	 * @param[in] time 발사 후 경과 시간(초)
+	 * @return 계산된 발사체 속도 벡터
+	 */
+	[[nodiscard]] TUK::Vector3D<TUK::F32> ComputeVelocityAt(TUK::F32 time) const noexcept;
+
 	/**
 	 * @brief 발사체가 이동을 시작할 위치.
 	 */
@@ -133,6 +243,26 @@ private:
 	TUK::F32 moveSpeed = 0.0f;
 
 	/**
+	 * @brief 발사체에 적용되는 Y축 중력 가속도.
+	 */
+	TUK::F32 gravity = DEFAULT_GRAVITY;
+
+	/**
+	 * @brief 지형 명중 시 생성할 폭발 빌보드 크기.
+	 */
+	TUK::F32 terrainExplosionSize = DEFAULT_TERRAIN_EXPLOSION_SIZE;
+
+	/**
+	 * @brief 대상 명중 시 생성할 폭발 빌보드 크기.
+	 */
+	TUK::F32 targetExplosionSize = DEFAULT_TARGET_EXPLOSION_SIZE;
+
+	/**
+	 * @brief 지형 명중 시 투영할 그을음 데칼 크기.
+	 */
+	TUK::F32 terrainScorchSize = DEFAULT_TERRAIN_SCORCH_SIZE;
+
+	/**
 	 * @brief 발사체가 생성된 뒤 유지될 최대 시간.
 	 */
 	TUK::F32 lifetime = 0.0f;
@@ -141,6 +271,11 @@ private:
 	 * @brief 발사체의 충돌 대상으로 인정할 태그.
 	 */
 	std::string targetTag;
+
+	/**
+	 * @brief 명중 시 대상에게 입힐 피해량.
+	 */
+	TUK::I32 damage = DEFAULT_DAMAGE;
 
 	/**
 	 * @brief 발사체가 생성된 뒤 누적된 경과 시간.
@@ -182,6 +317,46 @@ inline void ProjectileController::SetMoveSpeed(TUK::F32 value) noexcept
 	moveSpeed = value;
 }
 
+inline TUK::F32 ProjectileController::GetGravity() const noexcept
+{
+	return gravity;
+}
+
+inline void ProjectileController::SetGravity(TUK::F32 value) noexcept
+{
+	gravity = value;
+}
+
+inline TUK::F32 ProjectileController::GetTerrainExplosionSize() const noexcept
+{
+	return terrainExplosionSize;
+}
+
+inline void ProjectileController::SetTerrainExplosionSize(TUK::F32 value) noexcept
+{
+	terrainExplosionSize = value;
+}
+
+inline TUK::F32 ProjectileController::GetTargetExplosionSize() const noexcept
+{
+	return targetExplosionSize;
+}
+
+inline void ProjectileController::SetTargetExplosionSize(TUK::F32 value) noexcept
+{
+	targetExplosionSize = value;
+}
+
+inline TUK::F32 ProjectileController::GetTerrainScorchSize() const noexcept
+{
+	return terrainScorchSize;
+}
+
+inline void ProjectileController::SetTerrainScorchSize(TUK::F32 value) noexcept
+{
+	terrainScorchSize = value;
+}
+
 inline TUK::F32 ProjectileController::GetLifetime() const noexcept
 {
 	return lifetime;
@@ -200,6 +375,16 @@ inline std::string_view ProjectileController::GetTargetTag() const noexcept
 inline void ProjectileController::SetTargetTag(std::string_view value) noexcept
 {
 	targetTag = value;
+}
+
+inline TUK::I32 ProjectileController::GetDamage() const noexcept
+{
+	return damage;
+}
+
+inline void ProjectileController::SetDamage(TUK::I32 value) noexcept
+{
+	damage = value > 0 ? value : DEFAULT_DAMAGE;
 }
 
 inline TUK::F32 ProjectileController::GetElapsedTime() const noexcept

@@ -7,6 +7,11 @@
 
 #include "CombatActor.hpp"
 
+namespace TUK
+{
+	class AnimatorController;
+}
+
 class PlayerCameraController;
 
 /**
@@ -24,6 +29,12 @@ public:
 	 */
 	void SetCameraController(PlayerCameraController* value) noexcept;
 
+	/**
+	 * @brief 시작할 때 애니메이터에 연결할 상태 머신 컨트롤러를 지정합니다.
+	 * @param[in] value 로터 상태 머신 컨트롤러 포인터
+	 */
+	void SetAnimatorController(const TUK::AnimatorController* value) noexcept;
+
 protected:
 	/**
 	 * @brief 첫 갱신 전에 전투 컴포넌트를 구성하고 에셋을 연결합니다.
@@ -36,4 +47,9 @@ private:
 	 * @brief 시작할 때 자신을 추적하도록 설정할 카메라 제어 컴포넌트.
 	 */
 	PlayerCameraController* cameraController = nullptr;
+
+	/**
+	 * @brief 시작할 때 애니메이터에 연결할 상태 머신 컨트롤러.
+	 */
+	const TUK::AnimatorController* animatorController = nullptr;
 };

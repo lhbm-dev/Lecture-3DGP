@@ -10,22 +10,35 @@
 #include "../Components/HealthComponent.hpp"
 #include "../Components/TargetTracker.hpp"
 
+#include "Framework/Actors.hpp"
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Physics.hpp"
 
 using namespace TUK;
 
+void EnemyJet::SetAnimatorController(const AnimatorController* value) noexcept
+{
+	animatorController = value;
+}
+
 void EnemyJet::OnStart(SystemContext& context)
 {
-	constexpr I32 MAX_HEALTH = 5;
-	constexpr F32 DETECTION_RANGE = 50.0f;
-	constexpr F32 RELEASE_RANGE = 70.0f;
+	constexpr I32 MAX_HEALTH = 30;
+	constexpr F32 DETECTION_RANGE = 120.0f;
+	constexpr F32 RELEASE_RANGE = 160.0f;
 
 	SetTag("Enemy");
 
 	Transform* transform = GetTransform();
 	transform->SetLocalRotation(Quaternion<F32>{});
 	transform->SetLocalScale(Vector3D<F32>::GetOne());
+
+	Animator* animator = AddComponent<Animator>();
+	if (animatorController)
+	{
+		animator->SetController(animatorController);
+	}
 
 	AddComponent<HealthComponent>()->InitializeHealth(MAX_HEALTH);
 
@@ -35,7 +48,9 @@ void EnemyJet::OnStart(SystemContext& context)
 
 	EnemyJetController* controller = AddComponent<EnemyJetController>();
 
-	const auto [mesh, material] = LoadProjectileAssets(context);
+	controller->SetMuzzleOffset(Vector3D<F32>(0.0f, -0.40f, 5.67f));
+
+	const auto [mesh, material] = LoadJetProjectileAssets(context);
 	controller->SetProjectileAssets(mesh, material);
 
 	BoxCollider* collider = AddComponent<BoxCollider>();

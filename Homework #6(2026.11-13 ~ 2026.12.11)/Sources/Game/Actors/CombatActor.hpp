@@ -48,11 +48,18 @@ protected:
 	};
 
 	/**
-	 * @brief 공용 투사체 메시와 머티리얼을 불러옵니다.
+	 * @brief 전차용 레트로 포탄 메시와 머티리얼을 불러옵니다.
 	 * @param[in,out] context 에셋 서브시스템에 접근할 컨텍스트
-	 * @return 제어 컴포넌트에 연결할 투사체 에셋
+	 * @return 전차 제어 컴포넌트에 연결할 포탄 에셋
 	 */
-	[[nodiscard]] static ProjectileAssets LoadProjectileAssets(TUK::SystemContext& context);
+	[[nodiscard]] static ProjectileAssets LoadTankProjectileAssets(TUK::SystemContext& context);
+
+	/**
+	 * @brief 비행 기체용 레트로 탄환 메시와 머티리얼을 불러옵니다.
+	 * @param[in,out] context 에셋 서브시스템에 접근할 컨텍스트
+	 * @return 비행 기체 제어 컴포넌트에 연결할 탄환 에셋
+	 */
+	[[nodiscard]] static ProjectileAssets LoadJetProjectileAssets(TUK::SystemContext& context);
 
 	/**
 	 * @brief 시작 콜백에서 전투 컴포넌트 구성이 완료되었음을 알립니다.

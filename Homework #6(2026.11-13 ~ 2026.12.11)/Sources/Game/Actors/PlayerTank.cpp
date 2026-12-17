@@ -7,9 +7,11 @@
 #include "PlayerTank.hpp"
 
 #include "../Components/HealthComponent.hpp"
+#include "../Components/PlayerAfterimage.hpp"
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerTankController.hpp"
 
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Physics.hpp"
 
@@ -18,6 +20,11 @@ using namespace TUK;
 void PlayerTank::SetCameraController(PlayerCameraController* value) noexcept
 {
 	cameraController = value;
+}
+
+void PlayerTank::SetAnimatorController(const AnimatorController* value) noexcept
+{
+	animatorController = value;
 }
 
 void PlayerTank::OnStart(SystemContext& context)
@@ -35,17 +42,23 @@ void PlayerTank::OnStart(SystemContext& context)
 		cameraController->SetTarget(transform);
 	}
 
-	AddComponent<Animator>();
+	Animator* animator = AddComponent<Animator>();
+	if (animatorController)
+	{
+		animator->SetController(animatorController);
+	}
+
 	AddComponent<HealthComponent>()->InitializeHealth(MAX_HEALTH);
 	PlayerTankController* controller = AddComponent<PlayerTankController>();
 	controller->SetCameraController(cameraController);
 
-	const auto [mesh, material] = LoadProjectileAssets(context);
+	const auto [mesh, material] = LoadTankProjectileAssets(context);
 	controller->SetProjectileAssets(mesh, material);
 
 	BoxCollider* collider = AddComponent<BoxCollider>();
 	collider->SetCenter(Vector3D<F32>(0.0f, 1.0f, 0.0f));
 	collider->SetSize(Vector3D<F32>(2.4f, 2.0f, 3.6f));
 
+	AddComponent<PlayerAfterimage>();
 	NotifyComponentsReady();
 }

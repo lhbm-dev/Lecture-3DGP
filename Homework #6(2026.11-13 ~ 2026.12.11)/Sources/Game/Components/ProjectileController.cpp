@@ -6,10 +6,10 @@
 #include "Precompiled.hpp"
 #include "ProjectileController.hpp"
 
-#include <algorithm>
-#include <cmath>
-
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/Utilities.hpp"
@@ -18,7 +18,6 @@
 
 #include "ExplosionEffect.hpp"
 #include "HealthComponent.hpp"
-#include "TerrainDecalRenderer.hpp"
 
 using namespace TUK;
 
@@ -37,6 +36,17 @@ Vector3D<F32> ProjectileController::SampleVisualScale()
 	return Vector3D<F32>(scale, scale, scale);
 }
 
+void ProjectileController::SpawnMuzzleSmoke(
+	WorldBase* world,
+	const Vector3D<F32>& position,
+	const Vector3D<F32>& direction)
+{
+	if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(world))
+	{
+		level->SpawnMuzzleSmoke(position, direction);
+	}
+}
+
 void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
 {
 	elapsedTime = 0.0f;
@@ -52,24 +62,26 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	const F32 deltaTime = timeSubsystem->GetDeltaTime();
 	elapsedTime = std::min(lifetime, elapsedTime + deltaTime);
 
-	const Vector3D<F32> previousPosition = launchPosition + launchDirection * (moveSpeed * previousTime);
-	const Vector3D<F32> position = launchPosition + launchDirection * (moveSpeed * elapsedTime);
-	const F32           stepDistance = moveSpeed * (elapsedTime - previousTime);
+	const Vector3D<F32> previousPosition = ComputePositionAt(previousTime);
+	const Vector3D<F32> position = ComputePositionAt(elapsedTime);
+	const Vector3D<F32> stepDelta = position - previousPosition;
+	const F32           stepDistance = stepDelta.GetMagnitude();
+	const Vector3D<F32> stepDirection = stepDistance > Mathf::EPSILON ? stepDelta / stepDistance : launchDirection;
 
 	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
 	ASSERT_FMT(physics, "PhysicsSubsystem을 찾을 수 없습니다.");
 
 	RaycastHit nearestHit{};
-	if (!targetTag.empty() && stepDistance > 0.0f)
+	if (!targetTag.empty() && stepDistance > Mathf::EPSILON)
 	{
 		const auto isProjectileTarget = [this](const Collider* collider)
 		{
 			const Actor* hitActor = collider->GetOwner();
-			return hitActor->CompareTag(targetTag) || hitActor->CompareTag("Terrain");
+			return hitActor->CompareTag(targetTag) || hitActor->CompareTag("Terrain") || hitActor->CompareTag("Building");
 		};
 
 		static_cast<void>(physics->Raycast(
-			Ray{ .origin = previousPosition, .direction = launchDirection },
+			Ray{ .origin = previousPosition, .direction = stepDirection },
 			nearestHit,
 			stepDistance,
 			LayerMask(LayerMask::ALL),
@@ -78,7 +90,15 @@ void ProjectileController::OnUpdate(SystemContext& context)
 
 	if (!nearestHit.actor)
 	{
-		GetTransform()->SetWorldPosition(position);
+		Transform* transform = GetTransform();
+		transform->SetWorldPosition(position);
+
+		const Vector3D<F32> currentVelocity = ComputeVelocityAt(elapsedTime);
+		if (currentVelocity.GetSqrMagnitude() > Mathf::EPSILON)
+		{
+			const Quaternion<F32> aimRotation = ComputeAimRotation(currentVelocity.GetNormalized());
+			transform->SetWorldRotation(Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * aimRotation);
+		}
 
 		if (elapsedTime >= lifetime)
 		{
@@ -90,13 +110,28 @@ void ProjectileController::OnUpdate(SystemContext& context)
 
 	if (nearestHit.actor->CompareTag("Terrain"))
 	{
-		if (TerrainDecalRenderer* decals = nearestHit.actor->GetComponent<TerrainDecalRenderer>())
+		if (DecalProjector* decals = nearestHit.actor->GetComponent<DecalProjector>())
 		{
-			constexpr F32 IMPACT_SCORCH_SIZE = 2.1f;
-			decals->AddScorchMark(nearestHit.point, IMPACT_SCORCH_SIZE);
+			if (AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>())
+			{
+				const TextureAsset* scorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
+				decals->Project(scorchTexture, nearestHit.point, terrainScorchSize);
+			}
 		}
 
-		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 5.0f));
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
+		owner->Destroy();
+		return;
+	}
+
+	if (nearestHit.actor->CompareTag("Building"))
+	{
+		if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
+		{
+			level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection });
+		}
+
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
 		owner->Destroy();
 		return;
 	}
@@ -104,13 +139,13 @@ void ProjectileController::OnUpdate(SystemContext& context)
 	bool hasEnemyDied = false;
 	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
-		health->TakeDamage(1);
+		health->TakeDamage(damage);
 		hasEnemyDied = nearestHit.actor->CompareTag("Enemy") && nearestHit.actor->IsDestroyed();
 		if (nearestHit.actor->CompareTag("Player") || nearestHit.actor->CompareTag("Enemy"))
 		{
 			if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
 			{
-				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = launchDirection });
+				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection });
 			}
 		}
 
@@ -123,7 +158,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 
 	if (!hasEnemyDied)
 	{
-		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, 8.0f));
+		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, targetExplosionSize));
 	}
 
 	LOG_INFO(
@@ -134,4 +169,18 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		nearestHit.actor->GetTag());
 
 	owner->Destroy();
+}
+
+Vector3D<F32> ProjectileController::ComputePositionAt(F32 time) const noexcept
+{
+	Vector3D<F32> position = launchPosition + launchDirection * (moveSpeed * time);
+	position.SetY(position.GetY() + 0.5f * gravity * time * time);
+	return position;
+}
+
+Vector3D<F32> ProjectileController::ComputeVelocityAt(F32 time) const noexcept
+{
+	Vector3D<F32> velocity = launchDirection * moveSpeed;
+	velocity.SetY(velocity.GetY() + gravity * time);
+	return velocity;
 }

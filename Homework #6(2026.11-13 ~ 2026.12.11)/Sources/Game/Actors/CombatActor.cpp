@@ -16,14 +16,25 @@ Delegate<CombatActor*>& CombatActor::OnComponentsReady() noexcept
 	return onComponentsReady;
 }
 
-CombatActor::ProjectileAssets CombatActor::LoadProjectileAssets(SystemContext& context)
+CombatActor::ProjectileAssets CombatActor::LoadTankProjectileAssets(SystemContext& context)
 {
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	return {
-		assets->LoadAsset<MeshAsset>("Content/Meshes/SM_Bullet_01/SM_Bullet_01.tukmesh"),
-		assets->LoadAsset<MaterialAsset>("Content/Materials/Bullets_M.tukmat")
+		assets->LoadAsset<MeshAsset>("Content/Meshes/RetroProjectiles/RetroTankShell.tukmesh"),
+		assets->LoadAsset<MaterialAsset>("Content/Materials/RetroProjectiles/RetroTankShell.tukmat")
+	};
+}
+
+CombatActor::ProjectileAssets CombatActor::LoadJetProjectileAssets(SystemContext& context)
+{
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	return {
+		assets->LoadAsset<MeshAsset>("Content/Meshes/RetroProjectiles/RetroJetBullet.tukmesh"),
+		assets->LoadAsset<MaterialAsset>("Content/Materials/RetroProjectiles/RetroJetBullet.tukmat")
 	};
 }
 

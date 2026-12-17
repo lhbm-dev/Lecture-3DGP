@@ -6,12 +6,6 @@
 #include "Precompiled.hpp"
 #include "ImpactScorchRenderer.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
-
-#include <directxmath/DirectXCollision.h>
-
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -148,8 +142,8 @@ std::expected<GPUGraphicsPipeline, std::string> ImpactScorchRenderer::CreatePipe
 	AssetSubsystem* assets,
 	const GPUDevice& device)
 {
-	const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/ImpactScorch.vert.cso");
-	const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/ImpactScorch.frag.cso");
+	const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.vert.cso");
+	const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.frag.cso");
 	if (!vertex || !pixel)
 	{
 		return std::unexpected("그을음 셰이더를 불러오지 못했습니다.");
