@@ -6,11 +6,6 @@
 #include "Precompiled.hpp"
 #include "AnimationClipImporter.hpp"
 
-#include <array>
-#include <cmath>
-#include <fstream>
-#include <unordered_set>
-
 #include "../Core/BinaryReader.hpp"
 #include "../Core/Types.hpp"
 

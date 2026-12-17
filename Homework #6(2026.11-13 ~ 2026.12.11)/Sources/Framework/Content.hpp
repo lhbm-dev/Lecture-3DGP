@@ -7,9 +7,9 @@
 
 #include "Content/AnimationClip.hpp"
 #include "Content/AnimationClipImporter.hpp"
+#include "Content/AnimationCurve.hpp"
 #include "Content/AnimationPlayback.hpp"
-#include "Content/AnimationSet.hpp"
-#include "Content/AnimationTrack.hpp"
+#include "Content/AnimatorController.hpp"
 #include "Content/Asset.hpp"
 #include "Content/AssetImporter.hpp"
 #include "Content/AssetPlugin.hpp"
