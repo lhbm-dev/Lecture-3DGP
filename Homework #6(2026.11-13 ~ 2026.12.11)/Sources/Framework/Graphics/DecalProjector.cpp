@@ -6,20 +6,33 @@
 #include "Precompiled.hpp"
 #include "DecalProjector.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
 #include "../Actors/Actor.hpp"
 #include "../Actors/Terrain.hpp"
 #include "../Actors/Transform.hpp"
 
+#include "../Content/AssetSubsystem.hpp"
 #include "../Content/MaterialAsset.hpp"
+#include "../Content/MeshAsset.hpp"
+#include "../Content/ShaderAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
 #include "../Core/Logger.hpp"
 #include "../Core/SystemContext.hpp"
 
+#include "../Math/BoundingBox.hpp"
+#include "../Math/Mathf.hpp"
 #include "../Math/Vector2D.hpp"
 
+#include "../Physics/PhysicsTypes.hpp"
+
 #include "GPUCommandBuffer.hpp"
+#include "GPUConstants.hpp"
 #include "GPUDevice.hpp"
+#include "GPUMesh.hpp"
 #include "MeshRenderer.hpp"
 #include "RenderSubsystem.hpp"
 
@@ -32,6 +45,117 @@ namespace TUK
 		constexpr U32         STORED_TILE_SIZE = TILE_SIZE + 2 * TILE_GUTTER;
 		constexpr U32         DECAL_TEXTURE_SIZE = TILE_SIZE * TerrainDecalResources::TILES_PER_AXIS;
 		constexpr DXGI_FORMAT DECAL_TARGET_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
+		constexpr U32         MESH_DECAL_ROOT_SLOT = 2;
+
+		/**
+		 * @struct MeshSurfaceHit
+		 * @brief 광선과 교차한 가장 가까운 메시 표면 정보를 정의합니다.
+		 */
+		struct MeshSurfaceHit final
+		{
+			/**
+			 * @brief 교차한 메시를 소유한 액터.
+			 */
+			Actor* actor = nullptr;
+
+			/**
+			 * @brief 교차 지점의 메시 로컬 좌표.
+			 */
+			Vector3D<F32> point{};
+
+			/**
+			 * @brief 광선 시작점을 향하는 메시 로컬 표면 법선.
+			 */
+			Vector3D<F32> normal{};
+
+			/**
+			 * @brief 광선 시작점에서 교차 지점까지의 월드 거리.
+			 */
+			F32 distance = std::numeric_limits<F32>::max();
+		};
+
+		/**
+		 * @brief 지정한 메시의 광선 교차를 검사해 가장 가까운 교차 결과를 갱신합니다.
+		 * @param[in,out] actor 메시를 소유한 액터
+		 * @param[in] mesh 검사할 메시
+		 * @param[in] ray 정규화된 월드 공간 광선
+		 * @param[in,out] nearest 지금까지 찾은 가장 가까운 교차 결과
+		 */
+		void FindMeshHit(Actor* actor, const MeshAsset* mesh, const Ray& ray, MeshSurfaceHit& nearest)
+		{
+			const Transform*    transform = actor->GetTransform();
+			const Vector3D<F32> origin = transform->InverseTransformPoint(ray.origin);
+			const Vector3D<F32> direction = transform->InverseTransformPoint(ray.origin + ray.direction) - origin;
+			const F32           directionLength = direction.GetMagnitude();
+			if (directionLength <= 1.0e-6f)
+			{
+				return;
+			}
+
+			const Vector3D<F32> unitDirection = direction / directionLength;
+			const BoundingBox   bounds(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+			F32                 boundsDistance = 0.0f;
+			if (!bounds.Intersects(origin, unitDirection, boundsDistance))
+			{
+				return;
+			}
+
+			const auto positions = mesh->GetPositions();
+			const auto indices = mesh->GetIndices();
+
+			for (USize index = 0; index + 2 < indices.size(); index += 3)
+			{
+				const Vector3D<F32>& a = positions[indices[index]];
+				const Vector3D<F32>& b = positions[indices[index + 1]];
+				const Vector3D<F32>& c = positions[indices[index + 2]];
+				F32                  distance = 0.0f;
+
+				const bool intersects = DirectX::TriangleTests::Intersects(
+					Vector3D<F32>::Load(origin),
+					Vector3D<F32>::Load(unitDirection),
+					Vector3D<F32>::Load(a),
+					Vector3D<F32>::Load(b),
+					Vector3D<F32>::Load(c),
+					distance);
+				if (!intersects || distance / directionLength >= nearest.distance)
+				{
+					continue;
+				}
+
+				Vector3D<F32> normal = Vector3D<F32>::Cross(b - a, c - a).GetNormalized();
+				if (normal.Dot(unitDirection) > 0.0f)
+				{
+					normal = -normal;
+				}
+
+				nearest = { actor, origin + unitDirection * distance, normal, distance / directionLength };
+			}
+		}
+
+		/**
+		 * @brief 액터와 하위 계층에서 실제 메시 표면의 가장 가까운 교차점을 찾습니다.
+		 * @param[in,out] actor 조사할 계층의 루트
+		 * @param[in] ray 정규화된 월드 공간 광선
+		 * @param[in,out] nearest 현재 가장 가까운 교차 결과
+		 */
+		void FindSurfaceHit(Actor* actor, const Ray& ray, MeshSurfaceHit& nearest)
+		{
+			if (!actor->IsEnabled() || actor->IsDestroyed())
+			{
+				return;
+			}
+
+			const MeshRenderer* renderer = actor->GetComponent<MeshRenderer>();
+			if (renderer && renderer->IsEnabled() && renderer->GetMesh() && renderer->GetMaterial())
+			{
+				FindMeshHit(actor, renderer->GetMesh(), ray, nearest);
+			}
+
+			for (Transform* child : actor->GetTransform()->GetChildren())
+			{
+				FindSurfaceHit(child->GetOwner(), ray, nearest);
+			}
+		}
 
 		/**
 		 * @brief 지정한 축에서 자국과 여백을 포함한 타일이 분리돼 있는지 판정합니다.
@@ -92,6 +216,11 @@ namespace TUK
 
 	void DecalProjector::OnStart(SystemContext& context)
 	{
+		if (!GetOwner()->GetComponent<Terrain>())
+		{
+			return;
+		}
+
 		const RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
 		if (!render)
 		{
@@ -469,5 +598,296 @@ namespace TUK
 		tileGroups[group].emplace(TileGroup{ GPUTexture2D(std::move(resource)), std::move(renderTargets) });
 		groupTextures[group] = &tileGroups[group]->texture;
 		return true;
+	}
+
+	const GPUGraphicsPipeline* DecalProjector::EnsureMeshDecalPipeline(SystemContext& context)
+	{
+		if (ownedMeshDecalPipeline)
+		{
+			return &*ownedMeshDecalPipeline;
+		}
+
+		AssetSubsystem*        assets = context.GetAppSubsystem<AssetSubsystem>();
+		const RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
+		if (!assets || !render)
+		{
+			return nullptr;
+		}
+
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.vert.cso");
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.frag.cso");
+		if (!vertex || !pixel)
+		{
+			LOG_ERROR("메시 데칼 셰이더를 불러오지 못했습니다.");
+			return nullptr;
+		}
+
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC description = vertex->CreatePipelineDescription(DECAL_TARGET_FORMAT);
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.PS = pixel->GetGPUShader().GetD3DBytecode();
+		description.RasterizerState.DepthBias = -2;
+
+		D3D12_RENDER_TARGET_BLEND_DESC& blend = description.BlendState.RenderTarget[0];
+		blend.BlendEnable = TRUE;
+		blend.SrcBlend = D3D12_BLEND_ZERO;
+		blend.DestBlend = D3D12_BLEND_SRC_COLOR;
+		blend.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_RED | D3D12_COLOR_WRITE_ENABLE_GREEN |
+									  D3D12_COLOR_WRITE_ENABLE_BLUE;
+
+		auto created = render->GetGPUDevice().CreateGraphicsPipeline(description);
+		if (!created)
+		{
+			LOG_ERROR("메시 데칼 파이프라인을 생성하지 못했습니다: {}", created.error());
+			return nullptr;
+		}
+
+		ownedMeshDecalPipeline.emplace(std::move(*created));
+		return &*ownedMeshDecalPipeline;
+	}
+
+	void DecalProjector::ProjectOnMesh(
+		SystemContext&      context,
+		Actor*              target,
+		const Ray&          ray,
+		const TextureAsset* texture,
+		F32                 decalSize)
+	{
+		if (!target || !texture)
+		{
+			return;
+		}
+
+		const GPUGraphicsPipeline* pipeline = EnsureMeshDecalPipeline(context);
+		if (!pipeline)
+		{
+			return;
+		}
+
+		MeshSurfaceHit nearest{};
+		FindSurfaceHit(target, Ray{ ray.origin, ray.direction.GetNormalized() }, nearest);
+		if (!nearest.actor)
+		{
+			return;
+		}
+
+		DecalProjector* projector = nearest.actor->GetComponent<DecalProjector>();
+		if (!projector)
+		{
+			projector = nearest.actor->AddComponent<DecalProjector>();
+		}
+
+		projector->meshDecalPipeline = pipeline;
+
+		constexpr F32       DEFAULT_HALF_DEPTH = 0.22f;
+		const F32           effectiveSize = decalSize > Mathf::EPSILON ? decalSize : DEFAULT_MESH_DECAL_SIZE;
+		const F32           halfDepth = DEFAULT_HALF_DEPTH * (effectiveSize / DEFAULT_MESH_DECAL_SIZE);
+		const Vector3D<F32> up = Vector3D<F32>::GetUp();
+		const Vector3D<F32> reference = std::abs(nearest.normal.Dot(up)) > 0.95f ? Vector3D<F32>::GetRight() : up;
+		const Vector3D<F32> horizontal = Vector3D<F32>::Cross(reference, nearest.normal).GetNormalized();
+		const Vector3D<F32> vertical = Vector3D<F32>::Cross(nearest.normal, horizontal);
+		const Transform*    transform = nearest.actor->GetTransform();
+		const Vector3D<F32> worldCenter = transform->TransformPoint(nearest.point);
+
+		const F32 widthScale = (transform->TransformPoint(nearest.point + horizontal) - worldCenter).GetMagnitude();
+		const F32 heightScale = (transform->TransformPoint(nearest.point + vertical) - worldCenter).GetMagnitude();
+		const F32 depthScale = (transform->TransformPoint(nearest.point + nearest.normal) - worldCenter).GetMagnitude();
+
+		projector->meshDecals[projector->nextMeshDecal] = {
+			.center = Vector4D<F32>{ nearest.point, 0.0f },
+			.horizontal = Vector4D<F32>{ horizontal, widthScale / effectiveSize },
+			.vertical = Vector4D<F32>{ vertical, heightScale / effectiveSize },
+			.normalDepth = Vector4D<F32>{ nearest.normal, halfDepth / std::max(1.0e-6f, depthScale) } };
+		projector->meshDecalTextures[projector->nextMeshDecal] = texture;
+		projector->nextMeshDecal = (projector->nextMeshDecal + 1) % MAX_MESH_DECALS;
+	}
+
+	void DecalProjector::ProjectOnMeshOrthographic(
+		SystemContext&       context,
+		Actor*               target,
+		const Vector3D<F32>& worldCenter,
+		const Vector3D<F32>& cameraRight,
+		const Vector3D<F32>& cameraUp,
+		const Vector3D<F32>& cameraForward,
+		const TextureAsset*  texture,
+		F32                  decalSize)
+	{
+		if (!target || !target->IsEnabled() || target->IsDestroyed() || !texture)
+		{
+			return;
+		}
+
+		const GPUGraphicsPipeline* pipeline = EnsureMeshDecalPipeline(context);
+		if (!pipeline)
+		{
+			return;
+		}
+
+		const F32 effectiveSize = decalSize > Mathf::EPSILON ? decalSize : DEFAULT_MESH_DECAL_SIZE;
+		const F32 projectionRadius = effectiveSize * 0.75f;
+		ApplyOrthographicMeshDecal(
+			target,
+			worldCenter,
+			cameraRight,
+			cameraUp,
+			cameraForward,
+			texture,
+			*pipeline,
+			effectiveSize,
+			projectionRadius);
+	}
+
+	void DecalProjector::ApplyOrthographicMeshDecal(
+		Actor*                     current,
+		const Vector3D<F32>&       worldCenter,
+		const Vector3D<F32>&       cameraRight,
+		const Vector3D<F32>&       cameraUp,
+		const Vector3D<F32>&       cameraForward,
+		const TextureAsset*        texture,
+		const GPUGraphicsPipeline& pipeline,
+		F32                        effectiveSize,
+		F32                        projectionRadius)
+	{
+		if (!current || !current->IsEnabled() || current->IsDestroyed())
+		{
+			return;
+		}
+
+		const MeshRenderer* renderer = current->GetComponent<MeshRenderer>();
+		if (renderer && renderer->IsEnabled() && renderer->GetMesh() && renderer->GetMaterial())
+		{
+			const MeshAsset*  mesh = renderer->GetMesh();
+			const Transform*  transform = current->GetTransform();
+			const BoundingBox meshWorldBounds =
+				BoundingBox(mesh->GetBoundsCenter(), mesh->GetBoundsExtents()).GetTransformed(transform->GetWorldMatrix());
+			const BoundingBox projectionBounds(
+				worldCenter,
+				Vector3D<F32>(projectionRadius, projectionRadius, projectionRadius));
+			if (projectionBounds.Intersects(meshWorldBounds))
+			{
+				const Vector3D<F32> localCenter = transform->InverseTransformPoint(worldCenter);
+				const Vector3D<F32> rawLocalHorizontal =
+					transform->InverseTransformPoint(worldCenter + cameraRight) - localCenter;
+				const Vector3D<F32> rawLocalVertical =
+					transform->InverseTransformPoint(worldCenter + cameraUp) - localCenter;
+				const Vector3D<F32> rawLocalNormal =
+					transform->InverseTransformPoint(worldCenter - cameraForward) - localCenter;
+
+				const F32 localHorizontalScale = rawLocalHorizontal.GetMagnitude();
+				const F32 localVerticalScale = rawLocalVertical.GetMagnitude();
+				const F32 localDepthScale = rawLocalNormal.GetMagnitude();
+				if (localHorizontalScale > 1.0e-6f && localVerticalScale > 1.0e-6f && localDepthScale > 1.0e-6f)
+				{
+					DecalProjector* projector = current->GetComponent<DecalProjector>();
+					if (!projector)
+					{
+						projector = current->AddComponent<DecalProjector>();
+					}
+
+					projector->meshDecalPipeline = &pipeline;
+					projector->meshDecals[projector->nextMeshDecal] = {
+						.center = Vector4D<F32>{ localCenter, 0.0f },
+						.horizontal = Vector4D<F32>{
+							rawLocalHorizontal / localHorizontalScale,
+							1.0f / (effectiveSize * localHorizontalScale) },
+						.vertical = Vector4D<F32>{
+							rawLocalVertical / localVerticalScale,
+							1.0f / (effectiveSize * localVerticalScale) },
+						.normalDepth = Vector4D<F32>{
+							rawLocalNormal / localDepthScale,
+							projectionRadius * localDepthScale } };
+					projector->meshDecalTextures[projector->nextMeshDecal] = texture;
+					projector->nextMeshDecal = (projector->nextMeshDecal + 1) % MAX_MESH_DECALS;
+				}
+			}
+		}
+
+		for (Transform* child : current->GetTransform()->GetChildren())
+		{
+			ApplyOrthographicMeshDecal(
+				child->GetOwner(),
+				worldCenter,
+				cameraRight,
+				cameraUp,
+				cameraForward,
+				texture,
+				pipeline,
+				effectiveSize,
+				projectionRadius);
+		}
+	}
+
+	void DecalProjector::OnRender(SystemContext& context)
+	{
+		if (!meshDecalPipeline)
+		{
+			return;
+		}
+
+		const MeshRenderer* renderer = GetOwner()->GetComponent<MeshRenderer>();
+		if (!renderer || !renderer->IsEnabled() || !renderer->GetMesh() || !renderer->GetMaterial())
+		{
+			return;
+		}
+
+		RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
+		if (!render)
+		{
+			return;
+		}
+
+		GPUCommandBuffer& commands = render->GetGPUCommandBuffer();
+		if (commands.GetActiveTargetFormat() != DECAL_TARGET_FORMAT)
+		{
+			return;
+		}
+
+		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
+		const GPUMesh&        mesh = renderer->GetMesh()->GetGPUMesh();
+		commands.SetGPUGraphicsPipeline(*meshDecalPipeline);
+		commands.SetPrimitiveTopology(mesh.GetD3DTopology());
+		commands.SetVertexBuffer(0, mesh.GetD3DVertexBufferView());
+		commands.SetIndexBuffer(mesh.GetD3DIndexBufferView());
+
+		std::array<bool, MAX_MESH_DECALS> rendered{};
+		for (U32 firstIndex = 0; firstIndex < MAX_MESH_DECALS; ++firstIndex)
+		{
+			const TextureAsset* activeTexture = meshDecalTextures[firstIndex];
+			if (rendered[firstIndex] || !activeTexture || meshDecals[firstIndex].normalDepth.GetW() <= 0.0f)
+			{
+				continue;
+			}
+
+			std::array<MeshDecal, MAX_MESH_DECALS> batchDecals{};
+			for (U32 index = firstIndex; index < MAX_MESH_DECALS; ++index)
+			{
+				if (meshDecalTextures[index] == activeTexture && meshDecals[index].normalDepth.GetW() > 0.0f)
+				{
+					batchDecals[index] = meshDecals[index];
+					rendered[index] = true;
+				}
+			}
+
+			const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
+				&activeTexture->GetGPUTexture2D()
+			};
+			const auto bound = commands.SetGraphicsConstants(objectConstants)
+								   .and_then(
+									   [&]()
+									   {
+										   return commands.SetGraphicsConstants(MESH_DECAL_ROOT_SLOT, batchDecals);
+									   })
+								   .and_then(
+									   [&]()
+									   {
+										   return commands.BindTextures(textures);
+									   });
+			if (!bound)
+			{
+				LOG_ERROR("메시 데칼 렌더링 자원을 바인딩하지 못했습니다: {}", bound.error());
+				continue;
+			}
+
+			commands.DrawIndexed(mesh.GetIndexCount());
+		}
 	}
 }

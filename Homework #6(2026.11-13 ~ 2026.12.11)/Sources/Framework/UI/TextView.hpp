@@ -5,16 +5,18 @@
 
 #pragma once
 
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
+
 #include "../Core/Types.hpp"
 
-#include "../Math/ColorRGBA.hpp"
-
-#include "../Actors/ComponentBase.hpp"
+#include "UIElement.hpp"
 
 namespace TUK
 {
 	class BitmapFontAsset;
-	class MaterialAsset;
 	class TextureAsset;
 	struct FontCharacterData;
 
@@ -44,15 +46,10 @@ namespace TUK
 	 * @class TextView
 	 * @brief 비트맵 글꼴 아틀라스를 사용해 글리프를 배치하고 화면에 렌더링하는 기능을 제공합니다.
 	 */
-	class TextView final : public ComponentBase
+	class TextView final : public UIElement
 	{
 	public:
-		using ComponentBase::ComponentBase;
-
-		/**
-		 * @brief 해당 렌더링의 후처리 단계에서 호출됩니다.
-		 */
-		void OnPostRender(SystemContext&) override;
+		using UIElement::UIElement;
 
 		/**
 		 * @brief 글리프 렌더링에 사용하는 비트맵 글꼴 아틀라스 텍스처를 반환합니다.
@@ -79,18 +76,6 @@ namespace TUK
 		void SetFont(const BitmapFontAsset* value) noexcept;
 
 		/**
-		 * @brief 해당 텍스트 렌더링에 사용하는 머티리얼을 반환합니다.
-		 * @return 해당 텍스트 렌더링에 사용하는 머티리얼 포인터, 설정되지 않았으면 널 값
-		 */
-		[[nodiscard]] const MaterialAsset* GetMaterial() const noexcept;
-
-		/**
-		 * @brief 해당 텍스트 렌더링에 사용할 머티리얼을 설정합니다.
-		 * @param[in] value 텍스트 렌더링에 사용할 머티리얼
-		 */
-		void SetMaterial(const MaterialAsset* value) noexcept;
-
-		/**
 		 * @brief 화면에 표시할 UTF-8 문자열을 반환합니다.
 		 * @return 표시 대상 UTF-8 문자열 참조
 		 */
@@ -115,22 +100,16 @@ namespace TUK
 		void SetFontSize(F32 value) noexcept;
 
 		/**
+		 * @brief 글리프에 적용 중인 수평 배율을 반환합니다.
+		 * @return 글리프 가로 배율
+		 */
+		[[nodiscard]] F32 GetGlyphWidthScale() const noexcept;
+
+		/**
 		 * @brief 글리프의 너비, 가로 오프셋과 자간에 적용할 배율을 설정합니다.
 		 * @param[in] value 기존 글리프 폭 대비 양수 배율
 		 */
 		void SetGlyphWidthScale(F32 value) noexcept;
-
-		/**
-		 * @brief 텍스트 렌더링 시 적용할 색상을 반환합니다.
-		 * @return 텍스트에 적용할 색상 참조
-		 */
-		[[nodiscard]] const ColorRGBA<F32>& GetColor() const noexcept;
-
-		/**
-		 * @brief 지정한 값으로 텍스트 렌더링에 사용할 색상을 설정합니다.
-		 * @param[in] value 텍스트에 적용할 색상
-		 */
-		void SetColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
 		 * @brief 텍스트 줄 배치에 적용할 가로 정렬 방식을 반환합니다.
@@ -144,6 +123,34 @@ namespace TUK
 		 */
 		void SetHorizontalAlignment(TextHorizontalAlignment value) noexcept;
 
+		/**
+		 * @brief 현재 설정된 글꼴과 배율로 지정한 문자열의 최대 줄 가로 폭(픽셀)을 계산합니다.
+		 * @param[in] value 폭을 측정할 UTF-8 문자열
+		 * @param[in] targetFontSize 측정에 사용할 글꼴 크기(0 이하이면 현재 글꼴 크기 사용)
+		 * @return 픽셀 단위의 최대 줄 가로 폭
+		 */
+		[[nodiscard]] F32 MeasureTextWidth(std::string_view value, F32 targetFontSize = 0.0f) const noexcept;
+
+		/**
+		 * @brief 현재 텍스트 문자열의 최대 줄 가로 폭(픽셀)을 계산합니다.
+		 * @param[in] targetFontSize 측정에 사용할 글꼴 크기(0 이하이면 현재 글꼴 크기 사용)
+		 * @return 픽셀 단위의 최대 줄 가로 폭
+		 */
+		[[nodiscard]] F32 MeasureTextWidth(F32 targetFontSize = 0.0f) const noexcept;
+
+	protected:
+		/**
+		 * @brief 텍스처, 글꼴과 출력 문자열이 모두 준비되어 렌더링할 수 있는지 확인합니다.
+		 * @return 텍스트 렌더링에 필요한 리소스가 유효하면 참
+		 */
+		[[nodiscard]] bool CanRender() const noexcept override;
+
+		/**
+		 * @brief 글리프 쿼드를 배치해 GPU 명령 버퍼에 기록합니다.
+		 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
+		 */
+		void OnRenderUI(SystemContext& context) override;
+
 	private:
 		/**
 		 * @brief 지정한 유니코드 코드 포인트에 대응하는 글리프 정보를 찾습니다.
@@ -154,6 +161,15 @@ namespace TUK
 		[[nodiscard]] const FontCharacterData* GetCharacter(U32 unicode) const noexcept;
 
 		/**
+		 * @brief 지정한 시작 위치부터 한 줄의 가로 정렬 기준 시작 X 좌표를 계산합니다.
+		 * @param[in] startIndex 줄이 시작되는 바이트 인덱스
+		 * @param[in] horizontalScale 글리프 가로 배율이 반영된 크기 배율
+		 * @param[in] scaleX 텍스트 영역의 가로 크기
+		 * @return 로컬 기준 줄 시작 X 좌표
+		 */
+		[[nodiscard]] F32 ComputeLineStartX(USize startIndex, F32 horizontalScale, F32 scaleX) const noexcept;
+
+		/**
 		 * @brief 글자를 그릴 때 사용할 비트맵 글꼴 아틀라스 텍스처.
 		 */
 		const TextureAsset* texture = nullptr;
@@ -162,11 +178,6 @@ namespace TUK
 		 * @brief 글리프 메트릭과 배치 정보를 제공하는 비트맵 글꼴 에셋.
 		 */
 		const BitmapFontAsset* font = nullptr;
-
-		/**
-		 * @brief 해당 텍스트를 그릴 때 사용하는 머티리얼.
-		 */
-		const MaterialAsset* material = nullptr;
 
 		/**
 		 * @brief 화면에 그릴 UTF-8 문자열.
@@ -189,11 +200,6 @@ namespace TUK
 		TextHorizontalAlignment horizontalAlignment = TextHorizontalAlignment::LEFT;
 
 		/**
-		 * @brief 텍스트 출력에 적용하는 색상.
-		 */
-		ColorRGBA<F32> color = ColorRGBA<F32>::GetWhite();
-
-		/**
 		 * @brief 유니코드 코드 포인트로 글리프 정보를 빠르게 조회하는 색인 테이블.
 		 */
 		std::unordered_map<U32, const FontCharacterData*> characterMap;
@@ -212,16 +218,6 @@ namespace TUK
 	inline const BitmapFontAsset* TextView::GetFont() const noexcept
 	{
 		return font;
-	}
-
-	inline const MaterialAsset* TextView::GetMaterial() const noexcept
-	{
-		return material;
-	}
-
-	inline void TextView::SetMaterial(const MaterialAsset* value) noexcept
-	{
-		material = value;
 	}
 
 	inline const std::string& TextView::GetText() const noexcept
@@ -244,19 +240,14 @@ namespace TUK
 		fontSize = value;
 	}
 
+	inline F32 TextView::GetGlyphWidthScale() const noexcept
+	{
+		return glyphWidthScale;
+	}
+
 	inline void TextView::SetGlyphWidthScale(F32 value) noexcept
 	{
-		glyphWidthScale = value;
-	}
-
-	inline const ColorRGBA<F32>& TextView::GetColor() const noexcept
-	{
-		return color;
-	}
-
-	inline void TextView::SetColor(const ColorRGBA<F32>& value) noexcept
-	{
-		color = value;
+		glyphWidthScale = value > 0.0f ? value : 1.0f;
 	}
 
 	inline TextHorizontalAlignment TextView::GetHorizontalAlignment() const noexcept
@@ -267,5 +258,10 @@ namespace TUK
 	inline void TextView::SetHorizontalAlignment(TextHorizontalAlignment value) noexcept
 	{
 		horizontalAlignment = value;
+	}
+
+	inline F32 TextView::MeasureTextWidth(F32 targetFontSize) const noexcept
+	{
+		return MeasureTextWidth(text, targetFontSize);
 	}
 }

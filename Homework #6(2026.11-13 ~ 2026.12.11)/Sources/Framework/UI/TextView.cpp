@@ -6,6 +6,11 @@
 #include "Precompiled.hpp"
 #include "TextView.hpp"
 
+#include <algorithm>
+#include <cmath>
+
+#include "../Actors/Transform.hpp"
+
 #include "../Content/BitmapFontAsset.hpp"
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/TextureAsset.hpp"
@@ -18,9 +23,6 @@
 #include "../Graphics/GPUCommandBuffer.hpp"
 #include "../Graphics/GPUConstants.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
-
-#include "../Actors/Actor.hpp"
-#include "../Actors/Transform.hpp"
 
 namespace TUK
 {
@@ -92,6 +94,55 @@ namespace TUK
 		}
 	}
 
+	F32 TextView::MeasureTextWidth(std::string_view value, F32 targetFontSize) const noexcept
+	{
+		if (value.empty())
+		{
+			return 0.0f;
+		}
+
+		const F32 effectiveFontSize = targetFontSize > 0.0f ? targetFontSize : fontSize;
+		const F32 pointSize = font ? font->GetPointSize() : 0.0f;
+		const F32 scale = (pointSize > 0.0f) ? (effectiveFontSize / pointSize) : 1.0f;
+		const F32 horizontalScale = scale * glyphWidthScale;
+		const F32 fallbackAdvance = effectiveFontSize * 0.55f * glyphWidthScale;
+
+		F32   maxWidth = 0.0f;
+		F32   lineWidth = 0.0f;
+		USize index = 0;
+		while (index < value.size())
+		{
+			const U32 codePoint = DecodeUTF8(value, index);
+			if (codePoint == U'\r')
+			{
+				continue;
+			}
+
+			if (codePoint == U'\n')
+			{
+				maxWidth = std::max(maxWidth, lineWidth);
+				lineWidth = 0.0f;
+				continue;
+			}
+
+			if (const FontCharacterData* character = GetCharacter(codePoint); character && character->advance > 0.0f)
+			{
+				lineWidth += character->advance * horizontalScale;
+			}
+			else
+			{
+				lineWidth += fallbackAdvance;
+			}
+		}
+
+		return std::max(maxWidth, lineWidth);
+	}
+
+	bool TextView::CanRender() const noexcept
+	{
+		return texture != nullptr && font != nullptr && !text.empty();
+	}
+
 	const FontCharacterData* TextView::GetCharacter(U32 unicode) const noexcept
 	{
 		const auto found = characterMap.find(unicode);
@@ -103,14 +154,44 @@ namespace TUK
 		return found->second;
 	}
 
-	void TextView::OnPostRender(SystemContext& context)
+	F32 TextView::ComputeLineStartX(USize startIndex, F32 horizontalScale, F32 scaleX) const noexcept
 	{
-		if (!texture || !font || !material || text.empty())
+		if (horizontalAlignment == TextHorizontalAlignment::LEFT)
 		{
-			return;
+			return -scaleX * 0.5f;
 		}
 
-		ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
+		F32 lineWidth = 0.0f;
+		while (startIndex < text.size())
+		{
+			const U32 codePoint = DecodeUTF8(text, startIndex);
+			if (codePoint == U'\n')
+			{
+				break;
+			}
+
+			if (codePoint == U'\r')
+			{
+				continue;
+			}
+
+			if (const FontCharacterData* character = GetCharacter(codePoint))
+			{
+				lineWidth += character->advance * horizontalScale;
+			}
+		}
+
+		return horizontalAlignment == TextHorizontalAlignment::CENTER ? -lineWidth * 0.5f : scaleX * 0.5f - lineWidth;
+	}
+
+	void TextView::OnRenderUI(SystemContext& context)
+	{
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer&   commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		const Vector2D<F32> viewportSize = ResolveViewportSize(commandBuffer);
+		ObjectConstants     objectConstants{ .world = GetTransform()->GetWorldMatrix() };
 
 		const F32     scaleX = std::hypot(objectConstants.world[0], objectConstants.world[1]);
 		const F32     scaleY = std::hypot(objectConstants.world[4], objectConstants.world[5]);
@@ -127,11 +208,7 @@ namespace TUK
 			objectConstants.world[5] /= scaleY;
 		}
 
-		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
-
-		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		const auto        objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
+		const auto objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
 		if (!objectResult)
 		{
 			LOG_ERROR("UI 텍스트 변환을 바인딩하지 못했습니다: {}", objectResult.error());
@@ -151,47 +228,12 @@ namespace TUK
 		commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 
-		const D3D12_VIEWPORT& viewport = commandBuffer.GetActiveViewport();
-		const Vector2D<F32>   viewportSize = (viewport.Width > 0.0f && viewport.Height > 0.0f)
-												 ? Vector2D<F32>{ viewport.Width, viewport.Height }
-												 : Vector2D<F32>{ 1280.0f, 960.0f };
-
 		const F32 pointSize = font->GetPointSize();
 		const F32 scale = (pointSize > 0.0f) ? (fontSize / pointSize) : 1.0f;
 		const F32 lineHeight = font->GetLineHeight() * scale;
-		const F32 HORIZONTAL_SCALE = scale * glyphWidthScale;
+		const F32 horizontalScale = scale * glyphWidthScale;
 
-		const auto getLineStartX = [this, HORIZONTAL_SCALE, scaleX](USize startIndex) -> F32
-		{
-			if (horizontalAlignment == TextHorizontalAlignment::LEFT)
-			{
-				return -scaleX * 0.5f;
-			}
-
-			F32 lineWidth = 0.0f;
-			while (startIndex < text.size())
-			{
-				const U32 codePoint = DecodeUTF8(text, startIndex);
-				if (codePoint == U'\n')
-				{
-					break;
-				}
-
-				if (codePoint == U'\r')
-				{
-					continue;
-				}
-
-				if (const FontCharacterData* character = GetCharacter(codePoint))
-				{
-					lineWidth += character->advance * HORIZONTAL_SCALE;
-				}
-			}
-
-			return horizontalAlignment == TextHorizontalAlignment::CENTER ? -lineWidth * 0.5f
-																		  : scaleX * 0.5f - lineWidth;
-		};
-		F32 cursorX = getLineStartX(0);
+		F32 cursorX = ComputeLineStartX(0, horizontalScale, scaleX);
 		F32 baselineY = -scaleY * 0.5f + font->GetAscentLine() * scale;
 
 		constexpr U32 TEXT_VERTEX_COUNT = 4;
@@ -207,7 +249,7 @@ namespace TUK
 
 			if (codePoint == U'\n')
 			{
-				cursorX = getLineStartX(index);
+				cursorX = ComputeLineStartX(index, horizontalScale, scaleX);
 				baselineY += lineHeight;
 				continue;
 			}
@@ -218,11 +260,11 @@ namespace TUK
 				continue;
 			}
 
-			const F32 glyphWidth = character->width * HORIZONTAL_SCALE;
+			const F32 glyphWidth = character->width * horizontalScale;
 			const F32 glyphHeight = character->height * scale;
 			if (glyphWidth > 0.0f && glyphHeight > 0.0f)
 			{
-				const F32 glyphX = cursorX + character->bearingX * HORIZONTAL_SCALE;
+				const F32 glyphX = cursorX + character->bearingX * horizontalScale;
 				const F32 glyphY = baselineY - character->bearingY * scale;
 
 				const TextUIConstants constants{ .viewportSize = viewportSize,
@@ -243,7 +285,7 @@ namespace TUK
 				commandBuffer.Draw(TEXT_VERTEX_COUNT);
 			}
 
-			cursorX += character->advance * HORIZONTAL_SCALE;
+			cursorX += character->advance * horizontalScale;
 		}
 	}
 }

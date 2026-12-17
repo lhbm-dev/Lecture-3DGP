@@ -6,8 +6,9 @@
 #include "Precompiled.hpp"
 #include "ImageView.hpp"
 
+#include "../Actors/Transform.hpp"
+
 #include "../Content/MaterialAsset.hpp"
-#include "../Content/ShaderAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
 #include "../Core/Assert.hpp"
@@ -17,26 +18,22 @@
 
 #include "../Graphics/GPUCommandBuffer.hpp"
 #include "../Graphics/GPUConstants.hpp"
-#include "../Graphics/GPUDevice.hpp"
-#include "../Graphics/GPUTarget.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
-
-#include "../Actors/Actor.hpp"
-#include "../Actors/Transform.hpp"
 
 namespace TUK
 {
-	void ImageView::OnPostRender(SystemContext& context)
+	bool ImageView::CanRender() const noexcept
 	{
-		if (!texture || !material)
-		{
-			return;
-		}
+		return texture != nullptr;
+	}
 
+	void ImageView::OnRenderUI(SystemContext& context)
+	{
 		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		const Vector2D<F32>   viewportSize = ResolveViewportSize(commandBuffer);
 		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
 		const auto            objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
 		if (!objectResult)
@@ -44,11 +41,6 @@ namespace TUK
 			LOG_ERROR("UI 이미지 변환을 바인딩하지 못했습니다: {}", objectResult.error());
 			return;
 		}
-
-		const D3D12_VIEWPORT& viewport = commandBuffer.GetActiveViewport();
-		const Vector2D<F32>   viewportSize = (viewport.Width > 0.0f && viewport.Height > 0.0f)
-												 ? Vector2D<F32>{ viewport.Width, viewport.Height }
-												 : Vector2D<F32>{ 1280.0f, 960.0f };
 
 		const ImageUIConstants constants{ .viewportSize = viewportSize, .color = color };
 		const auto             constantsResult = commandBuffer.SetGraphicsConstants(constants);
@@ -71,9 +63,6 @@ namespace TUK
 		commandBuffer.SetGPUGraphicsPipeline(material->GetGPUGraphicsPipeline());
 		commandBuffer.SetPrimitiveTopology(material->GetPrimitive());
 
-		/**
-		 * @brief 이미지를 그리는 사각형의 정점 수.
-		 */
 		constexpr U32 IMAGE_VERTEX_COUNT = 4;
 		commandBuffer.Draw(IMAGE_VERTEX_COUNT);
 	}

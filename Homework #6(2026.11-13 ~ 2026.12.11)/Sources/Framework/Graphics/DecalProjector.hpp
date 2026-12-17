@@ -6,7 +6,9 @@
 #pragma once
 
 #include <array>
+#include <expected>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <directx/d3d12.h>
@@ -17,18 +19,22 @@
 #include "../Core/Types.hpp"
 
 #include "../Math/Vector3D.hpp"
+#include "../Math/Vector4D.hpp"
 
 #include "GPUBuffer.hpp"
 #include "GPUCommandBuffer.hpp"
+#include "GPUGraphicsPipeline.hpp"
 #include "GPUTexture2D.hpp"
 #include "MeshVertex.hpp"
 
 namespace TUK
 {
+	class AssetSubsystem;
 	class GPUDevice;
 	class MaterialAsset;
 	class Terrain;
 	class TextureAsset;
+	struct Ray;
 
 	/**
 	 * @class DecalProjector
@@ -37,7 +43,48 @@ namespace TUK
 	class DecalProjector final : public ComponentBase
 	{
 	public:
+		/**
+		 * @brief 기본 메시 표면 데칼 크기.
+		 */
+		static constexpr F32 DEFAULT_MESH_DECAL_SIZE = 1.45f;
+
 		using ComponentBase::ComponentBase;
+
+		/**
+		 * @brief 광선과 교차한 대상의 메시 표면에 데칼을 투영합니다.
+		 * @param[in,out] context 셰이더와 그래픽 장치에 접근할 시스템 컨텍스트
+		 * @param[in,out] target 데칼을 투영할 대상 액터
+		 * @param[in] ray 표면 교차를 검사할 광선
+		 * @param[in] texture 투영할 데칼 텍스처
+		 * @param[in] decalSize 월드 단위 데칼 크기
+		 */
+		void ProjectOnMesh(
+			SystemContext&      context,
+			Actor*              target,
+			const Ray&          ray,
+			const TextureAsset* texture,
+			F32                 decalSize = DEFAULT_MESH_DECAL_SIZE);
+
+		/**
+		 * @brief 카메라 기준 직교 투영 축으로 대상 메시 계층 표면에 데칼을 투영합니다.
+		 * @param[in,out] context 셰이더와 그래픽 장치에 접근할 시스템 컨텍스트
+		 * @param[in,out] target 데칼을 투영할 루트 액터
+		 * @param[in] worldCenter 투영 중심의 월드 좌표
+		 * @param[in] cameraRight 카메라의 월드 오른쪽 단위 벡터
+		 * @param[in] cameraUp 카메라의 월드 위쪽 단위 벡터
+		 * @param[in] cameraForward 카메라의 월드 시선 방향 단위 벡터
+		 * @param[in] texture 투영할 데칼 텍스처
+		 * @param[in] decalSize 월드 단위 데칼 크기
+		 */
+		void ProjectOnMeshOrthographic(
+			SystemContext&       context,
+			Actor*               target,
+			const Vector3D<F32>& worldCenter,
+			const Vector3D<F32>& cameraRight,
+			const Vector3D<F32>& cameraUp,
+			const Vector3D<F32>& cameraForward,
+			const TextureAsset*  texture,
+			F32                  decalSize = DEFAULT_MESH_DECAL_SIZE);
 
 		/**
 		 * @brief 데칼 합성에 사용하는 머티리얼을 반환합니다.
@@ -87,11 +134,48 @@ namespace TUK
 		void OnPreRender(SystemContext& context) override;
 
 		/**
+		 * @brief 소유 메시 표면에 투영된 데칼을 렌더링할 때 호출됩니다.
+		 * @param[in,out] context 렌더링 명령 버퍼에 접근할 시스템 컨텍스트
+		 */
+		void OnRender(SystemContext& context) override;
+
+		/**
 		 * @brief 해당 컴포넌트가 비활성화될 때 호출됩니다.
 		 */
 		void OnDisable(SystemContext&) override;
 
 	private:
+		/**
+		 * @brief 메시 하나에 유지할 최대 데칼 수.
+		 */
+		static constexpr U32 MAX_MESH_DECALS = 4;
+
+		/**
+		 * @struct MeshDecal
+		 * @brief 메시 로컬 공간에서 데칼을 투영할 위치와 축을 정의합니다.
+		 */
+		struct MeshDecal final
+		{
+			/**
+			 * @brief 데칼 중심의 메시 로컬 위치.
+			 */
+			Vector4D<F32> center{};
+
+			/**
+			 * @brief 가로 투영축과 로컬 너비의 역수.
+			 */
+			Vector4D<F32> horizontal{};
+
+			/**
+			 * @brief 세로 투영축과 로컬 높이의 역수.
+			 */
+			Vector4D<F32> vertical{};
+
+			/**
+			 * @brief 투영 표면의 법선과 로컬 투영 깊이의 절반.
+			 */
+			Vector4D<F32> normalDepth{};
+		};
 		/**
 		 * @struct PendingBatch
 		 * @brief 같은 텍스처를 사용하는 연속된 데칼 정점 구간을 정의합니다.
@@ -166,6 +250,36 @@ namespace TUK
 		[[nodiscard]] bool AssignPendingTiles(const GPUDevice& device);
 
 		/**
+		 * @brief 메시 데칼 파이프라인이 없으면 생성해 반환합니다.
+		 * @param[in,out] context 에셋과 렌더링 서브시스템에 접근할 시스템 컨텍스트
+		 * @return 사용 가능한 메시 데칼 파이프라인, 실패하면 널 값
+		 */
+		[[nodiscard]] const GPUGraphicsPipeline* EnsureMeshDecalPipeline(SystemContext& context);
+
+		/**
+		 * @brief 지정한 액터와 하위 계층의 메시 표면에 직교 투영 데칼을 재귀적으로 기록합니다.
+		 * @param[in,out] current 검사할 현재 액터
+		 * @param[in] worldCenter 투영 중심의 월드 좌표
+		 * @param[in] cameraRight 카메라의 월드 오른쪽 단위 벡터
+		 * @param[in] cameraUp 카메라의 월드 위쪽 단위 벡터
+		 * @param[in] cameraForward 카메라의 월드 시선 방향 단위 벡터
+		 * @param[in] texture 투영할 데칼 텍스처
+		 * @param[in] pipeline 메시 데칼 렌더링 파이프라인
+		 * @param[in] effectiveSize 유효 데칼 크기
+		 * @param[in] projectionRadius 투영 경계 반경
+		 */
+		void ApplyOrthographicMeshDecal(
+			Actor*                     current,
+			const Vector3D<F32>&       worldCenter,
+			const Vector3D<F32>&       cameraRight,
+			const Vector3D<F32>&       cameraUp,
+			const Vector3D<F32>&       cameraForward,
+			const TextureAsset*        texture,
+			const GPUGraphicsPipeline& pipeline,
+			F32                        effectiveSize,
+			F32                        projectionRadius);
+
+		/**
 		 * @brief 타일을 저장할 텍스처 배열과 레이어별 렌더 타깃 뷰를 생성합니다.
 		 * @param[in] device 텍스처와 디스크립터를 생성할 장치
 		 * @param[in] group 새로 생성할 배열 번호
@@ -232,6 +346,31 @@ namespace TUK
 		 * @brief 지형 렌더러에 전달할 타일 리소스 참조.
 		 */
 		TerrainDecalResources decalResources;
+
+		/**
+		 * @brief 해당 투영기가 직접 소유하는 메시 데칼 그래픽스 파이프라인.
+		 */
+		std::optional<GPUGraphicsPipeline> ownedMeshDecalPipeline;
+
+		/**
+		 * @brief 메시 표면 데칼 렌더링에 사용할 파이프라인.
+		 */
+		const GPUGraphicsPipeline* meshDecalPipeline = nullptr;
+
+		/**
+		 * @brief 소유 메시의 로컬 공간에 누적된 데칼 투영 정보.
+		 */
+		std::array<MeshDecal, MAX_MESH_DECALS> meshDecals{};
+
+		/**
+		 * @brief 각 메시 데칼 슬롯에 대응하는 텍스처.
+		 */
+		std::array<const TextureAsset*, MAX_MESH_DECALS> meshDecalTextures{};
+
+		/**
+		 * @brief 다음 메시 데칼을 기록할 순환 슬롯 번호.
+		 */
+		U32 nextMeshDecal = 0;
 	};
 
 	inline const MaterialAsset* DecalProjector::GetMaterial() const noexcept
