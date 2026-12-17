@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "SkyboxRenderer.hpp"
 
+#include "../Actors/Transform.hpp"
+
 #include "../Content/CubemapAsset.hpp"
 #include "../Content/MaterialAsset.hpp"
 
@@ -38,8 +40,13 @@ namespace TUK
 		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
 		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
 
+		const Quaternion<F32> worldToSky = Quaternion<F32>::Conjugate(GetTransform()->GetWorldRotation());
+		const SkyboxConstants constants{
+			.color = color,
+			.worldToSkyRotation = { worldToSky.GetX(), worldToSky.GetY(), worldToSky.GetZ(), worldToSky.GetW() }
+		};
+
 		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		const SkyboxConstants constants{ .color = color };
 		const GPUTexture2D&   texture = cubemap->GetGPUTexture2D();
 		const auto            description = texture.GetD3DResource().GetDesc();
 

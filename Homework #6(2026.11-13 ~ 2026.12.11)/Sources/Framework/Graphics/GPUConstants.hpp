@@ -172,7 +172,7 @@ namespace TUK
 
 	/**
 	 * @struct SkyboxConstants
-	 * @brief 스카이박스의 색상 조정 값을 정의합니다.
+	 * @brief 스카이박스의 색상과 큐브맵 방향을 정의합니다.
 	 */
 	struct alignas(16) SkyboxConstants final
 	{
@@ -185,6 +185,11 @@ namespace TUK
 		 * @brief 스카이박스 큐브맵 샘플에 곱할 색상.
 		 */
 		ColorRGBA<F32> color{ 1.0f, 1.0f, 1.0f, 1.0f };
+
+		/**
+		 * @brief 월드 공간 시선 방향을 스카이박스의 로컬 공간으로 바꾸는 단위 쿼터니언.
+		 */
+		Vector4D<F32> worldToSkyRotation{ 0.0f, 0.0f, 0.0f, 1.0f };
 	};
 
 	/**

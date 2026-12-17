@@ -115,6 +115,12 @@ namespace TUK
 		void SetFontSize(F32 value) noexcept;
 
 		/**
+		 * @brief 글리프의 너비, 가로 오프셋과 자간에 적용할 배율을 설정합니다.
+		 * @param[in] value 기존 글리프 폭 대비 양수 배율
+		 */
+		void SetGlyphWidthScale(F32 value) noexcept;
+
+		/**
 		 * @brief 텍스트 렌더링 시 적용할 색상을 반환합니다.
 		 * @return 텍스트에 적용할 색상 참조
 		 */
@@ -171,6 +177,11 @@ namespace TUK
 		 * @brief 텍스트 출력에 적용하는 글꼴 크기.
 		 */
 		F32 fontSize = 32.0f;
+
+		/**
+		 * @brief 글리프에 적용할 수평 배율.
+		 */
+		F32 glyphWidthScale = 1.0f;
 
 		/**
 		 * @brief 텍스트 줄 배치에 적용하는 가로 정렬 방식.
@@ -231,6 +242,11 @@ namespace TUK
 	inline void TextView::SetFontSize(F32 value) noexcept
 	{
 		fontSize = value;
+	}
+
+	inline void TextView::SetGlyphWidthScale(F32 value) noexcept
+	{
+		glyphWidthScale = value;
 	}
 
 	inline const ColorRGBA<F32>& TextView::GetColor() const noexcept

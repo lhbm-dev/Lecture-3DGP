@@ -159,8 +159,9 @@ namespace TUK
 		const F32 pointSize = font->GetPointSize();
 		const F32 scale = (pointSize > 0.0f) ? (fontSize / pointSize) : 1.0f;
 		const F32 lineHeight = font->GetLineHeight() * scale;
+		const F32 HORIZONTAL_SCALE = scale * glyphWidthScale;
 
-		const auto getLineStartX = [this, scale, scaleX](USize startIndex) -> F32
+		const auto getLineStartX = [this, HORIZONTAL_SCALE, scaleX](USize startIndex) -> F32
 		{
 			if (horizontalAlignment == TextHorizontalAlignment::LEFT)
 			{
@@ -183,7 +184,7 @@ namespace TUK
 
 				if (const FontCharacterData* character = GetCharacter(codePoint))
 				{
-					lineWidth += character->advance * scale;
+					lineWidth += character->advance * HORIZONTAL_SCALE;
 				}
 			}
 
@@ -217,11 +218,11 @@ namespace TUK
 				continue;
 			}
 
-			const F32 glyphWidth = character->width * scale;
+			const F32 glyphWidth = character->width * HORIZONTAL_SCALE;
 			const F32 glyphHeight = character->height * scale;
 			if (glyphWidth > 0.0f && glyphHeight > 0.0f)
 			{
-				const F32 glyphX = cursorX + character->bearingX * scale;
+				const F32 glyphX = cursorX + character->bearingX * HORIZONTAL_SCALE;
 				const F32 glyphY = baselineY - character->bearingY * scale;
 
 				const TextUIConstants constants{ .viewportSize = viewportSize,
@@ -242,7 +243,7 @@ namespace TUK
 				commandBuffer.Draw(TEXT_VERTEX_COUNT);
 			}
 
-			cursorX += character->advance * scale;
+			cursorX += character->advance * HORIZONTAL_SCALE;
 		}
 	}
 }
