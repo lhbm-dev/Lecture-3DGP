@@ -32,7 +32,7 @@ namespace TUK.Editor
         /**
          * @brief 정점 셰이더 경로.
          */
-        [SerializeField] private string vertexShaderPath = "Shaders/Standard.vert.cso";
+        [SerializeField] private string vertexShaderPath = "Shaders/Lit.vert.cso";
 
         /**
          * @brief 헐 셰이더 경로.
@@ -52,7 +52,7 @@ namespace TUK.Editor
         /**
          * @brief 픽셀 셰이더 경로.
          */
-        [SerializeField] private string pixelShaderPath = "Shaders/Standard.frag.cso";
+        [SerializeField] private string pixelShaderPath = "Shaders/Lit.frag.cso";
 
         /**
          * @brief scroll 위치.

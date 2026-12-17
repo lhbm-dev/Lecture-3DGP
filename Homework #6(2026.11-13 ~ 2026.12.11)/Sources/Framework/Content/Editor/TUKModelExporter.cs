@@ -110,7 +110,7 @@ namespace TUK.Editor
          */
         internal static ModelData GetMetaData(Transform current, string outputRoot)
         {
-            return GetMetaData(current, outputRoot, "Shaders/Standard.vert.cso", "", "", "", "Shaders/Standard.frag.cso");
+            return GetMetaData(current, outputRoot, "Shaders/Lit.vert.cso", "", "", "", "Shaders/Lit.frag.cso");
         }
 
         /**

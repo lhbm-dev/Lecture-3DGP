@@ -3,7 +3,7 @@
  * @brief 삼각형 테셀레이션의 패치 상수와 제어점 보간을 정의합니다.
  */
 
-#include "StandardVertex.hlsli"
+#include "LitInput.hlsli"
 
 struct TrianglePatchFactors
 {

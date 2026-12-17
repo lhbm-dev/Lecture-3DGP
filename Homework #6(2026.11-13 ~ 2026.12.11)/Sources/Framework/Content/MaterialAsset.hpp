@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <array>
+#include <filesystem>
+
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 
@@ -85,8 +88,8 @@ namespace TUK
 	public:
 		explicit MaterialAsset(
 			std::filesystem::path path,
-			const ShaderAsset*    vertexShader,
-			const ShaderAsset*    pixelShader,
+			const ShaderAsset* vertexShader,
+			const ShaderAsset* pixelShader,
 			GPUGraphicsPipeline&& graphicsPipeline) noexcept;
 
 		/**

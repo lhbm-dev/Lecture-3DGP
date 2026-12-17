@@ -34,7 +34,7 @@ namespace TUK
 		std::ifstream file(path, std::ios::binary);
 		if (!file)
 		{
-			return std::unexpected("리소스를 열 수 없습니다: " + path.generic_string());
+			return std::unexpected(std::format("리소스를 열 수 없습니다: {}", path.generic_string()));
 		}
 
 		BinaryReader               reader(file);
@@ -48,20 +48,20 @@ namespace TUK
 		std::string                domainShader;
 		std::string                geometryShader;
 		std::string                pixelShader;
-		if (!reader.Read(
-				base,
-				emission,
-				metallic,
-				roughness,
-				textureReferences,
-				vertexShader,
-				hullShader,
-				domainShader,
-				geometryShader,
-				pixelShader) ||
-			!reader.IsAtEnd())
+		const bool                 readSucceeded = reader.Read(
+			base,
+			emission,
+			metallic,
+			roughness,
+			textureReferences,
+			vertexShader,
+			hullShader,
+			domainShader,
+			geometryShader,
+			pixelShader);
+		if (!readSucceeded || !reader.IsAtEnd())
 		{
-			return std::unexpected("머티리얼 데이터가 유효하지 않습니다: " + path.generic_string());
+			return std::unexpected(std::format("머티리얼 데이터가 유효하지 않습니다: {}", path.generic_string()));
 		}
 
 		const auto root = FindAssetRootByCategory(path, "Materials");
@@ -102,7 +102,8 @@ namespace TUK
 			const TextureAsset* texture = assetSubsystem->LoadAsset<TextureAsset>(*texturePath);
 			if (!texture)
 			{
-				return std::unexpected("머티리얼 텍스처를 로드하지 못했습니다: " + texturePath->generic_string());
+				return std::unexpected(
+					std::format("머티리얼 텍스처를 로드하지 못했습니다: {}", texturePath->generic_string()));
 			}
 
 			textures[slot] = texture;
@@ -136,13 +137,13 @@ namespace TUK
 			const auto shaderPath = ResolveAssetPath(*root, *name);
 			if (!shaderPath)
 			{
-				return std::unexpected("머티리얼 셰이더 경로가 유효하지 않습니다: " + *name);
+				return std::unexpected(std::format("머티리얼 셰이더 경로가 유효하지 않습니다: {}", *name));
 			}
 
 			*target = assetSubsystem->LoadAsset<ShaderAsset>(*shaderPath);
 			if (!*target)
 			{
-				return std::unexpected("머티리얼 셰이더를 로드하지 못했습니다: " + *name);
+				return std::unexpected(std::format("머티리얼 셰이더를 로드하지 못했습니다: {}", *name));
 			}
 		}
 

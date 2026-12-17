@@ -25,7 +25,7 @@ cbuffer SkyboxConstants : register(b2)
 };
 
 TextureCube<float4> skyboxTexture : register(t0);
-SamplerState        linearClamp : register(s1);
+SamplerState        pointClamp : register(s2);
 
 /**
  * @struct VSOutput
@@ -62,5 +62,5 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {
-	return float4(skyboxTexture.Sample(linearClamp, input.direction).rgb, 1.0f) * color;
+	return skyboxTexture.Sample(pointClamp, input.direction) * color;
 }

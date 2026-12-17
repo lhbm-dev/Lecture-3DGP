@@ -217,7 +217,7 @@ namespace TUK
 		description.RasterizerState = rasterizerState;
 		description.BlendState = blendState;
 		description.DepthStencilState = depthStencilState;
-		description.DSVFormat = GPUTarget::DEPTH_FORMAT;
+		description.DSVFormat = depthStencilState.DepthEnable ? GPUTarget::DEPTH_FORMAT : DXGI_FORMAT_UNKNOWN;
 		return description;
 	}
 }

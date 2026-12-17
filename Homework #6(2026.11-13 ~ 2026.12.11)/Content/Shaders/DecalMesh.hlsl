@@ -38,7 +38,7 @@ cbuffer ScorchConstants : register(b2)
 };
 
 Texture2D<float4> scorchTexture : register(t0);
-SamplerState linearClamp : register(s1);
+SamplerState pointClamp : register(s2);
 
 struct ScorchVertex
 {
@@ -86,7 +86,7 @@ float4 PSMain(ScorchVertex input) : SV_TARGET
 
 		const float2 uvDx = float2(dot(localDx, horizontal), dot(localDx, vertical));
 		const float2 uvDy = float2(dot(localDy, horizontal), dot(localDy, vertical));
-		const float4 scorch = scorchTexture.SampleGrad(linearClamp, uv, uvDx, uvDy);
+		const float4 scorch = scorchTexture.SampleGrad(pointClamp, uv, uvDx, uvDy);
 		const float opacity = scorch.a * (1.0f - smoothstep(mark.normalDepth.w * 0.5f, mark.normalDepth.w, depth));
 		multiplier = min(multiplier, lerp(1.0f, scorch.rgb, opacity));
 	}

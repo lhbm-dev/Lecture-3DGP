@@ -6,6 +6,9 @@
 #include "Precompiled.hpp"
 #include "ShaderAssetImporter.hpp"
 
+#include <directx/d3d12shader.h>
+#include <directx-dxc/dxcapi.h>
+
 #include "../Graphics/GPUShader.hpp"
 #include "../Graphics/MeshVertex.hpp"
 
@@ -176,6 +179,11 @@ namespace TUK
 				if (value == "Alpha")
 				{
 					ApplyAlphaBlend(blendState);
+				}
+				else if (value == "Additive")
+				{
+					ApplyAlphaBlend(blendState);
+					blendState.RenderTarget[0].DestBlend = D3D12_BLEND_ONE;
 				}
 				else if (value == "Opaque")
 				{

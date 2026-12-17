@@ -6,7 +6,7 @@
 #pragma vertex VSMain
 #pragma pixel PSMain
 
-#include "StandardVertex.hlsli"
+#include "LitInput.hlsli"
 
 cbuffer MaterialConstants : register(b2)
 {
@@ -40,7 +40,7 @@ StructuredBuffer<uint> terrainDecalLookup : register(t9);
 Texture2DArray<float4>  terrainDecalGroups[DECAL_GROUP_COUNT] : register(t10);
 
 SamplerState materialSampler : register(s0);
-SamplerState decalSampler : register(s1);
+SamplerState decalSampler : register(s2);
 
 static const uint BASE_COLOR_SLOT = 0u;
 static const uint NORMAL_SLOT = 1u;

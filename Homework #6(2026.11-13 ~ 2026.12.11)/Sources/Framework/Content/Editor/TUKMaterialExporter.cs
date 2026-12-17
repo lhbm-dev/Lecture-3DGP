@@ -277,7 +277,7 @@ namespace TUK.Editor
          */
         internal static MaterialData GetMetaData(Material current)
         {
-            return GetMetaData(current, "Shaders/Standard.vert.cso", "", "", "", "Shaders/Standard.frag.cso");
+            return GetMetaData(current, "Shaders/Lit.vert.cso", "", "", "", "Shaders/Lit.frag.cso");
         }
 
         /**

@@ -37,7 +37,7 @@ cbuffer BillboardConstants : register(b2)
 };
 
 Texture2D<float4> billboardTexture : register(t0);
-SamplerState      linearClamp : register(s1);
+SamplerState      pointClamp : register(s2);
 
 /**
  * @struct VSOutput
@@ -114,7 +114,7 @@ VSOutput VSMain()
 float4 PSMain(GSOutput input)
 	: SV_TARGET
 {
-	float4 texColor = billboardTexture.Sample(linearClamp, input.uv);
+	float4 texColor = billboardTexture.Sample(pointClamp, input.uv);
 	float4 finalColor = texColor * input.color;
 	clip(finalColor.a - 0.01f);
 
