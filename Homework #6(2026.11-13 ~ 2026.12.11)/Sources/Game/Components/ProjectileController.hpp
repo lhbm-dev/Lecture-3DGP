@@ -11,6 +11,13 @@
 #include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
 
+#ifdef _DEBUG
+namespace TUK
+{
+	class MaterialAsset;
+}
+#endif
+
 /**
  * @class ProjectileController
  * @brief 발사체 이동, 명중 판정과 피격 대상 처리 기능을 제공합니다.
@@ -29,6 +36,26 @@ public:
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
 	 */
 	void OnUpdate(TUK::SystemContext&) override;
+
+#ifdef _DEBUG
+	/**
+	 * @brief 발사체의 포구 기준점과 비행·예측 궤적 기즈모를 그리는 단계에서 호출됩니다.
+	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
+	 */
+	void OnDrawGizmos(TUK::SystemContext& context) override;
+
+	/**
+	 * @brief 발사체 궤적 및 포구 디버그 기즈모 표시가 활성화되어 있는지 반환합니다.
+	 * @return 발사체 디버그 기즈모가 켜져 있으면 참
+	 */
+	[[nodiscard]] static bool IsDebugGizmoEnabled() noexcept;
+
+	/**
+	 * @brief 발사체 궤적 및 포구 디버그 기즈모 표시 여부를 설정합니다.
+	 * @param[in] enabled 발사체 디버그 기즈모를 표시하려면 참
+	 */
+	static void SetDebugGizmoEnabled(bool enabled) noexcept;
+#endif
 
 	/**
 	 * @brief 지정한 방향으로 발사체를 조준할 회전을 계산합니다.
@@ -303,6 +330,18 @@ private:
 	 * @brief 발사체가 생성된 뒤 누적된 경과 시간.
 	 */
 	TUK::F32 elapsedTime = 0.0f;
+#ifdef _DEBUG
+
+	/**
+	 * @brief 발사체 궤적 디버그 선분 렌더링에 사용하는 머티리얼.
+	 */
+	const TUK::MaterialAsset* debugGizmoMaterial = nullptr;
+
+	/**
+	 * @brief 발사체 궤적 및 포구 디버그 기즈모 표시 여부.
+	 */
+	static inline bool debugGizmoEnabled = false;
+#endif
 };
 
 inline const TUK::Vector3D<TUK::F32>& ProjectileController::GetLaunchPosition() const noexcept
@@ -428,3 +467,15 @@ inline void ProjectileController::SetElapsedTime(TUK::F32 value) noexcept
 {
 	elapsedTime = value;
 }
+
+#ifdef _DEBUG
+inline bool ProjectileController::IsDebugGizmoEnabled() noexcept
+{
+	return debugGizmoEnabled;
+}
+
+inline void ProjectileController::SetDebugGizmoEnabled(bool enabled) noexcept
+{
+	debugGizmoEnabled = enabled;
+}
+#endif

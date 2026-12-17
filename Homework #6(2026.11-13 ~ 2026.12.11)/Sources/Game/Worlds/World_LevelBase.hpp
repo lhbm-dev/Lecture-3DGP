@@ -349,6 +349,63 @@ private:
 	 */
 	static constexpr std::string_view LOD_DEBUG_TOGGLE_ACTION_NAME = "ToggleLODDebugColor";
 
+#ifdef _DEBUG
+	/**
+	 * @brief 적군 반경 디버그 기즈모 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_ENEMY_RANGE_ACTION_NAME = "DebugToggleEnemyRange";
+
+	/**
+	 * @brief 메시 LOD 디버그 표시 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_LOD_ACTION_NAME = "DebugToggleMeshLOD";
+
+	/**
+	 * @brief 메시 경계 상자 기즈모 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_MESH_BOUNDS_ACTION_NAME = "DebugToggleMeshBounds";
+
+	/**
+	 * @brief 충돌체 기즈모 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_COLLIDER_ACTION_NAME = "DebugToggleColliderGizmos";
+
+	/**
+	 * @brief 테셀레이션 와이어프레임 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_TESSELLATION_ACTION_NAME = "DebugToggleTessellation";
+
+	/**
+	 * @brief 적군 외곽선 투시 표시 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_ENEMY_OUTLINE_ACTION_NAME = "DebugToggleEnemyOutline";
+
+	/**
+	 * @brief 적군 AI 표적 추적선 및 조준선 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_AI_AIM_ACTION_NAME = "DebugToggleAIAimLine";
+
+	/**
+	 * @brief 렌더·컬링·LOD 통계 HUD 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_RENDER_STATS_ACTION_NAME = "DebugToggleRenderStats";
+
+	/**
+	 * @brief 발사체 궤적 및 포구 기즈모 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view DEBUG_PROJECTILE_RAY_ACTION_NAME = "DebugToggleProjectileRay";
+
+	/**
+	 * @brief 좌측 디버그 안내 HUD에 표시할 토글 항목 수.
+	 */
+	static constexpr TUK::USize DEBUG_HUD_LINE_COUNT = 9;
+
+	/**
+	 * @brief 렌더·LOD 통계 HUD에 표시할 줄 수.
+	 */
+	static constexpr TUK::USize DEBUG_STATS_LINE_COUNT = 2;
+#endif
+
 	/**
 	 * @brief 플레이어 사망 후 게임 오버 화면으로 전환하기 전 대기 시간(초).
 	 */
@@ -463,6 +520,32 @@ private:
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 */
 	void UpdateStageTimerHud(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 화면 좌상단의 FPS 표시 위치와 초당 프레임 수치를 갱신합니다.
+	 * @param[in] context 디스플레이와 경과 시간에 접근할 시스템 컨텍스트
+	 */
+	void UpdateFpsHud(const TUK::SystemContext& context);
+
+#ifdef _DEBUG
+	/**
+	 * @brief 화면 좌측의 디버그 토글 안내 텍스트 위치와 활성 상태를 갱신합니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 */
+	void UpdateDebugOverlayHud(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 화면 좌측의 메시 렌더·컬링·LOD 통계 텍스트를 갱신합니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 */
+	void UpdateDebugStatsHud(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 적군 액터와 하위 메시의 외곽선을 건물 뒤 투시 포함으로 그립니다.
+	 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
+	 */
+	void RenderEnemyOutlineGizmos(TUK::SystemContext& context);
+#endif
 
 	/**
 	 * @brief 내구도 게이지의 표시 시간을 연장하고 나타나는 전환을 시작합니다.
@@ -650,14 +733,86 @@ private:
 	TUK::F32 healthGaugeDisplayRemaining = 0.0f;
 
 	/**
-	 * @brief 스테이지 제한 시간을 표시하는 상단 타이머 텍스트 뷰.
+	 * @brief 스테이지 제한 시간 문자열의 고정 문자 슬롯 수("MM:SS,mmm").
 	 */
-	TUK::TextView* stageTimerTextView = nullptr;
+	static constexpr TUK::USize STAGE_TIMER_CHAR_COUNT = 9;
+
+	/**
+	 * @brief 스테이지 제한 시간을 고정폭으로 표시하는 문자별 텍스트 뷰.
+	 */
+	std::array<TUK::TextView*, STAGE_TIMER_CHAR_COUNT> stageTimerCharViews{};
+
+	/**
+	 * @brief 타이머의 각 문자 슬롯이 차지하는 고정 가로 폭(픽셀).
+	 */
+	std::array<TUK::F32, STAGE_TIMER_CHAR_COUNT> stageTimerCharWidths{};
+
+	/**
+	 * @brief 각 타이머 슬롯에 마지막으로 설정한 문자 캐시.
+	 */
+	std::array<char, STAGE_TIMER_CHAR_COUNT> stageTimerLastChars{};
 
 	/**
 	 * @brief 스테이지 타이머의 영문 라벨을 표시하는 텍스트 뷰.
 	 */
 	TUK::TextView* stageTimerLabelTextView = nullptr;
+
+	/**
+	 * @brief 화면 좌상단에 FPS 라벨을 표시하는 텍스트 뷰.
+	 */
+	TUK::TextView* fpsLabelTextView = nullptr;
+
+	/**
+	 * @brief 화면 좌상단에 초당 프레임 수치를 표시하는 텍스트 뷰.
+	 */
+	TUK::TextView* fpsValueTextView = nullptr;
+
+	/**
+	 * @brief 평균 FPS 계산을 위해 누적 중인 비배율 경과 시간(초).
+	 */
+	TUK::F32 fpsAccumulatedTime = 0.0f;
+
+	/**
+	 * @brief 평균 FPS 계산을 위해 누적 중인 프레임 수.
+	 */
+	TUK::U32 fpsAccumulatedFrames = 0;
+
+	/**
+	 * @brief 마지막으로 HUD에 출력한 초당 프레임 수치.
+	 */
+	TUK::F32 displayedFps = 0.0f;
+
+#ifdef _DEBUG
+	/**
+	 * @brief 화면 좌측에 디버그 키 안내와 활성 상태를 표시하는 텍스트 뷰 목록.
+	 */
+	std::array<TUK::TextView*, DEBUG_HUD_LINE_COUNT> debugHudTextViews{};
+
+	/**
+	 * @brief 화면 좌측 하단에 메시 렌더·컬링·LOD 통계를 표시하는 텍스트 뷰 목록.
+	 */
+	std::array<TUK::TextView*, DEBUG_STATS_LINE_COUNT> debugStatsTextViews{};
+
+	/**
+	 * @brief 가시 영역의 적군 외곽선을 그리는 디버그 그래픽 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> enemyOutlineVisiblePipeline;
+
+	/**
+	 * @brief 건물이나 지형 뒤에 가려진 적군 외곽선을 투시해 그리는 디버그 그래픽 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> enemyOutlineOccludedPipeline;
+
+	/**
+	 * @brief 적군 외곽선 투시 디버그 표시 활성화 여부.
+	 */
+	bool debugEnemyOutlineEnabled = false;
+
+	/**
+	 * @brief 렌더·컬링·LOD 통계 HUD 표시 활성화 여부.
+	 */
+	bool debugRenderStatsEnabled = false;
+#endif
 
 	/**
 	 * @brief 적 파괴 시 상단 중앙에 남은 적 수를 알리는 텍스트 뷰.

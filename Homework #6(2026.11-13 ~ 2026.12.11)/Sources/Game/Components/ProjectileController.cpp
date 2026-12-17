@@ -6,6 +6,11 @@
 #include "Precompiled.hpp"
 #include "ProjectileController.hpp"
 
+#ifdef _DEBUG
+	#include <algorithm>
+	#include <array>
+#endif
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
@@ -195,3 +200,80 @@ Vector3D<F32> ProjectileController::ComputeVelocityAt(F32 time) const noexcept
 	velocity.SetY(velocity.GetY() + gravity * time);
 	return velocity;
 }
+
+#ifdef _DEBUG
+void ProjectileController::OnDrawGizmos(SystemContext& context)
+{
+	if (!debugGizmoEnabled)
+	{
+		return;
+	}
+
+	if (!debugGizmoMaterial)
+	{
+		if (AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>())
+		{
+			debugGizmoMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/DebugCollider.tukmat");
+		}
+	}
+
+	if (!debugGizmoMaterial)
+	{
+		return;
+	}
+
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+	if (!renderSubsystem)
+	{
+		return;
+	}
+
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+
+	constexpr F32                      MUZZLE_HALF = 0.65f;
+	const std::array<Vector3D<F32>, 6> muzzleCross{
+		launchPosition + Vector3D<F32>{ -MUZZLE_HALF, 0.0f, 0.0f },
+		launchPosition + Vector3D<F32>{ MUZZLE_HALF, 0.0f, 0.0f },
+		launchPosition + Vector3D<F32>{ 0.0f, -MUZZLE_HALF, 0.0f },
+		launchPosition + Vector3D<F32>{ 0.0f, MUZZLE_HALF, 0.0f },
+		launchPosition + Vector3D<F32>{ 0.0f, 0.0f, -MUZZLE_HALF },
+		launchPosition + Vector3D<F32>{ 0.0f, 0.0f, MUZZLE_HALF }
+	};
+	const ColorRGBA<F32> MUZZLE_COLOR{ 1.0f, 0.92f, 0.25f, 1.0f };
+	MeshRenderer::DrawDebugLines(commandBuffer, debugGizmoMaterial, MUZZLE_COLOR, muzzleCross);
+
+	if (elapsedTime > 0.001f)
+	{
+		constexpr U32                                TRAIL_SEGMENTS = 10;
+		std::array<Vector3D<F32>, TRAIL_SEGMENTS * 2> trailVertices{};
+		for (U32 segment = 0; segment < TRAIL_SEGMENTS; ++segment)
+		{
+			const F32 t0 = elapsedTime * (static_cast<F32>(segment) / static_cast<F32>(TRAIL_SEGMENTS));
+			const F32 t1 = elapsedTime * (static_cast<F32>(segment + 1) / static_cast<F32>(TRAIL_SEGMENTS));
+			trailVertices[segment * 2] = ComputePositionAt(t0);
+			trailVertices[segment * 2 + 1] = ComputePositionAt(t1);
+		}
+
+		const ColorRGBA<F32> TRAIL_COLOR{ 0.55f, 1.0f, 0.30f, 1.0f };
+		MeshRenderer::DrawDebugLines(commandBuffer, debugGizmoMaterial, TRAIL_COLOR, trailVertices);
+	}
+
+	const F32 endTime = std::min(lifetime, elapsedTime + 1.5f);
+	if (endTime > elapsedTime + 0.001f)
+	{
+		constexpr U32                                    PREDICT_SEGMENTS = 14;
+		std::array<Vector3D<F32>, PREDICT_SEGMENTS * 2> predictVertices{};
+		const F32                                        span = endTime - elapsedTime;
+		for (U32 segment = 0; segment < PREDICT_SEGMENTS; ++segment)
+		{
+			const F32 t0 = elapsedTime + span * (static_cast<F32>(segment) / static_cast<F32>(PREDICT_SEGMENTS));
+			const F32 t1 = elapsedTime + span * (static_cast<F32>(segment + 1) / static_cast<F32>(PREDICT_SEGMENTS));
+			predictVertices[segment * 2] = ComputePositionAt(t0);
+			predictVertices[segment * 2 + 1] = ComputePositionAt(t1);
+		}
+
+		const ColorRGBA<F32> PREDICT_COLOR{ 0.20f, 0.92f, 1.0f, 1.0f };
+		MeshRenderer::DrawDebugLines(commandBuffer, debugGizmoMaterial, PREDICT_COLOR, predictVertices);
+	}
+}
+#endif

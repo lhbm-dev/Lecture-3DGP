@@ -43,7 +43,7 @@ namespace
 	/**
 	 * @brief 로딩 문구를 출력할 글꼴 크기.
 	 */
-	constexpr F32 LOADING_FONT_SIZE = 36.0f;
+	constexpr F32 LOADING_FONT_SIZE = 64.0f;
 
 	/**
 	 * @brief 비트맵 글꼴에서 지정한 ASCII 문자에 대응하는 글리프 데이터를 찾습니다.

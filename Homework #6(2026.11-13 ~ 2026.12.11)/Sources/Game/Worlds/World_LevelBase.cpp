@@ -8,6 +8,7 @@
 
 #include <cmath>
 #include <format>
+#include <numbers>
 
 #include "../Actors/CombatActor.hpp"
 
@@ -535,8 +536,15 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	isGameOver = false;
 	resultWorld = nullptr;
 	stageTimeRemaining = STAGE_TIME_LIMIT_SECONDS;
-	stageTimerTextView = nullptr;
+	stageTimerCharViews.fill(nullptr);
+	stageTimerCharWidths.fill(0.0f);
+	stageTimerLastChars.fill('\0');
 	stageTimerLabelTextView = nullptr;
+	fpsLabelTextView = nullptr;
+	fpsValueTextView = nullptr;
+	fpsAccumulatedTime = 0.0f;
+	fpsAccumulatedFrames = 0;
+	displayedFps = 0.0f;
 	hudGauges.clear();
 	hpGauge = nullptr;
 	healthGaugeDisplayRemaining = 0.0f;
@@ -589,6 +597,36 @@ void World_LevelBase::OnEnter(SystemContext& context)
 				LOG_ERROR("미니맵 가장자리 그림자 파이프라인을 생성하지 못했습니다: {}", pipeline.error());
 			}
 		}
+
+#ifdef _DEBUG
+		const ShaderAsset* outlineVertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.vert.cso");
+		const ShaderAsset* outlinePixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.frag.cso");
+		if (outlineVertex && outlinePixel)
+		{
+			D3D12_GRAPHICS_PIPELINE_STATE_DESC visibleDesc =
+				outlineVertex->CreatePipelineDescription(DXGI_FORMAT_R8G8B8A8_UNORM);
+			visibleDesc.VS = outlineVertex->GetGPUShader().GetD3DBytecode();
+			visibleDesc.PS = outlinePixel->GetGPUShader().GetD3DBytecode();
+			visibleDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
+			visibleDesc.RasterizerState.CullMode = D3D12_CULL_MODE_FRONT;
+			visibleDesc.DepthStencilState.DepthEnable = TRUE;
+			visibleDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+			visibleDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(visibleDesc))
+			{
+				enemyOutlineVisiblePipeline.emplace(std::move(*pipeline));
+			}
+
+			D3D12_GRAPHICS_PIPELINE_STATE_DESC occludedDesc = visibleDesc;
+			occludedDesc.RasterizerState.FillMode = D3D12_FILL_MODE_WIREFRAME;
+			occludedDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+			occludedDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_GREATER;
+			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(occludedDesc))
+			{
+				enemyOutlineOccludedPipeline.emplace(std::move(*pipeline));
+			}
+		}
+#endif
 	}
 
 	totalEnemyCount = CreateLevel(context, assets);
@@ -644,7 +682,123 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			const bool enabled = !MeshRenderer::IsLODDebugColorEnabled();
 			MeshRenderer::SetLODDebugColorEnabled(enabled);
 			LOG_INFO("메시 LOD 디버그 색상 표시: {}", enabled ? "켜짐" : "꺼짐");
+#ifdef _DEBUG
+			UpdateDebugOverlayHud(GetSystemContext());
+#endif
 		});
+
+#ifdef _DEBUG
+	TargetTracker::SetDebugRangeEnabled(false);
+	TargetTracker::SetDebugAimLineEnabled(false);
+	MeshRenderer::SetLODDebugColorEnabled(false);
+	MeshRenderer::SetBoundsGizmoEnabled(false);
+	MeshRenderer::SetTessellationDebugEnabled(false);
+	MeshRenderer::ResetDebugRenderStats();
+	Collider::SetDebugGizmosEnabled(false);
+	ProjectileController::SetDebugGizmoEnabled(false);
+	debugEnemyOutlineEnabled = false;
+	debugRenderStatsEnabled = false;
+	UpdateDebugOverlayHud(context);
+	UpdateDebugStatsHud(context);
+
+	const auto registerDebugToggle =
+		[this, input](std::string_view actionName, KeyCode key, auto onToggle)
+	{
+		InputAction* action = input->AddAction(actionName);
+		action->AddButtonBinding(key);
+		action->OnStarted().AddListener(
+			[this, input, key, onToggle](const InputActionContext&)
+			{
+				if (isGameOver || !input->IsKeyPressed(key))
+				{
+					return;
+				}
+
+				onToggle();
+				UpdateDebugOverlayHud(GetSystemContext());
+			});
+	};
+
+	registerDebugToggle(
+		DEBUG_ENEMY_RANGE_ACTION_NAME,
+		KeyCode::D1,
+		[]()
+		{
+			const bool enabled = !TargetTracker::IsDebugRangeEnabled();
+			TargetTracker::SetDebugRangeEnabled(enabled);
+			LOG_INFO("디버그 적군 반경 기즈모: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_LOD_ACTION_NAME,
+		KeyCode::D2,
+		[]()
+		{
+			const bool enabled = !MeshRenderer::IsLODDebugColorEnabled();
+			MeshRenderer::SetLODDebugColorEnabled(enabled);
+			LOG_INFO("디버그 메시 LOD 색상 표시: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_MESH_BOUNDS_ACTION_NAME,
+		KeyCode::D3,
+		[]()
+		{
+			const bool enabled = !MeshRenderer::IsBoundsGizmoEnabled();
+			MeshRenderer::SetBoundsGizmoEnabled(enabled);
+			LOG_INFO("디버그 메시 경계 기즈모: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_COLLIDER_ACTION_NAME,
+		KeyCode::D4,
+		[]()
+		{
+			const bool enabled = !Collider::IsDebugGizmosEnabled();
+			Collider::SetDebugGizmosEnabled(enabled);
+			LOG_INFO("디버그 충돌체 기즈모: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_TESSELLATION_ACTION_NAME,
+		KeyCode::D5,
+		[]()
+		{
+			const bool enabled = !MeshRenderer::IsTessellationDebugEnabled();
+			MeshRenderer::SetTessellationDebugEnabled(enabled);
+			LOG_INFO("디버그 테셀레이션 와이어프레임: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_ENEMY_OUTLINE_ACTION_NAME,
+		KeyCode::D6,
+		[this]()
+		{
+			debugEnemyOutlineEnabled = !debugEnemyOutlineEnabled;
+			LOG_INFO("디버그 적군 외곽선(투시): {}", debugEnemyOutlineEnabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_AI_AIM_ACTION_NAME,
+		KeyCode::D7,
+		[]()
+		{
+			const bool enabled = !TargetTracker::IsDebugAimLineEnabled();
+			TargetTracker::SetDebugAimLineEnabled(enabled);
+			LOG_INFO("디버그 AI 추적·조준선: {}", enabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_RENDER_STATS_ACTION_NAME,
+		KeyCode::D8,
+		[this]()
+		{
+			debugRenderStatsEnabled = !debugRenderStatsEnabled;
+			LOG_INFO("디버그 렌더·LOD 통계: {}", debugRenderStatsEnabled ? "켜짐" : "꺼짐");
+		});
+	registerDebugToggle(
+		DEBUG_PROJECTILE_RAY_ACTION_NAME,
+		KeyCode::D9,
+		[]()
+		{
+			const bool enabled = !ProjectileController::IsDebugGizmoEnabled();
+			ProjectileController::SetDebugGizmoEnabled(enabled);
+			LOG_INFO("디버그 발사체 궤적·포구 기즈모: {}", enabled ? "켜짐" : "꺼짐");
+		});
+#endif
 
 	if (InputAction* cancelAction = input->GetAction("Cancel"))
 	{
@@ -667,6 +821,12 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	if (timeScaleBeforePause)
 	{
 		UpdateStageTimerHud(context);
+		UpdateFpsHud(context);
+#ifdef _DEBUG
+		UpdateDebugOverlayHud(context);
+		UpdateDebugStatsHud(context);
+		MeshRenderer::ResetDebugRenderStats();
+#endif
 		return;
 	}
 
@@ -685,6 +845,12 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	}
 
 	UpdateStageTimerHud(context);
+	UpdateFpsHud(context);
+#ifdef _DEBUG
+	UpdateDebugOverlayHud(context);
+	UpdateDebugStatsHud(context);
+	MeshRenderer::ResetDebugRenderStats();
+#endif
 
 	const bool isStageInProgress = isStageUnresolved && enemyCount != 0;
 	const bool hasStageTimedOut = stageTimeRemaining <= 0.0;
@@ -767,6 +933,30 @@ void World_LevelBase::OnExit(SystemContext& context)
 	input->RemoveAction(MINIMAP_TOGGLE_ACTION_NAME);
 	input->RemoveAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
 	MeshRenderer::SetLODDebugColorEnabled(false);
+#ifdef _DEBUG
+	input->RemoveAction(DEBUG_ENEMY_RANGE_ACTION_NAME);
+	input->RemoveAction(DEBUG_LOD_ACTION_NAME);
+	input->RemoveAction(DEBUG_MESH_BOUNDS_ACTION_NAME);
+	input->RemoveAction(DEBUG_COLLIDER_ACTION_NAME);
+	input->RemoveAction(DEBUG_TESSELLATION_ACTION_NAME);
+	input->RemoveAction(DEBUG_ENEMY_OUTLINE_ACTION_NAME);
+	input->RemoveAction(DEBUG_AI_AIM_ACTION_NAME);
+	input->RemoveAction(DEBUG_RENDER_STATS_ACTION_NAME);
+	input->RemoveAction(DEBUG_PROJECTILE_RAY_ACTION_NAME);
+	TargetTracker::SetDebugRangeEnabled(false);
+	TargetTracker::SetDebugAimLineEnabled(false);
+	MeshRenderer::SetBoundsGizmoEnabled(false);
+	MeshRenderer::SetTessellationDebugEnabled(false);
+	MeshRenderer::ResetDebugRenderStats();
+	Collider::SetDebugGizmosEnabled(false);
+	ProjectileController::SetDebugGizmoEnabled(false);
+	debugEnemyOutlineEnabled = false;
+	debugRenderStatsEnabled = false;
+	enemyOutlineVisiblePipeline.reset();
+	enemyOutlineOccludedPipeline.reset();
+	debugHudTextViews.fill(nullptr);
+	debugStatsTextViews.fill(nullptr);
+#endif
 	ResumeGameplay(context);
 
 	if (cancelListenerId != -1)
@@ -780,8 +970,15 @@ void World_LevelBase::OnExit(SystemContext& context)
 	}
 
 	hpGauge = nullptr;
-	stageTimerTextView = nullptr;
+	stageTimerCharViews.fill(nullptr);
+	stageTimerCharWidths.fill(0.0f);
+	stageTimerLastChars.fill('\0');
 	stageTimerLabelTextView = nullptr;
+	fpsLabelTextView = nullptr;
+	fpsValueTextView = nullptr;
+	fpsAccumulatedTime = 0.0f;
+	fpsAccumulatedFrames = 0;
+	displayedFps = 0.0f;
 	enemyRemainingTextView = nullptr;
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
@@ -884,6 +1081,10 @@ void World_LevelBase::OnRenderTransparent(SystemContext& context)
 
 void World_LevelBase::OnRenderOverlay(SystemContext& context)
 {
+#ifdef _DEBUG
+	RenderEnemyOutlineGizmos(context);
+#endif
+
 	if (!minimapShadowPipeline || !minimapCamera || minimapCamera->IsDestroyed())
 	{
 		return;
@@ -1667,9 +1868,10 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 	constexpr F32   HEALTH_GAUGE_EXTRA_Y = 24.0f;
 
 	constexpr std::string_view TIMER_LABEL = "TIME:";
+	constexpr std::string_view FPS_LABEL = "FPS:";
 	constexpr F32              TIMER_DEFAULT_LABEL_WIDTH = 96.0f;
-	constexpr F32              TIMER_DEFAULT_VALUE_WIDTH = 128.0f;
-	constexpr F32              TIMER_DIGIT_COUNT = 7.0f;
+	constexpr F32              FPS_DEFAULT_LABEL_WIDTH = 64.0f;
+	constexpr F32              FPS_VALUE_WIDTH = 128.0f;
 	constexpr F32              TIMER_HEIGHT = 32.0f;
 	constexpr F32              TIMER_FONT_SIZE = 26.0f;
 
@@ -1719,29 +1921,46 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 	};
 
 	F32 timerLabelWidth = TIMER_DEFAULT_LABEL_WIDTH;
-	F32 timerValueWidth = TIMER_DEFAULT_VALUE_WIDTH;
+	F32 fpsLabelWidth = FPS_DEFAULT_LABEL_WIDTH;
+	F32 digitWidth = 18.0f;
+	F32 colonWidth = 10.0f;
+	F32 commaWidth = 10.0f;
 
 	if (font)
 	{
 		F32 digitAdvance = 0.0f;
-		F32 separatorAdvance = 0.0f;
+		F32 colonAdvance = 0.0f;
+		F32 commaAdvance = 0.0f;
 		F32 labelAdvance = 0.0f;
+		F32 fpsLabelAdvance = 0.0f;
 
 		for (const FontCharacterData& character : font->GetCharacters())
 		{
-			if (character.unicode < 128 &&
-				TIMER_LABEL.find(static_cast<char>(character.unicode)) != std::string_view::npos)
+			if (character.unicode < 128)
 			{
-				labelAdvance += character.advance;
+				const char ascii = static_cast<char>(character.unicode);
+				if (TIMER_LABEL.find(ascii) != std::string_view::npos)
+				{
+					labelAdvance += character.advance;
+				}
+
+				if (FPS_LABEL.find(ascii) != std::string_view::npos)
+				{
+					fpsLabelAdvance += character.advance;
+				}
 			}
 
 			if (character.unicode >= U'0' && character.unicode <= U'9')
 			{
 				digitAdvance = std::max(digitAdvance, character.advance);
 			}
-			else if (character.unicode == U':' || character.unicode == U',')
+			else if (character.unicode == U':')
 			{
-				separatorAdvance += character.advance;
+				colonAdvance = character.advance;
+			}
+			else if (character.unicode == U',')
+			{
+				commaAdvance = character.advance;
 			}
 		}
 
@@ -1749,16 +1968,87 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		const F32 FONT_SCALE = POINT_SIZE > 0.0f ? TIMER_FONT_SIZE / POINT_SIZE : 1.0f;
 
 		timerLabelWidth = labelAdvance * FONT_SCALE;
-		timerValueWidth = (TIMER_DIGIT_COUNT * digitAdvance + separatorAdvance) * FONT_SCALE;
+		if (fpsLabelAdvance > 0.0f)
+		{
+			fpsLabelWidth = fpsLabelAdvance * FONT_SCALE;
+		}
+		if (digitAdvance > 0.0f)
+		{
+			digitWidth = digitAdvance * FONT_SCALE;
+		}
+
+		if (colonAdvance > 0.0f)
+		{
+			colonWidth = colonAdvance * FONT_SCALE;
+		}
+
+		if (commaAdvance > 0.0f)
+		{
+			commaWidth = commaAdvance * FONT_SCALE;
+		}
 	}
 
 	stageTimerLabelTextView = createTextView("Stage Timer Label", 0.0f, timerLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
 	stageTimerLabelTextView->SetHorizontalAlignment(TextHorizontalAlignment::RIGHT);
 	stageTimerLabelTextView->SetText(std::string(TIMER_LABEL));
 
-	stageTimerTextView = createTextView("Stage Timer", 0.0f, timerValueWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
-	stageTimerTextView->SetHorizontalAlignment(TextHorizontalAlignment::RIGHT);
+	stageTimerCharWidths = {
+		digitWidth, digitWidth, colonWidth,
+		digitWidth, digitWidth, commaWidth,
+		digitWidth, digitWidth, digitWidth
+	};
+	for (USize index = 0; index < STAGE_TIMER_CHAR_COUNT; ++index)
+	{
+		stageTimerCharViews[index] = createTextView(
+			std::format("Stage Timer Char {}", index),
+			0.0f,
+			stageTimerCharWidths[index],
+			TIMER_HEIGHT,
+			TIMER_FONT_SIZE);
+		stageTimerCharViews[index]->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+	}
+
 	UpdateStageTimerHud(context);
+
+	fpsLabelTextView = createTextView("FPS Label", 0.0f, fpsLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	fpsLabelTextView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
+	fpsLabelTextView->SetText(std::string(FPS_LABEL));
+
+	fpsValueTextView = createTextView("FPS Value", 0.0f, FPS_VALUE_WIDTH, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	fpsValueTextView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
+	fpsValueTextView->SetText("0.0");
+	UpdateFpsHud(context);
+
+#ifdef _DEBUG
+	constexpr F32 DEBUG_HUD_WIDTH = 320.0f;
+	constexpr F32 DEBUG_HUD_ROW_HEIGHT = 22.0f;
+	constexpr F32 DEBUG_HUD_FONT_SIZE = 16.0f;
+	for (USize index = 0; index < DEBUG_HUD_LINE_COUNT; ++index)
+	{
+		debugHudTextViews[index] = createTextView(
+			std::format("Debug Overlay {}", index + 1),
+			0.0f,
+			DEBUG_HUD_WIDTH,
+			DEBUG_HUD_ROW_HEIGHT,
+			DEBUG_HUD_FONT_SIZE);
+		debugHudTextViews[index]->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
+	}
+
+	for (USize index = 0; index < DEBUG_STATS_LINE_COUNT; ++index)
+	{
+		debugStatsTextViews[index] = createTextView(
+			std::format("Debug Stats {}", index + 1),
+			0.0f,
+			DEBUG_HUD_WIDTH + 60.0f,
+			DEBUG_HUD_ROW_HEIGHT,
+			DEBUG_HUD_FONT_SIZE);
+		debugStatsTextViews[index]->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
+		debugStatsTextViews[index]->GetOwner()->SetEnabled(false);
+	}
+
+	UpdateDebugOverlayHud(context);
+	UpdateDebugStatsHud(context);
+#endif
 
 	enemyRemainingTextView = createTextView(
 		"Remaining Enemy Text", BANNER_OFFSET_Y, BANNER_WIDTH, BANNER_HEIGHT, BANNER_FONT_SIZE);
@@ -1767,7 +2057,7 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 void World_LevelBase::UpdateStageTimerHud(const SystemContext& context)
 {
-	if (!stageTimerTextView || stageTimerTextView->IsDestroyed())
+	if (!stageTimerCharViews[0] || stageTimerCharViews[0]->IsDestroyed())
 	{
 		return;
 	}
@@ -1783,47 +2073,414 @@ void World_LevelBase::UpdateStageTimerHud(const SystemContext& context)
 
 	constexpr F32 TIMER_MARGIN = 24.0f;
 	constexpr F32 TIMER_LABEL_GAP = 8.0f;
+	constexpr F32 TIMER_BASE_FONT_SIZE = 26.0f;
+	constexpr F32 TIMER_HEIGHT = 32.0f;
 
 	const Vector2D<I32> clientSize = display->GetClientSize();
-	Transform*         transform = stageTimerTextView->GetTransform();
+	const F32           CENTER_Y = TIMER_MARGIN + (TIMER_HEIGHT - static_cast<F32>(clientSize.GetY())) * 0.5f;
 
-	const Vector3D<F32>& scale = transform->GetLocalScale();
-	const F32            CENTER_Y = TIMER_MARGIN + (scale.GetY() - static_cast<F32>(clientSize.GetY())) * 0.5f;
-	F32                  valueCenterX = 0.0f;
+	F32 totalValueWidth = 0.0f;
+	for (F32 charWidth : stageTimerCharWidths)
+	{
+		totalValueWidth += charWidth;
+	}
+
+	F32 labelWidth = 0.0f;
+	if (stageTimerLabelTextView && !stageTimerLabelTextView->IsDestroyed())
+	{
+		labelWidth = stageTimerLabelTextView->GetTransform()->GetLocalScale().GetX();
+	}
+
+	const F32 TOTAL_BLOCK_WIDTH = labelWidth + (labelWidth > 0.0f ? TIMER_LABEL_GAP : 0.0f) + totalValueWidth;
+	const F32 BLOCK_LEFT = -TOTAL_BLOCK_WIDTH * 0.5f;
 
 	if (stageTimerLabelTextView && !stageTimerLabelTextView->IsDestroyed())
 	{
-		Transform* labelTransform = stageTimerLabelTextView->GetTransform();
-		const F32  LABEL_WIDTH = labelTransform->GetLocalScale().GetX();
-		const F32  LABEL_CENTER_X = -(scale.GetX() + TIMER_LABEL_GAP) * 0.5f;
-
-		labelTransform->SetLocalPosition(Vector3D<F32>(LABEL_CENTER_X, CENTER_Y, 0.0f));
-		valueCenterX = (LABEL_WIDTH + TIMER_LABEL_GAP) * 0.5f;
+		const F32 LABEL_CENTER_X = BLOCK_LEFT + labelWidth * 0.5f;
+		stageTimerLabelTextView->GetTransform()->SetLocalPosition(Vector3D<F32>(LABEL_CENTER_X, CENTER_Y, 0.0f));
 	}
 
-	transform->SetLocalPosition(Vector3D<F32>(valueCenterX, CENTER_Y, 0.0f));
+	F32 cursorX = BLOCK_LEFT + labelWidth + (labelWidth > 0.0f ? TIMER_LABEL_GAP : 0.0f);
+	for (USize index = 0; index < STAGE_TIMER_CHAR_COUNT; ++index)
+	{
+		TextView* charView = stageTimerCharViews[index];
+		const F32 charWidth = stageTimerCharWidths[index];
+		if (charView && !charView->IsDestroyed())
+		{
+			charView->GetTransform()->SetLocalPosition(Vector3D<F32>(cursorX + charWidth * 0.5f, CENTER_Y, 0.0f));
+		}
+
+		cursorX += charWidth;
+	}
 
 	constexpr I32 MILLISECONDS_PER_SECOND = 1000;
 	constexpr I32 MILLISECONDS_PER_MINUTE = 60 * MILLISECONDS_PER_SECOND;
-	constexpr I32 MINUTE_WARNING_DURATION = 600;
-	constexpr I32 FINAL_WARNING_START = 30 * MILLISECONDS_PER_SECOND;
+	constexpr I32 MINUTE_PULSE_DURATION = 1200;
+	constexpr I32 CAUTION_WARNING_START = 30 * MILLISECONDS_PER_SECOND;
+	constexpr I32 CRITICAL_WARNING_START = 10 * MILLISECONDS_PER_SECOND;
 	constexpr I32 TIME_LIMIT = STAGE_TIME_LIMIT_SECONDS * MILLISECONDS_PER_SECOND;
 
-	const I32 REMAINING = static_cast<I32>(std::ceil(stageTimeRemaining * MILLISECONDS_PER_SECOND));
-	const I32 ELAPSED = TIME_LIMIT - REMAINING;
+	const I32 REMAINING = std::max(0, static_cast<I32>(std::ceil(stageTimeRemaining * MILLISECONDS_PER_SECOND)));
+	const I32 ELAPSED = std::max(0, TIME_LIMIT - REMAINING);
 	const I32 MINUTES = REMAINING / MILLISECONDS_PER_MINUTE;
 	const I32 SECONDS = REMAINING % MILLISECONDS_PER_MINUTE / MILLISECONDS_PER_SECOND;
 	const I32 MILLISECONDS = REMAINING % MILLISECONDS_PER_SECOND;
 
-	stageTimerTextView->SetText(std::format("{:02}:{:02},{:03}", MINUTES, SECONDS, MILLISECONDS));
+	const std::string formatted = std::format("{:02}:{:02},{:03}", MINUTES, SECONDS, MILLISECONDS);
+	for (USize index = 0; index < STAGE_TIMER_CHAR_COUNT && index < formatted.size(); ++index)
+	{
+		TextView* charView = stageTimerCharViews[index];
+		if (!charView || charView->IsDestroyed())
+		{
+			continue;
+		}
 
-	const bool isMinuteWarning = ELAPSED >= MILLISECONDS_PER_MINUTE &&
-		ELAPSED % MILLISECONDS_PER_MINUTE < MINUTE_WARNING_DURATION;
-	const bool isFinalWarning = REMAINING <= FINAL_WARNING_START &&
-		(FINAL_WARNING_START - REMAINING) / MILLISECONDS_PER_SECOND % 2 == 0;
-	stageTimerTextView->SetColor(
-		isMinuteWarning || isFinalWarning ? ColorRGBA<F32>(1.0f, 0.22f, 0.18f, 1.0f) : ColorRGBA<F32>::GetWhite());
+		if (stageTimerLastChars[index] != formatted[index])
+		{
+			stageTimerLastChars[index] = formatted[index];
+			charView->SetText(std::string(1, formatted[index]));
+		}
+	}
+
+	const auto lerpColor = [](const ColorRGBA<F32>& from, const ColorRGBA<F32>& to, F32 t) noexcept
+	{
+		const F32 factor = std::clamp(t, 0.0f, 1.0f);
+		return ColorRGBA<F32>(
+			Mathf::Lerp(from.GetR(), to.GetR(), factor),
+			Mathf::Lerp(from.GetG(), to.GetG(), factor),
+			Mathf::Lerp(from.GetB(), to.GetB(), factor),
+			Mathf::Lerp(from.GetA(), to.GetA(), factor));
+	};
+
+	const ColorRGBA<F32> WHITE = ColorRGBA<F32>::GetWhite();
+	const ColorRGBA<F32> AMBER(1.0f, 0.78f, 0.30f, 1.0f);
+	const ColorRGBA<F32> CORAL(1.0f, 0.44f, 0.32f, 1.0f);
+	const ColorRGBA<F32> CRITICAL_RED(1.0f, 0.22f, 0.18f, 1.0f);
+
+	ColorRGBA<F32> timerColor = WHITE;
+	F32            fontSize = TIMER_BASE_FONT_SIZE;
+
+	if (REMAINING <= CRITICAL_WARNING_START)
+	{
+		const F32 remainingSec = static_cast<F32>(REMAINING) / static_cast<F32>(MILLISECONDS_PER_SECOND);
+		const F32 pulse = 0.5f - 0.5f * std::cos(remainingSec * 4.0f * std::numbers::pi_v<F32>);
+		timerColor = lerpColor(CRITICAL_RED, CORAL, pulse * 0.55f);
+
+		const F32 subSecond = static_cast<F32>(MILLISECONDS) / static_cast<F32>(MILLISECONDS_PER_SECOND);
+		const F32 tickBoost = std::pow(subSecond, 4.0f);
+		fontSize = TIMER_BASE_FONT_SIZE * (1.0f + 0.10f * tickBoost);
+	}
+	else if (REMAINING <= CAUTION_WARNING_START)
+	{
+		const F32 remainingSec = static_cast<F32>(REMAINING) / static_cast<F32>(MILLISECONDS_PER_SECOND);
+		const F32 pulse = 0.5f - 0.5f * std::cos(remainingSec * 2.0f * std::numbers::pi_v<F32>);
+		timerColor = lerpColor(AMBER, CORAL, pulse);
+	}
+	else if (ELAPSED >= MILLISECONDS_PER_MINUTE && ELAPSED % MILLISECONDS_PER_MINUTE < MINUTE_PULSE_DURATION)
+	{
+		const F32 progress =
+			static_cast<F32>(ELAPSED % MILLISECONDS_PER_MINUTE) / static_cast<F32>(MINUTE_PULSE_DURATION);
+		const F32 glow = std::sin(progress * std::numbers::pi_v<F32>);
+		timerColor = lerpColor(WHITE, AMBER, glow);
+	}
+
+	for (TextView* charView : stageTimerCharViews)
+	{
+		if (charView && !charView->IsDestroyed())
+		{
+			charView->SetColor(timerColor);
+			charView->SetFontSize(fontSize);
+		}
+	}
+
+	if (stageTimerLabelTextView && !stageTimerLabelTextView->IsDestroyed())
+	{
+		stageTimerLabelTextView->SetColor(lerpColor(WHITE, timerColor, 0.5f));
+	}
 }
+
+void World_LevelBase::UpdateFpsHud(const SystemContext& context)
+{
+	if (!fpsLabelTextView || fpsLabelTextView->IsDestroyed() || !fpsValueTextView || fpsValueTextView->IsDestroyed())
+	{
+		return;
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (!display)
+	{
+		return;
+	}
+
+	constexpr F32 FPS_MARGIN = 24.0f;
+	constexpr F32 FPS_LABEL_GAP = 8.0f;
+	constexpr F32 FPS_HEIGHT = 32.0f;
+	constexpr F32 FPS_REFRESH_INTERVAL = 0.25f;
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	const F32           LEFT_EDGE = -static_cast<F32>(clientSize.GetX()) * 0.5f + FPS_MARGIN;
+	const F32           CENTER_Y = FPS_MARGIN + (FPS_HEIGHT - static_cast<F32>(clientSize.GetY())) * 0.5f;
+	const F32           LABEL_WIDTH = fpsLabelTextView->GetTransform()->GetLocalScale().GetX();
+	const F32           VALUE_WIDTH = fpsValueTextView->GetTransform()->GetLocalScale().GetX();
+
+	fpsLabelTextView->GetTransform()->SetLocalPosition(Vector3D<F32>(LEFT_EDGE + LABEL_WIDTH * 0.5f, CENTER_Y, 0.0f));
+	fpsValueTextView->GetTransform()->SetLocalPosition(
+		Vector3D<F32>(LEFT_EDGE + LABEL_WIDTH + FPS_LABEL_GAP + VALUE_WIDTH * 0.5f, CENTER_Y, 0.0f));
+
+	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const F32 deltaTime = time->GetUnscaledDeltaTime();
+	if (deltaTime <= 0.0f)
+	{
+		return;
+	}
+
+	fpsAccumulatedTime += deltaTime;
+	++fpsAccumulatedFrames;
+	if (fpsAccumulatedTime >= FPS_REFRESH_INTERVAL || displayedFps <= 0.0f)
+	{
+		displayedFps = static_cast<F32>(fpsAccumulatedFrames) / fpsAccumulatedTime;
+		fpsAccumulatedTime = 0.0f;
+		fpsAccumulatedFrames = 0;
+		fpsValueTextView->SetText(std::format("{:.1f}", displayedFps));
+	}
+}
+
+#ifdef _DEBUG
+void World_LevelBase::UpdateDebugOverlayHud(const SystemContext& context)
+{
+	if (!debugHudTextViews[0] || debugHudTextViews[0]->IsDestroyed())
+	{
+		return;
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (!display)
+	{
+		return;
+	}
+
+	constexpr F32        DEBUG_MARGIN = 24.0f;
+	constexpr F32        DEBUG_TOP_OFFSET = 68.0f;
+	constexpr F32        DEBUG_ROW_HEIGHT = 22.0f;
+	constexpr F32        DEBUG_ROW_STEP = 22.0f;
+	const ColorRGBA<F32> ACTIVE_COLOR(0.55f, 1.0f, 0.45f, 0.95f);
+	const ColorRGBA<F32> INACTIVE_COLOR(0.78f, 0.80f, 0.84f, 0.78f);
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	const F32           LEFT_EDGE = -static_cast<F32>(clientSize.GetX()) * 0.5f + DEBUG_MARGIN;
+	const F32           HALF_HEIGHT = static_cast<F32>(clientSize.GetY()) * 0.5f;
+
+	const std::array<std::pair<std::string_view, bool>, DEBUG_HUD_LINE_COUNT> entries{
+		std::pair<std::string_view, bool>{ "[1] Enemy Ranges", TargetTracker::IsDebugRangeEnabled() },
+		std::pair<std::string_view, bool>{ "[2] Mesh LOD", MeshRenderer::IsLODDebugColorEnabled() },
+		std::pair<std::string_view, bool>{ "[3] Mesh Bounds", MeshRenderer::IsBoundsGizmoEnabled() },
+		std::pair<std::string_view, bool>{ "[4] Colliders", Collider::IsDebugGizmosEnabled() },
+		std::pair<std::string_view, bool>{ "[5] Tessellation", MeshRenderer::IsTessellationDebugEnabled() },
+		std::pair<std::string_view, bool>{ "[6] Enemy Outline", debugEnemyOutlineEnabled },
+		std::pair<std::string_view, bool>{ "[7] AI Aim Lines", TargetTracker::IsDebugAimLineEnabled() },
+		std::pair<std::string_view, bool>{ "[8] Render/LOD Stats", debugRenderStatsEnabled },
+		std::pair<std::string_view, bool>{ "[9] Projectile Rays", ProjectileController::IsDebugGizmoEnabled() }
+	};
+
+	for (USize index = 0; index < DEBUG_HUD_LINE_COUNT; ++index)
+	{
+		TextView* textView = debugHudTextViews[index];
+		if (!textView || textView->IsDestroyed())
+		{
+			continue;
+		}
+
+		const auto& [label, enabled] = entries[index];
+		const F32 width = textView->GetTransform()->GetLocalScale().GetX();
+		const F32 centerY =
+			DEBUG_TOP_OFFSET + static_cast<F32>(index) * DEBUG_ROW_STEP + DEBUG_ROW_HEIGHT * 0.5f - HALF_HEIGHT;
+
+		textView->GetTransform()->SetLocalPosition(Vector3D<F32>(LEFT_EDGE + width * 0.5f, centerY, 0.0f));
+		textView->SetText(std::format("{}: {}", label, enabled ? "ON" : "OFF"));
+		textView->SetColor(enabled ? ACTIVE_COLOR : INACTIVE_COLOR);
+	}
+}
+
+void World_LevelBase::UpdateDebugStatsHud(const SystemContext& context)
+{
+	if (!debugStatsTextViews[0] || debugStatsTextViews[0]->IsDestroyed())
+	{
+		return;
+	}
+
+	for (TextView* textView : debugStatsTextViews)
+	{
+		if (textView && !textView->IsDestroyed())
+		{
+			textView->GetOwner()->SetEnabled(debugRenderStatsEnabled);
+		}
+	}
+
+	if (!debugRenderStatsEnabled)
+	{
+		return;
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (!display)
+	{
+		return;
+	}
+
+	constexpr F32        DEBUG_MARGIN = 24.0f;
+	constexpr F32        DEBUG_TOP_OFFSET = 68.0f + static_cast<F32>(DEBUG_HUD_LINE_COUNT) * 22.0f + 10.0f;
+	constexpr F32        DEBUG_ROW_HEIGHT = 22.0f;
+	constexpr F32        DEBUG_ROW_STEP = 22.0f;
+	const ColorRGBA<F32> STATS_COLOR(0.72f, 0.92f, 1.0f, 0.95f);
+
+	const Vector2D<I32>         clientSize = display->GetClientSize();
+	const F32                   LEFT_EDGE = -static_cast<F32>(clientSize.GetX()) * 0.5f + DEBUG_MARGIN;
+	const F32                   HALF_HEIGHT = static_cast<F32>(clientSize.GetY()) * 0.5f;
+	const MeshDebugRenderStats& stats = MeshRenderer::GetDebugRenderStats();
+
+	const std::array<std::string, DEBUG_STATS_LINE_COUNT> lines{
+		std::format("Draw: {} | Cull F:{} S:{}", stats.drawnMeshes, stats.frustumCulled, stats.screenCulled),
+		std::format("LOD0: {} | LOD1: {} | LOD2+: {}", stats.lod0Count, stats.lod1Count, stats.lod2PlusCount)
+	};
+
+	for (USize index = 0; index < DEBUG_STATS_LINE_COUNT; ++index)
+	{
+		TextView* textView = debugStatsTextViews[index];
+		if (!textView || textView->IsDestroyed())
+		{
+			continue;
+		}
+
+		const F32 width = textView->GetTransform()->GetLocalScale().GetX();
+		const F32 centerY =
+			DEBUG_TOP_OFFSET + static_cast<F32>(index) * DEBUG_ROW_STEP + DEBUG_ROW_HEIGHT * 0.5f - HALF_HEIGHT;
+
+		textView->GetTransform()->SetLocalPosition(Vector3D<F32>(LEFT_EDGE + width * 0.5f, centerY, 0.0f));
+		textView->SetText(lines[index]);
+		textView->SetColor(STATS_COLOR);
+	}
+}
+
+void World_LevelBase::RenderEnemyOutlineGizmos(SystemContext& context)
+{
+	if (!debugEnemyOutlineEnabled || !enemyOutlineVisiblePipeline || !enemyOutlineOccludedPipeline)
+	{
+		return;
+	}
+
+	const Camera* camera = GetRenderCamera();
+	if (!camera || camera->GetProjectionType() == CameraProjectionType::ORTHOGRAPHIC)
+	{
+		return;
+	}
+
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+	if (!renderSubsystem)
+	{
+		return;
+	}
+
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+	if (commandBuffer.GetActiveTargetFormat() != DXGI_FORMAT_R8G8B8A8_UNORM)
+	{
+		return;
+	}
+
+	const BoundingFrustum* frustum = GetRenderFrustum();
+	const ColorRGBA<F32>   VISIBLE_OUTLINE_COLOR(1.0f, 0.14f, 0.14f, 1.0f);
+	const ColorRGBA<F32>   OCCLUDED_OUTLINE_COLOR(1.0f, 0.42f, 0.10f, 1.0f);
+	constexpr F32          OUTLINE_SCALE = 1.07f;
+
+	const auto isEnemyHierarchy = [](const Actor* actor) noexcept -> bool
+	{
+		for (const Transform* cursor = actor ? actor->GetTransform() : nullptr; cursor; cursor = cursor->GetParent())
+		{
+			const Actor* owner = cursor->GetOwner();
+			if (owner && owner->CompareTag("Enemy"))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	};
+
+	const auto drawOutlinePass = [&](const GPUGraphicsPipeline& pipeline,
+									 const GPUMesh&             gpuMesh,
+									 const Matrix4x4<F32>&      worldMatrix,
+									 const ColorRGBA<F32>&      outlineColor)
+	{
+		const ObjectConstants objectConstants{ .world = worldMatrix };
+		if (!commandBuffer.SetGraphicsConstants(objectConstants))
+		{
+			return;
+		}
+
+		if (!commandBuffer.SetGraphicsConstants(2, outlineColor))
+		{
+			return;
+		}
+
+		commandBuffer.SetGPUGraphicsPipeline(pipeline);
+		commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
+		commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
+		commandBuffer.DrawIndexedInstanced(gpuMesh.GetIndexCount(), 1);
+	};
+
+	for (const Actor* actor : GetActors())
+	{
+		if (!actor || !actor->IsEnabled() || actor->IsDestroyed() || !isEnemyHierarchy(actor))
+		{
+			continue;
+		}
+
+		const MeshRenderer* meshRenderer = actor->GetComponent<MeshRenderer>();
+		if (!meshRenderer || !meshRenderer->IsEnabled() || meshRenderer->IsDestroyed())
+		{
+			continue;
+		}
+
+		const MeshAsset* mesh = meshRenderer->GetMesh();
+		if (!mesh)
+		{
+			continue;
+		}
+
+		const Matrix4x4<F32>& worldMatrix = actor->GetTransform()->GetWorldMatrix();
+		if (frustum)
+		{
+			const BoundingBox localBounds(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+			if (frustum->IsOutside(localBounds.GetTransformed(worldMatrix)))
+			{
+				continue;
+			}
+		}
+
+		const Vector3D<F32>  boundsCenter = mesh->GetBoundsCenter();
+		const Matrix4x4<F32> localExpand =
+			Matrix4x4<F32>::Translate(-boundsCenter) *
+			Matrix4x4<F32>::Scale(Vector3D<F32>(OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE)) *
+			Matrix4x4<F32>::Translate(boundsCenter);
+		const Matrix4x4<F32> outlineWorld = localExpand * worldMatrix;
+		const GPUMesh&       gpuMesh = mesh->GetGPUMesh();
+
+		drawOutlinePass(*enemyOutlineVisiblePipeline, gpuMesh, outlineWorld, VISIBLE_OUTLINE_COLOR);
+		drawOutlinePass(*enemyOutlineOccludedPipeline, gpuMesh, worldMatrix, OCCLUDED_OUTLINE_COLOR);
+	}
+}
+#endif
 
 void World_LevelBase::ShowHealthGauge()
 {
