@@ -15,6 +15,10 @@
 #include "../Content/TerrainAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
+#ifdef _DEBUG
+	#include "../Content/AssetSubsystem.hpp"
+#endif
+
 #include "../Core/Assert.hpp"
 #include "../Core/Logger.hpp"
 #include "../Core/SystemContext.hpp"
@@ -79,13 +83,14 @@ namespace TUK
 		 * @param[in] terrainDecals 지형 표면에 합성할 누적 텍스처, 없으면 널 값
 		 */
 		void DrawMesh(
-			GPUCommandBuffer&      commandBuffer,
-			const GPUMesh&         gpuMesh,
-			const MaterialAsset&   material,
-			const ColorRGBA<F32>&  color,
-			const ObjectConstants& objectConstants,
-			const TerrainAsset*    tessellatedTerrain,
-			const TerrainDecalResources* terrainDecals)
+			GPUCommandBuffer&            commandBuffer,
+			const GPUMesh&               gpuMesh,
+			const MaterialAsset&         material,
+			const ColorRGBA<F32>&        color,
+			const ObjectConstants&       objectConstants,
+			const TerrainAsset*          tessellatedTerrain,
+			const TerrainDecalResources* terrainDecals,
+			[[maybe_unused]] bool        useTessellationWireframe)
 		{
 			if (material.GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 			{
@@ -138,7 +143,17 @@ namespace TUK
 				commandBuffer.BindTerrainHeights(tessellatedTerrain->GetHeightBuffer());
 			}
 
+#ifdef _DEBUG
+			const GPUGraphicsPipeline* activePipeline = &material.GetGPUGraphicsPipeline();
+			if (useTessellationWireframe && material.GetDebugWireframePipeline())
+			{
+				activePipeline = material.GetDebugWireframePipeline();
+			}
+
+			commandBuffer.SetGPUGraphicsPipeline(*activePipeline);
+#else
 			commandBuffer.SetGPUGraphicsPipeline(material.GetGPUGraphicsPipeline());
+#endif
 			commandBuffer.SetPrimitiveTopology(material.GetPrimitive());
 			commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
 			commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
@@ -200,10 +215,20 @@ namespace TUK
 
 		if (mesh)
 		{
+#ifdef _DEBUG
+			const Camera* debugCamera = world->GetRenderCamera();
+			const bool    trackStats = !debugCamera || debugCamera->GetProjectionType() != CameraProjectionType::ORTHOGRAPHIC;
+#endif
 			const BoundingBox LOCAL_BOUNDS(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
 			const BoundingBox WORLD_BOUNDS = LOCAL_BOUNDS.GetTransformed(worldMatrix);
 			if (const BoundingFrustum* frustum = world->GetRenderFrustum(); frustum && frustum->IsOutside(WORLD_BOUNDS))
 			{
+#ifdef _DEBUG
+				if (trackStats)
+				{
+					++debugRenderStats.frustumCulled;
+				}
+#endif
 				return;
 			}
 
@@ -246,6 +271,12 @@ namespace TUK
 						if (screenHeightRatio < cullThreshold)
 						{
 							lastPerspectiveLodIndex = -1;
+#ifdef _DEBUG
+							if (trackStats)
+							{
+								++debugRenderStats.screenCulled;
+							}
+#endif
 							return;
 						}
 					}
@@ -269,6 +300,24 @@ namespace TUK
 			}
 
 			gpuMesh = &selectedMesh->GetGPUMesh();
+#ifdef _DEBUG
+			if (trackStats)
+			{
+				++debugRenderStats.drawnMeshes;
+				if (selectedLodIndex <= 0)
+				{
+					++debugRenderStats.lod0Count;
+				}
+				else if (selectedLodIndex == 1)
+				{
+					++debugRenderStats.lod1Count;
+				}
+				else
+				{
+					++debugRenderStats.lod2PlusCount;
+				}
+			}
+#endif
 			if (lodDebugColorEnabled && !lodLevels.empty())
 			{
 				drawColor = drawColor * GetLODDebugTint(selectedLodIndex);
@@ -304,6 +353,15 @@ namespace TUK
 				terrainAsset->GetHeightScale() };
 		}
 
+		bool useTessellationWireframe = false;
+#ifdef _DEBUG
+		if (tessellationDebugEnabled)
+		{
+			const Camera* camera = world->GetRenderCamera();
+			useTessellationWireframe = !camera || camera->GetProjectionType() != CameraProjectionType::ORTHOGRAPHIC;
+		}
+#endif
+
 		DrawMesh(
 			commandBuffer,
 			*gpuMesh,
@@ -311,6 +369,125 @@ namespace TUK
 			drawColor,
 			objectConstants,
 			tessellatedTerrain,
-			terrainAsset ? terrainDecalResources : nullptr);
+			terrainAsset ? terrainDecalResources : nullptr,
+			useTessellationWireframe);
 	}
+
+#ifdef _DEBUG
+	void MeshRenderer::OnDrawGizmos(SystemContext& context)
+	{
+		if (!boundsGizmoEnabled || !mesh)
+		{
+			return;
+		}
+
+		const Actor* owner = GetOwner();
+		if (!owner)
+		{
+			return;
+		}
+
+		const WorldBase* world = owner->GetWorld();
+		if (!world)
+		{
+			return;
+		}
+
+		const BoundingBox localBounds(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+		const BoundingBox worldBounds = localBounds.GetTransformed(owner->GetTransform()->GetWorldMatrix());
+		if (const BoundingFrustum* frustum = world->GetRenderFrustum(); frustum && frustum->IsOutside(worldBounds))
+		{
+			return;
+		}
+
+		if (!debugBoundsMaterial)
+		{
+			if (AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>())
+			{
+				debugBoundsMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/DebugCollider.tukmat");
+			}
+		}
+
+		if (!debugBoundsMaterial)
+		{
+			return;
+		}
+
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+		if (!renderSubsystem)
+		{
+			return;
+		}
+
+		static constexpr std::array<U32, 24> EDGE_INDICES{ 0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
+														   6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7 };
+		const auto                           corners = worldBounds.GetCorners();
+		std::array<Vector3D<F32>, 24>        vertices{};
+		for (USize index = 0; index < EDGE_INDICES.size(); ++index)
+		{
+			vertices[index] = corners[EDGE_INDICES[index]];
+		}
+
+		const ColorRGBA<F32> BOUNDS_GIZMO_COLOR{ 0.25f, 0.90f, 1.0f, 1.0f };
+		DrawDebugLines(renderSubsystem->GetGPUCommandBuffer(), debugBoundsMaterial, BOUNDS_GIZMO_COLOR, vertices);
+	}
+
+	void MeshRenderer::DrawDebugLines(
+		GPUCommandBuffer&              commandBuffer,
+		const MaterialAsset*           debugMaterial,
+		const ColorRGBA<F32>&          debugColor,
+		std::span<const Vector3D<F32>> vertices)
+	{
+		/**
+		 * @struct DebugLineConstants
+		 * @brief 디버그 선분 렌더링에 사용하는 색상과 정점 위치 상수 데이터를 정의합니다.
+		 */
+		struct alignas(16) DebugLineConstants final
+		{
+			/**
+			 * @brief 디버그 선분 렌더링에 적용할 색상.
+			 */
+			ColorRGBA<F32> color{};
+
+			/**
+			 * @brief 디버그 선분 정점 위치 배열.
+			 */
+			std::array<DirectX::XMFLOAT4, 192> positions{};
+		};
+
+		if (!debugMaterial || vertices.empty() ||
+			debugMaterial->GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
+		{
+			return;
+		}
+
+		ASSERT_FMT(vertices.size() <= 192, "디버그 선분 정점 수가 너무 많습니다.");
+		ASSERT_FMT(vertices.size() % 2 == 0, "디버그 선분은 짝수 개의 정점이 필요합니다.");
+
+		const ObjectConstants objectConstants{ .world = Matrix4x4<F32>::GetIdentity() };
+		if (const auto result = commandBuffer.SetGraphicsConstants(objectConstants); !result)
+		{
+			LOG_ERROR("디버그 선분 변환을 업로드하지 못했습니다: {}", result.error());
+			return;
+		}
+
+		commandBuffer.SetGPUGraphicsPipeline(debugMaterial->GetGPUGraphicsPipeline());
+		commandBuffer.SetPrimitiveTopology(debugMaterial->GetPrimitive());
+
+		DebugLineConstants constants{ .color = debugColor };
+		for (USize index = 0; index < vertices.size(); ++index)
+		{
+			const auto& point = vertices[index];
+			constants.positions[index] = DirectX::XMFLOAT4{ point.GetX(), point.GetY(), point.GetZ(), 1.0f };
+		}
+
+		if (const auto result = commandBuffer.SetGraphicsConstants(2, constants); !result)
+		{
+			LOG_ERROR("디버그 선분 정점을 업로드하지 못했습니다: {}", result.error());
+			return;
+		}
+
+		commandBuffer.Draw(static_cast<U32>(vertices.size()));
+	}
+#endif
 }

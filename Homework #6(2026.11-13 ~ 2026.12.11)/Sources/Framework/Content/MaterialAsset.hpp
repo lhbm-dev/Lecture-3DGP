@@ -8,6 +8,10 @@
 #include <array>
 #include <filesystem>
 
+#ifdef _DEBUG
+	#include <optional>
+#endif
+
 #include "../Core/Assert.hpp"
 #include "../Core/Types.hpp"
 
@@ -230,6 +234,20 @@ namespace TUK
 		 */
 		[[nodiscard]] const GPUGraphicsPipeline& GetGPUGraphicsPipeline() const noexcept;
 
+#ifdef _DEBUG
+		/**
+		 * @brief 테셀레이션 디버그 표시용 와이어프레임 그래픽 파이프라인을 반환합니다.
+		 * @return 와이어프레임 파이프라인 포인터, 생성되지 않았으면 널 값
+		 */
+		[[nodiscard]] const GPUGraphicsPipeline* GetDebugWireframePipeline() const noexcept;
+
+		/**
+		 * @brief 테셀레이션 디버그 표시용 와이어프레임 그래픽 파이프라인을 설정합니다.
+		 * @param[in] value 새로 보관할 와이어프레임 그래픽 파이프라인
+		 */
+		void SetDebugWireframePipeline(GPUGraphicsPipeline&& value) noexcept;
+#endif
+
 		/**
 		 * @brief 파이프라인 생성에 사용된 렌더 타깃 픽셀 형식을 반환합니다.
 		 * @return 렌더 타깃의 DXGI 픽셀 형식
@@ -297,6 +315,13 @@ namespace TUK
 		 * @brief 해당 머티리얼이 소유하는 GPU 그래픽 파이프라인.
 		 */
 		GPUGraphicsPipeline pipeline;
+#ifdef _DEBUG
+
+		/**
+		 * @brief 테셀레이션 디버그 표시를 위해 보관하는 와이어프레임 GPU 그래픽 파이프라인.
+		 */
+		std::optional<GPUGraphicsPipeline> debugWireframePipeline;
+#endif
 
 		/**
 		 * @brief 렌더 타깃 픽셀의 저장 형식.
@@ -437,6 +462,18 @@ namespace TUK
 	{
 		return pipeline;
 	}
+
+#ifdef _DEBUG
+	inline const GPUGraphicsPipeline* MaterialAsset::GetDebugWireframePipeline() const noexcept
+	{
+		return debugWireframePipeline ? &*debugWireframePipeline : nullptr;
+	}
+
+	inline void MaterialAsset::SetDebugWireframePipeline(GPUGraphicsPipeline&& value) noexcept
+	{
+		debugWireframePipeline.emplace(std::move(value));
+	}
+#endif
 
 	inline DXGI_FORMAT MaterialAsset::GetTargetFormat() const noexcept
 	{

@@ -107,7 +107,7 @@ namespace TUK
 
 	void TerrainCollider::OnDrawGizmos(SystemContext& context)
 	{
-		if (!IsQueryEnabled())
+		if (!IsDebugGizmosEnabled() || !IsQueryEnabled())
 		{
 			return;
 		}

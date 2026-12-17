@@ -10,9 +10,6 @@
 static const float VISIBLE_FACTOR = 4.0f;
 static const float OUTSIDE_FACTOR = 1.0f;
 
-// 분할 차이를 보기 위해 카메라 화면 중앙의 가로·세로 20%만 판정에 사용합니다.
-static const float TEST_FRUSTUM_SCALE = 0.2f;
-
 VSInput TessellationVS(VSInput input)
 {
 	return input;
@@ -24,11 +21,10 @@ uint GetClipOutcode(float3 position)
 	clip = mul(clip, view);
 	clip = mul(clip, projection);
 
-	float sideLimit = clip.w * TEST_FRUSTUM_SCALE;
-	return (clip.x < -sideLimit ? 1u : 0u)
-		 | (clip.x > sideLimit ? 2u : 0u)
-		 | (clip.y < -sideLimit ? 4u : 0u)
-		 | (clip.y > sideLimit ? 8u : 0u)
+	return (clip.x < -clip.w ? 1u : 0u)
+		 | (clip.x > clip.w ? 2u : 0u)
+		 | (clip.y < -clip.w ? 4u : 0u)
+		 | (clip.y > clip.w ? 8u : 0u)
 		 | (clip.z < 0.0f ? 16u : 0u)
 		 | (clip.z > clip.w ? 32u : 0u);
 }

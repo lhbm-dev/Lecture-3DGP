@@ -19,7 +19,7 @@ namespace TUK
 #ifdef _DEBUG
 	void SphereCollider::OnDrawGizmos(SystemContext& context)
 	{
-		if (!IsQueryEnabled())
+		if (!IsDebugGizmosEnabled() || !IsQueryEnabled())
 		{
 			return;
 		}

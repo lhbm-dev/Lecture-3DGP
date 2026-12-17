@@ -7,15 +7,25 @@
 
 #include <vector>
 
+#ifdef _DEBUG
+	#include <span>
+#endif
+
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
+#ifdef _DEBUG
+	#include "../Math/Vector3D.hpp"
+#endif
 #include "../Math/Vector4D.hpp"
 
 #include "../Actors/ComponentBase.hpp"
 
 namespace TUK
 {
+#ifdef _DEBUG
+	class GPUCommandBuffer;
+#endif
 	class MaterialAsset;
 	class MeshAsset;
 	struct TerrainDecalResources;
@@ -37,6 +47,45 @@ namespace TUK
 		F32 maxScreenHeightRatio = 0.0f;
 	};
 
+#ifdef _DEBUG
+	/**
+	 * @struct MeshDebugRenderStats
+	 * @brief 디버그 빌드에서 한 프레임 동안 집계한 메시 그리기·컬링·LOD 통계를 정의합니다.
+	 */
+	struct MeshDebugRenderStats final
+	{
+		/**
+		 * @brief 실제로 드로우 콜을 제출한 메시 수.
+		 */
+		U32 drawnMeshes = 0;
+
+		/**
+		 * @brief 프러스텀 바깥으로 판정되어 생략한 메시 수.
+		 */
+		U32 frustumCulled = 0;
+
+		/**
+		 * @brief 화면 투영 높이 비율이 기준 미만이어서 생략한 메시 수.
+		 */
+		U32 screenCulled = 0;
+
+		/**
+		 * @brief 최고 상세 단계(LOD0)로 그린 메시 수.
+		 */
+		U32 lod0Count = 0;
+
+		/**
+		 * @brief 중간 상세 단계(LOD1)로 그린 메시 수.
+		 */
+		U32 lod1Count = 0;
+
+		/**
+		 * @brief 원거리 상세 단계(LOD2 이상)로 그린 메시 수.
+		 */
+		U32 lod2PlusCount = 0;
+	};
+#endif
+
 	/**
 	 * @class MeshRenderer
 	 * @brief 월드 변환과 머티리얼을 사용해 메시 그리기 기능을 제공합니다.
@@ -50,6 +99,13 @@ namespace TUK
 		 * @brief 해당 렌더링 단계에서 호출됩니다.
 		 */
 		void OnRender(SystemContext&) override;
+
+#ifdef _DEBUG
+		/**
+		 * @brief 메시 경계 상자 디버그 기즈모를 그리는 단계에서 호출됩니다.
+		 */
+		void OnDrawGizmos(SystemContext&) override;
+#endif
 
 		/**
 		 * @brief 해당 렌더러가 화면에 그릴 메시를 반환합니다.
@@ -98,6 +154,56 @@ namespace TUK
 		 * @param[in] enabled 디버그 색상을 표시하려면 참
 		 */
 		static void SetLODDebugColorEnabled(bool enabled) noexcept;
+
+#ifdef _DEBUG
+		/**
+		 * @brief 모든 메시 렌더러의 경계 상자 기즈모 표시가 활성화되어 있는지 반환합니다.
+		 * @return 메시 기즈모 표시가 켜져 있으면 참
+		 */
+		[[nodiscard]] static bool IsBoundsGizmoEnabled() noexcept;
+
+		/**
+		 * @brief 모든 메시 렌더러의 경계 상자 기즈모 표시 여부를 설정합니다.
+		 * @param[in] enabled 메시 기즈모를 표시하려면 참
+		 */
+		static void SetBoundsGizmoEnabled(bool enabled) noexcept;
+
+		/**
+		 * @brief 테셀레이션 분할 정도를 와이어프레임으로 표시하는지 반환합니다.
+		 * @return 테셀레이션 와이어프레임 표시가 켜져 있으면 참
+		 */
+		[[nodiscard]] static bool IsTessellationDebugEnabled() noexcept;
+
+		/**
+		 * @brief 테셀레이션 분할 정도의 와이어프레임 표시 여부를 설정합니다.
+		 * @param[in] enabled 와이어프레임으로 표시하려면 참
+		 */
+		static void SetTessellationDebugEnabled(bool enabled) noexcept;
+
+		/**
+		 * @brief 원근 카메라에서 누적된 현재 프레임의 메시 렌더·LOD 통계를 반환합니다.
+		 * @return 누적된 디버그 렌더 통계 참조
+		 */
+		[[nodiscard]] static const MeshDebugRenderStats& GetDebugRenderStats() noexcept;
+
+		/**
+		 * @brief 누적된 디버그 메시 렌더·LOD 통계를 0으로 초기화합니다.
+		 */
+		static void ResetDebugRenderStats() noexcept;
+
+		/**
+		 * @brief 지정한 월드 공간 선분 정점 목록을 디버그 선 머티리얼로 그립니다.
+		 * @param[in,out] commandBuffer GPU 명령을 기록할 커맨드 버퍼
+		 * @param[in] debugMaterial 디버그 선 렌더링에 사용할 머티리얼
+		 * @param[in] debugColor 선분에 적용할 색상
+		 * @param[in] vertices 선분 쌍으로 구성된 월드 공간 정점 목록(최대 192개)
+		 */
+		static void DrawDebugLines(
+			GPUCommandBuffer&            commandBuffer,
+			const MaterialAsset*         debugMaterial,
+			const ColorRGBA<F32>&        debugColor,
+			std::span<const Vector3D<F32>> vertices);
+#endif
 
 		/**
 		 * @brief 해당 메시 렌더링에 사용하는 머티리얼을 반환합니다.
@@ -186,6 +292,28 @@ namespace TUK
 		 * @brief LOD 단계별 디버그 색상 표시 여부.
 		 */
 		static inline bool lodDebugColorEnabled = false;
+#ifdef _DEBUG
+
+		/**
+		 * @brief 메시 경계 상자 디버그 렌더링에 사용하는 머티리얼.
+		 */
+		const MaterialAsset* debugBoundsMaterial = nullptr;
+
+		/**
+		 * @brief 메시 경계 상자 기즈모 표시 여부.
+		 */
+		static inline bool boundsGizmoEnabled = false;
+
+		/**
+		 * @brief 테셀레이션 와이어프레임 디버그 표시 여부.
+		 */
+		static inline bool tessellationDebugEnabled = false;
+
+		/**
+		 * @brief 원근 카메라에서 누적 중인 메시 렌더·LOD 통계.
+		 */
+		static inline MeshDebugRenderStats debugRenderStats{};
+#endif
 	};
 
 	inline const MeshAsset* MeshRenderer::GetMesh() const noexcept
@@ -243,4 +371,36 @@ namespace TUK
 	{
 		lodDebugColorEnabled = enabled;
 	}
+
+#ifdef _DEBUG
+	inline bool MeshRenderer::IsBoundsGizmoEnabled() noexcept
+	{
+		return boundsGizmoEnabled;
+	}
+
+	inline void MeshRenderer::SetBoundsGizmoEnabled(bool enabled) noexcept
+	{
+		boundsGizmoEnabled = enabled;
+	}
+
+	inline bool MeshRenderer::IsTessellationDebugEnabled() noexcept
+	{
+		return tessellationDebugEnabled;
+	}
+
+	inline void MeshRenderer::SetTessellationDebugEnabled(bool enabled) noexcept
+	{
+		tessellationDebugEnabled = enabled;
+	}
+
+	inline const MeshDebugRenderStats& MeshRenderer::GetDebugRenderStats() noexcept
+	{
+		return debugRenderStats;
+	}
+
+	inline void MeshRenderer::ResetDebugRenderStats() noexcept
+	{
+		debugRenderStats = {};
+	}
+#endif
 }

@@ -54,6 +54,18 @@ namespace TUK
 
 #ifdef _DEBUG
 		/**
+		 * @brief 모든 충돌체의 디버그 기즈모 표시가 활성화되어 있는지 반환합니다.
+		 * @return 충돌체 디버그 기즈모 표시가 켜져 있으면 참
+		 */
+		[[nodiscard]] static bool IsDebugGizmosEnabled() noexcept;
+
+		/**
+		 * @brief 모든 충돌체의 디버그 기즈모 표시 여부를 설정합니다.
+		 * @param[in] enabled 디버그 기즈모를 표시하려면 참
+		 */
+		static void SetDebugGizmosEnabled(bool enabled) noexcept;
+
+		/**
 		 * @brief 충돌 범위 디버그 렌더링에 사용하는 머티리얼을 반환합니다.
 		 * @return 디버그 렌더링용 머티리얼 포인터, 설정되지 않았으면 널 값
 		 */
@@ -209,6 +221,11 @@ namespace TUK
 		 * @brief 충돌 범위 디버그 선분 표시에 사용하는 색상.
 		 */
 		ColorRGBA<F32> debugColor{ 0.0f, 1.0f, 0.0f, 1.0f };
+
+		/**
+		 * @brief 모든 충돌체의 디버그 기즈모 표시 여부.
+		 */
+		static inline bool debugGizmosEnabled = false;
 #endif
 	};
 
@@ -223,6 +240,16 @@ namespace TUK
 	}
 
 #ifdef _DEBUG
+	inline bool Collider::IsDebugGizmosEnabled() noexcept
+	{
+		return debugGizmosEnabled;
+	}
+
+	inline void Collider::SetDebugGizmosEnabled(bool enabled) noexcept
+	{
+		debugGizmosEnabled = enabled;
+	}
+
 	inline const MaterialAsset* Collider::GetDebugMaterial() const noexcept
 	{
 		return debugMaterial;

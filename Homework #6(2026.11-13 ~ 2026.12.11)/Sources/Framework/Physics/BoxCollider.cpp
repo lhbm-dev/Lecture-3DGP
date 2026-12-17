@@ -23,7 +23,7 @@ namespace TUK
 #ifdef _DEBUG
 	void BoxCollider::OnDrawGizmos(SystemContext& context)
 	{
-		if (!IsQueryEnabled())
+		if (!IsDebugGizmosEnabled() || !IsQueryEnabled())
 		{
 			return;
 		}

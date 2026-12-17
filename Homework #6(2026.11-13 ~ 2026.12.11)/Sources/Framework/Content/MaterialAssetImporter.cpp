@@ -184,6 +184,18 @@ namespace TUK
 		material->SetTargetFormat(description.RTVFormats[0]);
 		material->SetPrimitive(primitive);
 
+#ifdef _DEBUG
+		if (hull && description.RasterizerState.FillMode != D3D12_FILL_MODE_WIREFRAME)
+		{
+			D3D12_GRAPHICS_PIPELINE_STATE_DESC wireframeDescription = description;
+			wireframeDescription.RasterizerState.FillMode = D3D12_FILL_MODE_WIREFRAME;
+			if (auto wireframePipeline = device.CreateGraphicsPipeline(wireframeDescription))
+			{
+				material->SetDebugWireframePipeline(std::move(*wireframePipeline));
+			}
+		}
+#endif
+
 		return material;
 	}
 }

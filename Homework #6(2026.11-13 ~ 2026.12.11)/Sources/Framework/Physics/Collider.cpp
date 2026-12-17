@@ -67,7 +67,7 @@ namespace TUK
 
 	bool Collider::PrepareDebugRender(GPUCommandBuffer& commandBuffer, const Matrix4x4<F32>& world) const
 	{
-		if (!IsQueryEnabled() || !debugMaterial ||
+		if (!debugGizmosEnabled || !IsQueryEnabled() || !debugMaterial ||
 			debugMaterial->GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 		{
 			return false;
