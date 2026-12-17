@@ -6,6 +6,9 @@
 #include "Precompiled.hpp"
 #include "World_LevelBase.hpp"
 
+#include <cmath>
+#include <format>
+
 #include "../Actors/CombatActor.hpp"
 
 #include "../Components/ExplosionEffect.hpp"
@@ -46,6 +49,21 @@ namespace
 	 * @brief 체력이 낮을 때의 짙은 주홍색 게이지 채움 색상.
 	 */
 	const ColorRGBA<F32> HEALTH_GAUGE_LOW_COLOR(0.74f, 0.15f, 0.075f, 0.95f);
+
+	/**
+	 * @brief 게이지 배경의 기본 불투명도.
+	 */
+	constexpr F32 GAUGE_BACKGROUND_OPACITY = 0.78f;
+
+	/**
+	 * @brief 수리 중이 아닐 때 표시하는 내구도 라벨.
+	 */
+	constexpr std::string_view HEALTH_GAUGE_LABEL = "DURABILITY";
+
+	/**
+	 * @brief 미니맵 좌표를 표시하는 순서와 축 이름.
+	 */
+	constexpr std::array<std::string_view, 3> MINIMAP_AXIS_LABELS{ "X:", "Y:", "Z:" };
 
 	/**
 	 * @enum SmokeSource
@@ -516,10 +534,19 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	pendingPlayerRepair = 0.0;
 	isGameOver = false;
 	resultWorld = nullptr;
-	hpGauge.reset();
+	stageTimeRemaining = STAGE_TIME_LIMIT_SECONDS;
+	stageTimerTextView = nullptr;
+	stageTimerLabelTextView = nullptr;
+	hudGauges.clear();
+	hpGauge = nullptr;
+	healthGaugeDisplayRemaining = 0.0f;
 	enemyRemainingTextView = nullptr;
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
+	cloudSkyboxTransform = nullptr;
+	cloudYaw = 0.0f;
+	minimapCoordinateLabels.fill(nullptr);
+	minimapCoordinateValues.fill(nullptr);
 	isMinimapExpanded = false;
 
 	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
@@ -567,7 +594,7 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	totalEnemyCount = CreateLevel(context, assets);
 	enemyCount = totalEnemyCount;
 	CreateHud(context, assets);
-	CreateMinimapCamera(context);
+	CreateMinimapCamera(context, assets);
 	ObserveCombatActors();
 
 	InputAction* pauseAction = input->AddAction(PAUSE_ACTION_NAME);
@@ -639,12 +666,46 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 
 	if (timeScaleBeforePause)
 	{
+		UpdateStageTimerHud(context);
 		return;
 	}
 
 	OnLevelLateUpdate();
+	UpdateCloudSkybox(context);
 	UpdateMinimapCamera(context);
 	UpdateEnemyRemainingBanner(context);
+
+	const bool isStageUnresolved = !isGameOver && !resultWorld && !hasPlayerDied;
+	if (isStageUnresolved && totalEnemyCount != 0)
+	{
+		const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+		stageTimeRemaining = std::max(0.0, stageTimeRemaining - time->GetDeltaTime());
+	}
+
+	UpdateStageTimerHud(context);
+
+	const bool isStageInProgress = isStageUnresolved && enemyCount != 0;
+	const bool hasStageTimedOut = stageTimeRemaining <= 0.0;
+	bool       isRepairing = false;
+	if (isStageInProgress && !hasStageTimedOut && input->IsKeyHeld(KeyCode::R))
+	{
+		isRepairing = UpdatePlayerRepair(context);
+	}
+
+	UpdateHealthGauge(context, isRepairing);
+
+	const bool hasStageEnded = !isStageInProgress || hasStageTimedOut;
+	for (HudGauge& gauge : hudGauges)
+	{
+		if (hasStageEnded && &gauge != hpGauge)
+		{
+			gauge.SetActive(false);
+		}
+
+		gauge.UpdateTransition(context);
+	}
 
 	if (isGameOver)
 	{
@@ -653,20 +714,16 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 
 	if (!resultWorld)
 	{
-		if (!hasPlayerDied && enemyCount != 0)
+		if (isStageInProgress && !hasStageTimedOut)
 		{
-			if (input->IsKeyHeld(KeyCode::R))
-			{
-				UpdatePlayerRepair(context);
-			}
-
 			return;
 		}
 
 		WorldSubsystem* worlds = GetWorldSubsystem();
 
-		// 결과를 먼저 확정하며, 같은 프레임에 플레이어와 마지막 적이 사망하면 실패를 우선합니다.
-		resultWorld = hasPlayerDied
+		// 마지막 적과 같은 프레임에 플레이어가 사망하거나 시간이 끝나면 실패를 우선합니다.
+		const bool hasStageFailed = hasPlayerDied || hasStageTimedOut;
+		resultWorld = hasStageFailed
 			? static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelFail>())
 			: static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelClear>());
 	}
@@ -683,7 +740,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		}
 	}
 
-	if (!hasPlayerDied && activeEnemyDestructionEffects != 0)
+	if (!hasPlayerDied && !hasStageTimedOut && activeEnemyDestructionEffects != 0)
 	{
 		return;
 	}
@@ -693,6 +750,10 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	if (isGameOver && hasPlayerDied)
 	{
 		LOG_INFO("게임 오버: 플레이어가 사망했습니다.");
+	}
+	else if (isGameOver && hasStageTimedOut)
+	{
+		LOG_INFO("게임 오버: 스테이지 제한 시간이 끝났습니다.");
 	}
 }
 
@@ -718,10 +779,16 @@ void World_LevelBase::OnExit(SystemContext& context)
 		cancelListenerId = -1;
 	}
 
-	hpGauge.reset();
+	hpGauge = nullptr;
+	stageTimerTextView = nullptr;
+	stageTimerLabelTextView = nullptr;
 	enemyRemainingTextView = nullptr;
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
+	cloudSkyboxTransform = nullptr;
+	cloudYaw = 0.0f;
+	minimapCoordinateLabels.fill(nullptr);
+	minimapCoordinateValues.fill(nullptr);
 	isMinimapExpanded = false;
 	OnLevelExit();
 	impactScorchPipeline.reset();
@@ -962,6 +1029,27 @@ void World_LevelBase::CreateSkybox(
 	SkyboxRenderer* skyboxRenderer = skybox->AddComponent<SkyboxRenderer>();
 	skyboxRenderer->SetCubemap(assets->LoadAsset<CubemapAsset>(cubemapPath));
 	skyboxRenderer->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/Skybox.tukmat"));
+
+	if (name == "Skybox Cloud" || cubemapPath.filename() == "RetroCloudLayer.dds")
+	{
+		cloudYaw = INITIAL_CLOUD_YAW;
+		cloudSkyboxTransform = skybox->GetTransform();
+		cloudSkyboxTransform->SetLocalRotation(Quaternion<F32>::Euler(0.0f, cloudYaw, 0.0f));
+	}
+}
+
+void World_LevelBase::UpdateCloudSkybox(const SystemContext& context)
+{
+	if (!cloudSkyboxTransform || cloudSkyboxTransform->IsDestroyed())
+	{
+		return;
+	}
+
+	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+	cloudYaw = std::fmod(cloudYaw + CLOUD_YAW_SPEED * time->GetDeltaTime(), 360.0f);
+	cloudSkyboxTransform->SetLocalRotation(Quaternion<F32>::Euler(0.0f, cloudYaw, 0.0f));
 }
 
 void World_LevelBase::CreateDirectionalLight(
@@ -1316,6 +1404,15 @@ void World_LevelBase::PopulateBuildings(
 				collider->SetCenter(prototype.colliderCenter);
 				collider->SetSize(prototype.colliderSize);
 
+				constexpr I32    BUILDING_MAX_HEALTH = 999;
+				HealthComponent* health = building->AddComponent<HealthComponent>();
+				health->InitializeHealth(BUILDING_MAX_HEALTH);
+				health->OnDead().AddListener(
+					[this, building]()
+					{
+						OnBuildingDead(building);
+					});
+
 				occupiedZones.push_back(
 					OccupiedCircle{ .x = candidateX, .z = candidateZ, .radius = prototype.clearanceRadius });
 			}
@@ -1325,22 +1422,27 @@ void World_LevelBase::PopulateBuildings(
 	}
 }
 
-void World_LevelBase::HudGauge::Update(F32 remainingSeconds, F32 totalDuration) const noexcept
+void World_LevelBase::HudGauge::Update(F32 remainingSeconds, F32 totalDuration)
 {
-	if (!backgroundActor || !fillActor || !frameActor || backgroundActor->IsDestroyed() ||
-		fillActor->IsDestroyed() || frameActor->IsDestroyed())
+	if (totalDuration <= 0.0f)
 	{
+		SetActive(false);
 		return;
 	}
 
-	const bool isActive = remainingSeconds > 0.0f && totalDuration > 0.0f;
-	if (!isActive)
+	if (remainingSeconds <= 0.0f)
 	{
-		SetVisible(false);
+		if (transition.GetState() != TransitionState::IDLE)
+		{
+			UpdateRatio(1.0f);
+			SetActive(false);
+		}
+
 		return;
 	}
 
 	UpdateRatio(1.0f - remainingSeconds / totalDuration);
+	SetActive(true);
 }
 
 void World_LevelBase::HudGauge::UpdateRatio(F32 ratio) const noexcept
@@ -1374,6 +1476,71 @@ void World_LevelBase::HudGauge::UpdateRatio(F32 ratio) const noexcept
 	fillActor->SetEnabled(true);
 }
 
+void World_LevelBase::HudGauge::SetActive(bool active) noexcept
+{
+	const TransitionState STATE = transition.GetState();
+	const bool           isOpeningOrOpen = STATE == TransitionState::OPEN || STATE == TransitionState::OPEN_COMPLETE;
+	if (active == isOpeningOrOpen)
+	{
+		return;
+	}
+
+	if (active)
+	{
+		transition.Open();
+		return;
+	}
+
+	transition.Close();
+}
+
+void World_LevelBase::HudGauge::UpdateTransition(SystemContext& context)
+{
+	if (!transition.IsPlaying())
+	{
+		return;
+	}
+
+	transition.Update(context);
+	if (transition.GetState() == TransitionState::CLOSE_COMPLETE)
+	{
+		SetVisible(false);
+		transition.Reset();
+		return;
+	}
+
+	const F32 OPACITY = transition.GetEvaluatedProgress();
+
+	const auto setImageOpacity = [OPACITY](Actor* actor, F32 baseOpacity)
+	{
+		if (!actor || actor->IsDestroyed())
+		{
+			return;
+		}
+
+		if (ImageView* image = actor->GetComponent<ImageView>())
+		{
+			ColorRGBA<F32> color = image->GetColor();
+			color.SetA(baseOpacity * OPACITY);
+			image->SetColor(color);
+		}
+	};
+
+	setImageOpacity(backgroundActor, GAUGE_BACKGROUND_OPACITY);
+	setImageOpacity(fillActor, fillOpacity);
+	setImageOpacity(frameActor, 1.0f);
+
+	if (!labelActor || labelActor->IsDestroyed())
+	{
+		return;
+	}
+
+	if (TextView* label = labelActor->GetComponent<TextView>())
+	{
+		label->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, OPACITY));
+	}
+}
+
 void World_LevelBase::HudGauge::SetVisible(bool visible) const noexcept
 {
 	if (backgroundActor && !backgroundActor->IsDestroyed())
@@ -1397,7 +1564,7 @@ void World_LevelBase::HudGauge::SetVisible(bool visible) const noexcept
 	}
 }
 
-std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
+World_LevelBase::HudGauge* World_LevelBase::CreateHudGauge(
 	const SystemContext&  context,
 	AssetSubsystem*       assets,
 	USize                 row,
@@ -1420,7 +1587,7 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 	const Display* display = displays->GetDisplay(0);
 	if (!display)
 	{
-		return std::nullopt;
+		return nullptr;
 	}
 
 	const TextureAsset*  backgroundTexture = assets->LoadAsset<TextureAsset>("Content/Textures/HUDGaugeBackground.dds");
@@ -1428,7 +1595,7 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 	const MaterialAsset* uiMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
 	if (!backgroundTexture || !frameTexture || !uiMaterial)
 	{
-		return std::nullopt;
+		return nullptr;
 	}
 
 	const F32 gaugeCenterX = 0.0f;
@@ -1475,28 +1642,41 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 		labelView->SetText(std::string(labelText));
 	}
 
-	HudGauge gauge{
-		.backgroundActor = createLayer("Background", backgroundTexture, ColorRGBA<F32>(0.08f, 0.09f, 0.11f, 0.78f)),
-		.fillActor = createLayer("Fill", backgroundTexture, fillColor),
-		.frameActor = createLayer("Frame", frameTexture, ColorRGBA<F32>::GetWhite()),
-		.labelActor = labelActor,
-		.left = gaugeLeft,
-		.centerY = gaugeCenterY,
-		.width = GAUGE_WIDTH,
-		.height = GAUGE_HEIGHT
-	};
+	HudGauge& gauge = hudGauges.emplace_back();
+	gauge.backgroundActor = createLayer(
+		"Background", backgroundTexture, ColorRGBA<F32>(0.08f, 0.09f, 0.11f, GAUGE_BACKGROUND_OPACITY));
+	gauge.fillActor = createLayer("Fill", backgroundTexture, fillColor);
+	gauge.frameActor = createLayer("Frame", frameTexture, ColorRGBA<F32>::GetWhite());
+	gauge.labelActor = labelActor;
+	gauge.left = gaugeLeft;
+	gauge.centerY = gaugeCenterY;
+	gauge.width = GAUGE_WIDTH;
+	gauge.height = GAUGE_HEIGHT;
+	gauge.fillOpacity = fillColor.GetA();
+	gauge.transition.SetOpenDuration(0.20f);
+	gauge.transition.SetCloseDuration(0.35f);
+	gauge.transition.SetCurve(AnimationCurve::SmoothStep(0.0f, 0.0f, 1.0f, 1.0f));
 	gauge.SetVisible(false);
-	return gauge;
+
+	return &gauge;
 }
 
 void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* assets)
 {
 	constexpr USize HEALTH_HUD_ROW = 2;
 	constexpr F32   HEALTH_GAUGE_EXTRA_Y = 24.0f;
-	constexpr F32   BANNER_WIDTH = 720.0f;
-	constexpr F32   BANNER_HEIGHT = 40.0f;
-	constexpr F32   BANNER_OFFSET_Y = -160.0f;
-	constexpr F32   BANNER_FONT_SIZE = 28.0f;
+
+	constexpr std::string_view TIMER_LABEL = "TIME:";
+	constexpr F32              TIMER_DEFAULT_LABEL_WIDTH = 96.0f;
+	constexpr F32              TIMER_DEFAULT_VALUE_WIDTH = 128.0f;
+	constexpr F32              TIMER_DIGIT_COUNT = 7.0f;
+	constexpr F32              TIMER_HEIGHT = 32.0f;
+	constexpr F32              TIMER_FONT_SIZE = 26.0f;
+
+	constexpr F32 BANNER_WIDTH = 720.0f;
+	constexpr F32 BANNER_HEIGHT = 40.0f;
+	constexpr F32 BANNER_OFFSET_Y = -120.0f;
+	constexpr F32 BANNER_FONT_SIZE = 28.0f;
 
 	hpGauge = CreateHudGauge(
 		context,
@@ -1504,9 +1684,8 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		HEALTH_HUD_ROW,
 		"HP Gauge",
 		HEALTH_GAUGE_NORMAL_COLOR,
-		"DURABILITY",
+		HEALTH_GAUGE_LABEL,
 		HEALTH_GAUGE_EXTRA_Y);
-
 	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
@@ -1515,25 +1694,178 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		return;
 	}
 
-	Actor* bannerActor = Instantiate();
-	bannerActor->SetName("Remaining Enemy Text");
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
 
-	Transform* bannerTransform = bannerActor->GetTransform();
-	bannerTransform->SetLocalPosition(Vector3D<F32>(0.0f, BANNER_OFFSET_Y, 0.0f));
-	bannerTransform->SetLocalRotation(Quaternion<F32>{});
-	bannerTransform->SetLocalScale(Vector3D<F32>(BANNER_WIDTH, BANNER_HEIGHT, 1.0f));
+	const auto createTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
+	{
+		Actor* actor = Instantiate();
+		actor->SetName(name);
 
-	TextView* textView = bannerActor->AddComponent<TextView>();
-	textView->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-	textView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-	textView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
-	textView->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-	textView->SetFontSize(BANNER_FONT_SIZE);
-	textView->SetColor(ColorRGBA<F32>::GetWhite());
-	textView->SetText({});
+		Transform* transform = actor->GetTransform();
+		transform->SetLocalPosition(Vector3D<F32>(0.0f, offsetY, 0.0f));
+		transform->SetLocalRotation(Quaternion<F32>{});
+		transform->SetLocalScale(Vector3D<F32>(width, height, 1.0f));
 
-	bannerActor->SetEnabled(false);
-	enemyRemainingTextView = textView;
+		TextView* textView = actor->AddComponent<TextView>();
+		textView->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+		textView->SetTexture(fontTexture);
+		textView->SetFont(font);
+		textView->SetMaterial(textMaterial);
+		textView->SetFontSize(fontSize);
+		textView->SetColor(ColorRGBA<F32>::GetWhite());
+		return textView;
+	};
+
+	F32 timerLabelWidth = TIMER_DEFAULT_LABEL_WIDTH;
+	F32 timerValueWidth = TIMER_DEFAULT_VALUE_WIDTH;
+
+	if (font)
+	{
+		F32 digitAdvance = 0.0f;
+		F32 separatorAdvance = 0.0f;
+		F32 labelAdvance = 0.0f;
+
+		for (const FontCharacterData& character : font->GetCharacters())
+		{
+			if (character.unicode < 128 &&
+				TIMER_LABEL.find(static_cast<char>(character.unicode)) != std::string_view::npos)
+			{
+				labelAdvance += character.advance;
+			}
+
+			if (character.unicode >= U'0' && character.unicode <= U'9')
+			{
+				digitAdvance = std::max(digitAdvance, character.advance);
+			}
+			else if (character.unicode == U':' || character.unicode == U',')
+			{
+				separatorAdvance += character.advance;
+			}
+		}
+
+		const F32 POINT_SIZE = font->GetPointSize();
+		const F32 FONT_SCALE = POINT_SIZE > 0.0f ? TIMER_FONT_SIZE / POINT_SIZE : 1.0f;
+
+		timerLabelWidth = labelAdvance * FONT_SCALE;
+		timerValueWidth = (TIMER_DIGIT_COUNT * digitAdvance + separatorAdvance) * FONT_SCALE;
+	}
+
+	stageTimerLabelTextView = createTextView("Stage Timer Label", 0.0f, timerLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	stageTimerLabelTextView->SetHorizontalAlignment(TextHorizontalAlignment::RIGHT);
+	stageTimerLabelTextView->SetText(std::string(TIMER_LABEL));
+
+	stageTimerTextView = createTextView("Stage Timer", 0.0f, timerValueWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	stageTimerTextView->SetHorizontalAlignment(TextHorizontalAlignment::RIGHT);
+	UpdateStageTimerHud(context);
+
+	enemyRemainingTextView = createTextView(
+		"Remaining Enemy Text", BANNER_OFFSET_Y, BANNER_WIDTH, BANNER_HEIGHT, BANNER_FONT_SIZE);
+	enemyRemainingTextView->GetOwner()->SetEnabled(false);
+}
+
+void World_LevelBase::UpdateStageTimerHud(const SystemContext& context)
+{
+	if (!stageTimerTextView || stageTimerTextView->IsDestroyed())
+	{
+		return;
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (!display)
+	{
+		return;
+	}
+
+	constexpr F32 TIMER_MARGIN = 24.0f;
+	constexpr F32 TIMER_LABEL_GAP = 8.0f;
+
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	Transform*         transform = stageTimerTextView->GetTransform();
+
+	const Vector3D<F32>& scale = transform->GetLocalScale();
+	const F32            CENTER_Y = TIMER_MARGIN + (scale.GetY() - static_cast<F32>(clientSize.GetY())) * 0.5f;
+	F32                  valueCenterX = 0.0f;
+
+	if (stageTimerLabelTextView && !stageTimerLabelTextView->IsDestroyed())
+	{
+		Transform* labelTransform = stageTimerLabelTextView->GetTransform();
+		const F32  LABEL_WIDTH = labelTransform->GetLocalScale().GetX();
+		const F32  LABEL_CENTER_X = -(scale.GetX() + TIMER_LABEL_GAP) * 0.5f;
+
+		labelTransform->SetLocalPosition(Vector3D<F32>(LABEL_CENTER_X, CENTER_Y, 0.0f));
+		valueCenterX = (LABEL_WIDTH + TIMER_LABEL_GAP) * 0.5f;
+	}
+
+	transform->SetLocalPosition(Vector3D<F32>(valueCenterX, CENTER_Y, 0.0f));
+
+	constexpr I32 MILLISECONDS_PER_SECOND = 1000;
+	constexpr I32 MILLISECONDS_PER_MINUTE = 60 * MILLISECONDS_PER_SECOND;
+	constexpr I32 MINUTE_WARNING_DURATION = 600;
+	constexpr I32 FINAL_WARNING_START = 30 * MILLISECONDS_PER_SECOND;
+	constexpr I32 TIME_LIMIT = STAGE_TIME_LIMIT_SECONDS * MILLISECONDS_PER_SECOND;
+
+	const I32 REMAINING = static_cast<I32>(std::ceil(stageTimeRemaining * MILLISECONDS_PER_SECOND));
+	const I32 ELAPSED = TIME_LIMIT - REMAINING;
+	const I32 MINUTES = REMAINING / MILLISECONDS_PER_MINUTE;
+	const I32 SECONDS = REMAINING % MILLISECONDS_PER_MINUTE / MILLISECONDS_PER_SECOND;
+	const I32 MILLISECONDS = REMAINING % MILLISECONDS_PER_SECOND;
+
+	stageTimerTextView->SetText(std::format("{:02}:{:02},{:03}", MINUTES, SECONDS, MILLISECONDS));
+
+	const bool isMinuteWarning = ELAPSED >= MILLISECONDS_PER_MINUTE &&
+		ELAPSED % MILLISECONDS_PER_MINUTE < MINUTE_WARNING_DURATION;
+	const bool isFinalWarning = REMAINING <= FINAL_WARNING_START &&
+		(FINAL_WARNING_START - REMAINING) / MILLISECONDS_PER_SECOND % 2 == 0;
+	stageTimerTextView->SetColor(
+		isMinuteWarning || isFinalWarning ? ColorRGBA<F32>(1.0f, 0.22f, 0.18f, 1.0f) : ColorRGBA<F32>::GetWhite());
+}
+
+void World_LevelBase::ShowHealthGauge()
+{
+	constexpr F32 HOLD_DURATION = 1.5f;
+
+	healthGaugeDisplayRemaining = HOLD_DURATION;
+	hpGauge->SetActive(true);
+}
+
+void World_LevelBase::UpdateHealthGauge(const SystemContext& context, bool isRepairing)
+{
+	if (!hpGauge || hpGauge->transition.GetState() == TransitionState::IDLE)
+	{
+		return;
+	}
+
+	if (healthGaugeDisplayRemaining > 0.0f && !isRepairing)
+	{
+		const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+		healthGaugeDisplayRemaining = std::max(0.0f, healthGaugeDisplayRemaining - time->GetDeltaTime());
+		if (healthGaugeDisplayRemaining == 0.0f)
+		{
+			hpGauge->SetActive(false);
+		}
+	}
+
+	Actor* labelActor = hpGauge->labelActor;
+	if (!labelActor || labelActor->IsDestroyed())
+	{
+		return;
+	}
+
+	if (TextView* label = labelActor->GetComponent<TextView>())
+	{
+		const std::string_view text = isRepairing ? "REPAIRING..." : HEALTH_GAUGE_LABEL;
+		if (label->GetText() != text)
+		{
+			label->SetText(std::string(text));
+		}
+	}
 }
 
 void World_LevelBase::UpdateEnemyRemainingBanner(const SystemContext& context)
@@ -1564,7 +1896,7 @@ void World_LevelBase::UpdateEnemyRemainingBanner(const SystemContext& context)
 	}
 }
 
-void World_LevelBase::CreateMinimapCamera(const SystemContext& context)
+void World_LevelBase::CreateMinimapCamera(const SystemContext& context, AssetSubsystem* assets)
 {
 	Vector3D<F32> initialPosition(0.0f, MINIMAP_CAMERA_HEIGHT, 0.0f);
 	if (const Actor* player = FindActorByTag("Player"); player && !player->IsDestroyed())
@@ -1586,6 +1918,50 @@ void World_LevelBase::CreateMinimapCamera(const SystemContext& context)
 	minimapCamera->SetNearPlane(MINIMAP_NEAR_PLANE);
 	minimapCamera->SetFarPlane(MINIMAP_FAR_PLANE);
 	minimapCamera->SetClearColor(ColorRGBA<F32>(0.08f, 0.10f, 0.09f, 1.0f));
+
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
+
+	minimapCoordinateGlyphAdvances.fill(0.0f);
+	if (font && font->GetPointSize() > 0.0f)
+	{
+		const F32 POINT_SIZE = font->GetPointSize();
+
+		for (const FontCharacterData& character : font->GetCharacters())
+		{
+			if (character.unicode < minimapCoordinateGlyphAdvances.size())
+			{
+				minimapCoordinateGlyphAdvances[character.unicode] = character.advance / POINT_SIZE;
+			}
+		}
+	}
+
+	const auto createCoordinateText = [&](std::string_view name, TextHorizontalAlignment alignment)
+	{
+		Actor* actor = Instantiate();
+		actor->SetName(name);
+
+		TextView* view = actor->AddComponent<TextView>();
+		view->SetHorizontalAlignment(alignment);
+		view->SetTexture(fontTexture);
+		view->SetFont(font);
+		view->SetMaterial(textMaterial);
+		view->SetFontSize(12.0f);
+		view->SetColor(ColorRGBA<F32>::GetWhite());
+		view->SetEnabled(false);
+		return view;
+	};
+
+	for (USize axis = 0; axis < MINIMAP_AXIS_LABELS.size(); ++axis)
+	{
+		minimapCoordinateLabels[axis] = createCoordinateText(
+			std::format("Minimap {} Label", MINIMAP_AXIS_LABELS[axis]), TextHorizontalAlignment::RIGHT);
+		minimapCoordinateLabels[axis]->SetText(std::string(MINIMAP_AXIS_LABELS[axis]));
+		minimapCoordinateValues[axis] = createCoordinateText(
+			std::format("Minimap {} Value", MINIMAP_AXIS_LABELS[axis]), TextHorizontalAlignment::LEFT);
+	}
+
 	UpdateMinimapCamera(context);
 }
 
@@ -1602,52 +1978,143 @@ void World_LevelBase::UpdateMinimapCamera(const SystemContext& context)
 		return;
 	}
 
+	const Actor* player = FindActorByTag("Player");
+	const bool   hasPlayer = player && !player->IsDestroyed();
+
+	Vector3D<F32> playerPosition{};
+	if (hasPlayer)
+	{
+		playerPosition = player->GetTransform()->GetWorldPosition();
+		minimapCamera->GetTransform()->SetWorldPosition(
+			Vector3D<F32>(playerPosition.GetX(), MINIMAP_CAMERA_HEIGHT, playerPosition.GetZ()));
+	}
+
 	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
 
 	const Display* display = displays->GetDisplay(0);
-	if (display)
+	if (!display)
 	{
-		const Vector2D<I32> clientSize = display->GetClientSize();
-		const I32           minDimension = std::min(clientSize.GetX(), clientSize.GetY());
-		const I32           minimapSize = isMinimapExpanded
-			? std::clamp(minDimension * 3 / 8, MINIMAP_EXPANDED_MIN_SIZE, MINIMAP_EXPANDED_MAX_SIZE)
-			: std::clamp(minDimension / 4, MINIMAP_MIN_SIZE, MINIMAP_MAX_SIZE);
-		const I32           left = std::max(0, clientSize.GetX() - minimapSize - MINIMAP_MARGIN);
-		const I32           top = std::max(0, clientSize.GetY() - minimapSize - MINIMAP_MARGIN);
-		const I32           right = std::min(clientSize.GetX(), left + minimapSize);
-		const I32           bottom = std::min(clientSize.GetY(), top + minimapSize);
-
-		minimapCamera->SetOrthoSize(isMinimapExpanded ? MINIMAP_EXPANDED_ORTHO_SIZE : MINIMAP_ORTHO_SIZE);
-		minimapCamera->SetViewport(
-			CD3DX12_VIEWPORT(
-				static_cast<F32>(left),
-				static_cast<F32>(top),
-				static_cast<F32>(right - left),
-				static_cast<F32>(bottom - top)));
-		minimapCamera->SetScissorRect(CD3DX12_RECT(left, top, right, bottom));
+		return;
 	}
 
-	if (const Actor* player = FindActorByTag("Player"); player && !player->IsDestroyed())
+	const Vector2D<I32> clientSize = display->GetClientSize();
+	const I32           minDimension = std::min(clientSize.GetX(), clientSize.GetY());
+	const I32           minimapSize = isMinimapExpanded
+		? std::clamp(minDimension * 3 / 8, MINIMAP_EXPANDED_MIN_SIZE, MINIMAP_EXPANDED_MAX_SIZE)
+		: std::clamp(minDimension / 4, MINIMAP_MIN_SIZE, MINIMAP_MAX_SIZE);
+	const I32           left = std::max(0, clientSize.GetX() - minimapSize - MINIMAP_MARGIN);
+	const I32           top = std::max(0, clientSize.GetY() - minimapSize - MINIMAP_MARGIN);
+	const I32           right = std::min(clientSize.GetX(), left + minimapSize);
+	const I32           bottom = std::min(clientSize.GetY(), top + minimapSize);
+
+	minimapCamera->SetOrthoSize(isMinimapExpanded ? MINIMAP_EXPANDED_ORTHO_SIZE : MINIMAP_ORTHO_SIZE);
+	minimapCamera->SetViewport(
+		CD3DX12_VIEWPORT(
+			static_cast<F32>(left),
+			static_cast<F32>(top),
+			static_cast<F32>(right - left),
+			static_cast<F32>(bottom - top)));
+	minimapCamera->SetScissorRect(CD3DX12_RECT(left, top, right, bottom));
+
+	constexpr F32 TEXT_HEIGHT = 18.0f;
+	constexpr F32 TOP_GAP = 4.0f;
+	constexpr F32 MAX_FONT_SIZE = 12.0f;
+
+	const std::array COORDINATES{ playerPosition.GetX(), playerPosition.GetY(), playerPosition.GetZ() };
+	const bool       showCoordinates = hasPlayer && right > left && bottom > top;
+	const F32        CELL_WIDTH = static_cast<F32>(right - left) / static_cast<F32>(COORDINATES.size());
+	const F32        CELL_PADDING = std::min(3.0f, CELL_WIDTH * 0.1f);
+	const F32        VALUE_GAP = std::min(3.0f, CELL_WIDTH * 0.1f);
+	const F32        ROW_LEFT = static_cast<F32>(left) - static_cast<F32>(clientSize.GetX()) * 0.5f;
+	const F32        TEXT_TOP = std::max(0.0f, static_cast<F32>(top) - TOP_GAP - TEXT_HEIGHT);
+	const F32        CENTER_Y = TEXT_TOP + (TEXT_HEIGHT - static_cast<F32>(clientSize.GetY())) * 0.5f;
+
+	const auto measureText = [this](std::string_view text)
 	{
-		const Vector3D<F32> playerPosition = player->GetTransform()->GetWorldPosition();
-		minimapCamera->GetTransform()->SetWorldPosition(
-			Vector3D<F32>(playerPosition.GetX(), MINIMAP_CAMERA_HEIGHT, playerPosition.GetZ()));
+		F32 width = 0.0f;
+
+		for (unsigned char character : text)
+		{
+			if (character < minimapCoordinateGlyphAdvances.size())
+			{
+				width += minimapCoordinateGlyphAdvances[character];
+			}
+		}
+
+		return width;
+	};
+
+	std::array<std::string, MINIMAP_AXIS_LABELS.size()> coordinateTexts;
+	std::array<F32, MINIMAP_AXIS_LABELS.size()>         labelWidths{};
+	std::array<F32, MINIMAP_AXIS_LABELS.size()>         valueWidths{};
+	F32                                              fontSize = MAX_FONT_SIZE;
+
+	if (showCoordinates)
+	{
+		const F32 AVAILABLE_WIDTH = CELL_WIDTH - 2.0f * CELL_PADDING - VALUE_GAP;
+
+		for (USize axis = 0; axis < COORDINATES.size(); ++axis)
+		{
+			coordinateTexts[axis] = std::format("{:.3f}", COORDINATES[axis]);
+			labelWidths[axis] = measureText(MINIMAP_AXIS_LABELS[axis]);
+			valueWidths[axis] = measureText(coordinateTexts[axis]);
+			fontSize = std::min(fontSize, AVAILABLE_WIDTH / std::max(1.0f, labelWidths[axis] + valueWidths[axis]));
+		}
+	}
+
+	for (USize axis = 0; axis < COORDINATES.size(); ++axis)
+	{
+		TextView* label = minimapCoordinateLabels[axis];
+		TextView* value = minimapCoordinateValues[axis];
+
+		const bool hasLabel = label && !label->IsDestroyed();
+		const bool hasValue = value && !value->IsDestroyed();
+		if (!hasLabel || !hasValue)
+		{
+			continue;
+		}
+
+		label->SetEnabled(showCoordinates);
+		value->SetEnabled(showCoordinates);
+		if (!showCoordinates)
+		{
+			continue;
+		}
+
+		const F32 LABEL_WIDTH = std::max(1.0f, labelWidths[axis] * fontSize);
+		const F32 VALUE_WIDTH = std::max(1.0f, valueWidths[axis] * fontSize);
+		const F32 PAIR_WIDTH = LABEL_WIDTH + VALUE_GAP + VALUE_WIDTH;
+		const F32 CELL_LEFT = ROW_LEFT + static_cast<F32>(axis) * CELL_WIDTH;
+		const F32 PAIR_LEFT = CELL_LEFT + (CELL_WIDTH - PAIR_WIDTH) * 0.5f;
+		const F32 LABEL_X = PAIR_LEFT + LABEL_WIDTH * 0.5f;
+		const F32 VALUE_X = PAIR_LEFT + LABEL_WIDTH + VALUE_GAP + VALUE_WIDTH * 0.5f;
+
+		Transform* labelTransform = label->GetTransform();
+		Transform* valueTransform = value->GetTransform();
+
+		labelTransform->SetLocalScale(Vector3D<F32>(LABEL_WIDTH, TEXT_HEIGHT, 1.0f));
+		labelTransform->SetLocalPosition(Vector3D<F32>(LABEL_X, CENTER_Y, 0.0f));
+		valueTransform->SetLocalScale(Vector3D<F32>(VALUE_WIDTH, TEXT_HEIGHT, 1.0f));
+		valueTransform->SetLocalPosition(Vector3D<F32>(VALUE_X, CENTER_Y, 0.0f));
+		label->SetFontSize(fontSize);
+		value->SetFontSize(fontSize);
+		value->SetText(std::move(coordinateTexts[axis]));
 	}
 }
 
-void World_LevelBase::UpdatePlayerRepair(const SystemContext& context)
+bool World_LevelBase::UpdatePlayerRepair(const SystemContext& context)
 {
 	Actor* player = FindActorByTag("Player");
 	if (!player || player->IsDestroyed())
 	{
-		return;
+		return false;
 	}
 
 	HealthComponent* health = player->GetComponent<HealthComponent>();
 	if (!health || !health->IsAlive())
 	{
-		return;
+		return false;
 	}
 
 	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
@@ -1655,6 +2122,21 @@ void World_LevelBase::UpdatePlayerRepair(const SystemContext& context)
 
 	const I32 CURRENT_HEALTH = health->GetHealth();
 	const I32 MISSING_HEALTH = health->GetMaxHealth() - CURRENT_HEALTH;
+	if (MISSING_HEALTH == 0)
+	{
+		pendingPlayerRepair = 0.0;
+		return false;
+	}
+
+	if (hpGauge)
+	{
+		if (hpGauge->transition.GetState() == TransitionState::IDLE)
+		{
+			hpGauge->UpdateRatio(static_cast<F32>(CURRENT_HEALTH) / static_cast<F32>(health->GetMaxHealth()));
+		}
+
+		ShowHealthGauge();
+	}
 
 	pendingPlayerRepair = std::min(
 		pendingPlayerRepair + time->GetDeltaTime() * PLAYER_REPAIR_HEALTH_PER_SECOND,
@@ -1662,11 +2144,12 @@ void World_LevelBase::UpdatePlayerRepair(const SystemContext& context)
 	const I32 RECOVERED_HEALTH = static_cast<I32>(pendingPlayerRepair);
 	if (RECOVERED_HEALTH == 0)
 	{
-		return;
+		return true;
 	}
 
 	pendingPlayerRepair -= RECOVERED_HEALTH;
 	health->SetHealth(CURRENT_HEALTH + RECOVERED_HEALTH);
+	return RECOVERED_HEALTH < MISSING_HEALTH;
 }
 
 void World_LevelBase::ObserveCombatActors()
@@ -1704,6 +2187,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 			const F32     ratio = max > 0 ? static_cast<F32>(current) / static_cast<F32>(max) : 0.0f;
 
 			hpGauge->UpdateRatio(ratio);
+			ShowHealthGauge();
 
 			Actor* fillActor = hpGauge->fillActor;
 			if (!fillActor || fillActor->IsDestroyed())
@@ -1721,7 +2205,16 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 		health->OnDead().AddListener(
 			[this, actor]()
 			{
-				LeaveDestructionScorch(actor->GetTransform()->GetWorldPosition(), playerDestructionScorchTexture);
+				const Transform* transform = actor->GetTransform();
+				Vector3D<F32>    effectPosition = transform->GetWorldPosition();
+				if (const BoxCollider* collider = actor->GetComponent<BoxCollider>())
+				{
+					effectPosition = transform->TransformPoint(collider->GetCenter());
+				}
+
+				LeaveDestructionScorch(effectPosition, playerDestructionScorchTexture);
+				SpawnDestructionDebris(effectPosition, false, true);
+				SpawnDestructionExplosion(effectPosition, false);
 				actor->Destroy();
 				OnPlayerDead();
 			});
@@ -1754,6 +2247,43 @@ void World_LevelBase::LeaveDestructionScorch(
 	const Vector3D<F32>& position,
 	const TextureAsset* scorchTexture)
 {
+	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
+
+	if (scorchTexture && impactScorchPipeline)
+	{
+		const Actor*           cameraActor = FindActorByTag("Main Camera");
+		const PhysicsSubsystem* physics = GetSystemContext().GetAppSubsystem<PhysicsSubsystem>();
+		if (cameraActor && physics)
+		{
+			const Transform*    cameraTransform = cameraActor->GetTransform();
+			const Vector3D<F32> cameraRight = cameraTransform->GetRight();
+			const Vector3D<F32> cameraUp = cameraTransform->GetUp();
+			const Vector3D<F32> cameraForward = cameraTransform->GetForward();
+
+			const std::vector<Collider*> nearbyBuildings = physics->OverlapSphere(
+				position,
+				DESTRUCTION_SCORCH_SIZE * 0.75f,
+				LayerMask::FromLayer(BUILDING_LAYER));
+			for (Collider* collider : nearbyBuildings)
+			{
+				if (!collider || collider->IsDestroyed())
+				{
+					continue;
+				}
+
+				ImpactScorchRenderer::PlaceOrthographicMark(
+					collider->GetOwner(),
+					position,
+					cameraRight,
+					cameraUp,
+					cameraForward,
+					scorchTexture,
+					*impactScorchPipeline,
+					DESTRUCTION_SCORCH_SIZE);
+			}
+		}
+	}
+
 	DecalProjector* decals = GetDecalProjector();
 	if (!decals || !scorchTexture)
 	{
@@ -1770,23 +2300,34 @@ void World_LevelBase::LeaveDestructionScorch(
 		}
 	}
 
-	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
 	decals->Project(scorchTexture, position, DESTRUCTION_SCORCH_SIZE);
 }
 
-void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
+void World_LevelBase::SpawnDestructionDebris(
+	const Vector3D<F32>& position,
+	bool trackStageClear,
+	bool isPlayerDebris)
 {
-	static constexpr std::array MESH_PATHS{
+	static constexpr std::array ENEMY_MESH_PATHS{
 		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_01.tukmesh",
 		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_02.tukmesh",
 		"Content/Meshes/RetroArmorDebris/EnemyArmorShard_03.tukmesh"
+	};
+	static constexpr std::array PLAYER_MESH_PATHS{
+		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_01.tukmesh",
+		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_02.tukmesh",
+		"Content/Meshes/RetroArmorDebris/PlayerArmorShard_03.tukmesh"
 	};
 
 	AssetSubsystem* assets = GetSystemContext().GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-	const MeshAsset*     mesh = assets->LoadAsset<MeshAsset>(MESH_PATHS[enemyCount % MESH_PATHS.size()]);
-	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>("Content/Materials/RetroArmorDebris/EnemyArmorDebrisParticle.tukmat");
+	const auto&          meshPaths = isPlayerDebris ? PLAYER_MESH_PATHS : ENEMY_MESH_PATHS;
+	const MeshAsset*     mesh = assets->LoadAsset<MeshAsset>(meshPaths[enemyCount % meshPaths.size()]);
+	const MaterialAsset* material = assets->LoadAsset<MaterialAsset>(
+		isPlayerDebris
+			? "Content/Materials/RetroArmorDebris/PlayerArmorDebrisParticle.tukmat"
+			: "Content/Materials/RetroArmorDebris/EnemyArmorDebrisParticle.tukmat");
 	const ShaderAsset*   compute = assets->LoadAsset<ShaderAsset>("Content/Shaders/ParticlesSimulation.comp.cso");
 	if (!mesh || !material || !compute)
 	{
@@ -1794,7 +2335,7 @@ void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
 	}
 
 	Actor* effect = Instantiate(position);
-	effect->SetName("Enemy Debris");
+	effect->SetName("Destruction Debris");
 
 	ParticleSimulator* simulator = effect->AddComponent<ParticleSimulator>();
 	simulator->SetComputeShader(compute);
@@ -1812,11 +2353,14 @@ void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
 		.maxRiseSpeed = 18.0f,
 		.gravity = -18.0f
 	});
-	simulator->SetOnComplete(
-		[this]()
-		{
-			--activeEnemyDestructionEffects;
-		});
+	if (trackStageClear)
+	{
+		simulator->SetOnComplete(
+			[this]()
+			{
+				--activeEnemyDestructionEffects;
+			});
+	}
 
 	ParticleRenderer* renderer = effect->AddComponent<ParticleRenderer>();
 	renderer->SetMaterial(material);
@@ -1847,10 +2391,13 @@ void World_LevelBase::SpawnEnemyDebris(const Vector3D<F32>& position)
 		.lightDirection = { 0.36f, 0.8f, -0.48f }
 	});
 
-	++activeEnemyDestructionEffects;
+	if (trackStageClear)
+	{
+		++activeEnemyDestructionEffects;
+	}
 }
 
-void World_LevelBase::SpawnEnemyExplosion(const Vector3D<F32>& position)
+void World_LevelBase::SpawnDestructionExplosion(const Vector3D<F32>& position, bool trackStageClear)
 {
 	constexpr F32 EXPLOSION_LIGHT_RANGE = 28.0f;
 
@@ -1865,7 +2412,7 @@ void World_LevelBase::SpawnEnemyExplosion(const Vector3D<F32>& position)
 	}
 
 	Actor* effect = Instantiate(position);
-	effect->SetName("Enemy Explosion");
+	effect->SetName("Destruction Explosion");
 
 	ParticleSimulator* simulator = effect->AddComponent<ParticleSimulator>();
 	simulator->SetComputeShader(compute);
@@ -1891,11 +2438,14 @@ void World_LevelBase::SpawnEnemyExplosion(const Vector3D<F32>& position)
 		.minInitialRadius = 2.0f,
 		.maxInitialRadius = 5.5f
 	});
-	simulator->SetOnComplete(
-		[this]()
-		{
-			--activeEnemyDestructionEffects;
-		});
+	if (trackStageClear)
+	{
+		simulator->SetOnComplete(
+			[this]()
+			{
+				--activeEnemyDestructionEffects;
+			});
+	}
 
 	ParticleRenderer* renderer = effect->AddComponent<ParticleRenderer>();
 	renderer->SetMaterial(material);
@@ -1915,7 +2465,10 @@ void World_LevelBase::SpawnEnemyExplosion(const Vector3D<F32>& position)
 	renderer->SetAnimationSettings({ .smokeFrameEase = 0.0f, .explosionGrowthEnd = 0.75f });
 
 	AttachExplosionLight(effect, EXPLOSION_LIGHT_RANGE);
-	++activeEnemyDestructionEffects;
+	if (trackStageClear)
+	{
+		++activeEnemyDestructionEffects;
+	}
 }
 
 void World_LevelBase::OnEnemyDead(Actor* actor)
@@ -1928,8 +2481,8 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 	}
 
 	LeaveDestructionScorch(position, enemyDestructionScorchTexture);
-	SpawnEnemyDebris(position);
-	SpawnEnemyExplosion(position);
+	SpawnDestructionDebris(position, true);
+	SpawnDestructionExplosion(position, true);
 
 	actor->Destroy();
 
@@ -1950,4 +2503,22 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 
 		enemyRemainingDisplayRemaining = ENEMY_REMAINING_DISPLAY_DURATION;
 	}
+}
+
+void World_LevelBase::OnBuildingDead(Actor* actor)
+{
+	const Transform*    transform = actor->GetTransform();
+	const Vector3D<F32> groundPosition = transform->GetWorldPosition();
+	Vector3D<F32>       effectPosition = groundPosition;
+	if (const BoxCollider* collider = actor->GetComponent<BoxCollider>())
+	{
+		effectPosition = transform->TransformPoint(collider->GetCenter());
+	}
+
+	LeaveDestructionScorch(groundPosition, impactScorchTexture);
+	SpawnDestructionDebris(effectPosition, false);
+	SpawnDestructionExplosion(effectPosition, false);
+	LOG_INFO("배치 건물 파괴: 이름={}", actor->GetName());
+
+	actor->Destroy();
 }

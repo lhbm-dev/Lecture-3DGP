@@ -237,14 +237,14 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 		"Content/Animations/RetroEnemyTank_FireRecoil.tukanim");
 
 	PlayerTank* playerTank = SpawnPlayerTank(*this, assets, groundSpawn, cameraController, &playerAnimatorController);
-	const std::optional<HudGauge> fireCooldownGauge = CreateHudGauge(
+	HudGauge* fireCooldownGauge = CreateHudGauge(
 		context,
 		assets,
 		FIRE_COOLDOWN_HUD_ROW,
 		"Fire Cooldown Gauge",
 		ColorRGBA<F32>(0.88f, 0.42f, 0.08f, 0.95f),
 		"COOLDOWN...");
-	const std::optional<HudGauge> reloadGauge = CreateHudGauge(
+	HudGauge* reloadGauge = CreateHudGauge(
 		context,
 		assets,
 		RELOAD_HUD_ROW,
@@ -263,9 +263,9 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 				{
 					const F32 fireInterval = playerController->GetFireInterval();
 					playerController->OnFireCooldownChanged().AddListener(
-						[gauge = *fireCooldownGauge, fireInterval](F32 remainingSeconds)
+						[fireCooldownGauge, fireInterval](F32 remainingSeconds)
 						{
-							gauge.Update(remainingSeconds, fireInterval);
+							fireCooldownGauge->Update(remainingSeconds, fireInterval);
 						});
 				}
 
@@ -273,9 +273,9 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 				{
 					const F32 reloadDuration = playerController->GetReloadDuration();
 					playerController->OnReloadTimeChanged().AddListener(
-						[gauge = *reloadGauge, reloadDuration](F32 remainingSeconds)
+						[reloadGauge, reloadDuration](F32 remainingSeconds)
 						{
-							gauge.Update(remainingSeconds, reloadDuration);
+							reloadGauge->Update(remainingSeconds, reloadDuration);
 						});
 				}
 			});

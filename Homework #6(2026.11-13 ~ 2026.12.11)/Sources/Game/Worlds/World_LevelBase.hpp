@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <array>
+#include <deque>
 #include <filesystem>
 #include <optional>
 #include <span>
@@ -20,6 +22,8 @@
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
+
+#include "../UI/Transition.hpp"
 
 class PlayerCameraController;
 
@@ -80,7 +84,7 @@ protected:
 
 	/**
 	 * @struct HudGauge
-	 * @brief 배경·채움·프레임 레이어로 구성된 대기 시간 게이지 바 HUD 요소를 묶습니다.
+	 * @brief 게이지 레이어와 표시 전환을 묶습니다.
 	 */
 	struct HudGauge final
 	{
@@ -94,13 +98,25 @@ protected:
 		 * @param[in] remainingSeconds 완료까지 남은 시간(초)
 		 * @param[in] totalDuration 전체 대기 시간(초)
 		 */
-		void Update(TUK::F32 remainingSeconds, TUK::F32 totalDuration) const noexcept;
+		void Update(TUK::F32 remainingSeconds, TUK::F32 totalDuration);
 
 		/**
 		 * @brief 지정한 비율에 맞춰 게이지를 항상 표시 상태로 유지하며 채움 폭을 갱신합니다.
 		 * @param[in] ratio 0과 1 사이의 채움 비율
 		 */
 		void UpdateRatio(TUK::F32 ratio) const noexcept;
+
+		/**
+		 * @brief 표시 또는 숨김 상태로 전환을 시작합니다.
+		 * @param[in] active 표시하려면 참, 숨기려면 거짓
+		 */
+		void SetActive(bool active) noexcept;
+
+		/**
+		 * @brief 표시 전환의 진행에 맞춰 게이지와 라벨의 불투명도를 갱신합니다.
+		 * @param[in,out] context 전환을 갱신할 시스템 컨텍스트
+		 */
+		void UpdateTransition(TUK::SystemContext& context);
 
 		/**
 		 * @brief 게이지 바를 구성하는 모든 레이어의 활성화 상태를 설정합니다.
@@ -147,6 +163,16 @@ protected:
 		 * @brief 게이지 바 전체 세로 높이(픽셀).
 		 */
 		TUK::F32 height = 0.0f;
+
+		/**
+		 * @brief 완전히 표시되었을 때 채움 레이어의 불투명도.
+		 */
+		TUK::F32 fillOpacity = 1.0f;
+
+		/**
+		 * @brief 게이지와 라벨이 나타나고 사라지는 전환.
+		 */
+		Transition transition;
 	};
 
 	/**
@@ -296,9 +322,9 @@ protected:
 	 * @param[in] fillColor 채움 바에 적용할 색상
 	 * @param[in] labelText 게이지 바 상단 중앙에 표시할 라벨 문자열, 비어 있으면 라벨을 만들지 않음
 	 * @param[in] extraOffsetY 행 기본 위치에 추가로 더할 세로 오프셋(픽셀)
-	 * @return 생성한 게이지 바 묶음, 디스플레이나 에셋이 없으면 빈 값
+	 * @return 스테이지에 등록된 게이지, 디스플레이나 에셋이 없으면 널 값
 	 */
-	[[nodiscard]] std::optional<HudGauge> CreateHudGauge(
+	[[nodiscard]] HudGauge* CreateHudGauge(
 		const TUK::SystemContext& context,
 		TUK::AssetSubsystem* assets,
 		TUK::USize row,
@@ -332,6 +358,21 @@ private:
 	 * @brief 자가 수리 중 1초당 회복하는 체력.
 	 */
 	static constexpr TUK::F64 PLAYER_REPAIR_HEALTH_PER_SECOND = 1.0;
+
+	/**
+	 * @brief 모든 적을 처치하는 데 주어지는 제한 시간(초).
+	 */
+	static constexpr TUK::I32 STAGE_TIME_LIMIT_SECONDS = 180;
+
+	/**
+	 * @brief 구름 스카이박스의 초기 수평 회전 각도(도).
+	 */
+	static constexpr TUK::F32 INITIAL_CLOUD_YAW = -28.0f;
+
+	/**
+	 * @brief 구름 스카이박스의 초당 수평 회전 속도(도).
+	 */
+	static constexpr TUK::F32 CLOUD_YAW_SPEED = 1.2f;
 
 	/**
 	 * @brief 적 파괴 시 남은 적 수 알림을 화면에 유지하는 전체 시간(초).
@@ -411,11 +452,29 @@ private:
 	void ResumeGameplay(TUK::SystemContext& context);
 
 	/**
-	 * @brief 플레이어 체력 게이지와 적 파괴 알림 HUD를 생성합니다.
+	 * @brief 스테이지 타이머, 플레이어 체력 게이지와 적 파괴 알림 HUD를 생성합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 */
 	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
+
+	/**
+	 * @brief 화면 상단 중앙의 제한 시간 표시 위치와 경고 색상을 갱신합니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 */
+	void UpdateStageTimerHud(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 내구도 게이지의 표시 시간을 연장하고 나타나는 전환을 시작합니다.
+	 */
+	void ShowHealthGauge();
+
+	/**
+	 * @brief 내구도 게이지의 표시 시간과 수리 문구를 갱신합니다.
+	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
+	 * @param[in] isRepairing 플레이어가 현재 수리 중인지 여부
+	 */
+	void UpdateHealthGauge(const TUK::SystemContext& context, bool isRepairing);
 
 	/**
 	 * @brief 적 파괴 후 표시되는 남은 적 수 알림의 표시 시간과 투명도를 갱신합니다.
@@ -424,22 +483,30 @@ private:
 	void UpdateEnemyRemainingBanner(const TUK::SystemContext& context);
 
 	/**
-	 * @brief 우하단에 직교 투영으로 전장을 내려다보는 미니맵 카메라를 생성합니다.
+	 * @brief 우하단 미니맵 카메라와 플레이어 좌표 라벨을 생성합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] assets 좌표 라벨의 글꼴과 머티리얼을 불러올 서브시스템
 	 */
-	void CreateMinimapCamera(const TUK::SystemContext& context);
+	void CreateMinimapCamera(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
 
 	/**
-	 * @brief 미니맵 카메라의 뷰포트 영역과 플레이어 추적 위치를 갱신합니다.
+	 * @brief 미니맵의 뷰포트, 플레이어 추적 위치와 좌표 라벨을 갱신합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 */
 	void UpdateMinimapCamera(const TUK::SystemContext& context);
 
 	/**
-	 * @brief 자가 수리 입력을 유지한 시간에 비례해 플레이어의 체력을 회복합니다.
+	 * @brief 구름 스카이박스가 배치되어 있을 때 일정한 방향과 속도로 회전시킵니다.
 	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
 	 */
-	void UpdatePlayerRepair(const TUK::SystemContext& context);
+	void UpdateCloudSkybox(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 자가 수리 입력을 유지한 시간에 비례해 플레이어의 체력을 회복합니다.
+	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
+	 * @return 이번 갱신 후에도 수리 중이면 참
+	 */
+	[[nodiscard]] bool UpdatePlayerRepair(const TUK::SystemContext& context);
 
 	/**
 	 * @brief 전투 액터의 컴포넌트 구성 완료 이벤트를 구독합니다.
@@ -469,20 +536,32 @@ private:
 	/**
 	 * @brief 지정한 위치에 단발성 파편 파티클을 배치합니다.
 	 * @param[in] position 파편을 방출할 월드 위치
+	 * @param[in] trackStageClear 스테이지 클리어 대기 카운트에 포함할지 여부
+	 * @param[in] isPlayerDebris 플레이어 장갑 파편 에셋을 사용할지 여부
 	 */
-	void SpawnEnemyDebris(const TUK::Vector3D<TUK::F32>& position);
+	void SpawnDestructionDebris(
+		const TUK::Vector3D<TUK::F32>& position,
+		bool trackStageClear,
+		bool isPlayerDebris = false);
 
 	/**
 	 * @brief 지정한 위치에 여러 빌보드 입자로 구성된 폭발을 배치합니다.
 	 * @param[in] position 폭발 입자를 방출할 월드 위치
+	 * @param[in] trackStageClear 스테이지 클리어 대기 카운트에 포함할지 여부
 	 */
-	void SpawnEnemyExplosion(const TUK::Vector3D<TUK::F32>& position);
+	void SpawnDestructionExplosion(const TUK::Vector3D<TUK::F32>& position, bool trackStageClear);
 
 	/**
 	 * @brief 파괴된 적의 위치에서 폭발을 재생하고 남은 적 수를 갱신합니다.
 	 * @param[in,out] actor 파괴할 적 액터
 	 */
 	void OnEnemyDead(TUK::Actor* actor);
+
+	/**
+	 * @brief 체력이 다한 건물 위치에서 폭발과 파편을 재생하고 건물을 제거합니다.
+	 * @param[in,out] actor 파괴할 건물 액터
+	 */
+	void OnBuildingDead(TUK::Actor* actor);
 
 	/**
 	 * @brief 해당 스테이지에 남아 있는 적의 수.
@@ -525,6 +604,11 @@ private:
 	TUK::WorldBase* resultWorld = nullptr;
 
 	/**
+	 * @brief 스테이지 제한 시간까지 남은 시간(초).
+	 */
+	TUK::F64 stageTimeRemaining = STAGE_TIME_LIMIT_SECONDS;
+
+	/**
 	 * @brief 해당 스테이지의 피격 자국을 그리는 공용 파이프라인.
 	 */
 	std::optional<TUK::GPUGraphicsPipeline> impactScorchPipeline;
@@ -550,9 +634,30 @@ private:
 	const TUK::TextureAsset* enemyDestructionScorchTexture = nullptr;
 
 	/**
+	 * @brief 스테이지의 플레이어 게이지와 표시 전환을 보관하는 목록.
+	 * @note 게이지를 추가해도 이벤트 콜백이 보관한 기존 게이지의 주소는 유지됩니다.
+	 */
+	std::deque<HudGauge> hudGauges;
+
+	/**
 	 * @brief 플레이어 체력을 표시하는 하단 게이지 바.
 	 */
-	std::optional<HudGauge> hpGauge;
+	HudGauge* hpGauge = nullptr;
+
+	/**
+	 * @brief 내구도 게이지가 사라지기 시작할 때까지 남은 시간(초).
+	 */
+	TUK::F32 healthGaugeDisplayRemaining = 0.0f;
+
+	/**
+	 * @brief 스테이지 제한 시간을 표시하는 상단 타이머 텍스트 뷰.
+	 */
+	TUK::TextView* stageTimerTextView = nullptr;
+
+	/**
+	 * @brief 스테이지 타이머의 영문 라벨을 표시하는 텍스트 뷰.
+	 */
+	TUK::TextView* stageTimerLabelTextView = nullptr;
 
 	/**
 	 * @brief 적 파괴 시 상단 중앙에 남은 적 수를 알리는 텍스트 뷰.
@@ -568,6 +673,31 @@ private:
 	 * @brief 우하단 미니맵을 렌더링하는 직교 투영 카메라.
 	 */
 	TUK::Camera* minimapCamera = nullptr;
+
+	/**
+	 * @brief 하늘 위를 천천히 회전하는 구름 스카이박스의 변환.
+	 */
+	TUK::Transform* cloudSkyboxTransform = nullptr;
+
+	/**
+	 * @brief 구름 스카이박스의 현재 수평 회전 각도(도).
+	 */
+	TUK::F32 cloudYaw = 0.0f;
+
+	/**
+	 * @brief 미니맵 상단에 X, Y, Z 축 이름을 표시하는 텍스트 뷰.
+	 */
+	std::array<TUK::TextView*, 3> minimapCoordinateLabels{};
+
+	/**
+	 * @brief 축 이름 옆에 플레이어 월드 좌표값을 표시하는 텍스트 뷰.
+	 */
+	std::array<TUK::TextView*, 3> minimapCoordinateValues{};
+
+	/**
+	 * @brief 글자 크기 1을 기준으로 환산한 좌표 표시용 ASCII 문자의 가로 전진 거리.
+	 */
+	std::array<TUK::F32, 128> minimapCoordinateGlyphAdvances{};
 
 	/**
 	 * @brief 미니맵 뷰포트가 확대 상태인지 여부.
