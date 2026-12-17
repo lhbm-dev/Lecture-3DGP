@@ -52,9 +52,10 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
 	const Vector3D<F32> position = transform->GetWorldPosition();
 	const Terrain*      terrain = GetTerrain();
+	const F32           altitudeCeiling = GetMaxAltitude();
 	const F32           terrainY = terrain ? terrain->SampleHeightAtWorldPosition(position) : 0.0f;
-	const F32           minAllowedY = terrainY + minAltitude;
-	const F32           maxAllowedY = terrainY + std::max(minAltitude + 10.0f, DEFAULT_MAX_ALTITUDE);
+	const F32           maxAllowedY = std::min(altitudeCeiling, terrainY + std::max(minAltitude + 10.0f, DEFAULT_MAX_ALTITUDE));
+	const F32           minAllowedY = std::min(terrainY + minAltitude, maxAllowedY);
 
 	const TargetTracker* targetTracker = GetComponent<TargetTracker>();
 	const Actor*         player = targetTracker ? targetTracker->GetTarget() : nullptr;
@@ -170,12 +171,33 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 
 	if (terrain)
 	{
+		const F32 halfWidth = terrain->GetLocalWidth() * 0.38f;
+		const F32 halfDepth = terrain->GetLocalDepth() * 0.38f;
 		const F32 nextMinY = terrain->SampleHeightAtWorldPosition(nextPosition) + minAltitude;
-		if (nextPosition.GetY() < nextMinY)
+		const bool nearMountainBoundary =
+			std::abs(nextPosition.GetX()) > halfWidth ||
+			std::abs(nextPosition.GetZ()) > halfDepth ||
+			nextMinY > altitudeCeiling;
+		if (nearMountainBoundary)
 		{
-			nextPosition.SetY(nextMinY);
+			nextPosition.SetX(std::clamp(nextPosition.GetX(), -halfWidth, halfWidth));
+			nextPosition.SetZ(std::clamp(nextPosition.GetZ(), -halfDepth, halfDepth));
+			targetYawDegrees = std::atan2(-nextPosition.GetX(), -nextPosition.GetZ()) * RADIANS_TO_DEGREES;
+			directionChangeTimeRemaining = 2.0f;
+		}
+
+		const F32 safeMinY = terrain->SampleHeightAtWorldPosition(nextPosition) + minAltitude;
+		if (nextPosition.GetY() < safeMinY)
+		{
+			nextPosition.SetY(safeMinY);
 			currentVelocity.SetY(std::max(0.0f, currentVelocity.GetY()));
 		}
+	}
+
+	if (nextPosition.GetY() > altitudeCeiling)
+	{
+		nextPosition.SetY(altitudeCeiling);
+		currentVelocity.SetY(std::min(0.0f, currentVelocity.GetY()));
 	}
 
 	const Vector3D<F32> localVelocity = Quaternion<F32>::Inverse(yawRotation) * currentVelocity;

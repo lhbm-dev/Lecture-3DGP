@@ -51,6 +51,18 @@ public:
 	void SetRotationSpeed(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 기체가 상승할 수 있는 최대 월드 고도를 반환합니다.
+	 * @return 최대 상승 고도(월드 Y)
+	 */
+	[[nodiscard]] TUK::F32 GetMaxAltitude() const noexcept;
+
+	/**
+	 * @brief 기체가 상승할 수 있는 최대 월드 고도를 설정합니다.
+	 * @param[in] value 새로 설정할 최대 상승 고도(월드 Y)
+	 */
+	void SetMaxAltitude(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 제트기가 발사하는 발사체의 비행 속도를 반환합니다.
 	 * @return 발사체 비행 속도
 	 */
@@ -224,6 +236,11 @@ protected:
 
 private:
 	/**
+	 * @brief 기본 최대 상승 고도(월드 Y).
+	 */
+	static constexpr TUK::F32 DEFAULT_MAX_FLIGHT_ALTITUDE = 88.0f;
+
+	/**
 	 * @brief 포구의 월드 위치에 섬광 빌보드와 점광원을 생성합니다.
 	 * @param[in] position 포구의 월드 위치
 	 */
@@ -238,6 +255,11 @@ private:
 	 * @brief 제트기의 회전 속도.
 	 */
 	TUK::F32 rotationSpeed = 0.0f;
+
+	/**
+	 * @brief 기체가 상승할 수 있는 최대 월드 고도.
+	 */
+	TUK::F32 maxAltitude = DEFAULT_MAX_FLIGHT_ALTITUDE;
 
 	/**
 	 * @brief 발사체 속도.

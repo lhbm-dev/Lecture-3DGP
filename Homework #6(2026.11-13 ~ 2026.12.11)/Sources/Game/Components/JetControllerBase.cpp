@@ -152,6 +152,16 @@ void JetControllerBase::SetRotationSpeed(F32 value) noexcept
 	rotationSpeed = value;
 }
 
+F32 JetControllerBase::GetMaxAltitude() const noexcept
+{
+	return maxAltitude;
+}
+
+void JetControllerBase::SetMaxAltitude(F32 value) noexcept
+{
+	maxAltitude = value;
+}
+
 F32 JetControllerBase::GetProjectileSpeed() const noexcept
 {
 	return projectileSpeed;

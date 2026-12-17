@@ -824,8 +824,8 @@ Vector3D<F32> World_LevelBase::GetEnemySpawnPosition(const Terrain* terrain, I32
 	const I32     rowCount = (spawnCount - 1) / columnCount + 1;
 
 	const bool hasTerrain = terrain && terrain->IsValid();
-	const F32  width = hasTerrain ? terrain->GetLocalWidth() * 0.8f : 200.0f;
-	const F32  depth = hasTerrain ? terrain->GetLocalDepth() * 0.8f : 200.0f;
+	const F32  width = hasTerrain ? terrain->GetLocalWidth() * 0.70f : 200.0f;
+	const F32  depth = hasTerrain ? terrain->GetLocalDepth() * 0.70f : 200.0f;
 
 	const F32 x = -width * 0.5f + (static_cast<F32>(index % columnCount) + Random::RandFloat(0.25f, 0.75f)) *
 									  (width / static_cast<F32>(columnCount));

@@ -133,6 +133,16 @@ protected:
 		const TUK::Vector3D<TUK::F32>& forwardDirection,
 		TUK::F32 blendFactor) noexcept;
 
+	/**
+	 * @brief 등반할 수 없는 가파른 경사면이나 지형 경계 바깥으로의 이동을 막고 경사선을 따라 미끄러지게 보정합니다.
+	 * @param[in] previousPosition 이동 전 차체의 월드 위치
+	 * @param[in,out] targetPosition 이동하려는 차체의 월드 위치
+	 * @return 급경사 또는 지형 경계로 인해 이동이 보정되었는지 여부
+	 */
+	[[nodiscard]] bool ResolveTerrainSlope(
+		const TUK::Vector3D<TUK::F32>& previousPosition,
+		TUK::Vector3D<TUK::F32>& targetPosition) const noexcept;
+
 private:
 	/**
 	 * @brief 포신을 위로 올리는 각도 한계.

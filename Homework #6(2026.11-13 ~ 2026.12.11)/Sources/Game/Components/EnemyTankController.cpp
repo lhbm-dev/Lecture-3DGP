@@ -101,6 +101,12 @@ void EnemyTankController::OnUpdate(SystemContext& context)
 		}
 	}
 
+	const bool hitSteepSlope = ResolveTerrainSlope(position, nextPosition);
+	if (hitSteepSlope && !playerTransform)
+	{
+		ChooseWanderDirection();
+	}
+
 	const F32             blendFactor = ComputeTiltBlendFactor(tiltAlignSpeed, deltaTime);
 	const Quaternion<F32> alignedRotation = AlignToTerrain(nextPosition, forward, blendFactor);
 

@@ -150,7 +150,14 @@ bool PlayerJetController::UpdateMovement(
 	const F32           speedMultiplier = isBoosting ? boostMultiplier : 1.0f;
 	const F32           distance = GetMoveSpeed() * speedMultiplier * deltaTime;
 	const Vector3D<F32> position = transform->GetWorldPosition();
-	const Vector3D<F32> movement = (baseRotation * direction) * distance;
+	Vector3D<F32>       nextPosition = position + (baseRotation * direction) * distance;
+	const F32           altitudeCeiling = GetMaxAltitude();
+	if (nextPosition.GetY() > altitudeCeiling)
+	{
+		nextPosition.SetY(altitudeCeiling);
+	}
+
+	const Vector3D<F32> movement = nextPosition - position;
 	const F32           travelDistance = movement.GetMagnitude();
 
 	if (travelDistance > 0.0f)
@@ -179,7 +186,6 @@ bool PlayerJetController::UpdateMovement(
 		}
 	}
 
-	Vector3D<F32> nextPosition = position + movement;
 	if (const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>())
 	{
 		constexpr F32 HELI_COLLISION_RADIUS = 2.6f;

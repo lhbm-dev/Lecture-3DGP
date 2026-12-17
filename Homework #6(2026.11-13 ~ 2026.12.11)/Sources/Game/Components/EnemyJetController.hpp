@@ -128,7 +128,7 @@ private:
 	/**
 	 * @brief 지표면 위에서 유지할 최대 순항 고도.
 	 */
-	static constexpr TUK::F32 DEFAULT_MAX_ALTITUDE = 55.0f;
+	static constexpr TUK::F32 DEFAULT_MAX_ALTITUDE = 45.0f;
 
 	/**
 	 * @brief 기본 공격 사거리.

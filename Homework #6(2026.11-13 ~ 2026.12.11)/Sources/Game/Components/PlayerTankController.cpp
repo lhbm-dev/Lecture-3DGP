@@ -91,6 +91,8 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 			World_LevelBase::ResolveBuildingCollision(*physics, movement, TANK_COLLISION_RADIUS, 0.0f, TANK_COLLISION_TOP));
 	}
 
+	static_cast<void>(ResolveTerrainSlope(previousPosition, movement));
+
 	const F32             blendFactor = ComputeTiltBlendFactor(tiltAlignSpeed, deltaTime);
 	const Quaternion<F32> alignedRotation =
 		AlignToTerrain(movement, yawRotation * Vector3D<F32>::GetForward(), blendFactor);

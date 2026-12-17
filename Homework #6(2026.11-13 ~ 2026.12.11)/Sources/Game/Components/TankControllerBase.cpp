@@ -340,6 +340,70 @@ Quaternion<F32> TankControllerBase::AlignToTerrain(
 	return ComputeSlopeAlignedRotation(forwardDirection, smoothedUp);
 }
 
+bool TankControllerBase::ResolveTerrainSlope(
+	const Vector3D<F32>& previousPosition,
+	Vector3D<F32>&       targetPosition) const noexcept
+{
+	const Actor*   terrainActor = GetWorld()->FindActorByTag("Terrain");
+	const Terrain* terrain = terrainActor ? terrainActor->GetComponent<Terrain>() : nullptr;
+	if (!terrain || !terrain->IsValid())
+	{
+		return false;
+	}
+
+	constexpr F32 BOUNDARY_MARGIN = 4.0f;
+	constexpr F32 MAX_CLIMBABLE_SLOPE_DEGREES = 40.0f;
+	const F32     minClimbableNormalY = std::cos(MAX_CLIMBABLE_SLOPE_DEGREES * std::numbers::pi_v<F32> / 180.0f);
+
+	const F32 halfWidth = std::max(0.0f, terrain->GetLocalWidth() * 0.5f - BOUNDARY_MARGIN);
+	const F32 halfDepth = std::max(0.0f, terrain->GetLocalDepth() * 0.5f - BOUNDARY_MARGIN);
+	const F32 clampedX = std::clamp(targetPosition.GetX(), -halfWidth, halfWidth);
+	const F32 clampedZ = std::clamp(targetPosition.GetZ(), -halfDepth, halfDepth);
+	bool      blocked = clampedX != targetPosition.GetX() || clampedZ != targetPosition.GetZ();
+	targetPosition.SetX(clampedX);
+	targetPosition.SetZ(clampedZ);
+
+	const F32           previousHeight = terrain->SampleHeightAtWorldPosition(previousPosition);
+	const F32           targetHeight = terrain->SampleHeightAtWorldPosition(targetPosition);
+	const Vector3D<F32> targetNormal = terrain->SampleNormalAtWorldPosition(targetPosition);
+	if (targetNormal.GetY() >= minClimbableNormalY || targetHeight <= previousHeight)
+	{
+		return blocked;
+	}
+
+	Vector3D<F32> downhillHorizontal(targetNormal.GetX(), 0.0f, targetNormal.GetZ());
+	if (downhillHorizontal.GetSqrMagnitude() > Mathf::EPSILON)
+	{
+		downhillHorizontal.Normalize();
+
+		Vector3D<F32> horizontalDelta = targetPosition - previousPosition;
+		horizontalDelta.SetY(0.0f);
+
+		const F32 intoSlope = horizontalDelta.Dot(downhillHorizontal);
+		if (intoSlope < 0.0f)
+		{
+			horizontalDelta -= downhillHorizontal * intoSlope;
+		}
+
+		Vector3D<F32> slidPosition = previousPosition + horizontalDelta;
+		slidPosition.SetX(std::clamp(slidPosition.GetX(), -halfWidth, halfWidth));
+		slidPosition.SetZ(std::clamp(slidPosition.GetZ(), -halfDepth, halfDepth));
+
+		const F32           slidHeight = terrain->SampleHeightAtWorldPosition(slidPosition);
+		const Vector3D<F32> slidNormal = terrain->SampleNormalAtWorldPosition(slidPosition);
+		if (slidNormal.GetY() >= minClimbableNormalY || slidHeight <= previousHeight)
+		{
+			targetPosition.SetX(slidPosition.GetX());
+			targetPosition.SetZ(slidPosition.GetZ());
+			return true;
+		}
+	}
+
+	targetPosition.SetX(previousPosition.GetX());
+	targetPosition.SetZ(previousPosition.GetZ());
+	return true;
+}
+
 void TankControllerBase::BindTreads(Transform& hull)
 {
 	const Vector3D<F32> hullScale = hull.GetWorldScale();
