@@ -242,13 +242,15 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 		assets,
 		FIRE_COOLDOWN_HUD_ROW,
 		"Fire Cooldown Gauge",
-		ColorRGBA<F32>(0.34f, 0.72f, 0.22f, 0.95f));
+		ColorRGBA<F32>(0.88f, 0.42f, 0.08f, 0.95f),
+		"Cooldown...");
 	const std::optional<HudGauge> reloadGauge = CreateHudGauge(
 		context,
 		assets,
 		RELOAD_HUD_ROW,
 		"Reload Gauge",
-		ColorRGBA<F32>(0.16f, 0.42f, 0.84f, 0.95f));
+		ColorRGBA<F32>(0.16f, 0.42f, 0.84f, 0.95f),
+		"RELOADING...");
 	if (fireCooldownGauge || reloadGauge)
 	{
 		playerTank->OnComponentsReady().AddListener(
@@ -292,6 +294,11 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	treadMarkTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroTankTreadMark.dds");
 
 	return ENEMY_TANK_COUNT;
+}
+
+std::string_view World_LevelRock::GetEnemyUnitPluralName() const noexcept
+{
+	return "mechs";
 }
 
 void World_LevelRock::OnLevelLateUpdate()

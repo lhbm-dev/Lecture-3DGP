@@ -201,13 +201,15 @@ USize World_LevelGrass::CreateLevel(SystemContext& context, AssetSubsystem* asse
 		assets,
 		FIRE_COOLDOWN_HUD_ROW,
 		"Fire Cooldown Gauge",
-		ColorRGBA<F32>(0.34f, 0.72f, 0.22f, 0.95f));
+		ColorRGBA<F32>(0.88f, 0.42f, 0.08f, 0.95f),
+		"Chambering...");
 	const std::optional<HudGauge> reloadGauge = CreateHudGauge(
 		context,
 		assets,
 		RELOAD_HUD_ROW,
 		"Reload Gauge",
-		ColorRGBA<F32>(0.16f, 0.42f, 0.84f, 0.95f));
+		ColorRGBA<F32>(0.16f, 0.42f, 0.84f, 0.95f),
+		"RELOADING...");
 	if (fireCooldownGauge || reloadGauge)
 	{
 		playerJet->OnComponentsReady().AddListener(
@@ -248,6 +250,11 @@ USize World_LevelGrass::CreateLevel(SystemContext& context, AssetSubsystem* asse
 	SpawnEnemyJets(*this, assets, enemyPositions, &enemyAnimatorController);
 	PopulateBuildings(assets, terrain, enemyPositions, BUILDING_COUNT);
 	return ENEMY_JET_COUNT;
+}
+
+std::string_view World_LevelGrass::GetEnemyUnitPluralName() const noexcept
+{
+	return "aircraft";
 }
 
 void World_LevelGrass::OnLevelExit() noexcept

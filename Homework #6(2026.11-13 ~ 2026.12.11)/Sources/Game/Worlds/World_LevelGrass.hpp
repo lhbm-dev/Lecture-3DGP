@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <string_view>
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 
@@ -24,6 +26,12 @@ private:
 	 * @return 배치한 적의 수
 	 */
 	[[nodiscard]] TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) override;
+
+	/**
+	 * @brief 적 파괴 시 남은 적 수 알림 문구에 사용할 비행체 유닛 복수 명칭을 반환합니다.
+	 * @return 적 유닛 복수 영문 명칭("aircraft")
+	 */
+	[[nodiscard]] std::string_view GetEnemyUnitPluralName() const noexcept override;
 
 	/**
 	 * @brief 제트 스테이지를 나갈 때 호출됩니다.

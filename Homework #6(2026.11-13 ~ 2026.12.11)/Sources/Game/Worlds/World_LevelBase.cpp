@@ -505,8 +505,9 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	playerDeathDelayRemaining = 0.0f;
 	isGameOver = false;
 	resultWorld = nullptr;
-	hpTextView = nullptr;
-	leftTextView = nullptr;
+	hpGauge.reset();
+	enemyRemainingTextView = nullptr;
+	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
 	isMinimapExpanded = false;
 
@@ -632,6 +633,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 
 	OnLevelLateUpdate();
 	UpdateMinimapCamera(context);
+	UpdateEnemyRemainingBanner(context);
 
 	if (isGameOver)
 	{
@@ -700,8 +702,9 @@ void World_LevelBase::OnExit(SystemContext& context)
 		cancelListenerId = -1;
 	}
 
-	hpTextView = nullptr;
-	leftTextView = nullptr;
+	hpGauge.reset();
+	enemyRemainingTextView = nullptr;
+	enemyRemainingDisplayRemaining = 0.0f;
 	minimapCamera = nullptr;
 	isMinimapExpanded = false;
 	OnLevelExit();
@@ -1306,52 +1309,6 @@ void World_LevelBase::PopulateBuildings(
 	}
 }
 
-TextView* World_LevelBase::CreateHudTextView(
-	const SystemContext& context,
-	AssetSubsystem*      assets,
-	USize                row,
-	std::string_view     name,
-	std::string          text)
-{
-	constexpr F32 HUD_WIDTH = 300.0f;
-	constexpr F32 HUD_ROW_HEIGHT = 32.0f;
-	constexpr F32 HUD_ROW_GAP = 10.0f;
-	constexpr F32 HUD_MARGIN_X = 14.0f;
-	constexpr F32 HUD_MARGIN_Y = 14.0f;
-
-	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
-	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
-
-	const Display* display = displays->GetDisplay(0);
-	if (!display)
-	{
-		return nullptr;
-	}
-
-	const Vector2D<I32> clientSize = display->GetClientSize();
-	const F32           hudX = -static_cast<F32>(clientSize.GetX()) * 0.5f + HUD_WIDTH * 0.5f + HUD_MARGIN_X;
-	const F32           firstRowY = -static_cast<F32>(clientSize.GetY()) * 0.5f + HUD_ROW_HEIGHT * 0.5f + HUD_MARGIN_Y;
-	const F32           hudY = firstRowY + static_cast<F32>(row) * (HUD_ROW_HEIGHT + HUD_ROW_GAP);
-
-	Actor* hudActor = Instantiate();
-	hudActor->SetName(name);
-
-	Transform* hudTransform = hudActor->GetTransform();
-	hudTransform->SetLocalPosition(Vector3D<F32>(hudX, hudY, 0.0f));
-	hudTransform->SetLocalRotation(Quaternion<F32>{});
-	hudTransform->SetLocalScale(Vector3D<F32>(HUD_WIDTH, HUD_ROW_HEIGHT, 1.0f));
-
-	TextView* textView = hudActor->AddComponent<TextView>();
-	textView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
-	textView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-	textView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
-	textView->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
-	textView->SetFontSize(28.0f);
-	textView->SetColor(ColorRGBA<F32>::GetWhite());
-	textView->SetText(std::move(text));
-	return textView;
-}
-
 void World_LevelBase::HudGauge::Update(F32 remainingSeconds, F32 totalDuration) const noexcept
 {
 	if (!backgroundActor || !fillActor || !frameActor || backgroundActor->IsDestroyed() ||
@@ -1367,18 +1324,33 @@ void World_LevelBase::HudGauge::Update(F32 remainingSeconds, F32 totalDuration) 
 		return;
 	}
 
-	const F32 progress = std::clamp(1.0f - remainingSeconds / totalDuration, 0.0f, 1.0f);
+	UpdateRatio(1.0f - remainingSeconds / totalDuration);
+}
+
+void World_LevelBase::HudGauge::UpdateRatio(F32 ratio) const noexcept
+{
+	if (!backgroundActor || !fillActor || !frameActor || backgroundActor->IsDestroyed() ||
+		fillActor->IsDestroyed() || frameActor->IsDestroyed())
+	{
+		return;
+	}
+
+	const F32 clampedRatio = std::clamp(ratio, 0.0f, 1.0f);
 	backgroundActor->SetEnabled(true);
 	frameActor->SetEnabled(true);
+	if (labelActor && !labelActor->IsDestroyed())
+	{
+		labelActor->SetEnabled(true);
+	}
 
-	if (progress <= 0.0f)
+	if (clampedRatio <= 0.0f)
 	{
 		fillActor->SetEnabled(false);
 		return;
 	}
 
-	const F32 fillWidth = width * progress;
-	const F32 fillCenterX = left + INNER_LEFT_RATIO * width * (1.0f - progress) + fillWidth * 0.5f;
+	const F32 fillWidth = width * clampedRatio;
+	const F32 fillCenterX = left + INNER_LEFT_RATIO * width * (1.0f - clampedRatio) + fillWidth * 0.5f;
 
 	Transform* fillTransform = fillActor->GetTransform();
 	fillTransform->SetLocalPosition(Vector3D<F32>(fillCenterX, centerY, 0.0f));
@@ -1402,6 +1374,11 @@ void World_LevelBase::HudGauge::SetVisible(bool visible) const noexcept
 	{
 		frameActor->SetEnabled(visible);
 	}
+
+	if (labelActor && !labelActor->IsDestroyed())
+	{
+		labelActor->SetEnabled(visible);
+	}
 }
 
 std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
@@ -1409,12 +1386,17 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 	AssetSubsystem*       assets,
 	USize                 row,
 	std::string_view      namePrefix,
-	const ColorRGBA<F32>& fillColor)
+	const ColorRGBA<F32>& fillColor,
+	std::string_view      labelText,
+	F32                   extraOffsetY)
 {
 	constexpr F32 GAUGE_WIDTH = 256.0f;
 	constexpr F32 GAUGE_HEIGHT = 32.0f;
 	constexpr F32 GAUGE_ROW_GAP = 8.0f;
 	constexpr F32 GAUGE_BASE_Y = 180.0f;
+	constexpr F32 LABEL_HEIGHT = 22.0f;
+	constexpr F32 LABEL_GAP = 4.0f;
+	constexpr F32 LABEL_FONT_SIZE = 18.0f;
 
 	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
@@ -1435,7 +1417,7 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 
 	const F32 gaugeCenterX = 0.0f;
 	const F32 gaugeLeft = gaugeCenterX - GAUGE_WIDTH * 0.5f;
-	const F32 gaugeCenterY = GAUGE_BASE_Y + static_cast<F32>(row) * (GAUGE_HEIGHT + GAUGE_ROW_GAP);
+	const F32 gaugeCenterY = GAUGE_BASE_Y + static_cast<F32>(row) * (GAUGE_HEIGHT + GAUGE_ROW_GAP) + extraOffsetY;
 
 	const auto createLayer = [&](std::string_view suffix, const TextureAsset* texture, const ColorRGBA<F32>& color)
 	{
@@ -1454,10 +1436,34 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 		return layerActor;
 	};
 
+	Actor* labelActor = nullptr;
+	if (!labelText.empty())
+	{
+		const F32 labelCenterY = gaugeCenterY - GAUGE_HEIGHT * 0.5f - LABEL_GAP - LABEL_HEIGHT * 0.5f;
+
+		labelActor = Instantiate();
+		labelActor->SetName(std::format("{} Label", namePrefix));
+
+		Transform* labelTransform = labelActor->GetTransform();
+		labelTransform->SetLocalPosition(Vector3D<F32>(gaugeCenterX, labelCenterY, 0.0f));
+		labelTransform->SetLocalRotation(Quaternion<F32>{});
+		labelTransform->SetLocalScale(Vector3D<F32>(GAUGE_WIDTH, LABEL_HEIGHT, 1.0f));
+
+		TextView* labelView = labelActor->AddComponent<TextView>();
+		labelView->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+		labelView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+		labelView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
+		labelView->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
+		labelView->SetFontSize(LABEL_FONT_SIZE);
+		labelView->SetColor(ColorRGBA<F32>::GetWhite());
+		labelView->SetText(std::string(labelText));
+	}
+
 	HudGauge gauge{
 		.backgroundActor = createLayer("Background", backgroundTexture, ColorRGBA<F32>(0.08f, 0.09f, 0.11f, 0.78f)),
 		.fillActor = createLayer("Fill", backgroundTexture, fillColor),
 		.frameActor = createLayer("Frame", frameTexture, ColorRGBA<F32>::GetWhite()),
+		.labelActor = labelActor,
 		.left = gaugeLeft,
 		.centerY = gaugeCenterY,
 		.width = GAUGE_WIDTH,
@@ -1469,13 +1475,81 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 
 void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* assets)
 {
-	hpTextView = CreateHudTextView(context, assets, 0, "HP Text", {});
-	leftTextView = CreateHudTextView(
+	constexpr USize HEALTH_HUD_ROW = 2;
+	constexpr F32   HEALTH_GAUGE_EXTRA_Y = 8.0f;
+	constexpr F32   BANNER_WIDTH = 720.0f;
+	constexpr F32   BANNER_HEIGHT = 40.0f;
+	constexpr F32   BANNER_OFFSET_Y = -160.0f;
+	constexpr F32   BANNER_FONT_SIZE = 28.0f;
+
+	hpGauge = CreateHudGauge(
 		context,
 		assets,
-		1,
-		"Left Text",
-		std::format("LEFT: {}/{}", totalEnemyCount, totalEnemyCount));
+		HEALTH_HUD_ROW,
+		"HP Gauge",
+		ColorRGBA<F32>(0.32f, 0.72f, 0.20f, 0.95f),
+		{},
+		HEALTH_GAUGE_EXTRA_Y);
+	if (hpGauge)
+	{
+		hpGauge->UpdateRatio(1.0f);
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	if (!displays->GetDisplay(0))
+	{
+		return;
+	}
+
+	Actor* bannerActor = Instantiate();
+	bannerActor->SetName("Remaining Enemy Text");
+
+	Transform* bannerTransform = bannerActor->GetTransform();
+	bannerTransform->SetLocalPosition(Vector3D<F32>(0.0f, BANNER_OFFSET_Y, 0.0f));
+	bannerTransform->SetLocalRotation(Quaternion<F32>{});
+	bannerTransform->SetLocalScale(Vector3D<F32>(BANNER_WIDTH, BANNER_HEIGHT, 1.0f));
+
+	TextView* textView = bannerActor->AddComponent<TextView>();
+	textView->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
+	textView->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+	textView->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
+	textView->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
+	textView->SetFontSize(BANNER_FONT_SIZE);
+	textView->SetColor(ColorRGBA<F32>::GetWhite());
+	textView->SetText({});
+
+	bannerActor->SetEnabled(false);
+	enemyRemainingTextView = textView;
+}
+
+void World_LevelBase::UpdateEnemyRemainingBanner(const SystemContext& context)
+{
+	if (enemyRemainingDisplayRemaining <= 0.0f || !enemyRemainingTextView || enemyRemainingTextView->IsDestroyed())
+	{
+		return;
+	}
+
+	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+	enemyRemainingDisplayRemaining = std::max(0.0f, enemyRemainingDisplayRemaining - time->GetDeltaTime());
+	if (enemyRemainingDisplayRemaining <= 0.0f)
+	{
+		if (Actor* bannerActor = enemyRemainingTextView->GetOwner(); bannerActor && !bannerActor->IsDestroyed())
+		{
+			bannerActor->SetEnabled(false);
+		}
+
+		return;
+	}
+
+	if (enemyRemainingDisplayRemaining < ENEMY_REMAINING_FADE_DURATION)
+	{
+		const F32 alpha = std::clamp(enemyRemainingDisplayRemaining / ENEMY_REMAINING_FADE_DURATION, 0.0f, 1.0f);
+		enemyRemainingTextView->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, alpha));
+	}
 }
 
 void World_LevelBase::CreateMinimapCamera(const SystemContext& context)
@@ -1574,19 +1648,19 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 
 	if (actor->CompareTag("Player"))
 	{
-		if (hpTextView)
+		const auto updateHealthGauge = [this](I32 current, I32 max)
 		{
-			hpTextView->SetText(std::format("HP: {}/{}", health->GetHealth(), health->GetMaxHealth()));
-		}
-
-		health->OnValueChanged().AddListener(
-			[this](I32 current, I32 max)
+			if (!hpGauge)
 			{
-				if (hpTextView)
-				{
-					hpTextView->SetText(std::format("HP: {}/{}", current, max));
-				}
-			});
+				return;
+			}
+
+			const F32 ratio = max > 0 ? static_cast<F32>(current) / static_cast<F32>(max) : 0.0f;
+			hpGauge->UpdateRatio(ratio);
+		};
+
+		updateHealthGauge(health->GetHealth(), health->GetMaxHealth());
+		health->OnValueChanged().AddListener(updateHealthGauge);
 		health->OnDead().AddListener(
 			[this, actor]()
 			{
@@ -1807,8 +1881,16 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 		--enemyCount;
 	}
 
-	if (leftTextView)
+	if (enemyRemainingTextView && !enemyRemainingTextView->IsDestroyed())
 	{
-		leftTextView->SetText(std::format("LEFT: {}/{}", enemyCount, totalEnemyCount));
+		enemyRemainingTextView->SetText(
+			std::format("Remaining enemy {}: {}/{}", GetEnemyUnitPluralName(), enemyCount, totalEnemyCount));
+		enemyRemainingTextView->SetColor(ColorRGBA<F32>::GetWhite());
+		if (Actor* bannerActor = enemyRemainingTextView->GetOwner(); bannerActor && !bannerActor->IsDestroyed())
+		{
+			bannerActor->SetEnabled(true);
+		}
+
+		enemyRemainingDisplayRemaining = ENEMY_REMAINING_DISPLAY_DURATION;
 	}
 }

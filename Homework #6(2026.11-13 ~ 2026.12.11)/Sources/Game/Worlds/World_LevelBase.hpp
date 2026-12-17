@@ -97,6 +97,12 @@ protected:
 		void Update(TUK::F32 remainingSeconds, TUK::F32 totalDuration) const noexcept;
 
 		/**
+		 * @brief 지정한 비율에 맞춰 게이지를 항상 표시 상태로 유지하며 채움 폭을 갱신합니다.
+		 * @param[in] ratio 0과 1 사이의 채움 비율
+		 */
+		void UpdateRatio(TUK::F32 ratio) const noexcept;
+
+		/**
 		 * @brief 게이지 바를 구성하는 모든 레이어의 활성화 상태를 설정합니다.
 		 * @param[in] visible 화면에 표시하려면 참, 숨기려면 거짓
 		 */
@@ -116,6 +122,11 @@ protected:
 		 * @brief 게이지 외곽 테두리 프레임 레이어 액터.
 		 */
 		TUK::Actor* frameActor = nullptr;
+
+		/**
+		 * @brief 게이지 바 상단 중앙에 표시할 선택적 라벨 액터.
+		 */
+		TUK::Actor* labelActor = nullptr;
 
 		/**
 		 * @brief 화면 좌표계에서 게이지 바의 좌측 끝 X 좌표.
@@ -181,6 +192,12 @@ protected:
 	 * @return 시작 시 배치한 적의 수
 	 */
 	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) = 0;
+
+	/**
+	 * @brief 적 파괴 시 남은 적 수 알림 문구에 표시할 적 유닛 복수 명칭을 반환합니다.
+	 * @return 적 유닛 복수 영문 명칭(예: "mechs", "aircraft")
+	 */
+	[[nodiscard]] virtual std::string_view GetEnemyUnitPluralName() const noexcept = 0;
 
 	/**
 	 * @brief 해당 프레임의 일반 갱신 뒤 스테이지 전용 상태를 반영할 때 호출됩니다.
@@ -271,29 +288,14 @@ protected:
 		TUK::USize                                   buildingCount);
 
 	/**
-	 * @brief 지정한 HUD 행에 텍스트를 표시합니다.
-	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
-	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
-	 * @param[in] row 위에서부터 0으로 시작하는 행 번호
-	 * @param[in] name 텍스트 액터 이름
-	 * @param[in] text 처음 표시할 문자열
-	 * @return 생성한 텍스트 뷰
-	 * @retval nullptr 디스플레이가 없어 생성할 수 없는 경우
-	 */
-	[[nodiscard]] TUK::TextView* CreateHudTextView(
-		const TUK::SystemContext& context,
-		TUK::AssetSubsystem* assets,
-		TUK::USize row,
-		std::string_view name,
-		std::string text);
-
-	/**
-	 * @brief 화면 하단 중앙의 지정한 게이지 행에 대기 시간 게이지 바를 생성하고 초기에는 숨김 상태로 둡니다.
+	 * @brief 화면 하단 중앙의 지정한 게이지 행에 게이지 바를 생성하고 초기에는 숨김 상태로 둡니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets 게이지 에셋을 불러올 서브시스템
 	 * @param[in] row 하단 중앙 기준 위치에서 위부터 0으로 시작하는 게이지 행 번호
 	 * @param[in] namePrefix 게이지 레이어 액터에 붙일 이름 접두사
 	 * @param[in] fillColor 채움 바에 적용할 색상
+	 * @param[in] labelText 게이지 바 상단 중앙에 표시할 라벨 문자열, 비어 있으면 라벨을 만들지 않음
+	 * @param[in] extraOffsetY 행 기본 위치에 추가로 더할 세로 오프셋(픽셀)
 	 * @return 생성한 게이지 바 묶음, 디스플레이나 에셋이 없으면 빈 값
 	 */
 	[[nodiscard]] std::optional<HudGauge> CreateHudGauge(
@@ -301,7 +303,9 @@ protected:
 		TUK::AssetSubsystem* assets,
 		TUK::USize row,
 		std::string_view namePrefix,
-		const TUK::ColorRGBA<TUK::F32>& fillColor);
+		const TUK::ColorRGBA<TUK::F32>& fillColor,
+		std::string_view labelText = {},
+		TUK::F32 extraOffsetY = 0.0f);
 
 private:
 	/**
@@ -323,6 +327,16 @@ private:
 	 * @brief 플레이어 사망 후 게임 오버 화면으로 전환하기 전 대기 시간(초).
 	 */
 	static constexpr TUK::F32 PLAYER_DEATH_GAME_OVER_DELAY = 0.75f;
+
+	/**
+	 * @brief 적 파괴 시 남은 적 수 알림을 화면에 유지하는 전체 시간(초).
+	 */
+	static constexpr TUK::F32 ENEMY_REMAINING_DISPLAY_DURATION = 2.8f;
+
+	/**
+	 * @brief 남은 적 수 알림이 사라지기 직전에 서서히 투명해지는 시간(초).
+	 */
+	static constexpr TUK::F32 ENEMY_REMAINING_FADE_DURATION = 0.6f;
 
 	/**
 	 * @brief 직교 투영 미니맵 카메라를 배치할 월드 Y 고도.
@@ -392,11 +406,17 @@ private:
 	void ResumeGameplay(TUK::SystemContext& context);
 
 	/**
-	 * @brief 플레이어 체력과 남은 적의 수를 표시할 HUD를 생성합니다.
+	 * @brief 플레이어 체력 게이지와 적 파괴 알림 HUD를 생성합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 */
 	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
+
+	/**
+	 * @brief 적 파괴 후 표시되는 남은 적 수 알림의 표시 시간과 투명도를 갱신합니다.
+	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
+	 */
+	void UpdateEnemyRemainingBanner(const TUK::SystemContext& context);
 
 	/**
 	 * @brief 우하단에 직교 투영으로 전장을 내려다보는 미니맵 카메라를 생성합니다.
@@ -514,14 +534,19 @@ private:
 	const TUK::TextureAsset* enemyDestructionScorchTexture = nullptr;
 
 	/**
-	 * @brief 플레이어 체력을 표시하는 텍스트 뷰.
+	 * @brief 플레이어 체력을 표시하는 하단 게이지 바.
 	 */
-	TUK::TextView* hpTextView = nullptr;
+	std::optional<HudGauge> hpGauge;
 
 	/**
-	 * @brief 남은 적의 수를 표시하는 텍스트 뷰.
+	 * @brief 적 파괴 시 상단 중앙에 남은 적 수를 알리는 텍스트 뷰.
 	 */
-	TUK::TextView* leftTextView = nullptr;
+	TUK::TextView* enemyRemainingTextView = nullptr;
+
+	/**
+	 * @brief 남은 적 수 알림이 사라질 때까지 남은 표시 시간(초).
+	 */
+	TUK::F32 enemyRemainingDisplayRemaining = 0.0f;
 
 	/**
 	 * @brief 우하단 미니맵을 렌더링하는 직교 투영 카메라.

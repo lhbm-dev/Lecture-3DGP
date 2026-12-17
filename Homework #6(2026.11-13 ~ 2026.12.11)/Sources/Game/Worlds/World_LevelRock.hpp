@@ -7,6 +7,7 @@
 
 #include <array>
 #include <optional>
+#include <string_view>
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -45,6 +46,12 @@ private:
 	 * @return 배치한 적의 수
 	 */
 	[[nodiscard]] TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) override;
+
+	/**
+	 * @brief 적 파괴 시 남은 적 수 알림 문구에 사용할 전차 유닛 복수 명칭을 반환합니다.
+	 * @return 적 유닛 복수 영문 명칭("mechs")
+	 */
+	[[nodiscard]] std::string_view GetEnemyUnitPluralName() const noexcept override;
 
 	/**
 	 * @brief 플레이어 이동을 반영한 뒤 좌우 궤도 접지 경로를 갱신할 때 호출됩니다.
