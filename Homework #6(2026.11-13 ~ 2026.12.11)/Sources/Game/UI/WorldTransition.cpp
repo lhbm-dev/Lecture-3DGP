@@ -265,8 +265,8 @@ void WorldTransition::RenderLoadingLogo(
 	F32 opacity) const
 {
 	const MaterialAsset*   material = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
-	const TextureAsset*    texture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds");
-	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont");
+	const TextureAsset*    texture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
 	if (!material || !texture || !font || material->GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
 	{
 		return;

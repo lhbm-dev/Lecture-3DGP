@@ -51,8 +51,8 @@ void World_ResultBase::OnEnter(SystemContext& context)
 		camera->SetClearColor(ColorRGBA<F32>::GetBlack());
 	}
 
-	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds");
-	const BitmapFontAsset* fontAsset = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont");
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
+	const BitmapFontAsset* fontAsset = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
 
 	{

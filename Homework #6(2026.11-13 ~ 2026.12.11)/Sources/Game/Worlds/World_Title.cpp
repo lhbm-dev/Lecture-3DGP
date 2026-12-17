@@ -220,8 +220,8 @@ namespace
 			logoTransform->SetLocalScale({ 588.0f, 60.0f, 1.0f });
 
 			TextView* titleText = logoActor->AddComponent<TextView>();
-			titleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-			titleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+			titleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+			titleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 			titleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			titleText->SetText("3D GAME PROGRAMMING");
 			titleText->SetFontSize(48.0f);
@@ -238,8 +238,8 @@ namespace
 			subtitleTransform->SetLocalScale({ 150.0f, 25.0f, 1.0f });
 
 			TextView* subtitleText = subtitleActor->AddComponent<TextView>();
-			subtitleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-			subtitleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+			subtitleText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+			subtitleText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 			subtitleText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			subtitleText->SetText("2nd Homework");
 			subtitleText->SetFontSize(20.0f);
@@ -266,8 +266,8 @@ namespace
 			tankTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
 
 			TextView* tankText = tankActor->AddComponent<TextView>();
-			tankText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-			tankText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+			tankText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+			tankText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 			tankText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			tankText->SetText("PLAY WITH TANK");
 			tankText->SetFontSize(32.0f);
@@ -302,8 +302,8 @@ namespace
 			jetTransform->SetLocalScale({ 304.0f, 44.8f, 1.0f });
 
 			TextView* jetText = jetActor->AddComponent<TextView>();
-			jetText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-			jetText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+			jetText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+			jetText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 			jetText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			jetText->SetText("PLAY WITH JET");
 			jetText->SetFontSize(32.0f);
@@ -338,8 +338,8 @@ namespace
 			exitTransform->SetLocalScale({ 73.6f, 44.8f, 1.0f });
 
 			TextView* exitText = exitActor->AddComponent<TextView>();
-			exitText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-			exitText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+			exitText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+			exitText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 			exitText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 			exitText->SetText("EXIT");
 			exitText->SetFontSize(32.0f);
@@ -380,8 +380,8 @@ namespace
 		studentInfoTransform->SetLocalScale({ 400.0f, 30.0f, 1.0f });
 
 		TextView* studentInfoText = studentInfoActor->AddComponent<TextView>();
-		studentInfoText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMDOHYEON_ttf_0.dds"));
-		studentInfoText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMDOHYEON_ttf.tukfont"));
+		studentInfoText->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
+		studentInfoText->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
 		studentInfoText->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 		studentInfoText->SetText("2023180030 LEE HYEOUN BEOM");
 		studentInfoText->SetFontSize(20.0f);
