@@ -181,7 +181,6 @@ void ImpactScorchRenderer::PlaceMark(
 	if (!scorch)
 	{
 		scorch = nearest.actor->AddComponent<ImpactScorchRenderer>();
-		scorch->texture = texture;
 		scorch->pipeline = &pipeline;
 	}
 
@@ -205,7 +204,92 @@ void ImpactScorchRenderer::PlaceMark(
 		.vertical = Vector4D<F32>{ vertical, HEIGHT_SCALE / effectiveMarkSize },
 		.normalDepth = Vector4D<F32>{ nearest.normal, halfDepth / std::max(1.0e-6f, DEPTH_SCALE) }
 	};
+	scorch->markTextures[scorch->nextMark] = texture;
 	scorch->nextMark = (scorch->nextMark + 1) % MAX_MARKS;
+}
+
+void ImpactScorchRenderer::PlaceOrthographicMark(
+	Actor*                     target,
+	const Vector3D<F32>&       worldCenter,
+	const Vector3D<F32>&       cameraRight,
+	const Vector3D<F32>&       cameraUp,
+	const Vector3D<F32>&       cameraForward,
+	const TextureAsset*        texture,
+	const GPUGraphicsPipeline& pipeline,
+	F32                        markSize)
+{
+	if (!target || !target->IsEnabled() || target->IsDestroyed() || !texture)
+	{
+		return;
+	}
+
+	const F32 effectiveMarkSize = markSize > Mathf::EPSILON ? markSize : DEFAULT_MARK_SIZE;
+	const F32 projectionRadius = effectiveMarkSize * 0.75f;
+
+	const auto applyToActor = [&](auto& self, Actor* current) -> void
+	{
+		if (!current || !current->IsEnabled() || current->IsDestroyed())
+		{
+			return;
+		}
+
+		const MeshRenderer* renderer = current->GetComponent<MeshRenderer>();
+		if (renderer && renderer->IsEnabled() && renderer->GetMesh() && renderer->GetMaterial())
+		{
+			const MeshAsset*  mesh = renderer->GetMesh();
+			const Transform*  transform = current->GetTransform();
+			const BoundingBox meshWorldBounds =
+				BoundingBox(mesh->GetBoundsCenter(), mesh->GetBoundsExtents()).GetTransformed(transform->GetWorldMatrix());
+			const BoundingBox projectionBounds(
+				worldCenter,
+				Vector3D<F32>(projectionRadius, projectionRadius, projectionRadius));
+			if (projectionBounds.Intersects(meshWorldBounds))
+			{
+				const Vector3D<F32> localCenter = transform->InverseTransformPoint(worldCenter);
+				const Vector3D<F32> rawLocalHorizontal =
+					transform->InverseTransformPoint(worldCenter + cameraRight) - localCenter;
+				const Vector3D<F32> rawLocalVertical =
+					transform->InverseTransformPoint(worldCenter + cameraUp) - localCenter;
+				const Vector3D<F32> rawLocalNormal =
+					transform->InverseTransformPoint(worldCenter - cameraForward) - localCenter;
+
+				const F32 localHorizontalScale = rawLocalHorizontal.GetMagnitude();
+				const F32 localVerticalScale = rawLocalVertical.GetMagnitude();
+				const F32 localDepthScale = rawLocalNormal.GetMagnitude();
+				if (localHorizontalScale > 1.0e-6f && localVerticalScale > 1.0e-6f && localDepthScale > 1.0e-6f)
+				{
+					ImpactScorchRenderer* scorch = current->GetComponent<ImpactScorchRenderer>();
+					if (!scorch)
+					{
+						scorch = current->AddComponent<ImpactScorchRenderer>();
+						scorch->pipeline = &pipeline;
+					}
+
+					scorch->marks[scorch->nextMark] = {
+						.center = Vector4D<F32>{ localCenter, 0.0f },
+						.horizontal = Vector4D<F32>{
+							rawLocalHorizontal / localHorizontalScale,
+							1.0f / (effectiveMarkSize * localHorizontalScale) },
+						.vertical = Vector4D<F32>{
+							rawLocalVertical / localVerticalScale,
+							1.0f / (effectiveMarkSize * localVerticalScale) },
+						.normalDepth = Vector4D<F32>{
+							rawLocalNormal / localDepthScale,
+							projectionRadius * localDepthScale }
+					};
+					scorch->markTextures[scorch->nextMark] = texture;
+					scorch->nextMark = (scorch->nextMark + 1) % MAX_MARKS;
+				}
+			}
+		}
+
+		for (Transform* child : current->GetTransform()->GetChildren())
+		{
+			self(self, child->GetOwner());
+		}
+	};
+
+	applyToActor(applyToActor, target);
 }
 
 void ImpactScorchRenderer::OnRender(SystemContext& context)
@@ -229,28 +313,51 @@ void ImpactScorchRenderer::OnRender(SystemContext& context)
 	}
 
 	const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
-	const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{ &texture->GetGPUTexture2D() };
-	const auto bound = commands.SetGraphicsConstants(objectConstants)
-						   .and_then(
-							   [&]()
-							   {
-								   return commands.SetGraphicsConstants(SCORCH_ROOT_SLOT, marks);
-							   })
-						   .and_then(
-							   [&]()
-							   {
-								   return commands.BindTextures(textures);
-							   });
-	if (!bound)
-	{
-		LOG_ERROR("그을음 렌더링 자원을 바인딩하지 못했습니다: {}", bound.error());
-		return;
-	}
-
-	const GPUMesh& mesh = renderer->GetMesh()->GetGPUMesh();
+	const GPUMesh&        mesh = renderer->GetMesh()->GetGPUMesh();
 	commands.SetGPUGraphicsPipeline(*pipeline);
 	commands.SetPrimitiveTopology(mesh.GetD3DTopology());
 	commands.SetVertexBuffer(0, mesh.GetD3DVertexBufferView());
 	commands.SetIndexBuffer(mesh.GetD3DIndexBufferView());
-	commands.DrawIndexed(mesh.GetIndexCount());
+
+	std::array<bool, MAX_MARKS> rendered{};
+	for (U32 firstIndex = 0; firstIndex < MAX_MARKS; ++firstIndex)
+	{
+		const TextureAsset* activeTexture = markTextures[firstIndex];
+		if (rendered[firstIndex] || !activeTexture || marks[firstIndex].normalDepth.GetW() <= 0.0f)
+		{
+			continue;
+		}
+
+		std::array<Mark, MAX_MARKS> batchMarks{};
+		for (U32 index = firstIndex; index < MAX_MARKS; ++index)
+		{
+			if (markTextures[index] == activeTexture && marks[index].normalDepth.GetW() > 0.0f)
+			{
+				batchMarks[index] = marks[index];
+				rendered[index] = true;
+			}
+		}
+
+		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
+			&activeTexture->GetGPUTexture2D()
+		};
+		const auto bound = commands.SetGraphicsConstants(objectConstants)
+							   .and_then(
+								   [&]()
+								   {
+									   return commands.SetGraphicsConstants(SCORCH_ROOT_SLOT, batchMarks);
+								   })
+							   .and_then(
+								   [&]()
+								   {
+									   return commands.BindTextures(textures);
+								   });
+		if (!bound)
+		{
+			LOG_ERROR("그을음 렌더링 자원을 바인딩하지 못했습니다: {}", bound.error());
+			continue;
+		}
+
+		commands.DrawIndexed(mesh.GetIndexCount());
+	}
 }

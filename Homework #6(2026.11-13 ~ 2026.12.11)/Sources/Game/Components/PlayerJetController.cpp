@@ -121,7 +121,7 @@ void PlayerJetController::OnCollisionEnter(const Collision& collision)
 		return;
 	}
 
-	CrashIntoTerrain();
+	CrashIntoObstacle("지형");
 }
 
 void PlayerJetController::SetCameraController(PlayerCameraController* value) noexcept
@@ -181,7 +181,7 @@ bool PlayerJetController::UpdateMovement(
 		if (hitTerrain)
 		{
 			transform->SetWorldPosition(hit.point);
-			CrashIntoTerrain();
+			CrashIntoObstacle("지형");
 			return false;
 		}
 	}
@@ -191,12 +191,18 @@ bool PlayerJetController::UpdateMovement(
 		constexpr F32 HELI_COLLISION_RADIUS = 2.6f;
 		constexpr F32 HELI_COLLISION_BOTTOM = -1.1f;
 		constexpr F32 HELI_COLLISION_TOP = 1.6f;
-		static_cast<void>(World_LevelBase::ResolveBuildingCollision(
+		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
 			*physics,
 			nextPosition,
 			HELI_COLLISION_RADIUS,
 			HELI_COLLISION_BOTTOM,
-			HELI_COLLISION_TOP));
+			HELI_COLLISION_TOP);
+		if (hitBuilding && travelDistance > 0.0f && isBoosting && boostMultiplier > 1.0f)
+		{
+			transform->SetWorldPosition(nextPosition);
+			CrashIntoObstacle("건물");
+			return false;
+		}
 	}
 
 	transform->SetWorldPosition(nextPosition);
@@ -279,10 +285,10 @@ void PlayerJetController::Fire()
 	}
 }
 
-void PlayerJetController::CrashIntoTerrain()
+void PlayerJetController::CrashIntoObstacle(std::string_view obstacleType)
 {
 	Actor* owner = GetOwner();
-	LOG_INFO("LevelGrass 게임 오버: 지형 충돌 발생 (오브젝트 이름={}, 태그={})", owner->GetName(), owner->GetTag());
+	LOG_INFO("LevelGrass 게임 오버: {} 충돌 발생 (오브젝트 이름={}, 태그={})", obstacleType, owner->GetName(), owner->GetTag());
 
 	if (HealthComponent* health = GetComponent<HealthComponent>())
 	{

@@ -126,21 +126,32 @@ void ProjectileController::OnUpdate(SystemContext& context)
 
 	if (nearestHit.actor->CompareTag("Building"))
 	{
-		if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
+		bool hasBuildingDied = false;
+		if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 		{
-			level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection }, impactScorchSize);
+			health->TakeDamage(damage);
+			hasBuildingDied = nearestHit.actor->IsDestroyed();
 		}
 
-		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
+		if (!hasBuildingDied)
+		{
+			if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
+			{
+				level->AddImpactScorch(nearestHit.actor, Ray{ .origin = previousPosition, .direction = stepDirection }, impactScorchSize);
+			}
+
+			static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
+		}
+
 		owner->Destroy();
 		return;
 	}
 
-	bool hasEnemyDied = false;
+	bool hasActorDied = false;
 	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
 		health->TakeDamage(damage);
-		hasEnemyDied = nearestHit.actor->CompareTag("Enemy") && nearestHit.actor->IsDestroyed();
+		hasActorDied = nearestHit.actor->IsDestroyed();
 		if (nearestHit.actor->CompareTag("Player") || nearestHit.actor->CompareTag("Enemy"))
 		{
 			if (World_LevelBase* level = dynamic_cast<World_LevelBase*>(GetWorld()))
@@ -156,7 +167,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		nearestHit.actor->Destroy();
 	}
 
-	if (!hasEnemyDied)
+	if (!hasActorDied)
 	{
 		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, targetExplosionSize));
 	}

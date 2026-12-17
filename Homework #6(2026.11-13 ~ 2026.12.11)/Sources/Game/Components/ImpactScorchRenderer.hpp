@@ -62,6 +62,27 @@ public:
 		TUK::F32 markSize = DEFAULT_MARK_SIZE);
 
 	/**
+	 * @brief 현재 카메라 기준 직교 투영 축으로 대상 메시 계층 표면에 그을음을 투영합니다.
+	 * @param[in,out] target 그을음을 붙일 루트 액터
+	 * @param[in] worldCenter 투영 중심의 월드 좌표
+	 * @param[in] cameraRight 카메라의 월드 오른쪽 단위 벡터
+	 * @param[in] cameraUp 카메라의 월드 위쪽 단위 벡터
+	 * @param[in] cameraForward 카메라의 월드 시선 방향 단위 벡터
+	 * @param[in] texture 그을음 텍스처
+	 * @param[in] pipeline 그을음 렌더링에 사용할 파이프라인
+	 * @param[in] markSize 월드 단위 그을음 크기
+	 */
+	static void PlaceOrthographicMark(
+		TUK::Actor* target,
+		const TUK::Vector3D<TUK::F32>& worldCenter,
+		const TUK::Vector3D<TUK::F32>& cameraRight,
+		const TUK::Vector3D<TUK::F32>& cameraUp,
+		const TUK::Vector3D<TUK::F32>& cameraForward,
+		const TUK::TextureAsset* texture,
+		const TUK::GPUGraphicsPipeline& pipeline,
+		TUK::F32 markSize);
+
+	/**
 	 * @brief 소유 액터의 메시 표면을 렌더링할 때 호출됩니다.
 	 * @param[in,out] context 렌더링 명령 버퍼에 접근할 시스템 컨텍스트
 	 */
@@ -108,14 +129,14 @@ private:
 	std::array<Mark, MAX_MARKS> marks{};
 
 	/**
+	 * @brief 각 그을음 슬롯에 대응하는 텍스처 에셋.
+	 */
+	std::array<const TUK::TextureAsset*, MAX_MARKS> markTextures{};
+
+	/**
 	 * @brief 다음 피격으로 갱신할 그을음 슬롯.
 	 */
 	TUK::U32 nextMark = 0;
-
-	/**
-	 * @brief 표면에 합성하는 그을음 텍스처.
-	 */
-	const TUK::TextureAsset* texture = nullptr;
 
 	/**
 	 * @brief 스테이지가 소유한 그을음 그래픽 파이프라인.

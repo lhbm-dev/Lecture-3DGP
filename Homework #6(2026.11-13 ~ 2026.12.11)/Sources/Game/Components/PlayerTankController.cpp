@@ -14,6 +14,7 @@
 
 #include "../Worlds/World_LevelBase.hpp"
 
+#include "HealthComponent.hpp"
 #include "PlayerAfterimage.hpp"
 #include "PlayerCameraController.hpp"
 #include "ProjectileController.hpp"
@@ -87,8 +88,33 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 	{
 		constexpr F32 TANK_COLLISION_RADIUS = 2.0f;
 		constexpr F32 TANK_COLLISION_TOP = 2.2f;
-		static_cast<void>(
-			World_LevelBase::ResolveBuildingCollision(*physics, movement, TANK_COLLISION_RADIUS, 0.0f, TANK_COLLISION_TOP));
+		const bool    hitBuilding = World_LevelBase::ResolveBuildingCollision(
+			*physics,
+			movement,
+			TANK_COLLISION_RADIUS,
+			0.0f,
+			TANK_COLLISION_TOP);
+		if (hitBuilding && axis.GetY() != 0.0f && BOOST_HELD && boostMultiplier > 1.0f)
+		{
+			transform->SetWorldPosition(movement);
+
+			Actor* owner = GetOwner();
+			LOG_INFO(
+				"LevelRock 게임 오버: 부스트 중 건물 충돌 발생 (오브젝트 이름={}, 태그={})",
+				owner->GetName(),
+				owner->GetTag());
+
+			if (HealthComponent* health = GetComponent<HealthComponent>())
+			{
+				health->Kill();
+			}
+			else
+			{
+				owner->Destroy();
+			}
+
+			return;
+		}
 	}
 
 	static_cast<void>(ResolveTerrainSlope(previousPosition, movement));

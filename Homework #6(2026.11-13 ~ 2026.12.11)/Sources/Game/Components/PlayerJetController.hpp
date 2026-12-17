@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <string_view>
+
 #include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
@@ -182,9 +184,10 @@ private:
 	void Fire();
 
 	/**
-	 * @brief 지형에 충돌한 소유 액터의 제거를 예약합니다.
+	 * @brief 지형이나 건물에 충돌한 소유 액터의 제거를 예약합니다.
+	 * @param[in] obstacleType 충돌한 장애물 종류
 	 */
-	void CrashIntoTerrain();
+	void CrashIntoObstacle(std::string_view obstacleType);
 
 	/**
 	 * @brief 가속 중 기본 이동 속도에 곱할 배율.
