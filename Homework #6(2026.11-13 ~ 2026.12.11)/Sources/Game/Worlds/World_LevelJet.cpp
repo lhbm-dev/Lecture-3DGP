@@ -71,8 +71,8 @@ USize World_LevelJet::CreateLevel(SystemContext& context, AssetSubsystem* assets
 	const Terrain* terrain =
 		CreateTerrain(
 			assets,
-			"Content/Terrains/Terrain_LevelJet.tukterrain",
-			"Content/Materials/RockyTerrainTessellated.tukmat");
+			"Content/Terrains/RetroTerrain/RetroTerrain_LevelJet.tukterrain",
+			"Content/Materials/RetroTerrain/RetroGrasslandTessellated.tukmat");
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
 	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + FLIGHT_ALTITUDE);
 

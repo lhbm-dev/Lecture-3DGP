@@ -79,8 +79,8 @@ USize World_LevelTank::CreateLevel(SystemContext& context, AssetSubsystem* asset
 {
 	const Terrain* terrain = CreateTerrain(
 		assets,
-		"Content/Terrains/Terrain_LevelTank.tukterrain",
-		"Content/Materials/ForrestGroundTessellated.tukmat");
+		"Content/Terrains/RetroTerrain/RetroTerrain_LevelTank.tukterrain",
+		"Content/Materials/RetroTerrain/RetroRockyGroundTessellated.tukmat");
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
 	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
