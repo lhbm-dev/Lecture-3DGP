@@ -38,7 +38,7 @@ void PlayerCameraController::OnStart(SystemContext& context)
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/Crosshairs/Outline/crosshair-010.dds");
+	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/crosshair-010.dds");
 	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
 }
 

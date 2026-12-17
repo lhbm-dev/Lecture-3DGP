@@ -119,7 +119,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		{
 			if (AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>())
 			{
-				const TextureAsset* scorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
+				const TextureAsset* scorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroImpactScorch.dds");
 				decals->Project(scorchTexture, nearestHit.point, terrainScorchSize);
 			}
 		}
