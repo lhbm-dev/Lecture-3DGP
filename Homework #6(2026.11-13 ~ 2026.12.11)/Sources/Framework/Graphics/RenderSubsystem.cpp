@@ -7,16 +7,25 @@
 #include "RenderSubsystem.hpp"
 
 #include <array>
-#include <cstring>
+#include <utility>
 
-#include "../Core/Logger.hpp"
-#include "../Core/Types.hpp"
+#ifdef _DEBUG
+	#include <directx/d3d12sdklayers.h>
+#endif
 
 #include "../Actors/Actor.hpp"
+
+#include "../Content/AssetSubsystem.hpp"
+#include "../Content/ShaderAsset.hpp"
+
+#include "../Core/Logger.hpp"
+#include "../Core/SystemContext.hpp"
+#include "../Core/Types.hpp"
 
 #include "../Platform/Display.hpp"
 #include "../Platform/DisplayEvents.hpp"
 
+#include "GPUTarget.hpp"
 #include "GPUTexture2D.hpp"
 #include "LightBase.hpp"
 
@@ -73,7 +82,7 @@ namespace TUK
 												  .ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL };
 			};
 
-			return { makeSampler(D3D12_FILTER_MIN_MAG_MIP_LINEAR, D3D12_TEXTURE_ADDRESS_MODE_WRAP, 0),
+			return { makeSampler(D3D12_FILTER_MIN_MAG_MIP_POINT, D3D12_TEXTURE_ADDRESS_MODE_WRAP, 0),
 					 makeSampler(D3D12_FILTER_MIN_MAG_MIP_LINEAR, D3D12_TEXTURE_ADDRESS_MODE_CLAMP, 1),
 					 makeSampler(D3D12_FILTER_MIN_MAG_MIP_POINT, D3D12_TEXTURE_ADDRESS_MODE_CLAMP, 2) };
 		}
@@ -250,6 +259,173 @@ namespace TUK
 		return GetGPUCommandBuffer().SetGraphicsConstants(LightConstants::ROOT_SLOT, std::span<const Byte>{ bytes });
 	}
 
+	bool RenderSubsystem::BeginEdgeBlur(SystemContext& context)
+	{
+		ASSERT_FMT(activeBackBuffer && activeEdgeBlurTarget, "현재 디스플레이 렌더 타깃이 없습니다.");
+
+		const auto BACK_BUFFER_DESC = activeBackBuffer->GetGPUTexture2D().GetD3DResource().GetDesc();
+		auto& target = *activeEdgeBlurTarget;
+		if (target)
+		{
+			const auto SCENE_DESC = target->sceneColor.GetD3DResource().GetDesc();
+			const bool SIZE_MATCHES = SCENE_DESC.Width == BACK_BUFFER_DESC.Width &&
+				SCENE_DESC.Height == BACK_BUFFER_DESC.Height;
+			if (!SIZE_MATCHES || SCENE_DESC.Format != BACK_BUFFER_DESC.Format)
+			{
+				target.reset();
+			}
+		}
+
+		if (!target)
+		{
+			target = CreateEdgeBlurTarget(context, BACK_BUFFER_DESC);
+			if (!target)
+			{
+				return false;
+			}
+		}
+
+		const GPUTarget sceneTarget(GPUTargetCreateInfo{
+			.texture = &target->sceneColor,
+			.rtvHandle = target->rtvHeap->GetCPUDescriptorHandleForHeapStart(),
+			.dsvHandle = activeBackBuffer->GetD3DDSVHandle(),
+			.format = BACK_BUFFER_DESC.Format
+		});
+		commandBuffer->Transition(
+			target->sceneColor,
+			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+			D3D12_RESOURCE_STATE_RENDER_TARGET);
+		commandBuffer->SetGPUTarget(sceneTarget);
+		return true;
+	}
+
+	void RenderSubsystem::EndEdgeBlur(const D3D12_RECT& region, F32 strength)
+	{
+		ASSERT_FMT(activeBackBuffer && activeEdgeBlurTarget && *activeEdgeBlurTarget,
+			"가장자리 블러의 장면 컬러 타깃이 없습니다.");
+
+		EdgeBlurTarget&     target = **activeEdgeBlurTarget;
+		const GPUTexture2D& scene = target.sceneColor;
+		commandBuffer->SetGPUTarget(*activeBackBuffer);
+		commandBuffer->Transition(scene, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> TEXTURES{ &scene };
+		const auto BOUND = commandBuffer->BindTextures(TEXTURES);
+		if (!BOUND)
+		{
+			LOG_ERROR("가장자리 블러에 장면 텍스처를 바인딩하지 못했습니다: {}", BOUND.error());
+
+			const GPUTexture2D& backBuffer = activeBackBuffer->GetGPUTexture2D();
+			commandBuffer->Transition(
+				scene,
+				D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+				D3D12_RESOURCE_STATE_COPY_SOURCE);
+			commandBuffer->Transition(backBuffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_DEST);
+
+			const CD3DX12_TEXTURE_COPY_LOCATION SOURCE(&scene.GetD3DResource(), 0U);
+			const CD3DX12_TEXTURE_COPY_LOCATION DESTINATION(&backBuffer.GetD3DResource(), 0U);
+			const CD3DX12_BOX BOX(region.left, region.top, region.right, region.bottom);
+			commandBuffer->GetD3DCommandList().CopyTextureRegion(
+				&DESTINATION,
+				static_cast<U32>(region.left),
+				static_cast<U32>(region.top),
+				0,
+				&SOURCE,
+				&BOX);
+
+			commandBuffer->Transition(scene, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+			commandBuffer->Transition(backBuffer, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET);
+			return;
+		}
+
+		const F32 WIDTH = static_cast<F32>(region.right - region.left);
+		const F32 HEIGHT = static_cast<F32>(region.bottom - region.top);
+		const CD3DX12_VIEWPORT VIEWPORT(static_cast<F32>(region.left), static_cast<F32>(region.top), WIDTH, HEIGHT);
+		const F32 CONSTANTS[]{ WIDTH, HEIGHT, strength };
+
+		commandBuffer->SetViewport(VIEWPORT);
+		commandBuffer->SetScissorRect(region);
+		commandBuffer->SetGPUGraphicsPipeline(target.pipeline);
+		commandBuffer->SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		commandBuffer->SetGraphicsRootConstants(GPUCommandBuffer::ROOT_CONSTANT_SLOT, std::as_bytes(std::span(CONSTANTS)));
+		commandBuffer->Draw(3);
+
+		if (!target.hasLoggedDraw)
+		{
+			Logger::Log(Logger::Category::INFO, L"가장자리 블러의 첫 합성 명령을 기록했습니다.");
+			target.hasLoggedDraw = true;
+		}
+	}
+
+	std::optional<RenderSubsystem::EdgeBlurTarget> RenderSubsystem::CreateEdgeBlurTarget(
+		SystemContext& context,
+		const D3D12_RESOURCE_DESC& backBufferDescription)
+	{
+		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+		if (!assets)
+		{
+			return std::nullopt;
+		}
+
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/EdgeBlur.vert.cso");
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/EdgeBlur.frag.cso");
+		if (!vertex || !pixel)
+		{
+			return std::nullopt;
+		}
+
+		auto pipelineDescription = vertex->CreatePipelineDescription(backBufferDescription.Format);
+		pipelineDescription.VS = vertex->GetGPUShader().GetD3DBytecode();
+		pipelineDescription.PS = pixel->GetGPUShader().GetD3DBytecode();
+		auto pipeline = device->CreateGraphicsPipeline(pipelineDescription);
+		if (!pipeline)
+		{
+			LOG_ERROR("가장자리 블러 파이프라인을 생성하지 못했습니다: {}", pipeline.error());
+			return std::nullopt;
+		}
+
+		ID3D12Device& d3dDevice = device->GetD3DDevice();
+		const CD3DX12_HEAP_PROPERTIES HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
+		const auto DESCRIPTION = CD3DX12_RESOURCE_DESC::Tex2D(
+			backBufferDescription.Format,
+			backBufferDescription.Width,
+			backBufferDescription.Height,
+			1,
+			1,
+			1,
+			0,
+			D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+
+		Microsoft::WRL::ComPtr<ID3D12Resource> sceneColor;
+		const HRESULT TEXTURE_RESULT = d3dDevice.CreateCommittedResource(
+			&HEAP_PROPERTIES,
+			D3D12_HEAP_FLAG_NONE,
+			&DESCRIPTION,
+			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+			nullptr,
+			IID_PPV_ARGS(sceneColor.GetAddressOf()));
+		if (FAILED(TEXTURE_RESULT))
+		{
+			LOG_ERROR("가장자리 블러의 장면 컬러 텍스처를 생성하지 못했습니다.");
+			return std::nullopt;
+		}
+
+		const D3D12_DESCRIPTOR_HEAP_DESC HEAP_DESCRIPTION{
+			.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
+			.NumDescriptors = 1
+		};
+		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvHeap;
+		const HRESULT HEAP_RESULT = d3dDevice.CreateDescriptorHeap(&HEAP_DESCRIPTION, IID_PPV_ARGS(rtvHeap.GetAddressOf()));
+		if (FAILED(HEAP_RESULT))
+		{
+			LOG_ERROR("가장자리 블러의 렌더 타깃 뷰를 준비하지 못했습니다.");
+			return std::nullopt;
+		}
+
+		d3dDevice.CreateRenderTargetView(sceneColor.Get(), nullptr, rtvHeap->GetCPUDescriptorHandleForHeapStart());
+		return EdgeBlurTarget{ GPUTexture2D(std::move(sceneColor)), std::move(rtvHeap), std::move(*pipeline) };
+	}
+
 	SystemStatus RenderSubsystem::OnStartup([[maybe_unused]] SystemContext& context)
 	{
 		auto newDevice = CreateDevice();
@@ -294,9 +470,10 @@ namespace TUK
 
 	SystemStatus RenderSubsystem::OnPostTick(SystemContext& context)
 	{
-		if (auto result = commandBuffer->Reset(); !result)
+		const auto resetResult = commandBuffer->Reset();
+		if (!resetResult)
 		{
-			LOG_ERROR("{}", result.error());
+			LOG_ERROR("{}", resetResult.error());
 			return SystemStatus::FAILURE;
 		}
 
@@ -308,14 +485,19 @@ namespace TUK
 			commandBuffer->Transition(backBuffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 			commandBuffer->SetGPUTarget(target);
 
+			activeBackBuffer = &target;
+			activeEdgeBlurTarget = &edgeBlurTargets[display];
 			onRender.Broadcast(context);
+			activeEdgeBlurTarget = nullptr;
+			activeBackBuffer = nullptr;
 
 			commandBuffer->Transition(backBuffer, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 		}
 
-		if (auto result = commandBuffer->Submit(); !result)
+		const auto submitResult = commandBuffer->Submit();
+		if (!submitResult)
 		{
-			LOG_CRITICAL("GPU 명령 버퍼 제출에 실패했습니다: {}", result.error());
+			LOG_CRITICAL("GPU 명령 버퍼 제출에 실패했습니다: {}", submitResult.error());
 			return SystemStatus::FAILURE;
 		}
 
@@ -333,6 +515,7 @@ namespace TUK
 	void RenderSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		onRender.Clear();
+		edgeBlurTargets.clear();
 		swapChains.clear();
 		commandBuffer.reset();
 		fence.reset();
@@ -376,6 +559,7 @@ namespace TUK
 
 		if (const auto result = swapChains.find(display->GetID()); result != swapChains.end())
 		{
+			edgeBlurTargets.erase(display->GetID());
 			swapChains.erase(result);
 		}
 	}

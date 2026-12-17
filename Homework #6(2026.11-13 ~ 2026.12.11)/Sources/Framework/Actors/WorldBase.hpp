@@ -439,6 +439,12 @@ namespace TUK
 		virtual void OnLateUpdate(SystemContext&);
 
 		/**
+		 * @brief 각 카메라의 장면을 그린 뒤 화면 후처리 전에 투명 월드 효과를 그릴 때 호출됩니다.
+		 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
+		 */
+		virtual void OnRenderTransparent(SystemContext&);
+
+		/**
 		 * @brief 각 카메라의 장면을 그린 뒤 현재 렌더 타깃에 월드 효과를 합성할 때 호출됩니다.
 		 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
 		 */
@@ -676,6 +682,10 @@ namespace TUK
 	}
 
 	inline void WorldBase::OnLateUpdate(SystemContext&)
+	{
+	}
+
+	inline void WorldBase::OnRenderTransparent(SystemContext&)
 	{
 	}
 

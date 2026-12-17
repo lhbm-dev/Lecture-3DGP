@@ -5,7 +5,10 @@
 
 #pragma once
 
+#include <optional>
 #include <span>
+
+#include <wrl/client.h>
 
 #include "../Core/Delegate.hpp"
 #include "../Core/EngineSubsystem.hpp"
@@ -16,7 +19,10 @@
 #include "GPUConstants.hpp"
 #include "GPUDevice.hpp"
 #include "GPUFence.hpp"
+#include "GPUGraphicsPipeline.hpp"
 #include "GPUSwapChain.hpp"
+#include "GPUTarget.hpp"
+#include "GPUTexture2D.hpp"
 
 namespace TUK
 {
@@ -42,6 +48,22 @@ namespace TUK
 		[[nodiscard]] std::expected<void, std::string> BindLights(
 			const Matrix4x4<F32>& view,
 			std::span<const LightBase* const> lights);
+
+		/**
+		 * @brief 화면 가장자리 블러의 입력으로 사용할 장면 컬러 타깃을 바인딩합니다.
+		 * @param[in,out] context 후처리 셰이더를 불러올 실행 컨텍스트
+		 * @return 장면 컬러 타깃을 바인딩했는지 여부
+		 * @note 성공하면 장면을 그린 뒤 EndEdgeBlur를 호출해야 합니다.
+		 */
+		[[nodiscard]] bool BeginEdgeBlur(SystemContext& context);
+
+		/**
+		 * @brief 지정한 영역의 장면 색상에 블러를 적용해 백 버퍼에 합성합니다.
+		 * @param[in] region 해당 카메라가 그린 화면 영역
+		 * @param[in] strength 0부터 1 사이의 블러 강도
+		 * @pre BeginEdgeBlur로 장면 컬러 타깃을 바인딩해야 합니다.
+		 */
+		void EndEdgeBlur(const D3D12_RECT& region, F32 strength);
 
 		/**
 		 * @brief 해당 서브시스템을 초기화할 때 호출됩니다.
@@ -116,6 +138,43 @@ namespace TUK
 
 	private:
 		/**
+		 * @struct EdgeBlurTarget
+		 * @brief 화면 가장자리 블러에 필요한 GPU 자원을 정의합니다.
+		 */
+		struct EdgeBlurTarget
+		{
+			/**
+			 * @brief 장면 색상을 기록하고 샘플링할 텍스처.
+			 */
+			GPUTexture2D sceneColor;
+
+			/**
+			 * @brief 장면 컬러 렌더 타깃 뷰를 보유하는 디스크립터 힙.
+			 */
+			Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvHeap;
+
+			/**
+			 * @brief 장면을 백 버퍼에 합성할 파이프라인.
+			 */
+			GPUGraphicsPipeline pipeline;
+
+			/**
+			 * @brief 해당 장면 타깃의 첫 블러 그리기 명령을 로그에 기록했는지 여부.
+			 */
+			bool hasLoggedDraw = false;
+		};
+
+		/**
+		 * @brief 백 버퍼 크기에 맞는 장면 컬러 타깃과 블러 파이프라인을 생성합니다.
+		 * @param[in,out] context 후처리 셰이더를 불러올 실행 컨텍스트
+		 * @param[in] backBufferDescription 장면 컬러 타깃 크기와 형식의 기준
+		 * @return 생성한 GPU 자원, 준비에 실패하면 빈 값
+		 */
+		[[nodiscard]] std::optional<EdgeBlurTarget> CreateEdgeBlurTarget(
+			SystemContext& context,
+			const D3D12_RESOURCE_DESC& backBufferDescription);
+
+		/**
 		 * @brief 하드웨어 어댑터를 탐색해 그래픽 장치와 공용 루트 시그니처를 생성합니다.
 		 * @return 그래픽 장치를 생성한 결과, 실패하면 오류 메시지
 		 */
@@ -135,6 +194,21 @@ namespace TUK
 		 * @brief 디스플레이 식별자별 스왑 체인 목록.
 		 */
 		std::unordered_map<Display::ID, GPUSwapChain> swapChains;
+
+		/**
+		 * @brief 디스플레이별 장면 컬러 타깃과 후처리 자원.
+		 */
+		std::unordered_map<Display::ID, std::optional<EdgeBlurTarget>> edgeBlurTargets;
+
+		/**
+		 * @brief 현재 렌더링 콜백이 합성할 백 버퍼 타깃.
+		 */
+		const GPUTarget* activeBackBuffer = nullptr;
+
+		/**
+		 * @brief 현재 디스플레이에 사용할 가장자리 블러 자원 캐시.
+		 */
+		std::optional<EdgeBlurTarget>* activeEdgeBlurTarget = nullptr;
 
 		/**
 		 * @brief 렌더링 명령의 실행 완료를 확인하는 펜스.

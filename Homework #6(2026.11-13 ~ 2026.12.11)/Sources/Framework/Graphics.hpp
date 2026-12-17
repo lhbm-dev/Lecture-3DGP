@@ -7,6 +7,7 @@
 
 #include "Graphics/BillboardRenderer.hpp"
 #include "Graphics/Camera.hpp"
+#include "Graphics/DecalProjector.hpp"
 #include "Graphics/DirectionalLight.hpp"
 #include "Graphics/GPUBuffer.hpp"
 #include "Graphics/GPUCommandBuffer.hpp"
@@ -25,6 +26,7 @@
 #include "Graphics/MeshRenderer.hpp"
 #include "Graphics/MeshVertex.hpp"
 #include "Graphics/ParticleRenderer.hpp"
+#include "Graphics/ParticleSimulator.hpp"
 #include "Graphics/PointLight.hpp"
 #include "Graphics/RenderPlugin.hpp"
 #include "Graphics/RenderSubsystem.hpp"

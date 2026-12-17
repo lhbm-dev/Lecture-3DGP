@@ -64,6 +64,18 @@ namespace TUK
 		void SetClearColor(const ColorRGBA<F32>& value) noexcept;
 
 		/**
+		 * @brief 화면 가장자리 블러의 현재 강도를 반환합니다.
+		 * @return 0부터 1 사이의 블러 강도
+		 */
+		[[nodiscard]] F32 GetEdgeBlurStrength() const noexcept;
+
+		/**
+		 * @brief 지정한 강도로 화면 가장자리 블러를 설정합니다.
+		 * @param[in] value 0부터 1 사이의 블러 강도
+		 */
+		void SetEdgeBlurStrength(F32 value) noexcept;
+
+		/**
 		 * @brief 투영 유형을 반환합니다.
 		 * @return 카메라에 설정된 투영 방식
 		 */
@@ -216,6 +228,11 @@ namespace TUK
 		 * @brief 직교 투영이 표시하는 세로 범위의 높이.
 		 */
 		F32 orthoSize = 10.0f;
+
+		/**
+		 * @brief 화면 가장자리에 적용할 블러 강도.
+		 */
+		F32 edgeBlurStrength = 0.0f;
 	};
 
 	inline const ColorRGBA<F32>& Camera::GetClearColor() const noexcept
@@ -226,6 +243,16 @@ namespace TUK
 	inline void Camera::SetClearColor(const ColorRGBA<F32>& value) noexcept
 	{
 		clearColor = value;
+	}
+
+	inline F32 Camera::GetEdgeBlurStrength() const noexcept
+	{
+		return edgeBlurStrength;
+	}
+
+	inline void Camera::SetEdgeBlurStrength(F32 value) noexcept
+	{
+		edgeBlurStrength = value;
 	}
 
 	inline CameraProjectionType Camera::GetProjectionType() const noexcept

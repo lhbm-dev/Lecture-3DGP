@@ -6,8 +6,6 @@
 #include "Precompiled.hpp"
 #include "WorldBase.hpp"
 
-#include <utility>
-
 #include "../Content/ModelAsset.hpp"
 
 #include "../Core/Assert.hpp"
@@ -206,17 +204,22 @@ namespace TUK
 				.projection = activeCamera->GetProjectionMatrix()
 			};
 
-			if (auto uploaded = commandBuffer.SetGraphicsConstants(cameraConstants); !uploaded)
+			const auto cameraUploaded = commandBuffer.SetGraphicsConstants(cameraConstants);
+			if (!cameraUploaded)
 			{
-				LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", uploaded.error());
+				LOG_ERROR("월드의 카메라 상수 설정에 실패했습니다: {}", cameraUploaded.error());
 				continue;
 			}
 
-			if (auto uploaded = renderSubsystem->BindLights(cameraConstants.view, GetLights()); !uploaded)
+			const auto lightsUploaded = renderSubsystem->BindLights(cameraConstants.view, GetLights());
+			if (!lightsUploaded)
 			{
-				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", uploaded.error());
+				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", lightsUploaded.error());
 				continue;
 			}
+
+			const F32 BLUR_STRENGTH = activeCamera->GetEdgeBlurStrength();
+			const bool APPLY_BLUR = BLUR_STRENGTH > 0.0f && renderSubsystem->BeginEdgeBlur(context);
 
 			commandBuffer.SetViewport(viewport);
 			commandBuffer.SetScissorRect(scissor);
@@ -228,6 +231,14 @@ namespace TUK
 			const BoundingFrustum  FRUSTUM = Camera::CreateFrustum(cameraConstants.view, cameraConstants.projection);
 			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
 			RenderActors(&Actor::Render, context);
+			OnRenderTransparent(context);
+			if (APPLY_BLUR)
+			{
+				renderSubsystem->EndEdgeBlur(clearRect, BLUR_STRENGTH);
+				commandBuffer.SetViewport(viewport);
+				commandBuffer.SetScissorRect(scissor);
+			}
+
 			OnRenderOverlay(context);
 			renderFrustum = previousFrustum;
 #ifdef _DEBUG
