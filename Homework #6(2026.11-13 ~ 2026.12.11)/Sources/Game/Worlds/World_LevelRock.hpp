@@ -46,11 +46,10 @@ private:
 
 	/**
 	 * @brief 스테이지의 환경과 전투 객체를 배치합니다.
-	 * @param[in,out] context 카메라와 입력을 초기화할 시스템 컨텍스트
-	 * @param[in,out] assets 에셋을 불러올 서브시스템
+	 * @param[in] context 스테이지 에셋과 디스플레이를 조회할 시스템 컨텍스트
 	 * @return 배치한 적의 수
 	 */
-	[[nodiscard]] TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) override;
+	[[nodiscard]] TUK::USize CreateLevel(const TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 적 파괴 시 남은 적 수 알림 문구에 사용할 전차 유닛 복수 명칭을 반환합니다.
@@ -78,21 +77,6 @@ private:
 		TUK::F32            x,
 		TUK::F32            z,
 		TUK::F32            sampleRadius) const noexcept;
-
-	/**
-	 * @brief 지정한 모델 계층의 모든 메시 렌더러에 LOD1·LOD2 메시를 재귀 연결합니다.
-	 * @param[in,out] node 탐색할 변환 노드
-	 * @param[in] lod1 1단계 LOD 메시
-	 * @param[in] lod2 2단계 LOD 메시
-	 * @param[in] lod1Ratio 1단계 LOD 전환 화면 높이 비율
-	 * @param[in] lod2Ratio 2단계 LOD 전환 화면 높이 비율
-	 */
-	void AttachHierarchyLODs(
-		TUK::Transform*       node,
-		const TUK::MeshAsset* lod1,
-		const TUK::MeshAsset* lod2,
-		TUK::F32              lod1Ratio,
-		TUK::F32              lod2Ratio) const;
 
 	/**
 	 * @brief 지정한 위치에 성벽 망루 액터를 생성하고 LOD와 충돌체를 부착합니다.

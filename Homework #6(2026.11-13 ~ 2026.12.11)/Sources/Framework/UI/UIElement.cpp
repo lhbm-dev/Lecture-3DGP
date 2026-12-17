@@ -7,11 +7,14 @@
 #include "UIElement.hpp"
 
 #include "../Actors/Actor.hpp"
+#include "../Actors/Transform.hpp"
 
 #include "../Core/Assert.hpp"
+#include "../Core/Logger.hpp"
 #include "../Core/SystemContext.hpp"
 
 #include "../Graphics/GPUCommandBuffer.hpp"
+#include "../Graphics/GPUConstants.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
 
 #include "RectTransform.hpp"
@@ -25,15 +28,31 @@ namespace TUK
 			return;
 		}
 
+		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+		GPUCommandBuffer&   commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+		const Vector2D<F32> viewportSize = ResolveViewportSize(commandBuffer);
+
 		if (RectTransform* rectTransform = GetComponent<RectTransform>())
 		{
-			RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-			ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
-
-			rectTransform->ApplyToTransform(ResolveViewportSize(renderSubsystem->GetGPUCommandBuffer()));
+			rectTransform->ApplyToTransform(viewportSize);
 		}
 
-		OnRenderUI(context);
+		const ObjectConstants objectConstants{ .world = GetRenderWorldMatrix() };
+		const auto            objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
+		if (!objectResult)
+		{
+			LOG_ERROR("화면 요소의 변환 상수를 바인딩하지 못했습니다: {}", objectResult.error());
+			return;
+		}
+
+		OnRenderUI(context, commandBuffer, viewportSize);
+	}
+
+	Matrix4x4<F32> UIElement::GetRenderWorldMatrix() const noexcept
+	{
+		return GetTransform()->GetWorldMatrix();
 	}
 
 	bool UIElement::CanRender() const noexcept

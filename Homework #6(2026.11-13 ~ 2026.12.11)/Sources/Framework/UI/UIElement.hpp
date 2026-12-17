@@ -10,6 +10,7 @@
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
+#include "../Math/Matrix4x4.hpp"
 #include "../Math/Vector2D.hpp"
 
 namespace TUK
@@ -79,7 +80,16 @@ namespace TUK
 		 * @brief 파생 UI 요소의 실제 GPU 그리기 명령을 기록합니다.
 		 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
 		 */
-		virtual void OnRenderUI(SystemContext& context) = 0;
+		virtual void OnRenderUI(
+			SystemContext& context,
+			GPUCommandBuffer& commandBuffer,
+			const Vector2D<F32>& viewportSize) = 0;
+
+		/**
+		 * @brief UI 셰이더에 전달할 월드 행렬을 구합니다.
+		 * @return UI 셰이더에 전달할 월드 행렬
+		 */
+		[[nodiscard]] virtual Matrix4x4<F32> GetRenderWorldMatrix() const noexcept;
 
 		/**
 		 * @brief 활성 명령 버퍼의 뷰포트 크기를 반환하며 유효하지 않으면 기본 크기로 대체합니다.

@@ -9,7 +9,7 @@
 #include "Framework/Content.hpp"
 #include "Framework/Graphics.hpp"
 
-#include "PlayerTankController.hpp"
+#include "TankControllerBase.hpp"
 
 using namespace TUK;
 
@@ -29,15 +29,16 @@ void TerrainDecalTrail::OnLateUpdate([[maybe_unused]] SystemContext& context)
 	}
 
 	WorldBase*      world = GetWorld();
-	Actor*          terrainActor = world ? world->FindActorByName("Terrain") : nullptr;
+	Actor*          terrainActor = world ? world->FindActorByTag("Terrain") : nullptr;
 	DecalProjector* decals = terrainActor ? terrainActor->GetComponent<DecalProjector>() : nullptr;
-	if (!decals)
+	if (!decals || !terrainActor->IsEnabled() || !decals->IsEnabled() || decals->IsDestroyed())
 	{
+		tracks = {};
 		return;
 	}
 
-	const PlayerTankController* controller = GetComponent<PlayerTankController>();
-	if (!controller || !controller->IsEnabled())
+	const TankControllerBase* controller = FindTrackController();
+	if (!controller)
 	{
 		tracks = {};
 		return;
@@ -60,6 +61,20 @@ void TerrainDecalTrail::OnLateUpdate([[maybe_unused]] SystemContext& context)
 		const Vector3D<F32> contact = position + right * footprint.lateralOffset;
 		UpdateTrack(tracks[side], contact, footprint.width, *decals);
 	}
+}
+
+const TankControllerBase* TerrainDecalTrail::FindTrackController() const noexcept
+{
+	for (const ComponentBase* component : GetOwner()->GetComponents())
+	{
+		const auto* controller = dynamic_cast<const TankControllerBase*>(component);
+		if (controller && controller->IsEnabled() && !controller->IsDestroyed())
+		{
+			return controller;
+		}
+	}
+
+	return nullptr;
 }
 
 void TerrainDecalTrail::OnDisable([[maybe_unused]] SystemContext& context)

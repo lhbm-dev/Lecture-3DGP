@@ -37,6 +37,7 @@ namespace TUK
 		view->SetImage(texture);
 		view->SetMaterial(material);
 		view->SetColor(color);
+		ApplyOpacity(*view);
 	}
 
 	ImageView* ImageWidget::GetImageView()
@@ -83,6 +84,7 @@ namespace TUK
 		if (ImageView* existing = GetComponent<ImageView>())
 		{
 			existing->SetColor(value);
+			ApplyOpacity(*existing);
 		}
 	}
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include "../Actors/Actor.hpp"
 
 #include "../Core/Types.hpp"
@@ -14,6 +16,7 @@
 namespace TUK
 {
 	class RectTransform;
+	class UIElement;
 
 	/**
 	 * @class Widget
@@ -69,5 +72,18 @@ namespace TUK
 		 * @param[in] opacity 0과 1 사이의 불투명도
 		 */
 		virtual void SetOpacity(F32 opacity) noexcept;
+
+	protected:
+		/**
+		 * @brief 위젯에 불투명도가 지정된 경우 지정한 요소에 적용합니다.
+		 * @param[in,out] element 불투명도를 적용할 화면 요소
+		 */
+		void ApplyOpacity(UIElement& element) const noexcept;
+
+	private:
+		/**
+		 * @brief 위젯에서 명시적으로 지정한 불투명도.
+		 */
+		std::optional<F32> opacity;
 	};
 }

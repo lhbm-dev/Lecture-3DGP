@@ -67,9 +67,22 @@ namespace TUK
 
 	void Widget::SetOpacity(F32 opacity) noexcept
 	{
-		if (UIElement* element = GetComponent<UIElement>())
+		this->opacity = opacity;
+
+		for (ComponentBase* component : GetComponents())
 		{
-			element->SetOpacity(opacity);
+			if (UIElement* element = dynamic_cast<UIElement*>(component))
+			{
+				ApplyOpacity(*element);
+			}
+		}
+	}
+
+	void Widget::ApplyOpacity(UIElement& element) const noexcept
+	{
+		if (opacity)
+		{
+			element.SetOpacity(*opacity);
 		}
 	}
 }

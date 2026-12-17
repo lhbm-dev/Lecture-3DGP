@@ -512,12 +512,62 @@ namespace TUK
 		return SystemStatus::CONTINUE;
 	}
 
+	bool RenderSubsystem::PrepareMeshDecalPipeline(SystemContext& context)
+	{
+		if (meshDecalPipeline)
+		{
+			return true;
+		}
+
+		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+		if (!assets || !device)
+		{
+			return false;
+		}
+
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.vert.cso");
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.frag.cso");
+		if (!vertex || !pixel)
+		{
+			LOG_ERROR("메시 데칼 셰이더를 불러오지 못했습니다.");
+			return false;
+		}
+
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC description = vertex->CreatePipelineDescription(MESH_DECAL_TARGET_FORMAT);
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.PS = pixel->GetGPUShader().GetD3DBytecode();
+		description.RasterizerState.DepthBias = -2;
+
+		D3D12_RENDER_TARGET_BLEND_DESC& blend = description.BlendState.RenderTarget[0];
+		blend.BlendEnable = TRUE;
+		blend.SrcBlend = D3D12_BLEND_ZERO;
+		blend.DestBlend = D3D12_BLEND_SRC_COLOR;
+		blend.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_RED | D3D12_COLOR_WRITE_ENABLE_GREEN |
+									  D3D12_COLOR_WRITE_ENABLE_BLUE;
+
+		auto created = device->CreateGraphicsPipeline(description);
+		if (!created)
+		{
+			LOG_ERROR("메시 데칼 파이프라인을 생성하지 못했습니다: {}", created.error());
+			return false;
+		}
+
+		meshDecalPipeline.emplace(std::move(*created));
+		return true;
+	}
+
+	const GPUGraphicsPipeline* RenderSubsystem::GetMeshDecalPipeline() const noexcept
+	{
+		return meshDecalPipeline ? &*meshDecalPipeline : nullptr;
+	}
+
 	void RenderSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		onRender.Clear();
 		edgeBlurTargets.clear();
 		swapChains.clear();
 		commandBuffer.reset();
+		meshDecalPipeline.reset();
 		fence.reset();
 		device.reset();
 	}

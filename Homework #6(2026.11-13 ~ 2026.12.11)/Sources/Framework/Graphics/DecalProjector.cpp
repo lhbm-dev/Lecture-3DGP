@@ -14,10 +14,8 @@
 #include "../Actors/Terrain.hpp"
 #include "../Actors/Transform.hpp"
 
-#include "../Content/AssetSubsystem.hpp"
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/MeshAsset.hpp"
-#include "../Content/ShaderAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
 #include "../Core/Logger.hpp"
@@ -600,51 +598,6 @@ namespace TUK
 		return true;
 	}
 
-	const GPUGraphicsPipeline* DecalProjector::EnsureMeshDecalPipeline(SystemContext& context)
-	{
-		if (ownedMeshDecalPipeline)
-		{
-			return &*ownedMeshDecalPipeline;
-		}
-
-		AssetSubsystem*        assets = context.GetAppSubsystem<AssetSubsystem>();
-		const RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
-		if (!assets || !render)
-		{
-			return nullptr;
-		}
-
-		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.vert.cso");
-		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DecalMesh.frag.cso");
-		if (!vertex || !pixel)
-		{
-			LOG_ERROR("메시 데칼 셰이더를 불러오지 못했습니다.");
-			return nullptr;
-		}
-
-		D3D12_GRAPHICS_PIPELINE_STATE_DESC description = vertex->CreatePipelineDescription(DECAL_TARGET_FORMAT);
-		description.VS = vertex->GetGPUShader().GetD3DBytecode();
-		description.PS = pixel->GetGPUShader().GetD3DBytecode();
-		description.RasterizerState.DepthBias = -2;
-
-		D3D12_RENDER_TARGET_BLEND_DESC& blend = description.BlendState.RenderTarget[0];
-		blend.BlendEnable = TRUE;
-		blend.SrcBlend = D3D12_BLEND_ZERO;
-		blend.DestBlend = D3D12_BLEND_SRC_COLOR;
-		blend.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_RED | D3D12_COLOR_WRITE_ENABLE_GREEN |
-									  D3D12_COLOR_WRITE_ENABLE_BLUE;
-
-		auto created = render->GetGPUDevice().CreateGraphicsPipeline(description);
-		if (!created)
-		{
-			LOG_ERROR("메시 데칼 파이프라인을 생성하지 못했습니다: {}", created.error());
-			return nullptr;
-		}
-
-		ownedMeshDecalPipeline.emplace(std::move(*created));
-		return &*ownedMeshDecalPipeline;
-	}
-
 	void DecalProjector::ProjectOnMesh(
 		SystemContext&      context,
 		Actor*              target,
@@ -657,15 +610,15 @@ namespace TUK
 			return;
 		}
 
-		const GPUGraphicsPipeline* pipeline = EnsureMeshDecalPipeline(context);
-		if (!pipeline)
+		MeshSurfaceHit nearest{};
+		FindSurfaceHit(target, Ray{ ray.origin, ray.direction.GetNormalized() }, nearest);
+		if (!nearest.actor)
 		{
 			return;
 		}
 
-		MeshSurfaceHit nearest{};
-		FindSurfaceHit(target, Ray{ ray.origin, ray.direction.GetNormalized() }, nearest);
-		if (!nearest.actor)
+		RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
+		if (!render || !render->PrepareMeshDecalPipeline(context))
 		{
 			return;
 		}
@@ -675,8 +628,6 @@ namespace TUK
 		{
 			projector = nearest.actor->AddComponent<DecalProjector>();
 		}
-
-		projector->meshDecalPipeline = pipeline;
 
 		constexpr F32       DEFAULT_HALF_DEPTH = 0.22f;
 		const F32           effectiveSize = decalSize > Mathf::EPSILON ? decalSize : DEFAULT_MESH_DECAL_SIZE;
@@ -716,8 +667,8 @@ namespace TUK
 			return;
 		}
 
-		const GPUGraphicsPipeline* pipeline = EnsureMeshDecalPipeline(context);
-		if (!pipeline)
+		RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
+		if (!render || !render->PrepareMeshDecalPipeline(context))
 		{
 			return;
 		}
@@ -731,7 +682,6 @@ namespace TUK
 			cameraUp,
 			cameraForward,
 			texture,
-			*pipeline,
 			effectiveSize,
 			projectionRadius);
 	}
@@ -743,7 +693,6 @@ namespace TUK
 		const Vector3D<F32>&       cameraUp,
 		const Vector3D<F32>&       cameraForward,
 		const TextureAsset*        texture,
-		const GPUGraphicsPipeline& pipeline,
 		F32                        effectiveSize,
 		F32                        projectionRadius)
 	{
@@ -783,7 +732,6 @@ namespace TUK
 						projector = current->AddComponent<DecalProjector>();
 					}
 
-					projector->meshDecalPipeline = &pipeline;
 					projector->meshDecals[projector->nextMeshDecal] = {
 						.center = Vector4D<F32>{ localCenter, 0.0f },
 						.horizontal = Vector4D<F32>{
@@ -810,7 +758,6 @@ namespace TUK
 				cameraUp,
 				cameraForward,
 				texture,
-				pipeline,
 				effectiveSize,
 				projectionRadius);
 		}
@@ -818,7 +765,7 @@ namespace TUK
 
 	void DecalProjector::OnRender(SystemContext& context)
 	{
-		if (!meshDecalPipeline)
+		if (std::ranges::count(meshDecalTextures, nullptr) == MAX_MESH_DECALS)
 		{
 			return;
 		}
@@ -836,14 +783,20 @@ namespace TUK
 		}
 
 		GPUCommandBuffer& commands = render->GetGPUCommandBuffer();
-		if (commands.GetActiveTargetFormat() != DECAL_TARGET_FORMAT)
+		if (commands.GetActiveTargetFormat() != RenderSubsystem::MESH_DECAL_TARGET_FORMAT)
+		{
+			return;
+		}
+
+		const GPUGraphicsPipeline* pipeline = render->GetMeshDecalPipeline();
+		if (!pipeline)
 		{
 			return;
 		}
 
 		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
 		const GPUMesh&        mesh = renderer->GetMesh()->GetGPUMesh();
-		commands.SetGPUGraphicsPipeline(*meshDecalPipeline);
+		commands.SetGPUGraphicsPipeline(*pipeline);
 		commands.SetPrimitiveTopology(mesh.GetD3DTopology());
 		commands.SetVertexBuffer(0, mesh.GetD3DVertexBufferView());
 		commands.SetIndexBuffer(mesh.GetD3DIndexBufferView());

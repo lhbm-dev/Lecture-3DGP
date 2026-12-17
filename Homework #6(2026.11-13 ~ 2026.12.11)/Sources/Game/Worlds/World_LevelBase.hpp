@@ -6,13 +6,13 @@
 #pragma once
 
 #include <array>
-#include <deque>
 #include <filesystem>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 #include <unordered_set>
+#include <vector>
 
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
@@ -23,7 +23,9 @@
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
-#include "../UI/Transition.hpp"
+class HudGaugeActor;
+class MinimapCameraController;
+class ParticleEffectActor;
 
 class PlayerCameraController;
 
@@ -69,99 +71,6 @@ protected:
 	static constexpr TUK::U8 BUILDING_LAYER = 2;
 
 	/**
-	 * @struct HudGauge
-	 * @brief 게이지 레이어와 표시 전환을 묶습니다.
-	 */
-	struct HudGauge final
-	{
-		/**
-		 * @brief 게이지 내부 텍스처에서 좌측 불투명 영역이 시작하는 가로 비율.
-		 */
-		static constexpr TUK::F32 INNER_LEFT_RATIO = 9.0f / 512.0f;
-
-		/**
-		 * @brief 남은 대기 시간에 맞춰 게이지 표시 여부와 채움 폭을 갱신합니다.
-		 * @param[in] remainingSeconds 완료까지 남은 시간(초)
-		 * @param[in] totalDuration 전체 대기 시간(초)
-		 */
-		void Update(TUK::F32 remainingSeconds, TUK::F32 totalDuration);
-
-		/**
-		 * @brief 지정한 비율에 맞춰 게이지를 항상 표시 상태로 유지하며 채움 폭을 갱신합니다.
-		 * @param[in] ratio 0과 1 사이의 채움 비율
-		 */
-		void UpdateRatio(TUK::F32 ratio) const noexcept;
-
-		/**
-		 * @brief 표시 또는 숨김 상태로 전환을 시작합니다.
-		 * @param[in] active 표시하려면 참, 숨기려면 거짓
-		 */
-		void SetActive(bool active) noexcept;
-
-		/**
-		 * @brief 표시 전환의 진행에 맞춰 게이지와 라벨의 불투명도를 갱신합니다.
-		 * @param[in,out] context 전환을 갱신할 시스템 컨텍스트
-		 */
-		void UpdateTransition(TUK::SystemContext& context);
-
-		/**
-		 * @brief 게이지 바를 구성하는 모든 레이어의 활성화 상태를 설정합니다.
-		 * @param[in] visible 화면에 표시하려면 참, 숨기려면 거짓
-		 */
-		void SetVisible(bool visible) const noexcept;
-
-		/**
-		 * @brief 게이지 내부 배경 레이어 액터.
-		 */
-		TUK::Actor* backgroundActor = nullptr;
-
-		/**
-		 * @brief 진행률에 따라 가로 폭이 변하는 채움 레이어 액터.
-		 */
-		TUK::Actor* fillActor = nullptr;
-
-		/**
-		 * @brief 게이지 외곽 테두리 프레임 레이어 액터.
-		 */
-		TUK::Actor* frameActor = nullptr;
-
-		/**
-		 * @brief 게이지 바 상단 중앙에 표시할 선택적 라벨 액터.
-		 */
-		TUK::Actor* labelActor = nullptr;
-
-		/**
-		 * @brief 화면 좌표계에서 게이지 바의 좌측 끝 X 좌표.
-		 */
-		TUK::F32 left = 0.0f;
-
-		/**
-		 * @brief 화면 좌표계에서 게이지 바의 중심 Y 좌표.
-		 */
-		TUK::F32 centerY = 0.0f;
-
-		/**
-		 * @brief 게이지 바 전체 가로 폭(픽셀).
-		 */
-		TUK::F32 width = 0.0f;
-
-		/**
-		 * @brief 게이지 바 전체 세로 높이(픽셀).
-		 */
-		TUK::F32 height = 0.0f;
-
-		/**
-		 * @brief 완전히 표시되었을 때 채움 레이어의 불투명도.
-		 */
-		TUK::F32 fillOpacity = 1.0f;
-
-		/**
-		 * @brief 게이지와 라벨이 나타나고 사라지는 전환.
-		 */
-		Transition transition;
-	};
-
-	/**
 	 * @brief 해당 스테이지에 들어갈 때 호출됩니다.
 	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
@@ -199,27 +108,16 @@ protected:
 
 	/**
 	 * @brief 스테이지별 환경과 플레이어 및 적을 배치합니다.
-	 * @param[in,out] context 스테이지 초기화에 사용할 시스템 컨텍스트
-	 * @param[in,out] assets 스테이지 에셋을 불러올 서브시스템
+	 * @param[in] context 스테이지 초기화에 필요한 서브시스템을 조회할 컨텍스트
 	 * @return 시작 시 배치한 적의 수
 	 */
-	[[nodiscard]] virtual TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) = 0;
+	[[nodiscard]] virtual TUK::USize CreateLevel(const TUK::SystemContext& context) = 0;
 
 	/**
 	 * @brief 적 파괴 시 남은 적 수 알림 문구에 표시할 적 유닛 복수 명칭을 반환합니다.
 	 * @return 적 유닛 복수 영문 명칭(예: "mechs", "aircraft")
 	 */
 	[[nodiscard]] virtual std::string_view GetEnemyUnitPluralName() const noexcept = 0;
-
-	/**
-	 * @brief 해당 프레임의 일반 갱신 뒤 스테이지 전용 상태를 반영할 때 호출됩니다.
-	 */
-	virtual void OnLevelLateUpdate();
-
-	/**
-	 * @brief 스테이지 퇴장 시 전용 상태와 리소스를 정리할 때 호출됩니다.
-	 */
-	virtual void OnLevelExit() noexcept;
 
 	/**
 	 * @brief 지정한 지형 에셋과 머티리얼을 사용해 지형과 충돌체를 생성합니다.
@@ -242,19 +140,17 @@ protected:
 
 	/**
 	 * @brief 플레이어 추적 카메라를 배치하고 커서 이동 범위를 설정합니다.
-	 * @param[in,out] context 입력 및 디스플레이에 접근할 시스템 컨텍스트
 	 * @param[in] height 카메라의 시작 높이
 	 * @return 생성한 카메라 컨트롤러
 	 */
-	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::SystemContext& context, TUK::F32 height);
+	[[nodiscard]] PlayerCameraController* CreatePlayerCamera(TUK::F32 height);
 
 	/**
 	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
-	 * @param[in,out] assets 에셋을 불러올 서브시스템
 	 * @param[in] name 스카이박스 액터 이름
 	 * @param[in] cubemapPath 큐브맵 에셋 경로
 	 */
-	void CreateSkybox(TUK::AssetSubsystem* assets, std::string_view name, const std::filesystem::path& cubemapPath);
+	void CreateSkybox(std::string_view name, const std::filesystem::path& cubemapPath);
 
 	/**
 	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
@@ -310,7 +206,7 @@ protected:
 	 * @param[in] extraOffsetY 행 기본 위치에 추가로 더할 세로 오프셋(픽셀)
 	 * @return 스테이지에 등록된 게이지, 디스플레이나 에셋이 없으면 널 값
 	 */
-	[[nodiscard]] HudGauge* CreateHudGauge(
+	[[nodiscard]] HudGaugeActor* CreateHudGauge(
 		const TUK::SystemContext& context,
 		TUK::AssetSubsystem* assets,
 		TUK::USize row,
@@ -319,7 +215,61 @@ protected:
 		std::string_view labelText = {},
 		TUK::F32 extraOffsetY = 0.0f);
 
+	/**
+	 * @brief 메시 계층에 두 단계의 상세도와 선택적 화면 크기 컬링을 적용합니다.
+	 * @param[in,out] actor 적용할 계층의 루트 액터
+	 * @param[in] lod1 첫 번째 상세도 메시
+	 * @param[in] lod2 두 번째 상세도 메시
+	 * @param[in] lod1Ratio 첫 번째 상세도의 화면 높이 비율
+	 * @param[in] lod2Ratio 두 번째 상세도의 화면 높이 비율
+	 * @param[in] cullRatio 컬링할 화면 높이 비율, 0이면 기존 값을 유지
+	 */
+	void AttachHierarchyLODs(
+		TUK::Actor* actor,
+		const TUK::MeshAsset* lod1,
+		const TUK::MeshAsset* lod2,
+		TUK::F32 lod1Ratio,
+		TUK::F32 lod2Ratio,
+		TUK::F32 cullRatio = 0.0f) const;
+
+	/**
+	 * @brief 지정한 플레이어의 발사 대기 시간과 재장전 시간을 HUD에 연결합니다.
+	 * @tparam TController 플레이어의 무기 타이머를 제공하는 제어 컴포넌트
+	 * @param[in] context 게이지를 배치할 디스플레이에 접근할 시스템 컨텍스트
+	 * @param[in,out] assets 게이지 에셋을 불러올 서브시스템
+	 * @param[in,out] player 구성 완료 시 제어 컴포넌트를 제공할 플레이어
+	 * @param[in] cooldownLabel 발사 대기 게이지의 라벨
+	 */
+	template <typename TController>
+	void CreateWeaponGauges(
+		const TUK::SystemContext& context,
+		TUK::AssetSubsystem* assets,
+		TUK::Character* player,
+		std::string_view cooldownLabel);
+
 private:
+	/**
+	 * @brief 무기 타이머 변경을 게이지에 연결합니다.
+	 * @param[in,out] gauge 남은 시간을 표시할 게이지, 널이면 연결을 생략
+	 * @param[in,out] timerChanged 남은 시간이 변경되면 발생하는 이벤트
+	 * @param[in] duration 타이머의 전체 시간(초)
+	 */
+	void BindWeaponGauge(HudGaugeActor* gauge, TUK::Delegate<TUK::F32>& timerChanged, TUK::F32 duration);
+	/**
+	 * @brief 내구도가 충분한 채움 바의 색상.
+	 */
+	static inline const TUK::ColorRGBA<TUK::F32> HEALTH_GAUGE_NORMAL_COLOR{ 0.32f, 0.72f, 0.20f, 0.95f };
+
+	/**
+	 * @brief 내구도가 낮은 채움 바의 색상.
+	 */
+	static inline const TUK::ColorRGBA<TUK::F32> HEALTH_GAUGE_LOW_COLOR{ 0.74f, 0.15f, 0.075f, 0.95f };
+
+	/**
+	 * @brief 수리 중이 아닐 때 표시하는 내구도 라벨.
+	 */
+	static constexpr std::string_view HEALTH_GAUGE_LABEL = "DURABILITY";
+
 	/**
 	 * @struct BuildingAssetPaths
 	 * @brief 건물 모델과 대응하는 하위 LOD 메시 경로를 묶습니다.
@@ -489,11 +439,6 @@ private:
 	static constexpr TUK::F32 PLAYER_DEATH_GAME_OVER_DELAY = 0.75f;
 
 	/**
-	 * @brief 자가 수리 중 1초당 회복하는 체력.
-	 */
-	static constexpr TUK::F64 PLAYER_REPAIR_HEALTH_PER_SECOND = 1.0;
-
-	/**
 	 * @brief 모든 적을 처치하는 데 주어지는 제한 시간(초).
 	 */
 	static constexpr TUK::I32 STAGE_TIME_LIMIT_SECONDS = 180;
@@ -517,56 +462,6 @@ private:
 	 * @brief 남은 적 수 알림이 사라지기 직전에 서서히 투명해지는 시간(초).
 	 */
 	static constexpr TUK::F32 ENEMY_REMAINING_FADE_DURATION = 0.6f;
-
-	/**
-	 * @brief 직교 투영 미니맵 카메라를 배치할 월드 Y 고도.
-	 */
-	static constexpr TUK::F32 MINIMAP_CAMERA_HEIGHT = 450.0f;
-
-	/**
-	 * @brief 미니맵 직교 투영의 기본 세로 가시 범위.
-	 */
-	static constexpr TUK::F32 MINIMAP_ORTHO_SIZE = 240.0f;
-
-	/**
-	 * @brief 확대된 미니맵 직교 투영의 세로 가시 범위.
-	 */
-	static constexpr TUK::F32 MINIMAP_EXPANDED_ORTHO_SIZE = 360.0f;
-
-	/**
-	 * @brief 미니맵 카메라의 근거리 절단면 거리.
-	 */
-	static constexpr TUK::F32 MINIMAP_NEAR_PLANE = 1.0f;
-
-	/**
-	 * @brief 미니맵 카메라의 원거리 절단면 거리.
-	 */
-	static constexpr TUK::F32 MINIMAP_FAR_PLANE = 700.0f;
-
-	/**
-	 * @brief 미니맵 뷰포트가 화면 우하단 가장자리에서 떨어질 여백(픽셀).
-	 */
-	static constexpr TUK::I32 MINIMAP_MARGIN = 24;
-
-	/**
-	 * @brief 기본 미니맵 뷰포트의 최소 한 변 크기(픽셀).
-	 */
-	static constexpr TUK::I32 MINIMAP_MIN_SIZE = 160;
-
-	/**
-	 * @brief 기본 미니맵 뷰포트의 최대 한 변 크기(픽셀).
-	 */
-	static constexpr TUK::I32 MINIMAP_MAX_SIZE = 260;
-
-	/**
-	 * @brief 확대된 미니맵 뷰포트의 최소 한 변 크기(픽셀).
-	 */
-	static constexpr TUK::I32 MINIMAP_EXPANDED_MIN_SIZE = 240;
-
-	/**
-	 * @brief 확대된 미니맵 뷰포트의 최대 한 변 크기(픽셀).
-	 */
-	static constexpr TUK::I32 MINIMAP_EXPANDED_MAX_SIZE = 380;
 
 	/**
 	 * @brief 미니맵 외곽 드롭 섀도우가 뷰포트 바깥으로 확장되는 여백(픽셀).
@@ -612,6 +507,19 @@ private:
 	void UpdateDebugOverlayHud(const TUK::SystemContext& context);
 
 	/**
+	 * @brief 지정한 키에 디버그 설정 전환과 HUD 갱신을 연결합니다.
+	 * @param[in,out] input 입력 동작을 등록할 서브시스템
+	 * @param[in] actionName 입력 동작 이름
+	 * @param[in] key 전환에 사용할 키
+	 * @param[in] onToggle 설정을 전환할 콜백
+	 */
+	void RegisterDebugToggle(
+		TUK::InputSubsystem* input,
+		std::string_view actionName,
+		TUK::KeyCode key,
+		const TUK::Action<>& onToggle);
+
+	/**
 	 * @brief 화면 좌측의 메시 렌더·컬링·LOD 통계 텍스트를 갱신합니다.
 	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
 	 */
@@ -648,12 +556,6 @@ private:
 	 * @param[in,out] assets 좌표 라벨의 글꼴과 머티리얼을 불러올 서브시스템
 	 */
 	void CreateMinimapCamera(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
-
-	/**
-	 * @brief 미니맵의 뷰포트, 플레이어 추적 위치와 좌표 라벨을 갱신합니다.
-	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
-	 */
-	void UpdateMinimapCamera(const TUK::SystemContext& context);
 
 	/**
 	 * @brief 자가 수리 입력을 유지한 시간에 비례해 플레이어의 체력을 회복합니다.
@@ -706,6 +608,12 @@ private:
 	void SpawnDestructionExplosion(const TUK::Vector3D<TUK::F32>& position, bool trackStageClear);
 
 	/**
+	 * @brief 적 파괴 효과가 종료될 때까지 스테이지 결과 전환을 늦춥니다.
+	 * @param[in,out] effect 종료를 추적할 파티클 효과
+	 */
+	void TrackDestructionEffect(ParticleEffectActor* effect);
+
+	/**
 	 * @brief 파괴된 적의 위치에서 폭발을 재생하고 남은 적 수를 갱신합니다.
 	 * @param[in,out] actor 파괴할 적 액터
 	 */
@@ -743,11 +651,6 @@ private:
 	TUK::F32 playerDeathDelayRemaining = 0.0f;
 
 	/**
-	 * @brief 정수 체력으로 적용하기 위해 누적 중인 자가 수리량.
-	 */
-	TUK::F64 pendingPlayerRepair = 0.0;
-
-	/**
 	 * @brief 해당 스테이지의 결과 화면 전환이 예약되었는지 여부.
 	 */
 	bool isGameOver = false;
@@ -773,6 +676,11 @@ private:
 	const TUK::TextureAsset* impactScorchTexture = nullptr;
 
 	/**
+	 * @brief 지형과 독립적으로 메시 표면에 그을음을 투영하는 컴포넌트.
+	 */
+	TUK::DecalProjector* meshDecalProjector = nullptr;
+
+	/**
 	 * @brief 플레이어 기체 파괴 시 지형에 남기는 대형 그을음 텍스처.
 	 */
 	const TUK::TextureAsset* playerDestructionScorchTexture = nullptr;
@@ -783,15 +691,14 @@ private:
 	const TUK::TextureAsset* enemyDestructionScorchTexture = nullptr;
 
 	/**
-	 * @brief 스테이지의 플레이어 게이지와 표시 전환을 보관하는 목록.
-	 * @note 게이지를 추가해도 이벤트 콜백이 보관한 기존 게이지의 주소는 유지됩니다.
+	 * @brief 해당 월드에서 표시 전환을 갱신할 게이지 목록.
 	 */
-	std::deque<HudGauge> hudGauges;
+	std::vector<HudGaugeActor*> hudGauges;
 
 	/**
 	 * @brief 플레이어 체력을 표시하는 하단 게이지 바.
 	 */
-	HudGauge* hpGauge = nullptr;
+	HudGaugeActor* hpGauge = nullptr;
 
 	/**
 	 * @brief 내구도 게이지가 사라지기 시작할 때까지 남은 시간(초).
@@ -893,27 +800,7 @@ private:
 	/**
 	 * @brief 우하단 미니맵을 렌더링하는 직교 투영 카메라.
 	 */
-	TUK::Camera* minimapCamera = nullptr;
-
-	/**
-	 * @brief 미니맵 상단에 X, Y, Z 축 이름을 표시하는 텍스트 뷰.
-	 */
-	std::array<TUK::TextView*, 3> minimapCoordinateLabels{};
-
-	/**
-	 * @brief 축 이름 옆에 플레이어 월드 좌표값을 표시하는 텍스트 뷰.
-	 */
-	std::array<TUK::TextView*, 3> minimapCoordinateValues{};
-
-	/**
-	 * @brief 글자 크기 1을 기준으로 환산한 좌표 표시용 ASCII 문자의 가로 전진 거리.
-	 */
-	std::array<TUK::F32, 128> minimapCoordinateGlyphAdvances{};
-
-	/**
-	 * @brief 미니맵 뷰포트가 확대 상태인지 여부.
-	 */
-	bool isMinimapExpanded = false;
+	MinimapCameraController* minimapController = nullptr;
 
 	/**
 	 * @brief 메뉴 복귀 입력 콜백을 해제할 때 사용하는 식별자.
@@ -934,4 +821,45 @@ private:
 inline TUK::USize World_LevelBase::GetEnemyCount() const noexcept
 {
 	return enemyCount;
+}
+
+
+template <typename TController>
+void World_LevelBase::CreateWeaponGauges(
+	const TUK::SystemContext& context,
+	TUK::AssetSubsystem* assets,
+	TUK::Character* player,
+	std::string_view cooldownLabel)
+{
+	constexpr TUK::USize COOLDOWN_ROW = 0;
+	constexpr TUK::USize RELOAD_ROW = 1;
+
+	HudGaugeActor* cooldownGauge = CreateHudGauge(
+		context,
+		assets,
+		COOLDOWN_ROW,
+		"Fire Cooldown Gauge",
+		TUK::ColorRGBA<TUK::F32>(0.88f, 0.42f, 0.08f, 0.95f),
+		cooldownLabel);
+	HudGaugeActor* reloadGauge = CreateHudGauge(
+		context,
+		assets,
+		RELOAD_ROW,
+		"Reload Gauge",
+		TUK::ColorRGBA<TUK::F32>(0.16f, 0.42f, 0.84f, 0.95f),
+		"RELOADING...");
+	if (!cooldownGauge && !reloadGauge)
+	{
+		return;
+	}
+
+	player->OnComponentsReady().AddListener(
+		[this, cooldownGauge, reloadGauge](TUK::Character* actor)
+		{
+			TController* controller = actor->GetComponent<TController>();
+			ASSERT_FMT(controller, "플레이어 제어 컴포넌트를 찾을 수 없습니다.");
+
+			BindWeaponGauge(cooldownGauge, controller->OnFireCooldownChanged(), controller->GetFireInterval());
+			BindWeaponGauge(reloadGauge, controller->OnReloadTimeChanged(), controller->GetReloadDuration());
+		});
 }

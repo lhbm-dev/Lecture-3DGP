@@ -30,6 +30,8 @@
 	#include "../Content/MaterialAsset.hpp"
 #endif
 
+#include "RectTransform.hpp"
+
 namespace TUK
 {
 	namespace
@@ -65,12 +67,11 @@ namespace TUK
 		 */
 		bool HitTestButton(
 			const Transform*     transform,
-			const Camera*        camera,
+			const D3D12_VIEWPORT& viewport,
+			const D3D12_RECT& scissor,
 			const Vector2D<I32>& cursor,
 			const Vector2D<I32>& clientSize) noexcept
 		{
-			const auto& viewport = camera->GetViewport();
-			const auto& scissor = camera->GetScissorRect();
 			const I32   clientX = cursor.GetX();
 			const I32   clientY = cursor.GetY();
 			const bool  isInsideClient =
@@ -123,8 +124,9 @@ namespace TUK
 		const InputProvider*  provider = input ? input->GetProvider() : nullptr;
 		const Display*        display = input ? input->GetActiveDisplay() : nullptr;
 		const Transform*      transform = GetTransform();
-		const Camera*         camera = FindUICameraByActiveState(world);
-		const bool            hasPointerInput = provider && provider->HasMousePosition() && display && camera;
+		RectTransform*        rect = GetComponent<RectTransform>();
+		const Camera*         camera = rect ? nullptr : FindUICameraByActiveState(world);
+		const bool            hasPointerInput = provider && provider->HasMousePosition() && display && (rect || camera);
 		if (!hasPointerInput)
 		{
 			isPressed = false;
@@ -136,8 +138,21 @@ namespace TUK
 			return;
 		}
 
-		const bool hoveredNow =
-			HitTestButton(transform, camera, provider->GetMousePosition(), display->GetClientSize());
+		const Vector2D<I32>   clientSize = display->GetClientSize();
+		const Vector2D<F32>   viewportSize(static_cast<F32>(clientSize.GetX()), static_cast<F32>(clientSize.GetY()));
+		const CD3DX12_VIEWPORT viewport = rect
+			? CD3DX12_VIEWPORT(0.0f, 0.0f, viewportSize.GetX(), viewportSize.GetY())
+			: camera->GetViewport();
+		const CD3DX12_RECT scissor = rect
+			? CD3DX12_RECT(0, 0, clientSize.GetX(), clientSize.GetY())
+			: camera->GetScissorRect();
+
+		if (rect)
+		{
+			rect->ApplyToTransform(viewportSize);
+		}
+
+		const bool hoveredNow = HitTestButton(transform, viewport, scissor, provider->GetMousePosition(), clientSize);
 		const bool hasButtonState = provider->HasMouseButtonState();
 		const bool pressedNow = hasButtonState && provider->IsMouseButtonPressed(ButtonCode::LEFT);
 		const bool releasedNow = hasButtonState && provider->IsMouseButtonReleased(ButtonCode::LEFT);

@@ -147,8 +147,8 @@ protected:
 	 * @param[in] rotation 현재 차체 회전
 	 * @return 기울기를 제외한 수평 회전
 	 */
-	[[nodiscard]] static TUK::Quaternion<TUK::F32> ExtractHorizontalYawRotation(
-		const TUK::Quaternion<TUK::F32>& rotation) noexcept;
+	[[nodiscard]] TUK::Quaternion<TUK::F32> ExtractHorizontalYawRotation(
+		const TUK::Quaternion<TUK::F32>& rotation) const noexcept;
 
 	/**
 	 * @brief 지형 법선을 보간할 가중치를 계산합니다.
@@ -156,7 +156,7 @@ protected:
 	 * @param[in] deltaTime 프레임 경과 시간
 	 * @return 0부터 1까지의 보간 가중치
 	 */
-	[[nodiscard]] static TUK::F32 ComputeTiltBlendFactor(TUK::F32 alignSpeed, TUK::F32 deltaTime) noexcept;
+	[[nodiscard]] TUK::F32 ComputeTiltBlendFactor(TUK::F32 alignSpeed, TUK::F32 deltaTime) const noexcept;
 
 	/**
 	 * @brief 차체 높이를 지표면에 맞추고 지형을 따라 기울어진 회전을 구합니다.

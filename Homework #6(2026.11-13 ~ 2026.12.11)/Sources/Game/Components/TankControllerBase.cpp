@@ -332,7 +332,7 @@ void TankControllerBase::AimTowards(const Vector3D<F32>* point, F32 yawStep, F32
 	SetGunPitch(pitch + std::clamp(desiredPitch - pitch, -pitchStep, pitchStep));
 }
 
-Quaternion<F32> TankControllerBase::ExtractHorizontalYawRotation(const Quaternion<F32>& rotation) noexcept
+Quaternion<F32> TankControllerBase::ExtractHorizontalYawRotation(const Quaternion<F32>& rotation) const noexcept
 {
 	Vector3D<F32> horizontalForward = rotation * Vector3D<F32>::GetForward();
 	horizontalForward.SetY(0.0f);
@@ -345,7 +345,7 @@ Quaternion<F32> TankControllerBase::ExtractHorizontalYawRotation(const Quaternio
 	return Quaternion<F32>::LookRotation(horizontalForward, Vector3D<F32>::GetUp());
 }
 
-F32 TankControllerBase::ComputeTiltBlendFactor(F32 alignSpeed, F32 deltaTime) noexcept
+F32 TankControllerBase::ComputeTiltBlendFactor(F32 alignSpeed, F32 deltaTime) const noexcept
 {
 	if (alignSpeed <= 0.0f)
 	{

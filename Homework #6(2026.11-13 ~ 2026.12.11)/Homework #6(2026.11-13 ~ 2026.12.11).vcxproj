@@ -310,6 +310,7 @@
     <ClInclude Include="Sources\Game\Actors\DirectionalLightActor.hpp" />
     <ClInclude Include="Sources\Game\Actors\ParticleEffectActor.hpp" />
     <ClInclude Include="Sources\Game\Actors\SkyboxActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\TankCharacter.hpp" />
     <ClInclude Include="Sources\Game\Actors\TerrainActor.hpp" />
     <ClInclude Include="Sources\Game\Actors\EnemyJet.hpp" />
     <ClInclude Include="Sources\Game\Actors\EnemyTank.hpp" />
@@ -319,7 +320,9 @@
     <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp" />
     <ClInclude Include="Sources\Game\Components\PlayerAfterimage.hpp" />
     <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp" />
+    <ClInclude Include="Sources\Game\Components\AutoRepairComponent.hpp" />
     <ClInclude Include="Sources\Game\Components\AutoRotateComponent.hpp" />
+    <ClInclude Include="Sources\Game\Components\MinimapCameraController.hpp" />
     <ClInclude Include="Sources\Game\Components\BuildingCollisionResolver.hpp" />
     <ClInclude Include="Sources\Game\Components\DamageSmokeEmitter.hpp" />
     <ClInclude Include="Sources\Game\Components\HealthComponent.hpp" />
@@ -340,6 +343,7 @@
     <ClInclude Include="Sources\Game\Worlds\World_LevelBase.hpp" />
     <ClInclude Include="Sources\Game\Worlds\World_LevelGrass.hpp" />
     <ClInclude Include="Sources\Game\UI\BaseTransition.hpp" />
+    <ClInclude Include="Sources\Game\UI\HudGaugeActor.hpp" />
     <ClInclude Include="Sources\Game\UI\Transition.hpp" />
     <ClInclude Include="Sources\Game\UI\WorldTransition.hpp" />
     <ClInclude Include="Sources\Game\Worlds\World_LevelRock.hpp" />
@@ -445,8 +449,11 @@
     <ClCompile Include="Sources\Game\Actors\DirectionalLightActor.cpp" />
     <ClCompile Include="Sources\Game\Actors\ParticleEffectActor.cpp" />
     <ClCompile Include="Sources\Game\Actors\SkyboxActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\TankCharacter.cpp" />
     <ClCompile Include="Sources\Game\Actors\TerrainActor.cpp" />
+    <ClCompile Include="Sources\Game\Components\AutoRepairComponent.cpp" />
     <ClCompile Include="Sources\Game\Components\AutoRotateComponent.cpp" />
+    <ClCompile Include="Sources\Game\Components\MinimapCameraController.cpp" />
     <ClCompile Include="Sources\Game\Components\BuildingCollisionResolver.cpp" />
     <ClCompile Include="Sources\Game\Components\DamageSmokeEmitter.cpp" />
     <ClCompile Include="Sources\Game\Components\TerrainDecalTrail.cpp" />
@@ -475,6 +482,7 @@
     <ClCompile Include="Sources\Game\Worlds\World_LevelBase.cpp" />
     <ClCompile Include="Sources\Game\Worlds\World_LevelGrass.cpp" />
     <ClCompile Include="Sources\Game\UI\BaseTransition.cpp" />
+    <ClCompile Include="Sources\Game\UI\HudGaugeActor.cpp" />
     <ClCompile Include="Sources\Game\UI\Transition.cpp" />
     <ClCompile Include="Sources\Game\UI\WorldTransition.cpp" />
     <ClCompile Include="Sources\Game\Worlds\World_LevelRock.cpp" />

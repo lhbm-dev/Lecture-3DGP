@@ -48,6 +48,7 @@ namespace TUK
 		view->SetGlyphWidthScale(glyphWidthScale);
 		view->SetHorizontalAlignment(horizontalAlignment);
 		view->SetColor(color);
+		ApplyOpacity(*view);
 	}
 
 	TextView* TextWidget::GetTextView()
@@ -154,6 +155,7 @@ namespace TUK
 		if (TextView* existing = GetComponent<TextView>())
 		{
 			existing->SetColor(value);
+			ApplyOpacity(*existing);
 		}
 	}
 }

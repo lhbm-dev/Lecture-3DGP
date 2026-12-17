@@ -5,17 +5,16 @@
 
 #pragma once
 
-#include "Framework/Actors.hpp"
-#include "Framework/Content.hpp"
+#include "TankCharacter.hpp"
 
 /**
  * @class EnemyTank
  * @brief 적 전차의 컴포넌트와 애니메이터, 부품 LOD를 초기화합니다.
  */
-class EnemyTank final : public TUK::Character
+class EnemyTank final : public TankCharacter
 {
 public:
-	using TUK::Character::Character;
+	using TankCharacter::TankCharacter;
 
 	/**
 	 * @brief 첫 갱신 직전에 적 전차 컴포넌트와 애니메이터, 부품 LOD를 초기화합니다.
@@ -23,15 +22,4 @@ public:
 	 */
 	void OnStart(TUK::SystemContext& context) override;
 
-private:
-	/**
-	 * @brief 적 전차의 대기·주행·발사 반동 상태 머신을 구성합니다.
-	 * @param[in,out] assets 애니메이션 클립을 불러올 에셋 서브시스템
-	 */
-	void BuildAnimatorController(TUK::AssetSubsystem* assets);
-
-	/**
-	 * @brief 적 전차의 주행·발사 상태 머신 컨트롤러.
-	 */
-	TUK::AnimatorController animatorController;
 };

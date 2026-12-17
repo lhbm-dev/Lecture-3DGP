@@ -56,13 +56,11 @@ void World_Title::PlaceAircraftOnTerrain(Actor* aircraft, const Terrain* terrain
 	root->SetWorldPosition(position);
 }
 
-void World_Title::SetDisplayModelVisible(Transform* root, bool visible) const noexcept
+void World_Title::SetDisplayModelVisible(Transform* root, bool visible) const
 {
-	root->GetOwner()->SetEnabled(visible);
-
-	for (Transform* child : root->GetChildren())
+	for (Transform* node : root->GetOwner()->GetComponentsInChildren<Transform>(true))
 	{
-		SetDisplayModelVisible(child, visible);
+		node->GetOwner()->SetEnabled(visible);
 	}
 }
 
@@ -155,11 +153,10 @@ void World_Title::OnEnter(SystemContext& context)
 	cameraActor->SetMissingDisplayMessage("타이틀 화면을 표시할 디스플레이가 없습니다.");
 	cameraTransform = cameraActor->GetTransform();
 
-	DirectionalLightActor* lightActor = Instantiate<DirectionalLightActor>();
-	lightActor->SetName("Title Directional Light");
-	lightActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, 50.0f, 0.0f));
-	lightActor->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(40.0f, -12.0f, 0.0f));
-	titleLight = lightActor->GetLight();
+	titleLight = Instantiate<DirectionalLightActor>();
+	titleLight->SetName("Title Directional Light");
+	titleLight->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, 50.0f, 0.0f));
+	titleLight->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(40.0f, -12.0f, 0.0f));
 
 	isAircraftSelected = false;
 	isAircraftVisible = false;

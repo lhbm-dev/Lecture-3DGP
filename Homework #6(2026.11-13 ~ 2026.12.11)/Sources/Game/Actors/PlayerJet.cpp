@@ -6,6 +6,7 @@
 #include "Precompiled.hpp"
 #include "PlayerJet.hpp"
 
+#include "../Components/AutoRepairComponent.hpp"
 #include "../Components/BuildingCollisionResolver.hpp"
 #include "../Components/DamageSmokeEmitter.hpp"
 #include "../Components/HealthComponent.hpp"
@@ -77,6 +78,7 @@ void PlayerJet::OnStart(SystemContext& context)
 	animator->SetController(&animatorController);
 
 	AddComponent<HealthComponent>()->InitializeHealth(MAX_HEALTH);
+	AddComponent<AutoRepairComponent>();
 	AddComponent<BuildingCollisionResolver>();
 
 	PlayerJetController* controller = AddComponent<PlayerJetController>();

@@ -13,7 +13,6 @@
 #include "Framework/Platform.hpp"
 
 #include "BuildingCollisionResolver.hpp"
-
 #include "HealthComponent.hpp"
 #include "PlayerAfterimage.hpp"
 #include "PlayerCameraController.hpp"

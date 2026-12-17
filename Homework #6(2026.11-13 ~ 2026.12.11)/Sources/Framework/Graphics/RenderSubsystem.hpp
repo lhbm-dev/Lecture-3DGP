@@ -37,7 +37,25 @@ namespace TUK
 	class RenderSubsystem : public EngineSubsystem
 	{
 	public:
+		/**
+		 * @brief 메시 데칼을 합성할 컬러 타깃의 형식.
+		 */
+		static constexpr DXGI_FORMAT MESH_DECAL_TARGET_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
+
 		RenderSubsystem() noexcept;
+
+		/**
+		 * @brief 메시 데칼 파이프라인을 처음 사용할 때 생성합니다.
+		 * @param[in,out] context 셰이더 에셋을 불러올 실행 컨텍스트
+		 * @return 파이프라인을 사용할 수 있으면 참
+		 */
+		[[nodiscard]] bool PrepareMeshDecalPipeline(SystemContext& context);
+
+		/**
+		 * @brief 준비된 메시 데칼 파이프라인을 반환합니다.
+		 * @return 해당 서브시스템이 소유한 파이프라인, 아직 준비되지 않았으면 널 값
+		 */
+		[[nodiscard]] const GPUGraphicsPipeline* GetMeshDecalPipeline() const noexcept;
 
 		/**
 		 * @brief 등록된 광원의 상수 배열을 현재 그래픽 명령 버퍼에 바인딩합니다.
@@ -214,6 +232,11 @@ namespace TUK
 		 * @brief 렌더링 명령의 실행 완료를 확인하는 펜스.
 		 */
 		std::optional<GPUFence> fence;
+
+		/**
+		 * @brief 모든 메시 데칼 드로우에 재사용하는 그래픽스 파이프라인.
+		 */
+		std::optional<GPUGraphicsPipeline> meshDecalPipeline;
 
 		/**
 		 * @brief 렌더 타깃을 설정한 뒤 등록된 렌더링 콜백을 호출하는 델리게이트.

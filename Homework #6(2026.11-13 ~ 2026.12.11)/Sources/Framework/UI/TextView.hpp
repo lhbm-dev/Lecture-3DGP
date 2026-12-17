@@ -149,7 +149,16 @@ namespace TUK
 		 * @brief 글리프 쿼드를 배치해 GPU 명령 버퍼에 기록합니다.
 		 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
 		 */
-		void OnRenderUI(SystemContext& context) override;
+		void OnRenderUI(
+			SystemContext& context,
+			GPUCommandBuffer& commandBuffer,
+			const Vector2D<F32>& viewportSize) override;
+
+		/**
+		 * @brief 글리프의 픽셀 크기를 유지하도록 월드 행렬을 정규화합니다.
+		 * @return 가로·세로 크기 성분을 정규화한 월드 행렬
+		 */
+		[[nodiscard]] Matrix4x4<F32> GetRenderWorldMatrix() const noexcept override;
 
 	private:
 		/**
@@ -167,7 +176,25 @@ namespace TUK
 		 * @param[in] scaleX 텍스트 영역의 가로 크기
 		 * @return 로컬 기준 줄 시작 X 좌표
 		 */
-		[[nodiscard]] F32 ComputeLineStartX(USize startIndex, F32 horizontalScale, F32 scaleX) const noexcept;
+		[[nodiscard]] F32 ComputeLineStartX(
+			USize startIndex,
+			F32 horizontalScale,
+			F32 fallbackAdvance,
+			F32 scaleX) const noexcept;
+
+		/**
+		 * @brief 줄 하나의 가로 길이를 계산하고 다음 줄 시작 위치로 이동합니다.
+		 * @param[in] value 측정할 문자열
+		 * @param[in,out] index 문자열 안의 현재 바이트 위치
+		 * @param[in] horizontalScale 글리프의 가로 배율
+		 * @param[in] fallbackAdvance 글리프가 없을 때 비울 너비
+		 * @return 해당 줄의 픽셀 너비
+		 */
+		[[nodiscard]] F32 MeasureLineWidth(
+			std::string_view value,
+			USize& index,
+			F32 horizontalScale,
+			F32 fallbackAdvance) const noexcept;
 
 		/**
 		 * @brief 글자를 그릴 때 사용할 비트맵 글꼴 아틀라스 텍스처.

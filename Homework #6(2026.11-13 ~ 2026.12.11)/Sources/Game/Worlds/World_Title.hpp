@@ -16,6 +16,7 @@
 #include "Framework/Math.hpp"
 #include "Framework/UI.hpp"
 
+class DirectionalLightActor;
 class MyGame;
 
 /**
@@ -143,7 +144,7 @@ private:
 	 * @param[in,out] root 전시 모델 계층의 루트 변환
 	 * @param[in] visible 모델을 표시할지 여부
 	 */
-	void SetDisplayModelVisible(TUK::Transform* root, bool visible) const noexcept;
+	void SetDisplayModelVisible(TUK::Transform* root, bool visible) const;
 
 	/**
 	 * @brief 전환 진행도에 따라 하늘과 지면 및 조명을 갱신합니다.
@@ -174,7 +175,7 @@ private:
 	/**
 	 * @brief 기체와 지형을 비추는 방향광.
 	 */
-	TUK::DirectionalLight* titleLight = nullptr;
+	DirectionalLightActor* titleLight = nullptr;
 
 	/**
 	 * @brief 전차 전시 모델의 루트 변환.

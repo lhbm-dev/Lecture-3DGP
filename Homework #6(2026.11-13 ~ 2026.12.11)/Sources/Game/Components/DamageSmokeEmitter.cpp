@@ -7,41 +7,14 @@
 #include "DamageSmokeEmitter.hpp"
 
 #include <algorithm>
+#include <vector>
 
-#include "Framework/Content.hpp"
-#include "Framework/Graphics.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
 #include "HealthComponent.hpp"
 
 using namespace TUK;
-
-void DamageSmokeEmitter::CollectDescendantPositionsByName(
-	const Transform*            root,
-	std::string_view            targetName,
-	std::vector<Vector3D<F32>>& outPositions) const
-{
-	if (!root)
-	{
-		return;
-	}
-
-	for (const Transform* child : root->GetChildren())
-	{
-		if (!child)
-		{
-			continue;
-		}
-
-		if (child->GetOwner()->GetName() == targetName)
-		{
-			outPositions.push_back(child->GetWorldPosition());
-		}
-
-		CollectDescendantPositionsByName(child, targetName, outPositions);
-	}
-}
 
 void DamageSmokeEmitter::EmitSmokeAt(const Vector3D<F32>& position, SmokeEffectPreset preset, F32 scaleFactor)
 {
@@ -102,7 +75,16 @@ void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
 	const F32                  scaleFactor = std::clamp(transform->GetWorldScale().GetY(), 1.0f, 1.5f);
 	const SmokeEffectPreset    preset = isHeavy ? SmokeEffectPreset::DAMAGE_HEAVY : SmokeEffectPreset::DAMAGE_LIGHT;
 	std::vector<Vector3D<F32>> emitPositions;
-	CollectDescendantPositionsByName(transform, "Exhaust", emitPositions);
+	const auto hierarchy = GetOwner()->GetComponentsInChildren<Transform>(true);
+	emitPositions.reserve(hierarchy.size());
+
+	for (const Transform* part : hierarchy)
+	{
+		if (part != transform && part->GetOwner()->GetName() == "Exhaust")
+		{
+			emitPositions.push_back(part->GetWorldPosition());
+		}
+	}
 
 	if (!emitPositions.empty())
 	{

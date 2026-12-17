@@ -1,12 +1,14 @@
 ﻿/**
  * @file
- * @brief GPU 파티클 시뮬레이터와 렌더러를 내장해 연기 등 파티클 이펙트를 재생하는 파생 액터를 선언합니다.
+ * @brief 연기·파편·폭발 파티클을 재생하는 액터를 선언합니다.
  */
 
 #pragma once
 
 #include "Framework/Actors.hpp"
+#include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
 #include "Framework/Math.hpp"
 
 /**
@@ -64,7 +66,69 @@ public:
 	 */
 	void SetScaleFactor(TUK::F32 value) noexcept;
 
+	/**
+	 * @brief 파괴 파편 프리셋을 선택합니다.
+	 * @param[in] variant 파편 메시를 선택할 번호
+	 * @param[in] playerDebris 플레이어 기체의 파편을 사용하려면 참
+	 */
+	void SetDebris(TUK::USize variant, bool playerDebris) noexcept;
+
+	/**
+	 * @brief 파괴 폭발 프리셋을 선택합니다.
+	 */
+	void SetExplosion() noexcept;
+
+	/**
+	 * @brief 재생 완료 또는 리소스 로드 실패를 알릴 콜백을 설정합니다.
+	 * @param[in] callback 효과가 종료될 때 호출할 함수
+	 */
+	void SetOnComplete(TUK::Action<> callback) noexcept;
+
 private:
+	/**
+	 * @brief 선택한 연기 프리셋의 시뮬레이터와 렌더러를 준비합니다.
+	 * @param[in,out] assets 머티리얼을 불러올 서브시스템
+	 * @param[in] compute 입자 시뮬레이션 셰이더
+	 * @return 재생 준비에 성공하면 참
+	 */
+	[[nodiscard]] bool StartSmoke(TUK::AssetSubsystem* assets, const TUK::ShaderAsset* compute);
+
+	/**
+	 * @brief 선택한 파편 메시의 시뮬레이터와 렌더러를 준비합니다.
+	 * @param[in,out] assets 메시와 머티리얼을 불러올 서브시스템
+	 * @param[in] compute 입자 시뮬레이션 셰이더
+	 * @return 재생 준비에 성공하면 참
+	 */
+	[[nodiscard]] bool StartDebris(TUK::AssetSubsystem* assets, const TUK::ShaderAsset* compute);
+
+	/**
+	 * @brief 폭발 입자와 조명의 재생을 준비합니다.
+	 * @param[in,out] assets 머티리얼을 불러올 서브시스템
+	 * @param[in] compute 입자 시뮬레이션 셰이더
+	 * @return 재생 준비에 성공하면 참
+	 */
+	[[nodiscard]] bool StartExplosion(TUK::AssetSubsystem* assets, const TUK::ShaderAsset* compute);
+
+	/**
+	 * @brief 재생할 파티클 종류.
+	 */
+	TUK::ParticleMode mode = TUK::ParticleMode::SMOKE;
+
+	/**
+	 * @brief 파편 메시를 선택할 번호.
+	 */
+	TUK::USize debrisVariant = 0;
+
+	/**
+	 * @brief 플레이어 기체의 파편 프리셋 사용 여부.
+	 */
+	bool isPlayerDebris = false;
+
+	/**
+	 * @brief 효과 종료를 알릴 콜백.
+	 */
+	TUK::Action<> onComplete;
+
 	/**
 	 * @brief 적용할 연기 이펙트 프리셋.
 	 */

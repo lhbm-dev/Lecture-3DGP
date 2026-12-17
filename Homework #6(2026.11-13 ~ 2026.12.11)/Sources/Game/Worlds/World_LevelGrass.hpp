@@ -23,11 +23,10 @@ public:
 private:
 	/**
 	 * @brief 스테이지의 환경과 전투 객체를 배치합니다.
-	 * @param[in,out] context 카메라와 입력을 초기화할 시스템 컨텍스트
-	 * @param[in,out] assets 에셋을 불러올 서브시스템
+	 * @param[in] context 스테이지 에셋과 디스플레이를 조회할 시스템 컨텍스트
 	 * @return 배치한 적의 수
 	 */
-	[[nodiscard]] TUK::USize CreateLevel(TUK::SystemContext& context, TUK::AssetSubsystem* assets) override;
+	[[nodiscard]] TUK::USize CreateLevel(const TUK::SystemContext& context) override;
 
 	/**
 	 * @brief 적 파괴 시 남은 적 수 알림 문구에 사용할 비행체 유닛 복수 명칭을 반환합니다.

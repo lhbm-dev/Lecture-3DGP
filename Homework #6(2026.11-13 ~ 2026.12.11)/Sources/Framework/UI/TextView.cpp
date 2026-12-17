@@ -15,14 +15,11 @@
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
-#include "../Core/Assert.hpp"
 #include "../Core/Logger.hpp"
-#include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"
 
 #include "../Graphics/GPUCommandBuffer.hpp"
 #include "../Graphics/GPUConstants.hpp"
-#include "../Graphics/RenderSubsystem.hpp"
 
 namespace TUK
 {
@@ -108,34 +105,14 @@ namespace TUK
 		const F32 fallbackAdvance = effectiveFontSize * 0.55f * glyphWidthScale;
 
 		F32   maxWidth = 0.0f;
-		F32   lineWidth = 0.0f;
 		USize index = 0;
+
 		while (index < value.size())
 		{
-			const U32 codePoint = DecodeUTF8(value, index);
-			if (codePoint == U'\r')
-			{
-				continue;
-			}
-
-			if (codePoint == U'\n')
-			{
-				maxWidth = std::max(maxWidth, lineWidth);
-				lineWidth = 0.0f;
-				continue;
-			}
-
-			if (const FontCharacterData* character = GetCharacter(codePoint); character && character->advance > 0.0f)
-			{
-				lineWidth += character->advance * horizontalScale;
-			}
-			else
-			{
-				lineWidth += fallbackAdvance;
-			}
+			maxWidth = std::max(maxWidth, MeasureLineWidth(value, index, horizontalScale, fallbackAdvance));
 		}
 
-		return std::max(maxWidth, lineWidth);
+		return maxWidth;
 	}
 
 	bool TextView::CanRender() const noexcept
@@ -154,17 +131,31 @@ namespace TUK
 		return found->second;
 	}
 
-	F32 TextView::ComputeLineStartX(USize startIndex, F32 horizontalScale, F32 scaleX) const noexcept
+	F32 TextView::ComputeLineStartX(
+		USize startIndex,
+		F32 horizontalScale,
+		F32 fallbackAdvance,
+		F32 scaleX) const noexcept
 	{
 		if (horizontalAlignment == TextHorizontalAlignment::LEFT)
 		{
 			return -scaleX * 0.5f;
 		}
 
+		const F32 lineWidth = MeasureLineWidth(text, startIndex, horizontalScale, fallbackAdvance);
+		return horizontalAlignment == TextHorizontalAlignment::CENTER ? -lineWidth * 0.5f : scaleX * 0.5f - lineWidth;
+	}
+
+	F32 TextView::MeasureLineWidth(
+		std::string_view value,
+		USize& index,
+		F32 horizontalScale,
+		F32 fallbackAdvance) const noexcept
+	{
 		F32 lineWidth = 0.0f;
-		while (startIndex < text.size())
+		while (index < value.size())
 		{
-			const U32 codePoint = DecodeUTF8(text, startIndex);
+			const U32 codePoint = DecodeUTF8(value, index);
 			if (codePoint == U'\n')
 			{
 				break;
@@ -175,45 +166,44 @@ namespace TUK
 				continue;
 			}
 
-			if (const FontCharacterData* character = GetCharacter(codePoint))
-			{
-				lineWidth += character->advance * horizontalScale;
-			}
+			const FontCharacterData* character = GetCharacter(codePoint);
+			lineWidth += character ? character->advance * horizontalScale : fallbackAdvance;
 		}
 
-		return horizontalAlignment == TextHorizontalAlignment::CENTER ? -lineWidth * 0.5f : scaleX * 0.5f - lineWidth;
+		return lineWidth;
 	}
 
-	void TextView::OnRenderUI(SystemContext& context)
+	Matrix4x4<F32> TextView::GetRenderWorldMatrix() const noexcept
 	{
-		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+		Matrix4x4<F32> world = UIElement::GetRenderWorldMatrix();
+		const F32      scaleX = std::hypot(world[0], world[1]);
+		const F32      scaleY = std::hypot(world[4], world[5]);
 
-		GPUCommandBuffer&   commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		const Vector2D<F32> viewportSize = ResolveViewportSize(commandBuffer);
-		ObjectConstants     objectConstants{ .world = GetTransform()->GetWorldMatrix() };
-
-		const F32     scaleX = std::hypot(objectConstants.world[0], objectConstants.world[1]);
-		const F32     scaleY = std::hypot(objectConstants.world[4], objectConstants.world[5]);
 		constexpr F32 MIN_SCALE = 1.0e-6f;
+
 		if (scaleX > MIN_SCALE)
 		{
-			objectConstants.world[0] /= scaleX;
-			objectConstants.world[1] /= scaleX;
+			world[0] /= scaleX;
+			world[1] /= scaleX;
 		}
 
 		if (scaleY > MIN_SCALE)
 		{
-			objectConstants.world[4] /= scaleY;
-			objectConstants.world[5] /= scaleY;
+			world[4] /= scaleY;
+			world[5] /= scaleY;
 		}
 
-		const auto objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
-		if (!objectResult)
-		{
-			LOG_ERROR("UI 텍스트 변환을 바인딩하지 못했습니다: {}", objectResult.error());
-			return;
-		}
+		return world;
+	}
+
+	void TextView::OnRenderUI(
+		[[maybe_unused]] SystemContext& context,
+		GPUCommandBuffer& commandBuffer,
+		const Vector2D<F32>& viewportSize)
+	{
+		const Matrix4x4<F32>& world = GetTransform()->GetWorldMatrix();
+		const F32             scaleX = std::hypot(world[0], world[1]);
+		const F32             scaleY = std::hypot(world[4], world[5]);
 
 		const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{
 			&texture->GetGPUTexture2D()
@@ -233,7 +223,8 @@ namespace TUK
 		const F32 lineHeight = font->GetLineHeight() * scale;
 		const F32 horizontalScale = scale * glyphWidthScale;
 
-		F32 cursorX = ComputeLineStartX(0, horizontalScale, scaleX);
+		const F32 fallbackAdvance = fontSize * 0.55f * glyphWidthScale;
+		F32       cursorX = ComputeLineStartX(0, horizontalScale, fallbackAdvance, scaleX);
 		F32 baselineY = -scaleY * 0.5f + font->GetAscentLine() * scale;
 
 		constexpr U32 TEXT_VERTEX_COUNT = 4;
@@ -249,7 +240,7 @@ namespace TUK
 
 			if (codePoint == U'\n')
 			{
-				cursorX = ComputeLineStartX(index, horizontalScale, scaleX);
+				cursorX = ComputeLineStartX(index, horizontalScale, fallbackAdvance, scaleX);
 				baselineY += lineHeight;
 				continue;
 			}
@@ -257,6 +248,7 @@ namespace TUK
 			const FontCharacterData* character = GetCharacter(codePoint);
 			if (!character)
 			{
+				cursorX += fallbackAdvance;
 				continue;
 			}
 

@@ -468,6 +468,9 @@
     <ClInclude Include="Sources\Game\Actors\SkyboxActor.hpp">
       <Filter>Sources\Game\Actors</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\TankCharacter.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Game\Actors\TerrainActor.hpp">
       <Filter>Sources\Game\Actors</Filter>
     </ClInclude>
@@ -495,7 +498,13 @@
     <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Game\Components\AutoRepairComponent.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Game\Components\AutoRotateComponent.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\MinimapCameraController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
     <ClInclude Include="Sources\Game\Components\BuildingCollisionResolver.hpp">
@@ -565,6 +574,9 @@
       <Filter>Sources\Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Sources\Game\UI\WorldTransition.hpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\UI\HudGaugeActor.hpp">
       <Filter>Sources\Game\UI</Filter>
     </ClInclude>
     <ClInclude Include="Sources\Game\UI\Transition.hpp">
@@ -836,10 +848,19 @@
     <ClCompile Include="Sources\Game\Actors\SkyboxActor.cpp">
       <Filter>Sources\Game\Actors</Filter>
     </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\TankCharacter.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
     <ClCompile Include="Sources\Game\Actors\TerrainActor.cpp">
       <Filter>Sources\Game\Actors</Filter>
     </ClCompile>
+    <ClCompile Include="Sources\Game\Components\AutoRepairComponent.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Sources\Game\Components\AutoRotateComponent.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\MinimapCameraController.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\Components\BuildingCollisionResolver.cpp">
@@ -933,6 +954,9 @@
       <Filter>Sources\Game\UI</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\UI\WorldTransition.cpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\UI\HudGaugeActor.cpp">
       <Filter>Sources\Game\UI</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\UI\Transition.cpp">

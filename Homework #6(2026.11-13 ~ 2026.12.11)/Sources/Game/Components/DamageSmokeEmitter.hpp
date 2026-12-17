@@ -5,9 +5,6 @@
 
 #pragma once
 
-#include <string_view>
-#include <vector>
-
 #include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
@@ -30,17 +27,6 @@ public:
 	void OnLateUpdate(TUK::SystemContext& context) override;
 
 private:
-	/**
-	 * @brief 지정한 계층 아래에서 이름이 일치하는 모든 자손 액터의 월드 위치를 수집합니다.
-	 * @param[in] root 탐색을 시작할 루트 변환
-	 * @param[in] targetName 일치 여부를 검사할 액터 이름
-	 * @param[out] outPositions 일치한 자손 액터의 월드 위치를 추가할 목록
-	 */
-	void CollectDescendantPositionsByName(
-		const TUK::Transform*                 root,
-		std::string_view                      targetName,
-		std::vector<TUK::Vector3D<TUK::F32>>& outPositions) const;
-
 	/**
 	 * @brief 지정한 위치에 손상 연기 파티클 액터를 생성합니다.
 	 * @param[in] position 연기를 방출할 월드 위치

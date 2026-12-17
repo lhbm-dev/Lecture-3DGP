@@ -408,6 +408,10 @@ namespace TUK
 	inline void MeshRenderer::SetTessellationDebugEnabled(bool enabled) noexcept
 	{
 		tessellationDebugEnabled = enabled;
+		if (!enabled)
+		{
+			tessellationFrustumScale = 1.0f;
+		}
 	}
 
 	inline F32 MeshRenderer::GetTessellationFrustumScale() noexcept

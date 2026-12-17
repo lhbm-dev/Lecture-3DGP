@@ -6,19 +6,14 @@
 #include "Precompiled.hpp"
 #include "ImageView.hpp"
 
-#include "../Actors/Transform.hpp"
-
 #include "../Content/MaterialAsset.hpp"
 #include "../Content/TextureAsset.hpp"
 
-#include "../Core/Assert.hpp"
 #include "../Core/Logger.hpp"
-#include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"
 
 #include "../Graphics/GPUCommandBuffer.hpp"
 #include "../Graphics/GPUConstants.hpp"
-#include "../Graphics/RenderSubsystem.hpp"
 
 namespace TUK
 {
@@ -27,21 +22,11 @@ namespace TUK
 		return texture != nullptr;
 	}
 
-	void ImageView::OnRenderUI(SystemContext& context)
+	void ImageView::OnRenderUI(
+		[[maybe_unused]] SystemContext& context,
+		GPUCommandBuffer& commandBuffer,
+		const Vector2D<F32>& viewportSize)
 	{
-		RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
-		ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
-
-		GPUCommandBuffer&     commandBuffer = renderSubsystem->GetGPUCommandBuffer();
-		const Vector2D<F32>   viewportSize = ResolveViewportSize(commandBuffer);
-		const ObjectConstants objectConstants{ .world = GetTransform()->GetWorldMatrix() };
-		const auto            objectResult = commandBuffer.SetGraphicsConstants(objectConstants);
-		if (!objectResult)
-		{
-			LOG_ERROR("UI 이미지 변환을 바인딩하지 못했습니다: {}", objectResult.error());
-			return;
-		}
-
 		const ImageUIConstants constants{ .viewportSize = viewportSize, .color = color };
 		const auto             constantsResult = commandBuffer.SetGraphicsConstants(constants);
 		if (!constantsResult)

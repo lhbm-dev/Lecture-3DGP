@@ -23,7 +23,6 @@
 
 #include "GPUBuffer.hpp"
 #include "GPUCommandBuffer.hpp"
-#include "GPUGraphicsPipeline.hpp"
 #include "GPUTexture2D.hpp"
 #include "MeshVertex.hpp"
 
@@ -250,13 +249,6 @@ namespace TUK
 		[[nodiscard]] bool AssignPendingTiles(const GPUDevice& device);
 
 		/**
-		 * @brief 메시 데칼 파이프라인이 없으면 생성해 반환합니다.
-		 * @param[in,out] context 에셋과 렌더링 서브시스템에 접근할 시스템 컨텍스트
-		 * @return 사용 가능한 메시 데칼 파이프라인, 실패하면 널 값
-		 */
-		[[nodiscard]] const GPUGraphicsPipeline* EnsureMeshDecalPipeline(SystemContext& context);
-
-		/**
 		 * @brief 지정한 액터와 하위 계층의 메시 표면에 직교 투영 데칼을 재귀적으로 기록합니다.
 		 * @param[in,out] current 검사할 현재 액터
 		 * @param[in] worldCenter 투영 중심의 월드 좌표
@@ -264,7 +256,6 @@ namespace TUK
 		 * @param[in] cameraUp 카메라의 월드 위쪽 단위 벡터
 		 * @param[in] cameraForward 카메라의 월드 시선 방향 단위 벡터
 		 * @param[in] texture 투영할 데칼 텍스처
-		 * @param[in] pipeline 메시 데칼 렌더링 파이프라인
 		 * @param[in] effectiveSize 유효 데칼 크기
 		 * @param[in] projectionRadius 투영 경계 반경
 		 */
@@ -275,7 +266,6 @@ namespace TUK
 			const Vector3D<F32>&       cameraUp,
 			const Vector3D<F32>&       cameraForward,
 			const TextureAsset*        texture,
-			const GPUGraphicsPipeline& pipeline,
 			F32                        effectiveSize,
 			F32                        projectionRadius);
 
@@ -346,16 +336,6 @@ namespace TUK
 		 * @brief 지형 렌더러에 전달할 타일 리소스 참조.
 		 */
 		TerrainDecalResources decalResources;
-
-		/**
-		 * @brief 해당 투영기가 직접 소유하는 메시 데칼 그래픽스 파이프라인.
-		 */
-		std::optional<GPUGraphicsPipeline> ownedMeshDecalPipeline;
-
-		/**
-		 * @brief 메시 표면 데칼 렌더링에 사용할 파이프라인.
-		 */
-		const GPUGraphicsPipeline* meshDecalPipeline = nullptr;
 
 		/**
 		 * @brief 소유 메시의 로컬 공간에 누적된 데칼 투영 정보.

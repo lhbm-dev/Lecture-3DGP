@@ -355,9 +355,9 @@ namespace TUK
 
 		bool useTessellationWireframe = false;
 #ifdef _DEBUG
-		objectConstants.tessellationFrustumScale = tessellationFrustumScale;
 		if (tessellationDebugEnabled)
 		{
+			objectConstants.tessellationFrustumScale = tessellationFrustumScale;
 			const Camera* camera = world->GetRenderCamera();
 			useTessellationWireframe = !camera || camera->GetProjectionType() != CameraProjectionType::ORTHOGRAPHIC;
 		}

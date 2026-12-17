@@ -24,23 +24,24 @@
 
 using namespace TUK;
 
-USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* assets)
+USize World_LevelRock::CreateLevel(const SystemContext& context)
 {
 	constexpr I32   ENEMY_TANK_COUNT = 10;
 	constexpr USize BUILDING_COUNT = 120;
-	constexpr USize FIRE_COOLDOWN_HUD_ROW = 0;
-	constexpr USize RELOAD_HUD_ROW = 1;
+
+	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
 	const Terrain* terrain = CreateTerrain(
 		assets,
 		"Content/Terrains/RetroTerrain_LevelTank.tukterrain",
 		"Content/Materials/RetroRockyGroundTessellated.tukmat");
 	const Vector3D<F32>     groundSpawn = GetPlayerGroundSpawn(terrain);
-	PlayerCameraController* cameraController = CreatePlayerCamera(context, groundSpawn.GetY() + 3.0f);
+	PlayerCameraController* cameraController = CreatePlayerCamera(groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
 
-	CreateSkybox(assets, "Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
-	CreateSkybox(assets, "Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
+	CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
+	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
 	CreateDirectionalLight(
 		groundSpawn.GetY() + 100.0f,
 		{ 55.0f, -45.0f, 0.0f },
@@ -56,49 +57,7 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 	playerTank->GetTransform()->SetLocalPosition(groundSpawn);
 	playerTank->SetCameraController(cameraController);
 
-	HudGauge* fireCooldownGauge = CreateHudGauge(
-		context,
-		assets,
-		FIRE_COOLDOWN_HUD_ROW,
-		"Fire Cooldown Gauge",
-		ColorRGBA<F32>(0.88f, 0.42f, 0.08f, 0.95f),
-		"COOLDOWN...");
-	HudGauge* reloadGauge = CreateHudGauge(
-		context,
-		assets,
-		RELOAD_HUD_ROW,
-		"Reload Gauge",
-		ColorRGBA<F32>(0.16f, 0.42f, 0.84f, 0.95f),
-		"RELOADING...");
-	if (fireCooldownGauge || reloadGauge)
-	{
-		playerTank->OnComponentsReady().AddListener(
-			[fireCooldownGauge, reloadGauge](Character* actor)
-			{
-				PlayerTankController* playerController = actor->GetComponent<PlayerTankController>();
-				ASSERT_FMT(playerController, "플레이어 전차 제어 컴포넌트를 찾을 수 없습니다.");
-
-				if (fireCooldownGauge)
-				{
-					const F32 fireInterval = playerController->GetFireInterval();
-					playerController->OnFireCooldownChanged().AddListener(
-						[fireCooldownGauge, fireInterval](F32 remainingSeconds)
-						{
-							fireCooldownGauge->Update(remainingSeconds, fireInterval);
-						});
-				}
-
-				if (reloadGauge)
-				{
-					const F32 reloadDuration = playerController->GetReloadDuration();
-					playerController->OnReloadTimeChanged().AddListener(
-						[reloadGauge, reloadDuration](F32 remainingSeconds)
-						{
-							reloadGauge->Update(remainingSeconds, reloadDuration);
-						});
-				}
-			});
-	}
+	CreateWeaponGauges<PlayerTankController>(context, assets, playerTank, "COOLDOWN...");
 
 	const ModelAsset* enemyModel =
 		assets->LoadAsset<ModelAsset>("Content/Models/RetroEnemyTank.tukmodel");
@@ -135,30 +94,6 @@ F32 World_LevelRock::SampleTowerHeight(const Terrain* terrain, F32 x, F32 z, F32
 	return height;
 }
 
-void World_LevelRock::AttachHierarchyLODs(
-	Transform*       node,
-	const MeshAsset* lod1,
-	const MeshAsset* lod2,
-	F32              lod1Ratio,
-	F32              lod2Ratio) const
-{
-	if (!node)
-	{
-		return;
-	}
-
-	if (MeshRenderer* renderer = node->GetOwner()->GetComponent<MeshRenderer>())
-	{
-		renderer->AddLODLevel(lod1, lod1Ratio);
-		renderer->AddLODLevel(lod2, lod2Ratio);
-	}
-
-	for (Transform* child : node->GetChildren())
-	{
-		AttachHierarchyLODs(child, lod1, lod2, lod1Ratio, lod2Ratio);
-	}
-}
-
 void World_LevelRock::SpawnFortressTower(
 	const Terrain*    terrain,
 	const ModelAsset* towerModel,
@@ -184,7 +119,7 @@ void World_LevelRock::SpawnFortressTower(
 	tower->SetName(std::format("Fortress Wall Tower {}", towerIndex));
 	tower->SetTag("Building");
 	tower->SetLayer(BUILDING_LAYER);
-	AttachHierarchyLODs(tower->GetTransform(), lod1, lod2, TOWER_LOD1_MAX_SCREEN_HEIGHT, TOWER_LOD2_MAX_SCREEN_HEIGHT);
+	AttachHierarchyLODs(tower, lod1, lod2, TOWER_LOD1_MAX_SCREEN_HEIGHT, TOWER_LOD2_MAX_SCREEN_HEIGHT);
 
 	BoxCollider* collider = tower->AddComponent<BoxCollider>();
 	collider->SetCenter(towerColliderCenter);
@@ -254,7 +189,7 @@ void World_LevelRock::PopulateFortressWall(AssetSubsystem* assets, const Terrain
 				wall->SetTag("Building");
 				wall->SetLayer(BUILDING_LAYER);
 				AttachHierarchyLODs(
-					wall->GetTransform(),
+					wall,
 					wallLod1Mesh,
 					wallLod2Mesh,
 					WALL_LOD1_MAX_SCREEN_HEIGHT,

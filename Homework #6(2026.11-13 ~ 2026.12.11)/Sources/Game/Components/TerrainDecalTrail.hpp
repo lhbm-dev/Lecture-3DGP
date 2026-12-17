@@ -18,6 +18,8 @@ namespace TUK
 	class TextureAsset;
 }
 
+class TankControllerBase;
+
 /**
  * @class TerrainDecalTrail
  * @brief 소유 전차의 좌우 궤도 접지점을 추적해 지형 데칼 투영기에 궤도 자국을 기록합니다.
@@ -75,6 +77,12 @@ private:
 		const TUK::Vector3D<TUK::F32>& contact,
 		TUK::F32                       width,
 		TUK::DecalProjector&           decals) const;
+
+	/**
+	 * @brief 현재 액터에서 활성화된 궤도 제어 컴포넌트를 찾습니다.
+	 * @return 궤도 접지 정보를 제공하는 컴포넌트, 없으면 널 값
+	 */
+	[[nodiscard]] const TankControllerBase* FindTrackController() const noexcept;
 
 	/**
 	 * @brief 좌우 궤도의 접지 추적 상태.

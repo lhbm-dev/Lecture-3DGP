@@ -43,7 +43,10 @@ namespace TUK
 		 * @brief 이미지 사각형을 GPU 명령 버퍼에 기록합니다.
 		 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
 		 */
-		void OnRenderUI(SystemContext& context) override;
+		void OnRenderUI(
+			SystemContext& context,
+			GPUCommandBuffer& commandBuffer,
+			const Vector2D<F32>& viewportSize) override;
 
 	private:
 		/**

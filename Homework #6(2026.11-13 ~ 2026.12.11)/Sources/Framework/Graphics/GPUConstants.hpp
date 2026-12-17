@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstddef>
+
 #include "../Core/Types.hpp"
 
 #include "../Math/ColorRGBA.hpp"
@@ -127,6 +129,15 @@ namespace TUK
 		 */
 		alignas(16) Vector4D<F32> terrainGrid{};
 	};
+
+	// LitInput.hlsli의 b1 상수 버퍼와 같은 오프셋을 유지합니다.
+	static_assert(alignof(ObjectConstants) == 16);
+	static_assert(offsetof(ObjectConstants, world) == 0);
+	static_assert(offsetof(ObjectConstants, textureScrollBands) == 64);
+	static_assert(offsetof(ObjectConstants, textureScrollOffset) == 80);
+	static_assert(offsetof(ObjectConstants, tessellationFrustumScale) == 84);
+	static_assert(offsetof(ObjectConstants, terrainGrid) == 96);
+	static_assert(sizeof(ObjectConstants) == 112);
 
 	/**
 	 * @struct MaterialConstants

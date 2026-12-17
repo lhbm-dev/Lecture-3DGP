@@ -23,18 +23,6 @@ namespace TUK
 		using ComponentBase::ComponentBase;
 
 		/**
-		 * @brief 해당 프레임의 일반 갱신이 끝난 뒤 호출됩니다.
-		 * @param[in,out] context 디스플레이 크기를 조회할 시스템 컨텍스트
-		 */
-		void OnLateUpdate(SystemContext& context) override;
-
-		/**
-		 * @brief 렌더링 직전에 호출되어 최신 뷰포트 기준으로 변환을 동기화합니다.
-		 * @param[in,out] context 디스플레이 크기를 조회할 시스템 컨텍스트
-		 */
-		void OnPreRender(SystemContext& context) override;
-
-		/**
 		 * @brief 지정한 뷰포트 크기를 기준으로 소유 액터의 Transform 위치와 크기를 갱신합니다.
 		 * @param[in] viewportSize 기준이 되는 뷰포트의 가로·세로 크기(픽셀)
 		 */
@@ -107,12 +95,6 @@ namespace TUK
 		void SetSizeDelta(const Vector2D<F32>& value) noexcept;
 
 	private:
-		/**
-		 * @brief 기본 디스플레이의 클라이언트 크기를 기준으로 변환을 동기화합니다.
-		 * @param[in] context 디스플레이 서브시스템에 접근할 컨텍스트
-		 */
-		void SyncFromDisplay(const SystemContext& context) noexcept;
-
 		/**
 		 * @brief 정규화된 좌상단 앵커 좌표.
 		 */
