@@ -156,6 +156,12 @@ protected:
 	void OnRenderTransparent(TUK::SystemContext& context) final;
 
 	/**
+	 * @brief 각 카메라의 후처리 이후 해당 뷰포트 위에 오버레이를 그릴 때 호출됩니다.
+	 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
+	 */
+	void OnRenderOverlay(TUK::SystemContext& context) final;
+
+	/**
 	 * @brief 해당 스테이지를 벗어날 때 호출됩니다.
 	 * @param[in,out] context 실행 중인 시스템과 서브시스템에 접근할 컨텍스트
 	 */
@@ -303,9 +309,69 @@ private:
 	static constexpr std::string_view PAUSE_ACTION_NAME = "ToggleLevelPause";
 
 	/**
+	 * @brief 미니맵 크기 전환 입력 동작의 등록 이름.
+	 */
+	static constexpr std::string_view MINIMAP_TOGGLE_ACTION_NAME = "ToggleMinimapSize";
+
+	/**
 	 * @brief 메시 LOD 디버그 색상 표시 전환 입력 동작의 등록 이름.
 	 */
 	static constexpr std::string_view LOD_DEBUG_TOGGLE_ACTION_NAME = "ToggleLODDebugColor";
+
+	/**
+	 * @brief 직교 투영 미니맵 카메라를 배치할 월드 Y 고도.
+	 */
+	static constexpr TUK::F32 MINIMAP_CAMERA_HEIGHT = 450.0f;
+
+	/**
+	 * @brief 미니맵 직교 투영의 기본 세로 가시 범위.
+	 */
+	static constexpr TUK::F32 MINIMAP_ORTHO_SIZE = 240.0f;
+
+	/**
+	 * @brief 확대된 미니맵 직교 투영의 세로 가시 범위.
+	 */
+	static constexpr TUK::F32 MINIMAP_EXPANDED_ORTHO_SIZE = 360.0f;
+
+	/**
+	 * @brief 미니맵 카메라의 근거리 절단면 거리.
+	 */
+	static constexpr TUK::F32 MINIMAP_NEAR_PLANE = 1.0f;
+
+	/**
+	 * @brief 미니맵 카메라의 원거리 절단면 거리.
+	 */
+	static constexpr TUK::F32 MINIMAP_FAR_PLANE = 700.0f;
+
+	/**
+	 * @brief 미니맵 뷰포트가 화면 우하단 가장자리에서 떨어질 여백(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_MARGIN = 24;
+
+	/**
+	 * @brief 기본 미니맵 뷰포트의 최소 한 변 크기(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_MIN_SIZE = 160;
+
+	/**
+	 * @brief 기본 미니맵 뷰포트의 최대 한 변 크기(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_MAX_SIZE = 260;
+
+	/**
+	 * @brief 확대된 미니맵 뷰포트의 최소 한 변 크기(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_EXPANDED_MIN_SIZE = 240;
+
+	/**
+	 * @brief 확대된 미니맵 뷰포트의 최대 한 변 크기(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_EXPANDED_MAX_SIZE = 380;
+
+	/**
+	 * @brief 미니맵 외곽 드롭 섀도우가 뷰포트 바깥으로 확장되는 여백(픽셀).
+	 */
+	static constexpr TUK::I32 MINIMAP_SHADOW_PADDING = 16;
 
 	/**
 	 * @brief 해당 스테이지의 전투 진행을 일시정지합니다.
@@ -325,6 +391,18 @@ private:
 	 * @param[in,out] assets HUD 에셋을 불러올 서브시스템
 	 */
 	void CreateHud(const TUK::SystemContext& context, TUK::AssetSubsystem* assets);
+
+	/**
+	 * @brief 우하단에 직교 투영으로 전장을 내려다보는 미니맵 카메라를 생성합니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 */
+	void CreateMinimapCamera(const TUK::SystemContext& context);
+
+	/**
+	 * @brief 미니맵 카메라의 뷰포트 영역과 플레이어 추적 위치를 갱신합니다.
+	 * @param[in] context 디스플레이에 접근할 시스템 컨텍스트
+	 */
+	void UpdateMinimapCamera(const TUK::SystemContext& context);
 
 	/**
 	 * @brief 전투 액터의 컴포넌트 구성 완료 이벤트를 구독합니다.
@@ -402,6 +480,11 @@ private:
 	std::optional<TUK::GPUGraphicsPipeline> impactScorchPipeline;
 
 	/**
+	 * @brief 미니맵 외곽 드롭 섀도우와 내부 가장자리 음영을 그리는 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> minimapShadowPipeline;
+
+	/**
 	 * @brief 피격 자국에 사용하는 그을음 텍스처.
 	 */
 	const TUK::TextureAsset* impactScorchTexture = nullptr;
@@ -420,6 +503,16 @@ private:
 	 * @brief 남은 적의 수를 표시하는 텍스트 뷰.
 	 */
 	TUK::TextView* leftTextView = nullptr;
+
+	/**
+	 * @brief 우하단 미니맵을 렌더링하는 직교 투영 카메라.
+	 */
+	TUK::Camera* minimapCamera = nullptr;
+
+	/**
+	 * @brief 미니맵 뷰포트가 확대 상태인지 여부.
+	 */
+	bool isMinimapExpanded = false;
 
 	/**
 	 * @brief 메뉴 복귀 입력 콜백을 해제할 때 사용하는 식별자.

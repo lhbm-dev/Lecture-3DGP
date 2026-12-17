@@ -506,6 +506,8 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	resultWorld = nullptr;
 	hpTextView = nullptr;
 	leftTextView = nullptr;
+	minimapCamera = nullptr;
+	isMinimapExpanded = false;
 
 	impactScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroImpactScorch.dds");
 	destructionScorchTexture = assets->LoadAsset<TextureAsset>("Content/Textures/RetroDecals/RetroDestructionScorch.dds");
@@ -523,9 +525,33 @@ void World_LevelBase::OnEnter(SystemContext& context)
 		}
 	}
 
+	if (renderer)
+	{
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/MinimapBorderShadow.vert.cso");
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/MinimapBorderShadow.frag.cso");
+		if (vertex && pixel)
+		{
+			D3D12_GRAPHICS_PIPELINE_STATE_DESC description =
+				vertex->CreatePipelineDescription(DXGI_FORMAT_R8G8B8A8_UNORM);
+			description.VS = vertex->GetGPUShader().GetD3DBytecode();
+			description.PS = pixel->GetGPUShader().GetD3DBytecode();
+
+			auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(description);
+			if (pipeline)
+			{
+				minimapShadowPipeline.emplace(std::move(*pipeline));
+			}
+			else
+			{
+				LOG_ERROR("미니맵 가장자리 그림자 파이프라인을 생성하지 못했습니다: {}", pipeline.error());
+			}
+		}
+	}
+
 	totalEnemyCount = CreateLevel(context, assets);
 	enemyCount = totalEnemyCount;
 	CreateHud(context, assets);
+	CreateMinimapCamera(context);
 	ObserveCombatActors();
 
 	InputAction* pauseAction = input->AddAction(PAUSE_ACTION_NAME);
@@ -546,6 +572,20 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			}
 
 			PauseGameplay(levelContext);
+		});
+
+	InputAction* minimapAction = input->AddAction(MINIMAP_TOGGLE_ACTION_NAME);
+	minimapAction->AddButtonBinding(KeyCode::M);
+	minimapAction->OnStarted().AddListener(
+		[this, input](const InputActionContext&)
+		{
+			if (isGameOver || !input->IsKeyPressed(KeyCode::M))
+			{
+				return;
+			}
+
+			isMinimapExpanded = !isMinimapExpanded;
+			UpdateMinimapCamera(GetSystemContext());
 		});
 
 	InputAction* lodDebugAction = input->AddAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
@@ -587,6 +627,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	}
 
 	OnLevelLateUpdate();
+	UpdateMinimapCamera(context);
 
 	if (isGameOver)
 	{
@@ -628,6 +669,7 @@ void World_LevelBase::OnExit(SystemContext& context)
 
 	input->EnableCursorBlock(context, false);
 	input->RemoveAction(PAUSE_ACTION_NAME);
+	input->RemoveAction(MINIMAP_TOGGLE_ACTION_NAME);
 	input->RemoveAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
 	MeshRenderer::SetLODDebugColorEnabled(false);
 	ResumeGameplay(context);
@@ -644,8 +686,11 @@ void World_LevelBase::OnExit(SystemContext& context)
 
 	hpTextView = nullptr;
 	leftTextView = nullptr;
+	minimapCamera = nullptr;
+	isMinimapExpanded = false;
 	OnLevelExit();
 	impactScorchPipeline.reset();
+	minimapShadowPipeline.reset();
 	impactScorchTexture = nullptr;
 	destructionScorchTexture = nullptr;
 }
@@ -732,6 +777,72 @@ void World_LevelBase::OnRenderTransparent(SystemContext& context)
 	{
 		afterimage->Draw(context);
 	}
+}
+
+void World_LevelBase::OnRenderOverlay(SystemContext& context)
+{
+	if (!minimapShadowPipeline || !minimapCamera || minimapCamera->IsDestroyed())
+	{
+		return;
+	}
+
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+	ASSERT_FMT(renderSubsystem, "RenderSubsystem을 찾을 수 없습니다.");
+
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+	if (commandBuffer.GetActiveTargetFormat() != DXGI_FORMAT_R8G8B8A8_UNORM)
+	{
+		return;
+	}
+
+	const D3D12_VIEWPORT&   activeViewport = commandBuffer.GetActiveViewport();
+	const CD3DX12_VIEWPORT& minimapViewport = minimapCamera->GetViewport();
+	const bool              isMinimapPass =
+		std::abs(activeViewport.TopLeftX - minimapViewport.TopLeftX) <= 0.5f &&
+		std::abs(activeViewport.TopLeftY - minimapViewport.TopLeftY) <= 0.5f &&
+		std::abs(activeViewport.Width - minimapViewport.Width) <= 0.5f &&
+		std::abs(activeViewport.Height - minimapViewport.Height) <= 0.5f;
+	if (!isMinimapPass)
+	{
+		return;
+	}
+
+	const D3D12_RECT&   bounds = commandBuffer.GetActiveTargetBounds();
+	const CD3DX12_RECT& minimapScissor = minimapCamera->GetScissorRect();
+	const D3D12_RECT    shadowRect{
+		std::max(bounds.left, minimapScissor.left - MINIMAP_SHADOW_PADDING),
+		std::max(bounds.top, minimapScissor.top - MINIMAP_SHADOW_PADDING),
+		std::min(bounds.right, minimapScissor.right + MINIMAP_SHADOW_PADDING),
+		std::min(bounds.bottom, minimapScissor.bottom + MINIMAP_SHADOW_PADDING)
+	};
+	if (shadowRect.right <= shadowRect.left || shadowRect.bottom <= shadowRect.top)
+	{
+		return;
+	}
+
+	const CD3DX12_VIEWPORT shadowViewport(
+		static_cast<F32>(shadowRect.left),
+		static_cast<F32>(shadowRect.top),
+		static_cast<F32>(shadowRect.right - shadowRect.left),
+		static_cast<F32>(shadowRect.bottom - shadowRect.top));
+	const F32 minimapRectConstants[]{
+		minimapViewport.TopLeftX,
+		minimapViewport.TopLeftY,
+		minimapViewport.TopLeftX + minimapViewport.Width,
+		minimapViewport.TopLeftY + minimapViewport.Height
+	};
+
+	commandBuffer.SetViewport(shadowViewport);
+	commandBuffer.SetScissorRect(shadowRect);
+	commandBuffer.SetGPUGraphicsPipeline(*minimapShadowPipeline);
+	commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandBuffer.SetGraphicsRootConstants(
+		GPUCommandBuffer::ROOT_CONSTANT_SLOT,
+		std::as_bytes(std::span(minimapRectConstants)));
+	commandBuffer.Draw(3);
+
+	commandBuffer.SetViewport(minimapViewport);
+	commandBuffer.SetScissorRect(minimapScissor);
 }
 
 void World_LevelBase::OnLevelLateUpdate()
@@ -1348,6 +1459,78 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		1,
 		"Left Text",
 		std::format("LEFT: {}/{}", totalEnemyCount, totalEnemyCount));
+}
+
+void World_LevelBase::CreateMinimapCamera(const SystemContext& context)
+{
+	Vector3D<F32> initialPosition(0.0f, MINIMAP_CAMERA_HEIGHT, 0.0f);
+	if (const Actor* player = FindActorByTag("Player"); player && !player->IsDestroyed())
+	{
+		const Vector3D<F32> playerPosition = player->GetTransform()->GetWorldPosition();
+		initialPosition.SetX(playerPosition.GetX());
+		initialPosition.SetZ(playerPosition.GetZ());
+	}
+
+	const Quaternion<F32> topDownRotation =
+		Quaternion<F32>::LookRotation(Vector3D<F32>::GetDown(), Vector3D<F32>::GetForward());
+	Actor* cameraActor = Instantiate(initialPosition, topDownRotation);
+	cameraActor->SetName("Minimap Camera");
+	cameraActor->SetTag("Minimap Camera");
+
+	minimapCamera = cameraActor->AddComponent<Camera>();
+	minimapCamera->SetProjectionType(CameraProjectionType::ORTHOGRAPHIC);
+	minimapCamera->SetOrthoSize(MINIMAP_ORTHO_SIZE);
+	minimapCamera->SetNearPlane(MINIMAP_NEAR_PLANE);
+	minimapCamera->SetFarPlane(MINIMAP_FAR_PLANE);
+	minimapCamera->SetClearColor(ColorRGBA<F32>(0.08f, 0.10f, 0.09f, 1.0f));
+	UpdateMinimapCamera(context);
+}
+
+void World_LevelBase::UpdateMinimapCamera(const SystemContext& context)
+{
+	if (!minimapCamera || minimapCamera->IsDestroyed())
+	{
+		return;
+	}
+
+	const Actor* cameraActor = minimapCamera->GetOwner();
+	if (!cameraActor || cameraActor->IsDestroyed())
+	{
+		return;
+	}
+
+	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
+	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
+
+	const Display* display = displays->GetDisplay(0);
+	if (display)
+	{
+		const Vector2D<I32> clientSize = display->GetClientSize();
+		const I32           minDimension = std::min(clientSize.GetX(), clientSize.GetY());
+		const I32           minimapSize = isMinimapExpanded
+			? std::clamp(minDimension * 3 / 8, MINIMAP_EXPANDED_MIN_SIZE, MINIMAP_EXPANDED_MAX_SIZE)
+			: std::clamp(minDimension / 4, MINIMAP_MIN_SIZE, MINIMAP_MAX_SIZE);
+		const I32           left = std::max(0, clientSize.GetX() - minimapSize - MINIMAP_MARGIN);
+		const I32           top = std::max(0, clientSize.GetY() - minimapSize - MINIMAP_MARGIN);
+		const I32           right = std::min(clientSize.GetX(), left + minimapSize);
+		const I32           bottom = std::min(clientSize.GetY(), top + minimapSize);
+
+		minimapCamera->SetOrthoSize(isMinimapExpanded ? MINIMAP_EXPANDED_ORTHO_SIZE : MINIMAP_ORTHO_SIZE);
+		minimapCamera->SetViewport(
+			CD3DX12_VIEWPORT(
+				static_cast<F32>(left),
+				static_cast<F32>(top),
+				static_cast<F32>(right - left),
+				static_cast<F32>(bottom - top)));
+		minimapCamera->SetScissorRect(CD3DX12_RECT(left, top, right, bottom));
+	}
+
+	if (const Actor* player = FindActorByTag("Player"); player && !player->IsDestroyed())
+	{
+		const Vector3D<F32> playerPosition = player->GetTransform()->GetWorldPosition();
+		minimapCamera->GetTransform()->SetWorldPosition(
+			Vector3D<F32>(playerPosition.GetX(), MINIMAP_CAMERA_HEIGHT, playerPosition.GetZ()));
+	}
 }
 
 void World_LevelBase::ObserveCombatActors()
