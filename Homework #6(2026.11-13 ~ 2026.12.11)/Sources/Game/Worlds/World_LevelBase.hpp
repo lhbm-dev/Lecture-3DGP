@@ -329,6 +329,11 @@ private:
 	static constexpr TUK::F32 PLAYER_DEATH_GAME_OVER_DELAY = 0.75f;
 
 	/**
+	 * @brief 자가 수리 중 1초당 회복하는 체력.
+	 */
+	static constexpr TUK::F64 PLAYER_REPAIR_HEALTH_PER_SECOND = 1.0;
+
+	/**
 	 * @brief 적 파괴 시 남은 적 수 알림을 화면에 유지하는 전체 시간(초).
 	 */
 	static constexpr TUK::F32 ENEMY_REMAINING_DISPLAY_DURATION = 2.8f;
@@ -431,6 +436,12 @@ private:
 	void UpdateMinimapCamera(const TUK::SystemContext& context);
 
 	/**
+	 * @brief 자가 수리 입력을 유지한 시간에 비례해 플레이어의 체력을 회복합니다.
+	 * @param[in] context 경과 시간에 접근할 시스템 컨텍스트
+	 */
+	void UpdatePlayerRepair(const TUK::SystemContext& context);
+
+	/**
 	 * @brief 전투 액터의 컴포넌트 구성 완료 이벤트를 구독합니다.
 	 */
 	void ObserveCombatActors();
@@ -497,6 +508,11 @@ private:
 	 * @brief 플레이어 사망 후 게임 오버 전환까지 남은 대기 시간(초).
 	 */
 	TUK::F32 playerDeathDelayRemaining = 0.0f;
+
+	/**
+	 * @brief 정수 체력으로 적용하기 위해 누적 중인 자가 수리량.
+	 */
+	TUK::F64 pendingPlayerRepair = 0.0;
 
 	/**
 	 * @brief 해당 스테이지의 결과 화면 전환이 예약되었는지 여부.

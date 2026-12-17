@@ -38,6 +38,16 @@ using namespace TUK;
 namespace
 {
 	/**
+	 * @brief 체력이 충분할 때의 게이지 채움 색상.
+	 */
+	const ColorRGBA<F32> HEALTH_GAUGE_NORMAL_COLOR(0.32f, 0.72f, 0.20f, 0.95f);
+
+	/**
+	 * @brief 체력이 낮을 때의 짙은 주홍색 게이지 채움 색상.
+	 */
+	const ColorRGBA<F32> HEALTH_GAUGE_LOW_COLOR(0.74f, 0.15f, 0.075f, 0.95f);
+
+	/**
 	 * @enum SmokeSource
 	 * @brief 연기가 발생한 위치와 상황을 정의합니다.
 	 */
@@ -503,6 +513,7 @@ void World_LevelBase::OnEnter(SystemContext& context)
 	activeEnemyDestructionEffects = 0;
 	hasPlayerDied = false;
 	playerDeathDelayRemaining = 0.0f;
+	pendingPlayerRepair = 0.0;
 	isGameOver = false;
 	resultWorld = nullptr;
 	hpGauge.reset();
@@ -644,6 +655,11 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	{
 		if (!hasPlayerDied && enemyCount != 0)
 		{
+			if (input->IsKeyHeld(KeyCode::R))
+			{
+				UpdatePlayerRepair(context);
+			}
+
 			return;
 		}
 
@@ -1476,7 +1492,7 @@ std::optional<World_LevelBase::HudGauge> World_LevelBase::CreateHudGauge(
 void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* assets)
 {
 	constexpr USize HEALTH_HUD_ROW = 2;
-	constexpr F32   HEALTH_GAUGE_EXTRA_Y = 8.0f;
+	constexpr F32   HEALTH_GAUGE_EXTRA_Y = 24.0f;
 	constexpr F32   BANNER_WIDTH = 720.0f;
 	constexpr F32   BANNER_HEIGHT = 40.0f;
 	constexpr F32   BANNER_OFFSET_Y = -160.0f;
@@ -1487,13 +1503,9 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		assets,
 		HEALTH_HUD_ROW,
 		"HP Gauge",
-		ColorRGBA<F32>(0.32f, 0.72f, 0.20f, 0.95f),
-		{},
+		HEALTH_GAUGE_NORMAL_COLOR,
+		"DURABILITY",
 		HEALTH_GAUGE_EXTRA_Y);
-	if (hpGauge)
-	{
-		hpGauge->UpdateRatio(1.0f);
-	}
 
 	const DisplaySubsystem* displays = context.GetEngineSubsystem<DisplaySubsystem>();
 	ASSERT_FMT(displays, "디스플레이 서브시스템을 가져오지 못했습니다.");
@@ -1624,6 +1636,39 @@ void World_LevelBase::UpdateMinimapCamera(const SystemContext& context)
 	}
 }
 
+void World_LevelBase::UpdatePlayerRepair(const SystemContext& context)
+{
+	Actor* player = FindActorByTag("Player");
+	if (!player || player->IsDestroyed())
+	{
+		return;
+	}
+
+	HealthComponent* health = player->GetComponent<HealthComponent>();
+	if (!health || !health->IsAlive())
+	{
+		return;
+	}
+
+	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+	const I32 CURRENT_HEALTH = health->GetHealth();
+	const I32 MISSING_HEALTH = health->GetMaxHealth() - CURRENT_HEALTH;
+
+	pendingPlayerRepair = std::min(
+		pendingPlayerRepair + time->GetDeltaTime() * PLAYER_REPAIR_HEALTH_PER_SECOND,
+		static_cast<F64>(MISSING_HEALTH));
+	const I32 RECOVERED_HEALTH = static_cast<I32>(pendingPlayerRepair);
+	if (RECOVERED_HEALTH == 0)
+	{
+		return;
+	}
+
+	pendingPlayerRepair -= RECOVERED_HEALTH;
+	health->SetHealth(CURRENT_HEALTH + RECOVERED_HEALTH);
+}
+
 void World_LevelBase::ObserveCombatActors()
 {
 	for (Actor* actor : GetActors())
@@ -1655,11 +1700,23 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 				return;
 			}
 
-			const F32 ratio = max > 0 ? static_cast<F32>(current) / static_cast<F32>(max) : 0.0f;
+			constexpr F32 LOW_HEALTH_RATIO = 0.30f;
+			const F32     ratio = max > 0 ? static_cast<F32>(current) / static_cast<F32>(max) : 0.0f;
+
 			hpGauge->UpdateRatio(ratio);
+
+			Actor* fillActor = hpGauge->fillActor;
+			if (!fillActor || fillActor->IsDestroyed())
+			{
+				return;
+			}
+
+			if (ImageView* fillView = fillActor->GetComponent<ImageView>())
+			{
+				fillView->SetColor(ratio <= LOW_HEALTH_RATIO ? HEALTH_GAUGE_LOW_COLOR : HEALTH_GAUGE_NORMAL_COLOR);
+			}
 		};
 
-		updateHealthGauge(health->GetHealth(), health->GetMaxHealth());
 		health->OnValueChanged().AddListener(updateHealthGauge);
 		health->OnDead().AddListener(
 			[this, actor]()

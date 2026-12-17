@@ -243,7 +243,7 @@ USize World_LevelRock::CreateLevel(SystemContext& context, AssetSubsystem* asset
 		FIRE_COOLDOWN_HUD_ROW,
 		"Fire Cooldown Gauge",
 		ColorRGBA<F32>(0.88f, 0.42f, 0.08f, 0.95f),
-		"Cooldown...");
+		"COOLDOWN...");
 	const std::optional<HudGauge> reloadGauge = CreateHudGauge(
 		context,
 		assets,
