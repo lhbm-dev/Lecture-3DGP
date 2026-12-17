@@ -16,12 +16,6 @@
     <Filter Include="Content\Meshes">
       <UniqueIdentifier>{87D33B37-9373-4C0E-A340-AFA17229B5CB}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Content\Meshes\E_50">
-      <UniqueIdentifier>{6CCBC1FA-9310-41F9-928F-9667E8F4935D}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Meshes\T_34_76(1942)">
-      <UniqueIdentifier>{4AE455B5-0D03-4138-852E-DC0A0571DCB2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Content\Models">
       <UniqueIdentifier>{D4F3F1E9-E764-4AF9-84DC-AD1F66BA7DD2}</UniqueIdentifier>
     </Filter>
@@ -33,63 +27,6 @@
     </Filter>
     <Filter Include="Content\Textures">
       <UniqueIdentifier>{FC6E692A-CA4E-4C51-B9B4-787CD8685414}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Carro_Armato_L6_40">
-      <UniqueIdentifier>{3A646045-5AA9-4AD3-9A35-98D20073E11E}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Carro_Armato_M13_40">
-      <UniqueIdentifier>{FBC4F7E2-2ABA-484F-B679-0BA7BDA946A7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Chi_Ha">
-      <UniqueIdentifier>{B8EFCA6B-C80E-42EB-8A1E-14F4B491C3E0}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Cromwell_IV">
-      <UniqueIdentifier>{0D7BBF06-6C16-439B-93B4-B0BBDA898388}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\E_50">
-      <UniqueIdentifier>{33EAC430-6D3F-46A2-BEFF-D62839513533}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Ha_Go">
-      <UniqueIdentifier>{33902402-78B6-4818-BCCD-86C94FCA0932}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Hotchkiss_H35">
-      <UniqueIdentifier>{86F196D9-F9DE-40E6-A3B3-78BF88252CAB}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\KV_2(1940)">
-      <UniqueIdentifier>{3988F759-DE20-4EDF-9A18-4F831BB0B27E}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\M4A3(75)_Sherman">
-      <UniqueIdentifier>{0693D4F1-8ED9-456A-A7AC-4DE3179E9C4F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\M5A1_Stuart">
-      <UniqueIdentifier>{90C8210D-411D-4930-AEF8-31ED66943DD2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Matilda_II">
-      <UniqueIdentifier>{B52F549B-EE20-432E-9944-5F4B3EAB8992}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Panzer_II_F">
-      <UniqueIdentifier>{6FE7006C-FD34-481F-9C4A-B6845CD31E4C}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Panzer_VI_E">
-      <UniqueIdentifier>{CFDE6BEC-387A-473B-A8AA-D5B8CFA467B7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Renault_ZB">
-      <UniqueIdentifier>{3942199C-C133-4A5E-A35A-186EB9D985CA}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\SOMUA_S35">
-      <UniqueIdentifier>{166BA9B0-584C-493E-915E-BC4E44FED246}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\T_28_85">
-      <UniqueIdentifier>{8D56FD8F-9554-445E-B732-B87E549B1C74}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\T_34_76(1942)">
-      <UniqueIdentifier>{8941BC11-8C24-408F-A733-2A9D8EC59C9D}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Track">
-      <UniqueIdentifier>{43878DF4-1A32-4D15-852D-763CA2C5FF96}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\Vickers_Mk_E_Type_B">
-      <UniqueIdentifier>{9EB4622A-448F-48A0-B42E-0A9BC3C5461C}</UniqueIdentifier>
     </Filter>
     <Filter Include="Sources">
       <UniqueIdentifier>{d404648d-e0cf-4baa-8fac-57481c2802ad}</UniqueIdentifier>
@@ -1066,158 +1003,14 @@
     <None Include="Content\Fonts\BMYEONSUNG_ttf.tukfont">
       <Filter>Content\Fonts</Filter>
     </None>
-    <None Include="Content\Materials\E_50.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\ImageUI.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
     <None Include="Content\Materials\Skybox.tukmat">
       <Filter>Content\Materials</Filter>
     </None>
-    <None Include="Content\Materials\T_34_76(1942).tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
     <None Include="Content\Materials\TextUI.tukmat">
       <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\T_34TrackTessellated.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\Track.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Gun.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Hull.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Idler_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Idler_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Mantlet.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Sprocket_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Sprocket_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Track_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Track_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Turret.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel1_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel1_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel2_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel2_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel3_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel3_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel4_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel4_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel5_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel5_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel6_L.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\E_50\E_50_Wheel6_R.tukmesh">
-      <Filter>Content\Meshes\E_50</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Gun.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Hull.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Idler_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Idler_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Mantlet.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Sprocket_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Sprocket_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Track_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Track_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Turret.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel1_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel1_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel2_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel2_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel3_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel3_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel4_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel4_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel5_L.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Meshes\T_34_76(1942)\T_34_76(1942)_Wheel5_R.tukmesh">
-      <Filter>Content\Meshes\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Models\E_50.tukmodel">
-      <Filter>Content\Models</Filter>
-    </None>
-    <None Include="Content\Models\T_34_76(1942).tukmodel">
-      <Filter>Content\Models</Filter>
     </None>
     <None Include="Content\Terrains\Terrain_Title.tukterrain">
       <Filter>Content\Terrains</Filter>
@@ -1227,234 +1020,6 @@
     </None>
     <None Include="Content\Terrains\Terrain_LevelJet.tukterrain">
       <Filter>Content\Terrains</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_L6_40\Carro_Armato_L6_40_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Carro_Armato_L6_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_L6_40\Carro_Armato_L6_40_AO.dds">
-      <Filter>Content\Textures\Carro_Armato_L6_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_L6_40\Carro_Armato_L6_40_Metallic.dds">
-      <Filter>Content\Textures\Carro_Armato_L6_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_L6_40\Carro_Armato_L6_40_Normal.dds">
-      <Filter>Content\Textures\Carro_Armato_L6_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_M13_40\Carro_Armato_M13_40_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Carro_Armato_M13_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_M13_40\Carro_Armato_M13_40_AO.dds">
-      <Filter>Content\Textures\Carro_Armato_M13_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_M13_40\Carro_Armato_M13_40_Metallic.dds">
-      <Filter>Content\Textures\Carro_Armato_M13_40</Filter>
-    </None>
-    <None Include="Content\Textures\Carro_Armato_M13_40\Carro_Armato_M13_40_Normal.dds">
-      <Filter>Content\Textures\Carro_Armato_M13_40</Filter>
-    </None>
-    <None Include="Content\Textures\Chi_Ha\Chi_Ha_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Chi_Ha</Filter>
-    </None>
-    <None Include="Content\Textures\Chi_Ha\Chi_Ha_AO.dds">
-      <Filter>Content\Textures\Chi_Ha</Filter>
-    </None>
-    <None Include="Content\Textures\Chi_Ha\Chi_Ha_Metallic.dds">
-      <Filter>Content\Textures\Chi_Ha</Filter>
-    </None>
-    <None Include="Content\Textures\Chi_Ha\Chi_Ha_Normal.dds">
-      <Filter>Content\Textures\Chi_Ha</Filter>
-    </None>
-    <None Include="Content\Textures\Cromwell_IV\Cromwell_IV_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Cromwell_IV</Filter>
-    </None>
-    <None Include="Content\Textures\Cromwell_IV\Cromwell_IV_AO.dds">
-      <Filter>Content\Textures\Cromwell_IV</Filter>
-    </None>
-    <None Include="Content\Textures\Cromwell_IV\Cromwell_IV_Metallic.dds">
-      <Filter>Content\Textures\Cromwell_IV</Filter>
-    </None>
-    <None Include="Content\Textures\Cromwell_IV\Cromwell_IV_Normal.dds">
-      <Filter>Content\Textures\Cromwell_IV</Filter>
-    </None>
-    <None Include="Content\Textures\E_50\E_50_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\E_50</Filter>
-    </None>
-    <None Include="Content\Textures\E_50\E_50_AO.dds">
-      <Filter>Content\Textures\E_50</Filter>
-    </None>
-    <None Include="Content\Textures\E_50\E_50_Metallic.dds">
-      <Filter>Content\Textures\E_50</Filter>
-    </None>
-    <None Include="Content\Textures\E_50\E_50_Normal.dds">
-      <Filter>Content\Textures\E_50</Filter>
-    </None>
-    <None Include="Content\Textures\Ha_Go\Ha_Go_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Ha_Go</Filter>
-    </None>
-    <None Include="Content\Textures\Ha_Go\Ha_Go_AO.dds">
-      <Filter>Content\Textures\Ha_Go</Filter>
-    </None>
-    <None Include="Content\Textures\Ha_Go\Ha_Go_Metallic.dds">
-      <Filter>Content\Textures\Ha_Go</Filter>
-    </None>
-    <None Include="Content\Textures\Ha_Go\Ha_Go_Normal.dds">
-      <Filter>Content\Textures\Ha_Go</Filter>
-    </None>
-    <None Include="Content\Textures\Hotchkiss_H35\Hotchkiss_H35_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Hotchkiss_H35</Filter>
-    </None>
-    <None Include="Content\Textures\Hotchkiss_H35\Hotchkiss_H35_AO.dds">
-      <Filter>Content\Textures\Hotchkiss_H35</Filter>
-    </None>
-    <None Include="Content\Textures\Hotchkiss_H35\Hotchkiss_H35_Metallic.dds">
-      <Filter>Content\Textures\Hotchkiss_H35</Filter>
-    </None>
-    <None Include="Content\Textures\Hotchkiss_H35\Hotchkiss_H35_Normal.dds">
-      <Filter>Content\Textures\Hotchkiss_H35</Filter>
-    </None>
-    <None Include="Content\Textures\KV_2(1940)\KV_2(1940)_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\KV_2(1940)</Filter>
-    </None>
-    <None Include="Content\Textures\KV_2(1940)\KV_2(1940)_AO.dds">
-      <Filter>Content\Textures\KV_2(1940)</Filter>
-    </None>
-    <None Include="Content\Textures\KV_2(1940)\KV_2(1940)_Metallic.dds">
-      <Filter>Content\Textures\KV_2(1940)</Filter>
-    </None>
-    <None Include="Content\Textures\KV_2(1940)\KV_2(1940)_Normal.dds">
-      <Filter>Content\Textures\KV_2(1940)</Filter>
-    </None>
-    <None Include="Content\Textures\M4A3(75)_Sherman\M4A3(75)_Sherman_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\M4A3(75)_Sherman</Filter>
-    </None>
-    <None Include="Content\Textures\M4A3(75)_Sherman\M4A3(75)_Sherman_AO.dds">
-      <Filter>Content\Textures\M4A3(75)_Sherman</Filter>
-    </None>
-    <None Include="Content\Textures\M4A3(75)_Sherman\M4A3(75)_Sherman_Metallic.dds">
-      <Filter>Content\Textures\M4A3(75)_Sherman</Filter>
-    </None>
-    <None Include="Content\Textures\M4A3(75)_Sherman\M4A3(75)_Sherman_Normal.dds">
-      <Filter>Content\Textures\M4A3(75)_Sherman</Filter>
-    </None>
-    <None Include="Content\Textures\M5A1_Stuart\M5A1_Stuart_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\M5A1_Stuart</Filter>
-    </None>
-    <None Include="Content\Textures\M5A1_Stuart\M5A1_Stuart_AO.dds">
-      <Filter>Content\Textures\M5A1_Stuart</Filter>
-    </None>
-    <None Include="Content\Textures\M5A1_Stuart\M5A1_Stuart_Metallic.dds">
-      <Filter>Content\Textures\M5A1_Stuart</Filter>
-    </None>
-    <None Include="Content\Textures\M5A1_Stuart\M5A1_Stuart_Normal.dds">
-      <Filter>Content\Textures\M5A1_Stuart</Filter>
-    </None>
-    <None Include="Content\Textures\Matilda_II\Matilda_II_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Matilda_II</Filter>
-    </None>
-    <None Include="Content\Textures\Matilda_II\Matilda_II_AO.dds">
-      <Filter>Content\Textures\Matilda_II</Filter>
-    </None>
-    <None Include="Content\Textures\Matilda_II\Matilda_II_Metallic.dds">
-      <Filter>Content\Textures\Matilda_II</Filter>
-    </None>
-    <None Include="Content\Textures\Matilda_II\Matilda_II_Normal.dds">
-      <Filter>Content\Textures\Matilda_II</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_II_F\Panzer_II_F_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Panzer_II_F</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_II_F\Panzer_II_F_AO.dds">
-      <Filter>Content\Textures\Panzer_II_F</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_II_F\Panzer_II_F_Metallic.dds">
-      <Filter>Content\Textures\Panzer_II_F</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_II_F\Panzer_II_F_Normal.dds">
-      <Filter>Content\Textures\Panzer_II_F</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_VI_E\Panzer_VI_E_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Panzer_VI_E</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_VI_E\Panzer_VI_E_AO.dds">
-      <Filter>Content\Textures\Panzer_VI_E</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_VI_E\Panzer_VI_E_Metallic.dds">
-      <Filter>Content\Textures\Panzer_VI_E</Filter>
-    </None>
-    <None Include="Content\Textures\Panzer_VI_E\Panzer_VI_E_Normal.dds">
-      <Filter>Content\Textures\Panzer_VI_E</Filter>
-    </None>
-    <None Include="Content\Textures\Renault_ZB\Renault_ZB_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Renault_ZB</Filter>
-    </None>
-    <None Include="Content\Textures\Renault_ZB\Renault_ZB_AO.dds">
-      <Filter>Content\Textures\Renault_ZB</Filter>
-    </None>
-    <None Include="Content\Textures\Renault_ZB\Renault_ZB_Metallic.dds">
-      <Filter>Content\Textures\Renault_ZB</Filter>
-    </None>
-    <None Include="Content\Textures\Renault_ZB\Renault_ZB_Normal.dds">
-      <Filter>Content\Textures\Renault_ZB</Filter>
-    </None>
-    <None Include="Content\Textures\SOMUA_S35\SOMUA_S35_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\SOMUA_S35</Filter>
-    </None>
-    <None Include="Content\Textures\SOMUA_S35\SOMUA_S35_AO.dds">
-      <Filter>Content\Textures\SOMUA_S35</Filter>
-    </None>
-    <None Include="Content\Textures\SOMUA_S35\SOMUA_S35_Metallic.dds">
-      <Filter>Content\Textures\SOMUA_S35</Filter>
-    </None>
-    <None Include="Content\Textures\SOMUA_S35\SOMUA_S35_Normal.dds">
-      <Filter>Content\Textures\SOMUA_S35</Filter>
-    </None>
-    <None Include="Content\Textures\T_28_85\T_28_85_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\T_28_85</Filter>
-    </None>
-    <None Include="Content\Textures\T_28_85\T_28_85_AO.dds">
-      <Filter>Content\Textures\T_28_85</Filter>
-    </None>
-    <None Include="Content\Textures\T_28_85\T_28_85_Metallic.dds">
-      <Filter>Content\Textures\T_28_85</Filter>
-    </None>
-    <None Include="Content\Textures\T_28_85\T_28_85_Normal.dds">
-      <Filter>Content\Textures\T_28_85</Filter>
-    </None>
-    <None Include="Content\Textures\T_34_76(1942)\T_34_76(1942)_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Textures\T_34_76(1942)\T_34_76(1942)_AO.dds">
-      <Filter>Content\Textures\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Textures\T_34_76(1942)\T_34_76(1942)_Metallic.dds">
-      <Filter>Content\Textures\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Textures\T_34_76(1942)\T_34_76(1942)_Normal.dds">
-      <Filter>Content\Textures\T_34_76(1942)</Filter>
-    </None>
-    <None Include="Content\Textures\Track\Track_AlbedoTransparency.dds">
-      <Filter>Content\Textures\Track</Filter>
-    </None>
-    <None Include="Content\Textures\Track\Track_AO.dds">
-      <Filter>Content\Textures\Track</Filter>
-    </None>
-    <None Include="Content\Textures\Track\Track_Metallic.dds">
-      <Filter>Content\Textures\Track</Filter>
-    </None>
-    <None Include="Content\Textures\Track\Track_Normal.dds">
-      <Filter>Content\Textures\Track</Filter>
-    </None>
-    <None Include="Content\Textures\Vickers_Mk_E_Type_B\Vickers_Mk_E_Type_B_AlbedoTransparency_1.dds">
-      <Filter>Content\Textures\Vickers_Mk_E_Type_B</Filter>
-    </None>
-    <None Include="Content\Textures\Vickers_Mk_E_Type_B\Vickers_Mk_E_Type_B_AO.dds">
-      <Filter>Content\Textures\Vickers_Mk_E_Type_B</Filter>
-    </None>
-    <None Include="Content\Textures\Vickers_Mk_E_Type_B\Vickers_Mk_E_Type_B_Metallic.dds">
-      <Filter>Content\Textures\Vickers_Mk_E_Type_B</Filter>
-    </None>
-    <None Include="Content\Textures\Vickers_Mk_E_Type_B\Vickers_Mk_E_Type_B_Normal.dds">
-      <Filter>Content\Textures\Vickers_Mk_E_Type_B</Filter>
     </None>
     <None Include="Sources\Framework\Content\Editor\TUKAnimationExporter.cs">
       <Filter>Sources\Framework\Content\Editor</Filter>
@@ -1506,85 +1071,16 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Filter Include="Content\Textures\ForrestGround">
-      <UniqueIdentifier>{E3CE4DCB-865F-478D-BDC2-6D749384BDA0}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\RockyTerrain">
-      <UniqueIdentifier>{B086569D-7050-4F6A-AFFB-D76E3F190DCD}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Content\Textures\ForrestGround\forrest_ground_01_diff_4k.dds">
-      <Filter>Content\Textures\ForrestGround</Filter>
-    </None>
-    <None Include="Content\Textures\ForrestGround\forrest_ground_01_nor_gl_4k.dds">
-      <Filter>Content\Textures\ForrestGround</Filter>
-    </None>
-    <None Include="Content\Textures\ForrestGround\forrest_ground_01_rough_4k.dds">
-      <Filter>Content\Textures\ForrestGround</Filter>
-    </None>
     <None Include="Content\Shaders\StandardVertex.hlsli">
       <Filter>Content\Shaders</Filter>
     </None>
     <None Include="Content\Shaders\TessellationPatch.hlsli">
       <Filter>Content\Shaders</Filter>
     </None>
-    <None Include="Content\Materials\ForrestGroundTessellated.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_diff_4k.dds">
-      <Filter>Content\Textures\RockyTerrain</Filter>
-    </None>
-    <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_nor_gl_4k.dds">
-      <Filter>Content\Textures\RockyTerrain</Filter>
-    </None>
-    <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_rough_4k.dds">
-      <Filter>Content\Textures\RockyTerrain</Filter>
-    </None>
-    <None Include="Content\Textures\RockyTerrain\rocky_terrain_02_spec_4k.dds">
-      <Filter>Content\Textures\RockyTerrain</Filter>
-    </None>
-    <None Include="Content\Materials\RockyTerrainTessellated.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
   </ItemGroup>
   <ItemGroup>
-    <Filter Include="Content\Meshes\StarSparrow1">
-      <UniqueIdentifier>{DC32AD90-E72B-41DD-AE4A-99F741348DE7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Meshes\StarSparrow40">
-      <UniqueIdentifier>{26DA7AC1-6C69-4603-9671-988CCBFF9F09}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Black">
-      <UniqueIdentifier>{06B2172F-0B63-464E-8B22-BD1E2814A667}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Blue">
-      <UniqueIdentifier>{87E544E0-963F-44BF-B21D-F0BF33BA6654}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Cyan">
-      <UniqueIdentifier>{60108830-2CB6-4292-B441-67F4B4938A50}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Green">
-      <UniqueIdentifier>{1CD57136-AD5A-4945-9316-045B309D41DB}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Grey">
-      <UniqueIdentifier>{03B3C326-629A-457C-805D-043C4246CAAA}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Orange">
-      <UniqueIdentifier>{93FB9361-3DFE-4398-B849-4ACD4B7BA026}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Purple">
-      <UniqueIdentifier>{73FD3B53-E9A0-4CD3-84C3-C768804FFF3C}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Red">
-      <UniqueIdentifier>{EC2CD62C-901B-46C1-A4C4-0A91D7262CFF}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_White">
-      <UniqueIdentifier>{50C39E1A-0D0C-40DC-9CBC-3A88B34EA371}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Content\Textures\StarSparrow_Yellow">
-      <UniqueIdentifier>{9EC8F6EE-C507-4F61-84FC-F37983569525}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="Content\Materials\DebugCollider.tukmat">
@@ -1598,144 +1094,6 @@
     </None>
     <None Include="Content\Materials\WorldTransition.tukmat">
       <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Purple.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Materials\StarSparrow_Red.tukmat">
-      <Filter>Content\Materials</Filter>
-    </None>
-    <None Include="Content\Meshes\StarSparrow1\StarSparrow1.tukmesh">
-      <Filter>Content\Meshes\StarSparrow1</Filter>
-    </None>
-    <None Include="Content\Meshes\StarSparrow40\StarSparrow40.tukmesh">
-      <Filter>Content\Meshes\StarSparrow40</Filter>
-    </None>
-    <None Include="Content\Models\StarSparrow1.tukmodel">
-      <Filter>Content\Models</Filter>
-    </None>
-    <None Include="Content\Models\StarSparrow40.tukmodel">
-      <Filter>Content\Models</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Black\StarSparrow_Black.dds">
-      <Filter>Content\Textures\StarSparrow_Black</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Black\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Black</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Black\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Black</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Black\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Black</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Blue\StarSparrow_Blue.dds">
-      <Filter>Content\Textures\StarSparrow_Blue</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Blue\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Blue</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Blue\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Blue</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Blue\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Blue</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Cyan\StarSparrow_Cyan.dds">
-      <Filter>Content\Textures\StarSparrow_Cyan</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Cyan\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Cyan</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Cyan\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Cyan</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Cyan\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Cyan</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Green\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Green</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Green\StarSparrow_Green.dds">
-      <Filter>Content\Textures\StarSparrow_Green</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Green\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Green</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Green\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Green</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Grey\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Grey</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Grey\StarSparrow_Grey.dds">
-      <Filter>Content\Textures\StarSparrow_Grey</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Grey\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Grey</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Grey\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Grey</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Orange\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Orange</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Orange\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Orange</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Orange\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Orange</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Orange\StarSparrow_Orange.dds">
-      <Filter>Content\Textures\StarSparrow_Orange</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Purple\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Purple</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Purple\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Purple</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Purple\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Purple</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Purple\StarSparrow_Purple.dds">
-      <Filter>Content\Textures\StarSparrow_Purple</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Red\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Red</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Red\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Red</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Red\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Red</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Red\StarSparrow_Red.dds">
-      <Filter>Content\Textures\StarSparrow_Red</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_White\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_White</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_White\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_White</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_White\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_White</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_White\StarSparrow_White.dds">
-      <Filter>Content\Textures\StarSparrow_White</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Yellow\StarSparrow_Emission.dds">
-      <Filter>Content\Textures\StarSparrow_Yellow</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Yellow\StarSparrow_MetallicSmoothness_Standard.dds">
-      <Filter>Content\Textures\StarSparrow_Yellow</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Yellow\StarSparrow_Normal.dds">
-      <Filter>Content\Textures\StarSparrow_Yellow</Filter>
-    </None>
-    <None Include="Content\Textures\StarSparrow_Yellow\StarSparrow_Yellow.dds">
-      <Filter>Content\Textures\StarSparrow_Yellow</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -1764,6 +1122,182 @@
     </None>
     <None Include="Content\Textures\Crosshairs\Outline\crosshair-010.dds">
       <Filter>Content\Textures\Crosshairs\Outline</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Materials\RetroVehicles">
+      <UniqueIdentifier>{85D037C1-499E-5EA9-9762-05B7AC19040F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroVehicles">
+      <UniqueIdentifier>{99D32572-AD87-5B1B-831A-1B47D3E208F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroVehicles\RetroEnemyJet">
+      <UniqueIdentifier>{9EFAE353-42BC-5274-86C6-BBD7F4412739}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroVehicles\RetroEnemyTank">
+      <UniqueIdentifier>{BCE6ED6D-5A65-584D-8D2D-49598BFE4E49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroVehicles\RetroPlayerJet">
+      <UniqueIdentifier>{8A364AC7-6742-506F-B032-5C6937CA0FB5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroVehicles\RetroPlayerTank">
+      <UniqueIdentifier>{8600B6AE-CDC4-5AAB-B501-666EAD3707E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Models\RetroVehicles">
+      <UniqueIdentifier>{93163BD4-9424-5B0A-A59C-F515D9AEC8EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Textures\RetroTerrain">
+      <UniqueIdentifier>{A62F106F-9A4E-53CC-8AB7-ABC2631C2A89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Textures\RetroVehicles">
+      <UniqueIdentifier>{563E905F-5BAB-54E2-8653-285D7E8DDBD9}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Materials\RetroVehicles\BlueVehicle.tukmat">
+      <Filter>Content\Materials\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Materials\RetroVehicles\RedVehicle.tukmat">
+      <Filter>Content\Materials\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\Engine.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\LeftIntake.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\LeftStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\LeftWing.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\RightIntake.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\RightStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\RightWing.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyJet\TailFin.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\GunBarrel.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\GunMantlet.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\Hull.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\LeftTrack.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\RightTrack.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroEnemyTank\Turret.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\LeftEngine.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\LeftIntake.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\LeftStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\LeftTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\LeftWing.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\RightEngine.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\RightIntake.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\RightStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\RightTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerJet\RightWing.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\GunBarrel.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\GunMantlet.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\Hull.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\LeftTrack.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\RightTrack.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroVehicles\RetroPlayerTank\Turret.tukmesh">
+      <Filter>Content\Meshes\RetroVehicles\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Models\RetroVehicles\RetroEnemyJet.tukmodel">
+      <Filter>Content\Models\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Models\RetroVehicles\RetroEnemyTank.tukmodel">
+      <Filter>Content\Models\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Models\RetroVehicles\RetroPlayerJet.tukmodel">
+      <Filter>Content\Models\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Models\RetroVehicles\RetroPlayerTank.tukmodel">
+      <Filter>Content\Models\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroTerrain\RetroForestGround_BaseColor.dds">
+      <Filter>Content\Textures\RetroTerrain</Filter>
+    </None>
+    <None Include="Content\Textures\RetroTerrain\RetroRockyGround_BaseColor.dds">
+      <Filter>Content\Textures\RetroTerrain</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\BlueVehicle_BaseColor.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\RedVehicle_BaseColor.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\Vehicle_Mask.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\Vehicle_MetallicSmoothness.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\Vehicle_Normal.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\Vehicle_Occlusion.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
+    </None>
+    <None Include="Content\Textures\RetroVehicles\Vehicle_Roughness.dds">
+      <Filter>Content\Textures\RetroVehicles</Filter>
     </None>
   </ItemGroup>
 </Project>
