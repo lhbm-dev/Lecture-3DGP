@@ -233,6 +233,7 @@ float4 PSMain(VSOutput input)
 		diffuse,
 		reflectance,
 		shininess);
+	directLight *= GetDirectionalShadowVisibility(input.shadowPosition);
 
 	for (uint index = 1u; index < lightCount; ++index)
 	{

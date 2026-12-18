@@ -289,14 +289,17 @@ namespace TUK
 	std::expected<void, std::string> GPUCommandBuffer::BindTextures(
 		std::span<const GPUTexture2D* const, TEXTURE_SLOT_COUNT> textures,
 		const D3D12_SHADER_RESOURCE_VIEW_DESC*                   firstView,
-		const TerrainDecalResources*                            terrainDecals)
+		const TerrainDecalResources*                            terrainDecals,
+		const GPUTexture2D*                                      directionalShadowMap)
 	{
 		ID3D12Device& d3dDevice = device->GetD3DDevice();
 
 		constexpr U32  DECAL_TABLE_SIZE = 1 + TerrainDecalResources::MAX_GROUPS;
 		constexpr U32  DESCRIPTORS_PER_PAGE = 8192;
 		constexpr auto HEAP_TYPE = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-		const U32      usedDescriptors = TEXTURE_SLOT_COUNT + (terrainDecals ? DECAL_TABLE_SIZE : 0);
+		constexpr U32  NULL_SHADOW_SLOT = DECAL_TABLE_SIZE;
+		const U32      decalCount = terrainDecals ? DECAL_TABLE_SIZE : 0;
+		const U32      usedDescriptors = TEXTURE_SLOT_COUNT + decalCount + (directionalShadowMap ? 1u : 0u);
 		const UINT     descriptorStride = d3dDevice.GetDescriptorHandleIncrementSize(HEAP_TYPE);
 
 		USize pageIndex = textureDescriptorCount / DESCRIPTORS_PER_PAGE;
@@ -310,8 +313,8 @@ namespace TUK
 		const bool STARTS_PAGE = slot == 0;
 		if (STARTS_PAGE)
 		{
-			// 데칼이 없는 메시들이 공유할 널 SRV 테이블입니다.
-			slot = DECAL_TABLE_SIZE;
+			// 데칼이나 그림자 맵을 사용하지 않는 드로우는 페이지의 널 SRV를 공유합니다.
+			slot = NULL_SHADOW_SLOT + 1;
 		}
 
 		const auto writeDecalTable =
@@ -341,6 +344,12 @@ namespace TUK
 				}
 			};
 
+		D3D12_SHADER_RESOURCE_VIEW_DESC shadowView{};
+		shadowView.Format = DXGI_FORMAT_R32_FLOAT;
+		shadowView.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+		shadowView.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		shadowView.Texture2D.MipLevels = 1;
+
 		if (pageIndex == textureDescriptorPages.size())
 		{
 			D3D12_DESCRIPTOR_HEAP_DESC description{};
@@ -354,7 +363,10 @@ namespace TUK
 				return std::unexpected("텍스처 디스크립터 힙 생성에 실패했습니다.");
 			}
 
-			writeDecalTable(heap->GetCPUDescriptorHandleForHeapStart(), nullptr);
+			auto firstHandle = heap->GetCPUDescriptorHandleForHeapStart();
+			writeDecalTable(firstHandle, nullptr);
+			firstHandle.ptr += NULL_SHADOW_SLOT * descriptorStride;
+			d3dDevice.CreateShaderResourceView(nullptr, &shadowView, firstHandle);
 			textureDescriptorPages.push_back(std::move(heap));
 		}
 
@@ -389,6 +401,16 @@ namespace TUK
 			decalHandle.ptr += OFFSET + TEXTURE_SLOT_COUNT * descriptorStride;
 		}
 
+		auto shadowHandle = heap->GetGPUDescriptorHandleForHeapStart();
+		shadowHandle.ptr += NULL_SHADOW_SLOT * descriptorStride;
+		if (directionalShadowMap)
+		{
+			cpuHandle.ptr += decalCount * descriptorStride;
+			d3dDevice.CreateShaderResourceView(&directionalShadowMap->GetD3DResource(), &shadowView, cpuHandle);
+			shadowHandle = heap->GetGPUDescriptorHandleForHeapStart();
+			shadowHandle.ptr += OFFSET + (TEXTURE_SLOT_COUNT + decalCount) * descriptorStride;
+		}
+
 		if (STARTS_PAGE)
 		{
 			d3dCommandList->SetDescriptorHeaps(1, &heap);
@@ -399,6 +421,7 @@ namespace TUK
 
 		d3dCommandList->SetGraphicsRootDescriptorTable(TEXTURE_ROOT_SLOT, gpuHandle);
 		d3dCommandList->SetGraphicsRootDescriptorTable(TERRAIN_DECAL_ROOT_SLOT, decalHandle);
+		d3dCommandList->SetGraphicsRootDescriptorTable(DIRECTIONAL_SHADOW_ROOT_SLOT, shadowHandle);
 		textureDescriptorCount = pageIndex * DESCRIPTORS_PER_PAGE + slot + usedDescriptors;
 
 		return {};

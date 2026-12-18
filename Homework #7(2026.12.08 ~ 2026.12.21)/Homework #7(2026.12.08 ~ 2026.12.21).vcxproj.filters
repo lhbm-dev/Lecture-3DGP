@@ -1040,6 +1040,9 @@
     <CustomBuild Include="Content\Shaders\TessellationTerrain.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ShadowDepth.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\Lit.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>

@@ -6,33 +6,155 @@
 #include "Precompiled.hpp"
 #include "RenderSubsystem.hpp"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
+#include <vector>
 
 #ifdef _DEBUG
 	#include <directx/d3d12sdklayers.h>
 #endif
 
 #include "../Actors/Actor.hpp"
+#include "../Actors/Terrain.hpp"
+#include "../Actors/Transform.hpp"
+#include "../Actors/WorldBase.hpp"
 
 #include "../Content/AssetSubsystem.hpp"
+#include "../Content/MaterialAsset.hpp"
+#include "../Content/MeshAsset.hpp"
 #include "../Content/ShaderAsset.hpp"
 
 #include "../Core/Logger.hpp"
 #include "../Core/SystemContext.hpp"
 #include "../Core/Types.hpp"
 
+#include "../Math/BoundingBox.hpp"
+
 #include "../Platform/Display.hpp"
 #include "../Platform/DisplayEvents.hpp"
 
+#include "GPUMesh.hpp"
 #include "GPUTarget.hpp"
 #include "GPUTexture2D.hpp"
 #include "LightBase.hpp"
+#include "MeshRenderer.hpp"
 
 namespace TUK
 {
 	namespace
 	{
+		/**
+		 * @brief 주 방향광 깊이 텍스처의 한 변 크기.
+		 */
+		constexpr U32 DIRECTIONAL_SHADOW_SIZE = 2048;
+
+		/**
+		 * @struct SceneLightConstants
+		 * @brief 카메라 패스에서 사용할 광원과 그림자 상수 레이아웃을 정의합니다.
+		 */
+		struct alignas(16) SceneLightConstants
+		{
+			/**
+			 * @brief 첫 슬롯의 주 방향광과 뒤따르는 점광원 목록.
+			 */
+			std::array<LightConstants, LightConstants::MAX_LIGHT_COUNT> lights{};
+
+			/**
+			 * @brief 셰이더가 순회할 광원 수.
+			 */
+			U32 lightCount = 1;
+
+			/**
+			 * @brief 주 방향광의 깊이 텍스처를 사용할지 나타내는 값.
+			 */
+			U32 directionalShadowEnabled = 0;
+
+			/**
+			 * @brief 월드 좌표를 광원의 클립 공간으로 변환하는 행렬.
+			 */
+			alignas(16) Matrix4x4<F32> shadowViewProjection{};
+		};
+
+		// LitInput.hlsli의 b4 상수 버퍼와 같은 오프셋을 유지합니다.
+		static_assert(sizeof(LightConstants) == 64);
+		static_assert(offsetof(SceneLightConstants, lightCount) == sizeof(SceneLightConstants::lights));
+		static_assert(offsetof(SceneLightConstants, directionalShadowEnabled) == sizeof(SceneLightConstants::lights) + 4);
+		static_assert(offsetof(SceneLightConstants, shadowViewProjection) == sizeof(SceneLightConstants::lights) + 16);
+
+		/**
+		 * @struct ShadowCaster
+		 * @brief 깊이 패스에 제출할 메시와 좌표 범위를 정의합니다.
+		 */
+		struct ShadowCaster
+		{
+			/**
+			 * @brief 깊이를 기록할 원본 삼각형 메시.
+			 */
+			const GPUMesh* mesh;
+
+			/**
+			 * @brief 로컬 좌표를 월드 공간으로 변환하는 행렬.
+			 */
+			Matrix4x4<F32> world;
+
+			/**
+			 * @brief 광원 뷰 공간에서 메시를 감싸는 경계 상자.
+			 */
+			BoundingBox lightBounds;
+		};
+
+		/**
+		 * @brief 조명 계산에 사용할 수 있는 광원인지 확인합니다.
+		 * @param[in] light 활성 상태를 확인할 광원
+		 * @return 광원과 소유 액터가 활성 상태이면 참
+		 */
+		[[nodiscard]] bool IsLightActive(const LightBase& light) noexcept
+		{
+			const Actor* owner = light.GetOwner();
+			return light.IsEnabled() && !light.IsDestroyed() && owner->IsEnabled() && !owner->IsDestroyed();
+		}
+
+		/**
+		 * @brief 등록 순서로 첫 번째 활성 방향광을 찾습니다.
+		 * @param[in] lights 월드에 등록된 광원 목록
+		 * @return 주 방향광, 활성 방향광이 없으면 널 값
+		 */
+		[[nodiscard]] const LightBase* FindMainDirectionalLight(std::span<const LightBase* const> lights) noexcept
+		{
+			for (const LightBase* light : lights)
+			{
+				if (light->GetLightType() == LightType::DIRECTIONAL && IsLightActive(*light))
+				{
+					return light;
+				}
+			}
+
+			return nullptr;
+		}
+
+		/**
+		 * @brief 지정한 머티리얼이 불투명 삼각형의 깊이를 기록하는지 확인합니다.
+		 * @param[in] material 메시를 그릴 때 사용하는 머티리얼
+		 * @return 그림자 깊이 패스에 제출할 수 있으면 참
+		 */
+		[[nodiscard]] bool IsOpaqueShadowMaterial(const MaterialAsset& material) noexcept
+		{
+			const ShaderAsset* shader = material.GetVertexShader();
+			if (!shader || material.GetFillMode() != D3D12_FILL_MODE_SOLID)
+			{
+				return false;
+			}
+
+			const D3D_PRIMITIVE_TOPOLOGY primitive = material.GetPrimitive();
+			const bool hasTriangles = primitive == D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST ||
+			                          primitive == D3D_PRIMITIVE_TOPOLOGY_3_CONTROL_POINT_PATCHLIST;
+			const auto& depth = shader->GetDepthStencilState();
+			return hasTriangles && depth.DepthEnable && depth.DepthWriteMask == D3D12_DEPTH_WRITE_MASK_ALL &&
+			       !shader->GetBlendState().RenderTarget[0].BlendEnable;
+		}
+
 		/**
 		 * @brief 디버그 빌드에서 D3D12 디버그 계층을 활성화하고 DXGI 팩토리를 생성합니다.
 		 * @return 생성된 DXGI 팩토리, 실패하면 오류 메시지
@@ -96,7 +218,7 @@ namespace TUK
 			ID3D12Device& d3dDevice)
 		{
 			constexpr U32                                                         CONSTANT_BUFFER_SLOT_COUNT = 3;
-			std::array<CD3DX12_ROOT_PARAMETER1, GPUCommandBuffer::TERRAIN_DECAL_ROOT_SLOT + 1> parameters{};
+			std::array<CD3DX12_ROOT_PARAMETER1, GPUCommandBuffer::DIRECTIONAL_SHADOW_ROOT_SLOT + 1> parameters{};
 			for (U32 index = 0; index < CONSTANT_BUFFER_SLOT_COUNT; ++index)
 			{
 				parameters[index].InitAsConstantBufferView(
@@ -141,6 +263,13 @@ namespace TUK
 				1,
 				D3D12_ROOT_DESCRIPTOR_FLAG_DATA_VOLATILE,
 				D3D12_SHADER_VISIBILITY_VERTEX);
+
+			CD3DX12_DESCRIPTOR_RANGE1 shadowRange{};
+			shadowRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, GPUCommandBuffer::DIRECTIONAL_SHADOW_REGISTER_SPACE);
+			parameters[GPUCommandBuffer::DIRECTIONAL_SHADOW_ROOT_SLOT].InitAsDescriptorTable(
+				1,
+				&shadowRange,
+				D3D12_SHADER_VISIBILITY_PIXEL);
 
 			const auto samplers = CreateSharedSamplers();
 
@@ -198,65 +327,324 @@ namespace TUK
 		}
 	}
 
-	std::expected<void, std::string> RenderSubsystem::BindLights(
-		const Matrix4x4<F32>& view,
-		std::span<const LightBase* const> lights)
+	std::optional<Matrix4x4<F32>> RenderSubsystem::RenderDirectionalShadowMap(
+		SystemContext& context,
+		const WorldBase& world)
 	{
-		std::array<LightConstants, LightConstants::MAX_LIGHT_COUNT> constants{};
-		U32                                                         lightCount = 1;
-		bool                                                        hasMainLight = false;
-
-		constants.front() = {
-			.direction = { -0.5f, -1.0f, 0.5f },
-			.ambientColor = { 0.15f, 0.15f, 0.15f, 1.0f }
-		};
-
-		for (const LightBase* light : lights)
+		GPUCommandBuffer& commands = GetGPUCommandBuffer();
+		if (commands.GetActiveTargetFormat() == DXGI_FORMAT_UNKNOWN)
 		{
-			const Actor*  owner = light->GetOwner();
-			const bool    isActive = light->IsEnabled() && !light->IsDestroyed() &&
-			                         owner->IsEnabled() && !owner->IsDestroyed();
+			return std::nullopt;
+		}
 
-			if (!isActive)
+		const LightBase* mainLight = FindMainDirectionalLight(world.GetLights());
+		if (!mainLight)
+		{
+			return std::nullopt;
+		}
+
+		const LightConstants light = mainLight->GetLightConstants();
+		if (!(light.intensity > 0.0f) || light.direction.IsZero())
+		{
+			return std::nullopt;
+		}
+
+		const Vector3D<F32> direction = light.direction.GetNormalized();
+		const Vector3D<F32> vertical = Vector3D<F32>::GetUp();
+		const Vector3D<F32> up = std::abs(direction.Dot(vertical)) > 0.99f ? Vector3D<F32>::GetRight() : vertical;
+		const auto          lightBasis = Matrix4x4<F32>::LookAt(Vector3D<F32>::GetZero(), direction, up);
+
+		std::optional<BoundingBox> receiverBounds;
+		std::vector<ShadowCaster>  casters;
+		casters.reserve(std::ranges::size(world.GetActors()));
+
+		for (const Actor* actor : world.GetActors())
+		{
+			if (!actor->IsEnabled() || actor->IsDestroyed())
 			{
 				continue;
 			}
 
-			const LightType lightType = light->GetLightType();
-			if (lightType == LightType::DIRECTIONAL)
-			{
-				if (!hasMainLight)
-				{
-					constants.front() = light->GetLightConstants();
-					hasMainLight = true;
-				}
-			}
-			else if (lightType == LightType::POINT && lightCount < LightConstants::MAX_LIGHT_COUNT)
-			{
-				LightConstants lightConstants = light->GetLightConstants();
-				const bool     canUsePointLight = lightConstants.range > 0.0f && lightConstants.intensity > 0.0f;
+			const auto& worldMatrix = actor->GetTransform()->GetWorldMatrix();
+			const auto  localToLight = worldMatrix * lightBasis;
 
-				if (canUsePointLight)
-				{
-					lightConstants.position = view.MultiplyPoint(lightConstants.position);
-					constants[lightCount] = lightConstants;
-					++lightCount;
-				}
-			}
-
-			if (hasMainLight && lightCount == LightConstants::MAX_LIGHT_COUNT)
+			for (const ComponentBase* component : actor->GetComponents())
 			{
-				break;
+				const bool isRenderable = component->IsStarted() && component->IsEnabled() && !component->IsDestroyed();
+				if (!isRenderable)
+				{
+					continue;
+				}
+
+				const auto* renderer = dynamic_cast<const MeshRenderer*>(component);
+				if (!renderer || !renderer->GetMaterial())
+				{
+					continue;
+				}
+
+				if (const MeshAsset* mesh = renderer->GetMesh())
+				{
+					if (IsOpaqueShadowMaterial(*renderer->GetMaterial()))
+					{
+						const BoundingBox bounds(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+						casters.push_back({ &mesh->GetGPUMesh(), worldMatrix, bounds.GetTransformed(localToLight) });
+					}
+					continue;
+				}
+
+				const Terrain* terrain = actor->GetComponent<Terrain>();
+				if (!terrain || !terrain->IsValid())
+				{
+					continue;
+				}
+
+				const F32 halfWidth = terrain->GetLocalWidth() * 0.5f;
+				const F32 halfDepth = terrain->GetLocalDepth() * 0.5f;
+				const F32 height = terrain->GetHeightScale();
+				const auto bounds = BoundingBox::CreateFromMinMax(
+					{ -halfWidth, std::min(0.0f, height), -halfDepth },
+					{ halfWidth, std::max(0.0f, height), halfDepth }).GetTransformed(localToLight);
+				receiverBounds = receiverBounds ? BoundingBox::CreateMerged(*receiverBounds, bounds) : bounds;
 			}
 		}
 
-		// LightBuffer의 배열 끝에 셰이더가 순회할 광원 수를 기록합니다.
-		constexpr USize COUNT_OFFSET = sizeof(LightConstants) * LightConstants::MAX_LIGHT_COUNT;
+		if (!receiverBounds || casters.empty())
+		{
+			return std::nullopt;
+		}
 
-		std::array<Byte, COUNT_OFFSET + sizeof(U32)> bytes;
-		std::memcpy(bytes.data(), constants.data(), COUNT_OFFSET);
-		std::memcpy(bytes.data() + COUNT_OFFSET, &lightCount, sizeof(lightCount));
-		return GetGPUCommandBuffer().SetGraphicsConstants(LightConstants::ROOT_SLOT, std::span<const Byte>{ bytes });
+		const Vector3D<F32> center = receiverBounds->GetCenter();
+		const Vector3D<F32> extents = receiverBounds->GetExtents();
+		const F32           texelSize = 2.0f * std::max(extents.GetX(), extents.GetY()) / DIRECTIONAL_SHADOW_SIZE;
+		const F32           padding = std::max(1.0f, 2.0f * texelSize);
+		const Vector3D<F32> receiverMin = center - extents - Vector3D<F32>::GetOne() * padding;
+		const Vector3D<F32> receiverMax = center + extents + Vector3D<F32>::GetOne() * padding;
+		F32                 nearest = receiverMin.GetZ();
+
+		// 지형에 닿는 광선과 겹치는 메시만 남깁니다. 화면 밖의 메시도 그림자를 드리울 수 있습니다.
+		std::erase_if(
+			casters,
+			[&](const ShadowCaster& caster)
+			{
+				const auto casterMin = caster.lightBounds.GetCenter() - caster.lightBounds.GetExtents();
+				const auto casterMax = caster.lightBounds.GetCenter() + caster.lightBounds.GetExtents();
+				const bool overlapsX = casterMax.GetX() >= receiverMin.GetX() && casterMin.GetX() <= receiverMax.GetX();
+				const bool overlapsY = casterMax.GetY() >= receiverMin.GetY() && casterMin.GetY() <= receiverMax.GetY();
+				return !overlapsX || !overlapsY || casterMin.GetZ() > receiverMax.GetZ();
+			});
+
+		if (casters.empty())
+		{
+			return std::nullopt;
+		}
+
+		for (const ShadowCaster& caster : casters)
+		{
+			const F32 front = caster.lightBounds.GetCenter().GetZ() - caster.lightBounds.GetExtents().GetZ();
+			nearest = std::min(nearest, front - padding);
+		}
+
+		constexpr F32 NEAR_PLANE = 1.0f;
+		const CameraConstants lightCamera{
+			.view = lightBasis * Matrix4x4<F32>::Translate({ 0.0f, 0.0f, NEAR_PLANE - nearest }),
+			.projection = Matrix4x4<F32>::Ortho(
+				receiverMin.GetX(),
+				receiverMax.GetX(),
+				receiverMin.GetY(),
+				receiverMax.GetY(),
+				NEAR_PLANE,
+				receiverMax.GetZ() - nearest + NEAR_PLANE)
+		};
+
+		if (!directionalShadowTarget)
+		{
+			auto target = CreateDirectionalShadowTarget(context);
+			if (!target)
+			{
+				LOG_ERROR("주 방향광 그림자 자원을 준비하지 못했습니다: {}", target.error());
+				return std::nullopt;
+			}
+
+			directionalShadowTarget.emplace(std::move(*target));
+		}
+
+		const auto cameraUploaded = commands.SetGraphicsConstants(lightCamera);
+		if (!cameraUploaded)
+		{
+			LOG_ERROR("그림자 패스의 광원 행렬을 바인딩하지 못했습니다: {}", cameraUploaded.error());
+			return std::nullopt;
+		}
+
+		const auto& target = *directionalShadowTarget;
+		const auto  dsv = target.dsvHeap->GetCPUDescriptorHandleForHeapStart();
+		auto&       commandList = commands.GetD3DCommandList();
+
+		constexpr F32            SIZE = static_cast<F32>(DIRECTIONAL_SHADOW_SIZE);
+		constexpr D3D12_VIEWPORT VIEWPORT{ 0.0f, 0.0f, SIZE, SIZE, 0.0f, 1.0f };
+		constexpr D3D12_RECT     SCISSOR{ 0, 0, DIRECTIONAL_SHADOW_SIZE, DIRECTIONAL_SHADOW_SIZE };
+
+		commands.Transition(target.depth, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		commandList.OMSetRenderTargets(0, nullptr, FALSE, &dsv);
+		commandList.ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, GPUTarget::DEPTH_CLEAR_VALUE, 0, 0, nullptr);
+		commandList.RSSetViewports(1, &VIEWPORT);
+		commandList.RSSetScissorRects(1, &SCISSOR);
+		commands.SetGPUGraphicsPipeline(target.pipeline);
+		commands.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+		bool isComplete = true;
+		for (const ShadowCaster& caster : casters)
+		{
+			const auto uploaded = commands.SetGraphicsConstants(ObjectConstants{ .world = caster.world });
+			if (!uploaded)
+			{
+				LOG_ERROR("그림자 패스의 메시 변환을 바인딩하지 못했습니다: {}", uploaded.error());
+				isComplete = false;
+				break;
+			}
+
+			commands.SetVertexBuffer(0, caster.mesh->GetD3DVertexBufferView());
+			commands.SetIndexBuffer(caster.mesh->GetD3DIndexBufferView());
+			commands.DrawIndexedInstanced(caster.mesh->GetIndexCount(), 1);
+		}
+
+		commands.RestoreGPUTarget();
+		commands.Transition(target.depth, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+		if (!isComplete)
+		{
+			return std::nullopt;
+		}
+
+		return lightCamera.view * lightCamera.projection;
+	}
+
+	const GPUTexture2D* RenderSubsystem::GetDirectionalShadowMap() const noexcept
+	{
+		return directionalShadowTarget ? &directionalShadowTarget->depth : nullptr;
+	}
+
+	std::expected<RenderSubsystem::DirectionalShadowTarget, std::string> RenderSubsystem::CreateDirectionalShadowTarget(
+		SystemContext& context)
+	{
+		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+		if (!assets)
+		{
+			return std::unexpected("셰이더를 불러올 에셋 서브시스템을 찾지 못했습니다.");
+		}
+
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/ShadowDepth.vert.cso");
+		if (!vertex)
+		{
+			return std::unexpected("그림자 패스의 정점 셰이더를 불러오지 못했습니다.");
+		}
+
+		constexpr auto DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
+		auto description = vertex->CreatePipelineDescription(DXGI_FORMAT_UNKNOWN);
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.NumRenderTargets = 0;
+		description.DSVFormat = DEPTH_FORMAT;
+		description.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+		description.RasterizerState.DepthBias = 1;
+		description.RasterizerState.SlopeScaledDepthBias = 1.0f;
+		auto pipeline = device->CreateGraphicsPipeline(description);
+		if (!pipeline)
+		{
+			return std::unexpected(pipeline.error());
+		}
+
+		ID3D12Device& d3dDevice = device->GetD3DDevice();
+		const CD3DX12_HEAP_PROPERTIES HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
+		const auto TEXTURE_DESCRIPTION = CD3DX12_RESOURCE_DESC::Tex2D(
+			DXGI_FORMAT_R32_TYPELESS,
+			DIRECTIONAL_SHADOW_SIZE,
+			DIRECTIONAL_SHADOW_SIZE,
+			1,
+			1,
+			1,
+			0,
+			D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL);
+		const CD3DX12_CLEAR_VALUE CLEAR_VALUE(DEPTH_FORMAT, GPUTarget::DEPTH_CLEAR_VALUE, 0);
+		Microsoft::WRL::ComPtr<ID3D12Resource> depth;
+		const HRESULT TEXTURE_RESULT = d3dDevice.CreateCommittedResource(
+			&HEAP_PROPERTIES,
+			D3D12_HEAP_FLAG_NONE,
+			&TEXTURE_DESCRIPTION,
+			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+			&CLEAR_VALUE,
+			IID_PPV_ARGS(depth.GetAddressOf()));
+		if (FAILED(TEXTURE_RESULT))
+		{
+			return std::unexpected("주 방향광 깊이 텍스처를 생성하지 못했습니다.");
+		}
+
+		const D3D12_DESCRIPTOR_HEAP_DESC HEAP_DESCRIPTION{
+			.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV,
+			.NumDescriptors = 1
+		};
+		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap;
+		const HRESULT HEAP_RESULT = d3dDevice.CreateDescriptorHeap(&HEAP_DESCRIPTION, IID_PPV_ARGS(dsvHeap.GetAddressOf()));
+		if (FAILED(HEAP_RESULT))
+		{
+			return std::unexpected("주 방향광의 깊이 스텐실 뷰를 준비하지 못했습니다.");
+		}
+
+		const D3D12_DEPTH_STENCIL_VIEW_DESC DEPTH_VIEW{
+			.Format = DEPTH_FORMAT,
+			.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D,
+			.Flags = D3D12_DSV_FLAG_NONE,
+			.Texture2D = { .MipSlice = 0 }
+		};
+		d3dDevice.CreateDepthStencilView(depth.Get(), &DEPTH_VIEW, dsvHeap->GetCPUDescriptorHandleForHeapStart());
+		return DirectionalShadowTarget{ GPUTexture2D(std::move(depth)), std::move(dsvHeap), std::move(*pipeline) };
+	}
+
+	std::expected<void, std::string> RenderSubsystem::BindLights(
+		const Matrix4x4<F32>& view,
+		std::span<const LightBase* const> lights,
+		const std::optional<Matrix4x4<F32>>& shadowViewProjection)
+	{
+		SceneLightConstants constants{};
+		constants.lights.front() = {
+			.direction = { -0.5f, -1.0f, 0.5f },
+			.ambientColor = { 0.15f, 0.15f, 0.15f, 1.0f }
+		};
+
+		const LightBase* mainLight = FindMainDirectionalLight(lights);
+		if (mainLight)
+		{
+			constants.lights.front() = mainLight->GetLightConstants();
+		}
+
+		if (mainLight && shadowViewProjection)
+		{
+			constants.shadowViewProjection = *shadowViewProjection;
+			constants.directionalShadowEnabled = 1;
+		}
+
+		for (const LightBase* light : lights)
+		{
+			if (constants.lightCount == LightConstants::MAX_LIGHT_COUNT)
+			{
+				break;
+			}
+
+			if (light->GetLightType() != LightType::POINT || !IsLightActive(*light))
+			{
+				continue;
+			}
+
+			LightConstants lightConstants = light->GetLightConstants();
+			const bool     canUsePointLight = lightConstants.range > 0.0f && lightConstants.intensity > 0.0f;
+			if (!canUsePointLight)
+			{
+				continue;
+			}
+
+			lightConstants.position = view.MultiplyPoint(lightConstants.position);
+			constants.lights[constants.lightCount] = lightConstants;
+			++constants.lightCount;
+		}
+
+		return GetGPUCommandBuffer().SetGraphicsConstants(LightConstants::ROOT_SLOT, constants);
 	}
 
 	bool RenderSubsystem::BeginEdgeBlur(SystemContext& context)
@@ -568,6 +956,7 @@ namespace TUK
 		swapChains.clear();
 		commandBuffer.reset();
 		meshDecalPipeline.reset();
+		directionalShadowTarget.reset();
 		fence.reset();
 		device.reset();
 	}

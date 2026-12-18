@@ -55,7 +55,11 @@ cbuffer LightBuffer : register(b4)
 {
 	LightConstants lights[MAX_LIGHT_COUNT];
 	uint lightCount;
+	uint directionalShadowEnabled;
+	float4x4 shadowViewProjection;
 };
+
+Texture2D<float> directionalShadowMap : register(t0, space2);
 
 cbuffer ObjectConstants : register(b1)
 {
@@ -128,6 +132,11 @@ struct VSOutput
 	 * @brief 머티리얼의 반복 UV와 독립적인 지형 로컬 수평 좌표.
 	 */
 	float2 localXZ : TEXCOORD4;
+
+	/**
+	 * @brief 광원 클립 공간의 정점 위치.
+	 */
+	float4 shadowPosition : TEXCOORD5;
 };
 
 float GetTextureScrollMask(float2 uv)
@@ -141,8 +150,9 @@ float GetTextureScrollMask(float2 uv)
 VSOutput BuildRasterVertex(VSInput input)
 {
 	VSOutput output;
-	float4   position = mul(float4(input.position, 1.0f), world);
-	position = mul(position, view);
+	float4 worldPosition = mul(float4(input.position, 1.0f), world);
+	float4 position = mul(worldPosition, view);
+	output.shadowPosition = mul(worldPosition, shadowViewProjection);
 	output.position = mul(position, projection);
 	float3 worldNormal = mul(float4(input.normal, 0.0f), world).xyz;
 	output.normal = mul(float4(worldNormal, 0.0f), view).xyz;
@@ -153,4 +163,44 @@ VSOutput BuildRasterVertex(VSInput input)
 	output.viewPosition = position.xyz;
 	output.lightDirection = normalize(mul(float4(-lights[0].direction, 0.0f), view).xyz);
 	return output;
+}
+
+/**
+ * @brief 지형 픽셀에 도달하는 주 방향광의 비율을 반환합니다.
+ * @param[in] shadowPosition 광원 클립 공간에서 보간한 지형 위치
+ * @return 깊이 비교를 통과한 표본의 비율
+ */
+float GetDirectionalShadowVisibility(float4 shadowPosition)
+{
+	if (directionalShadowEnabled == 0u || terrainGrid.z <= 0.0f)
+	{
+		return 1.0f;
+	}
+
+	const float3 ndc = shadowPosition.xyz / shadowPosition.w;
+	const float2 uv = ndc.xy * float2(0.5f, -0.5f) + 0.5f;
+	if (any(uv < 0.0f) || any(uv > 1.0f) || ndc.z < 0.0f || ndc.z > 1.0f)
+	{
+		return 1.0f;
+	}
+
+	uint width, height;
+	directionalShadowMap.GetDimensions(width, height);
+	const int2 lastTexel = int2(width, height) - 1;
+	const int2 center = min(int2(uv * float2(width, height)), lastTexel);
+	float visible = 0.0f;
+
+	[unroll]
+	for (int y = -1; y <= 1; ++y)
+	{
+		[unroll]
+		for (int x = -1; x <= 1; ++x)
+		{
+			const int2 texel = clamp(center + int2(x, y), int2(0, 0), lastTexel);
+			const float depth = directionalShadowMap.Load(int3(texel, 0));
+			visible += ndc.z <= depth ? 1.0f : 0.0f;
+		}
+	}
+
+	return visible / 9.0f;
 }

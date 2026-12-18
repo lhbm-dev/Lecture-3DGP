@@ -29,6 +29,7 @@ namespace TUK
 	struct DisplayCreateEvent;
 	struct DisplayCloseEvent;
 	class LightBase;
+	class WorldBase;
 
 	/**
 	 * @class RenderSubsystem
@@ -58,14 +59,32 @@ namespace TUK
 		[[nodiscard]] const GPUGraphicsPipeline* GetMeshDecalPipeline() const noexcept;
 
 		/**
+		 * @brief 주 방향광에서 불투명 메시의 깊이를 기록합니다.
+		 * @param[in,out] context 깊이 셰이더를 불러올 실행 컨텍스트
+		 * @param[in] world 지형과 그림자를 드리울 메시가 있는 월드
+		 * @return 해당 월드의 광원 뷰·투영 행렬, 그림자 맵을 생성하지 못하면 빈 값
+		 */
+		[[nodiscard]] std::optional<Matrix4x4<F32>> RenderDirectionalShadowMap(
+			SystemContext& context,
+			const WorldBase& world);
+
+		/**
+		 * @brief 지형을 그릴 때 바인딩할 주 방향광 깊이 텍스처를 반환합니다.
+		 * @return 준비한 깊이 텍스처, 자원이 없으면 널 값
+		 */
+		[[nodiscard]] const GPUTexture2D* GetDirectionalShadowMap() const noexcept;
+
+		/**
 		 * @brief 등록된 광원의 상수 배열을 현재 그래픽 명령 버퍼에 바인딩합니다.
 		 * @param[in] view 점광원 위치를 뷰 공간으로 변환할 행렬
 		 * @param[in] lights 월드에 등록된 광원 목록
+		 * @param[in] shadowViewProjection 해당 월드에서 기록한 광원 뷰·투영 행렬
 		 * @return 바인딩에 성공하면 빈 결과, 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<void, std::string> BindLights(
 			const Matrix4x4<F32>& view,
-			std::span<const LightBase* const> lights);
+			std::span<const LightBase* const> lights,
+			const std::optional<Matrix4x4<F32>>& shadowViewProjection = std::nullopt);
 
 		/**
 		 * @brief 화면 가장자리 블러의 입력으로 사용할 장면 컬러 타깃을 바인딩합니다.
@@ -156,6 +175,28 @@ namespace TUK
 
 	private:
 		/**
+		 * @struct DirectionalShadowTarget
+		 * @brief 주 방향광 깊이 패스에 필요한 GPU 자원을 정의합니다.
+		 */
+		struct DirectionalShadowTarget
+		{
+			/**
+			 * @brief 깊이 기록 후 지형 셰이더가 읽는 텍스처.
+			 */
+			GPUTexture2D depth;
+
+			/**
+			 * @brief 깊이 스텐실 뷰를 소유한 디스크립터 힙.
+			 */
+			Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap;
+
+			/**
+			 * @brief 불투명 메시의 깊이를 기록하는 파이프라인.
+			 */
+			GPUGraphicsPipeline pipeline;
+		};
+
+		/**
 		 * @struct EdgeBlurTarget
 		 * @brief 화면 가장자리 블러에 필요한 GPU 자원을 정의합니다.
 		 */
@@ -181,6 +222,14 @@ namespace TUK
 			 */
 			bool hasLoggedDraw = false;
 		};
+
+		/**
+		 * @brief 주 방향광 깊이 텍스처와 파이프라인을 생성합니다.
+		 * @param[in,out] context 깊이 셰이더를 불러올 실행 컨텍스트
+		 * @return 생성한 깊이 패스 자원, 실패하면 오류 메시지
+		 */
+		[[nodiscard]] std::expected<DirectionalShadowTarget, std::string> CreateDirectionalShadowTarget(
+			SystemContext& context);
 
 		/**
 		 * @brief 백 버퍼 크기에 맞는 장면 컬러 타깃과 블러 파이프라인을 생성합니다.
@@ -237,6 +286,11 @@ namespace TUK
 		 * @brief 모든 메시 데칼 드로우에 재사용하는 그래픽스 파이프라인.
 		 */
 		std::optional<GPUGraphicsPipeline> meshDecalPipeline;
+
+		/**
+		 * @brief 카메라들이 공유하는 주 방향광 깊이 패스 자원.
+		 */
+		std::optional<DirectionalShadowTarget> directionalShadowTarget;
 
 		/**
 		 * @brief 렌더 타깃을 설정한 뒤 등록된 렌더링 콜백을 호출하는 델리게이트.

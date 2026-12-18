@@ -103,6 +103,16 @@ namespace TUK
 		static constexpr U32 TERRAIN_DECAL_ROOT_SLOT = 8;
 
 		/**
+		 * @brief 주 방향광 깊이 텍스처의 디스크립터 테이블 슬롯.
+		 */
+		static constexpr U32 DIRECTIONAL_SHADOW_ROOT_SLOT = 9;
+
+		/**
+		 * @brief 주 방향광 깊이 텍스처를 바인딩할 셰이더 레지스터 공간.
+		 */
+		static constexpr U32 DIRECTIONAL_SHADOW_REGISTER_SPACE = 2;
+
+		/**
 		 * @brief 그래픽 루트 상수가 바인딩되는 루트 파라미터 슬롯 번호.
 		 */
 		static constexpr U32 ROOT_CONSTANT_SLOT = 4;
@@ -196,12 +206,14 @@ namespace TUK
 		 * @param[in] textures 슬롯 순서대로 바인딩할 텍스처 목록
 		 * @param[in] firstView 첫 번째 슬롯에 적용할 대체 셰이더 리소스 뷰 설명, 기본 뷰를 쓰려면 널 값
 		 * @param[in] terrainDecals 머티리얼 슬롯과 별도로 연결할 누적 지형 데칼, 없으면 널 값
+		 * @param[in] directionalShadowMap 지형에 적용할 주 방향광 깊이 텍스처, 없으면 널 값
 		 * @return 지정한 텍스처들을 바인딩한 결과, 실패하면 오류 메시지
 		 */
 		[[nodiscard]] std::expected<void, std::string> BindTextures(
 			std::span<const GPUTexture2D* const, TEXTURE_SLOT_COUNT> textures,
 			const D3D12_SHADER_RESOURCE_VIEW_DESC*                   firstView = nullptr,
-			const TerrainDecalResources*                            terrainDecals = nullptr);
+			const TerrainDecalResources*                            terrainDecals = nullptr,
+			const GPUTexture2D*                                      directionalShadowMap = nullptr);
 
 		/**
 		 * @brief 지정한 텍스처를 다음 사용에 필요한 리소스 상태로 전환합니다.

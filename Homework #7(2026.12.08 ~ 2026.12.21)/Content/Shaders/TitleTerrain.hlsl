@@ -27,6 +27,7 @@ float4 PSMain(VSOutput input)
 
 	const LightConstants mainLight = lights[0];
 	const float diffuse = saturate(dot(normalize(input.normal), input.lightDirection));
-	const float3 lighting = mainLight.ambientColor.rgb + mainLight.color.rgb * mainLight.intensity * diffuse;
+	const float visibility = GetDirectionalShadowVisibility(input.shadowPosition);
+	const float3 lighting = mainLight.ambientColor.rgb + mainLight.color.rgb * mainLight.intensity * diffuse * visibility;
 	return float4(albedo * lighting, 1.0f);
 }

@@ -157,6 +157,12 @@ namespace TUK
 		GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
 		// 렌더 콜백에서 카메라를 활성화하거나 비활성화할 수 있습니다.
 		const auto cameras = activeCameras;
+		if (cameras.empty())
+		{
+			return;
+		}
+
+		const auto shadowViewProjection = renderSubsystem->RenderDirectionalShadowMap(context, *this);
 		for (const Camera* activeCamera : cameras)
 		{
 			ASSERT_FMT(activeCamera, "활성화된 카메라가 nullptr입니다.");
@@ -211,7 +217,10 @@ namespace TUK
 				continue;
 			}
 
-			const auto lightsUploaded = renderSubsystem->BindLights(cameraConstants.view, GetLights());
+			const auto lightsUploaded = renderSubsystem->BindLights(
+				cameraConstants.view,
+				GetLights(),
+				shadowViewProjection);
 			if (!lightsUploaded)
 			{
 				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", lightsUploaded.error());

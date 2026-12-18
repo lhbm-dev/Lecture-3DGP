@@ -81,6 +81,7 @@ namespace TUK
 		 * @param[in] objectConstants 월드 행렬, 텍스처 스크롤과 지형 격자 설정
 		 * @param[in] tessellatedTerrain 높이 표본을 바인딩할 지형, 테셀레이션을 사용하지 않으면 널 값
 		 * @param[in] terrainDecals 지형 표면에 합성할 누적 텍스처, 없으면 널 값
+		 * @param[in] directionalShadowMap 지형에 적용할 주 방향광 깊이 텍스처, 없으면 널 값
 		 */
 		void DrawMesh(
 			GPUCommandBuffer&            commandBuffer,
@@ -90,6 +91,7 @@ namespace TUK
 			const ObjectConstants&       objectConstants,
 			const TerrainAsset*          tessellatedTerrain,
 			const TerrainDecalResources* terrainDecals,
+			const GPUTexture2D*          directionalShadowMap,
 			[[maybe_unused]] bool        useTessellationWireframe)
 		{
 			if (material.GetTargetFormat() != commandBuffer.GetActiveTargetFormat())
@@ -125,7 +127,7 @@ namespace TUK
 								   .and_then(
 									   [&]()
 									   {
-										   return commandBuffer.BindTextures(textures, nullptr, terrainDecals);
+										   return commandBuffer.BindTextures(textures, nullptr, terrainDecals, directionalShadowMap);
 									   })
 								   .and_then(
 									   [&]()
@@ -371,6 +373,7 @@ namespace TUK
 			objectConstants,
 			tessellatedTerrain,
 			terrainAsset ? terrainDecalResources : nullptr,
+			terrainAsset ? renderSubsystem->GetDirectionalShadowMap() : nullptr,
 			useTessellationWireframe);
 	}
 
