@@ -31,3 +31,4 @@
 #include "Graphics/RenderPlugin.hpp"
 #include "Graphics/RenderSubsystem.hpp"
 #include "Graphics/SkyboxRenderer.hpp"
+#include "Graphics/TrailRenderer.hpp"

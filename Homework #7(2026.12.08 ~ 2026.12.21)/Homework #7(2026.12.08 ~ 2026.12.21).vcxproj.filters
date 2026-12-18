@@ -204,6 +204,9 @@
     <ClInclude Include="Sources\Framework\Graphics\SkyboxRenderer.hpp">
       <Filter>Sources\Framework\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\TrailRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
     <ClInclude Include="Sources\Framework\Math.hpp">
       <Filter>Sources\Framework</Filter>
     </ClInclude>
@@ -662,6 +665,9 @@
     <ClCompile Include="Sources\Framework\Graphics\SkyboxRenderer.cpp">
       <Filter>Sources\Framework\Graphics</Filter>
     </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\TrailRenderer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
     <ClCompile Include="Sources\Framework\Math\BoundingBox.cpp">
       <Filter>Sources\Framework\Math</Filter>
     </ClCompile>
@@ -1026,6 +1032,9 @@
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Trail.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\Skybox.hlsl">

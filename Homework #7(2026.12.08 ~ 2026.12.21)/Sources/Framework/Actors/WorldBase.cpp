@@ -20,6 +20,7 @@
 #include "../Graphics/LightBase.hpp"
 #include "../Graphics/MeshRenderer.hpp"
 #include "../Graphics/RenderSubsystem.hpp"
+#include "../Graphics/TrailRenderer.hpp"
 
 #include "Actor.hpp"
 #include "Transform.hpp"
@@ -241,6 +242,7 @@ namespace TUK
 			const BoundingFrustum* previousFrustum = std::exchange(renderFrustum, &FRUSTUM);
 			const Camera*          previousCamera = std::exchange(renderCamera, activeCamera);
 			RenderActors(&Actor::Render, context);
+			TrailRenderer::DrawWorld(*this, context);
 			OnRenderTransparent(context);
 			if (APPLY_BLUR)
 			{

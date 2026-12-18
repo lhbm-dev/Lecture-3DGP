@@ -29,6 +29,7 @@ namespace TUK
 	struct DisplayCreateEvent;
 	struct DisplayCloseEvent;
 	class LightBase;
+	class TrailRenderer;
 	class WorldBase;
 
 	/**
@@ -37,6 +38,8 @@ namespace TUK
 	 */
 	class RenderSubsystem : public EngineSubsystem
 	{
+		friend class TrailRenderer;
+
 	public:
 		/**
 		 * @brief 메시 데칼을 합성할 컬러 타깃의 형식.
@@ -224,6 +227,14 @@ namespace TUK
 		};
 
 		/**
+		 * @brief 지정한 컬러 타깃 형식의 공용 트레일 파이프라인을 준비하고 반환합니다.
+		 * @param[in,out] context 셰이더를 불러올 컨텍스트
+		 * @param[in] format 활성 컬러 타깃의 형식
+		 * @return 서브시스템이 소유한 파이프라인, 생성할 수 없으면 널 포인터
+		 */
+		[[nodiscard]] const GPUGraphicsPipeline* GetTrailPipeline(SystemContext& context, DXGI_FORMAT format);
+
+		/**
 		 * @brief 주 방향광 깊이 텍스처와 파이프라인을 생성합니다.
 		 * @param[in,out] context 깊이 셰이더를 불러올 실행 컨텍스트
 		 * @return 생성한 깊이 패스 자원, 실패하면 오류 메시지
@@ -286,6 +297,11 @@ namespace TUK
 		 * @brief 모든 메시 데칼 드로우에 재사용하는 그래픽스 파이프라인.
 		 */
 		std::optional<GPUGraphicsPipeline> meshDecalPipeline;
+
+		/**
+		 * @brief 컬러 타깃 형식별 트레일 파이프라인과 생성 실패 기록.
+		 */
+		std::unordered_map<DXGI_FORMAT, std::optional<GPUGraphicsPipeline>> trailPipelines;
 
 		/**
 		 * @brief 카메라들이 공유하는 주 방향광 깊이 패스 자원.

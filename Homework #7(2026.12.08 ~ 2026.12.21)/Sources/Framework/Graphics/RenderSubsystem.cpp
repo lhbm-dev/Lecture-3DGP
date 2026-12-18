@@ -949,6 +949,48 @@ namespace TUK
 		return meshDecalPipeline ? &*meshDecalPipeline : nullptr;
 	}
 
+	const GPUGraphicsPipeline* RenderSubsystem::GetTrailPipeline(SystemContext& context, DXGI_FORMAT format)
+	{
+		if (format == DXGI_FORMAT_UNKNOWN || !device)
+		{
+			return nullptr;
+		}
+
+		AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
+		if (!assets)
+		{
+			return nullptr;
+		}
+
+		const auto [entry, inserted] = trailPipelines.try_emplace(format);
+		auto& pipeline = entry->second;
+		if (!inserted)
+		{
+			return pipeline ? &*pipeline : nullptr;
+		}
+
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/Trail.vert.cso");
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/Trail.frag.cso");
+		if (!vertex || !pixel)
+		{
+			LOG_ERROR("트레일 셰이더를 불러오지 못했습니다.");
+			return nullptr;
+		}
+
+		auto description = vertex->CreatePipelineDescription(format);
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.PS = pixel->GetGPUShader().GetD3DBytecode();
+
+		auto created = device->CreateGraphicsPipeline(description);
+		if (!created)
+		{
+			LOG_ERROR("트레일 파이프라인을 생성하지 못했습니다: {}", created.error());
+			return nullptr;
+		}
+
+		return &pipeline.emplace(std::move(*created));
+	}
+
 	void RenderSubsystem::OnShutdown([[maybe_unused]] SystemContext& context)
 	{
 		onRender.Clear();
@@ -956,6 +998,7 @@ namespace TUK
 		swapChains.clear();
 		commandBuffer.reset();
 		meshDecalPipeline.reset();
+		trailPipelines.clear();
 		directionalShadowTarget.reset();
 		fence.reset();
 		device.reset();
