@@ -1,0 +1,917 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{718a8666-c0f9-43c4-8712-7b8c26d1f65b}</ProjectGuid>
+    <RootNamespace>Homework62026111320261211</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <ExternalLinkage Condition="'$(ExternalLinkage)'==''">Dynamic</ExternalLinkage>
+    <ExternalArchitecture Condition="'$(Platform)'=='Win32'">x86</ExternalArchitecture>
+    <ExternalArchitecture Condition="'$(Platform)'=='x64'">x64</ExternalArchitecture>
+    <ExternalTriplet>$(ExternalArchitecture)-windows</ExternalTriplet>
+    <ExternalTriplet Condition="'$(ExternalLinkage)'=='Static'">$(ExternalArchitecture)-windows-static</ExternalTriplet>
+    <ExternalInclude>$(ProjectDir)External\Includes</ExternalInclude>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(SolutionDir)Out\$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)Intermediate\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Precompiled.hpp</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Sources;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /Zc:preprocessor %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ExternalInclude);$(ExternalInclude)\directxmath;$(ExternalInclude)\directx;$(ExternalInclude)\directxtk12;$(ExternalInclude)\directxtex;$(ExternalInclude)\directxmesh;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions Condition="'$(ExternalLinkage)'=='Dynamic'">DIRECTX_TOOLKIT_IMPORT;DIRECTX_TEX_IMPORT;DIRECTX_MESH_IMPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary Condition="'$(ExternalLinkage)'=='Static' and '$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(ExternalLinkage)'=='Static' and '$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(ProjectDir)External\Libraries\$(ExternalTriplet)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>ole32.lib;windowscodecs.lib;dxcompiler.lib;d3d12.lib;dxgi.lib;DirectXTK12.lib;DirectXTex.lib;DirectXMesh.lib;DirectX-Headers.lib;DirectX-Guids.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ExternalInclude)\directx-dxc;$(ExternalInclude)\gameinput;$(ExternalInclude)\xaudio2redist;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>gameinput.lib;xaudio2_9redist.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(ExternalLinkage)'=='Dynamic'">xapobaseredist_md.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(ExternalLinkage)'=='Static'">xapobaseredist.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <Target Name="CopyXAudio2RedistBinary" AfterTargets="Build" Condition="'$(Platform)'=='x64'">
+    <Copy SourceFiles="$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\xaudio2_9redist.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyDXCBinaries" AfterTargets="Build">
+    <Copy Condition="'$(Platform)'=='x64'" SourceFiles="$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\dxcompiler.dll;$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\dxil.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(Platform)'=='Win32'" SourceFiles="$(WindowsSdkDir)bin\$(TargetPlatformVersion)\$(ExternalArchitecture)\dxcompiler.dll;$(WindowsSdkDir)bin\$(TargetPlatformVersion)\$(ExternalArchitecture)\dxil.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyDirectXLibraryBinaries" AfterTargets="Build" Condition="'$(ExternalLinkage)'=='Dynamic'">
+    <Copy SourceFiles="$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\DirectXTK12.dll;$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\DirectXTex.dll;$(ProjectDir)External\Binaries\$(ExternalTriplet)\$(Configuration)\DirectXMesh.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <ClInclude Include="Sources\Framework\Core\BinaryReader.hpp" />
+    <ClInclude Include="Sources\Framework\Content\BitmapFontAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\BitmapFontAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AnimationClip.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AnimationClipImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AnimationCurve.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AnimationPlayback.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AnimatorController.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUComputePipeline.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\LightBase.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\PointLight.hpp" />
+    <ClInclude Include="Sources\Framework\Actors.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\ComponentBase.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Actor.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Character.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Transform.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldBase.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\WorldSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Physics.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AssetPath.hpp" />
+    <ClInclude Include="Sources\Framework\Content.hpp" />
+    <ClInclude Include="Sources\Framework\Core.hpp" />
+    <ClInclude Include="Sources\Framework\Utilities\OptionParams.hpp" />
+    <ClInclude Include="Sources\Framework\Utilities\Random.hpp" />
+    <ClInclude Include="Sources\Framework\Core\App.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Assert.hpp" />
+    <ClInclude Include="Sources\Framework\Core\AppSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Types.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Delegate.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Engine.hpp" />
+    <ClInclude Include="Sources\Framework\Core\EngineSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Logger.hpp" />
+    <ClInclude Include="Sources\Framework\Core\PluginBase.hpp" />
+    <ClInclude Include="Sources\Framework\Core\Subsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Core\SystemContext.hpp" />
+    <ClInclude Include="Sources\Framework\Core\System.hpp" />
+    <ClInclude Include="Sources\Framework\Core\SystemStatus.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\BillboardRenderer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\ParticleRenderer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\ParticleSimulator.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\MeshRenderer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\SkyboxRenderer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\Camera.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\DirectionalLight.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUCommandBuffer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUDevice.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUSwapChain.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUTarget.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUTexture2D.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\RenderPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\RenderSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUBuffer.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUResource.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUFence.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUGraphicsPipeline.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUMesh.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUShader.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\GPUConstants.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\MeshVertex.hpp" />
+    <ClInclude Include="Sources\Framework\Math.hpp" />
+    <ClInclude Include="Sources\Framework\Math\BoundingBox.hpp" />
+    <ClInclude Include="Sources\Framework\Math\BoundingFrustum.hpp" />
+    <ClInclude Include="Sources\Framework\Math\BoundingOrientedBox.hpp" />
+    <ClInclude Include="Sources\Framework\Math\BoundingSphere.hpp" />
+    <ClInclude Include="Sources\Framework\Math\CollisionTypes.hpp" />
+    <ClInclude Include="Sources\Framework\Math\ColorRGB.hpp" />
+    <ClInclude Include="Sources\Framework\Math\ColorRGBA.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Mathf.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Matrix4x4.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Quaternion.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Vector2D.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Vector3D.hpp" />
+    <ClInclude Include="Sources\Framework\Math\Vector4D.hpp" />
+    <ClInclude Include="Sources\Framework\Platform.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\Display.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\DisplayEvents.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\DisplayOptions.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\Event.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\EventSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputStates.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputAction.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputEvents.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputProvider.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\InputSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\PlatformPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Platform\TimeSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Content\CubemapAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\CubemapAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\TextureAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\TextureAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\UI.hpp" />
+    <ClInclude Include="Sources\Framework\Utilities.hpp" />
+    <ClInclude Include="Sources\Framework\UI\ButtonUI.hpp" />
+    <ClInclude Include="Sources\Framework\UI\ImageView.hpp" />
+    <ClInclude Include="Sources\Framework\UI\ImageWidget.hpp" />
+    <ClInclude Include="Sources\Framework\UI\RectTransform.hpp" />
+    <ClInclude Include="Sources\Framework\UI\TextWidget.hpp" />
+    <ClInclude Include="Sources\Framework\UI\UIElement.hpp" />
+    <ClInclude Include="Sources\Framework\UI\Widget.hpp" />
+    <ClInclude Include="Sources\Framework\UI\TextView.hpp" />
+    <ClInclude Include="Sources\Game\Actors\CameraActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\DirectionalLightActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\ParticleEffectActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\SkyboxActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\TankCharacter.hpp" />
+    <ClInclude Include="Sources\Game\Actors\TerrainActor.hpp" />
+    <ClInclude Include="Sources\Game\Actors\EnemyJet.hpp" />
+    <ClInclude Include="Sources\Game\Actors\EnemyTank.hpp" />
+    <ClInclude Include="Sources\Game\Actors\PlayerJet.hpp" />
+    <ClInclude Include="Sources\Game\Actors\PlayerTank.hpp" />
+    <ClInclude Include="Sources\Game\Components\EnemyTankController.hpp" />
+    <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp" />
+    <ClInclude Include="Sources\Game\Components\PlayerAfterimage.hpp" />
+    <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp" />
+    <ClInclude Include="Sources\Game\Components\AutoRepairComponent.hpp" />
+    <ClInclude Include="Sources\Game\Components\AutoRotateComponent.hpp" />
+    <ClInclude Include="Sources\Game\Components\MinimapCameraController.hpp" />
+    <ClInclude Include="Sources\Game\Components\BuildingCollisionResolver.hpp" />
+    <ClInclude Include="Sources\Game\Components\DamageSmokeEmitter.hpp" />
+    <ClInclude Include="Sources\Game\Components\HealthComponent.hpp" />
+    <ClInclude Include="Sources\Game\Components\TerrainDecalTrail.hpp" />
+    <ClInclude Include="Sources\Game\Components\JetControllerBase.hpp" />
+    <ClInclude Include="Sources\Game\Components\TargetTracker.hpp" />
+    <ClInclude Include="Sources\Game\Components\PlayerJetController.hpp" />
+    <ClInclude Include="Sources\Game\Components\PlayerTankController.hpp" />
+    <ClInclude Include="Sources\Game\Components\ExplosionEffect.hpp" />
+    <ClInclude Include="Sources\Framework\Graphics\DecalProjector.hpp" />
+    <ClInclude Include="Sources\Game\Components\ProjectileController.hpp" />
+    <ClInclude Include="Sources\Game\Components\TankControllerBase.hpp" />
+    <ClInclude Include="Sources\Game\Core\MyEngine.hpp" />
+    <ClInclude Include="Sources\Game\Core\MyGame.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_ResultBase.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_LevelClear.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_LevelFail.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_LevelBase.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_LevelGrass.hpp" />
+    <ClInclude Include="Sources\Game\UI\BaseTransition.hpp" />
+    <ClInclude Include="Sources\Game\UI\HudGaugeActor.hpp" />
+    <ClInclude Include="Sources\Game\UI\Transition.hpp" />
+    <ClInclude Include="Sources\Game\UI\WorldTransition.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_LevelRock.hpp" />
+    <ClInclude Include="Sources\Framework\Content\Asset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AssetPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Content\AssetSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Content\MaterialAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\MaterialAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\MeshAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\MeshAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\ModelAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\ModelAssetImporter.hpp" />
+    <ClInclude Include="Sources\Framework\Content\ShaderAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\ShaderAssetImporter.hpp" />
+    <ClInclude Include="Sources\Game\Worlds\World_Title.hpp" />
+    <ClInclude Include="Sources\Resources.hpp" />
+    <ClInclude Include="Sources\Precompiled.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Terrain.hpp" />
+    <ClInclude Include="Sources\Framework\Actors\Animator.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\Collider.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\BoxCollider.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\PhysicsPlugin.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\PhysicsSubsystem.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\PhysicsTypes.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\SphereCollider.hpp" />
+    <ClInclude Include="Sources\Framework\Physics\TerrainCollider.hpp" />
+    <ClInclude Include="Sources\Framework\Content\TerrainAsset.hpp" />
+    <ClInclude Include="Sources\Framework\Content\TerrainAssetImporter.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Sources\Framework\Content\BitmapFontAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\AnimationClipImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\AnimatorController.cpp" />
+    <ClCompile Include="Sources\Framework\Core\App.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUComputePipeline.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Actor.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Character.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Transform.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\WorldBase.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\WorldSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Content\TextureAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\TextureAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\CubemapAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Core\BinaryReader.cpp" />
+    <ClCompile Include="Sources\Framework\Core\Engine.cpp" />
+    <ClCompile Include="Sources\Framework\Core\Logger.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\BillboardRenderer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\ParticleRenderer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\ParticleSimulator.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\MeshRenderer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\SkyboxRenderer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\Camera.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\DirectionalLight.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\LightBase.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\PointLight.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUCommandBuffer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUDevice.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUSwapChain.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\RenderPlugin.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\RenderSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUBuffer.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUFence.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\GPUMesh.cpp" />
+    <ClCompile Include="Sources\Framework\Math\BoundingBox.cpp" />
+    <ClCompile Include="Sources\Framework\Math\BoundingFrustum.cpp" />
+    <ClCompile Include="Sources\Framework\Math\BoundingOrientedBox.cpp" />
+    <ClCompile Include="Sources\Framework\Math\BoundingSphere.cpp" />
+    <ClCompile Include="Sources\Framework\Math\ColorRGB.cpp" />
+    <ClCompile Include="Sources\Framework\Math\ColorRGBA.cpp" />
+    <ClCompile Include="Sources\Framework\Math\Matrix4x4.cpp" />
+    <ClCompile Include="Sources\Framework\Math\Quaternion.cpp" />
+    <ClCompile Include="Sources\Framework\Math\Vector2D.cpp" />
+    <ClCompile Include="Sources\Framework\Math\Vector3D.cpp" />
+    <ClCompile Include="Sources\Framework\Math\Vector4D.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\Display.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\DisplaySubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\EventSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\InputPlugin.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\InputSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\PlatformPlugin.cpp" />
+    <ClCompile Include="Sources\Framework\Platform\TimeSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Content\AssetPlugin.cpp" />
+    <ClCompile Include="Sources\Framework\Content\AssetSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Content\MaterialAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\MaterialAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\MeshAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\MeshAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\ModelAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\ModelAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\Content\ShaderAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\ShaderAssetImporter.cpp" />
+    <ClCompile Include="Sources\Framework\UI\ButtonUI.cpp" />
+    <ClCompile Include="Sources\Framework\Utilities\Random.cpp" />
+    <ClCompile Include="Sources\Framework\UI\ImageView.cpp" />
+    <ClCompile Include="Sources\Framework\UI\ImageWidget.cpp" />
+    <ClCompile Include="Sources\Framework\UI\RectTransform.cpp" />
+    <ClCompile Include="Sources\Framework\UI\TextWidget.cpp" />
+    <ClCompile Include="Sources\Framework\UI\UIElement.cpp" />
+    <ClCompile Include="Sources\Framework\UI\Widget.cpp" />
+    <ClCompile Include="Sources\Framework\UI\TextView.cpp" />
+    <ClCompile Include="Sources\Game\Actors\CameraActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\DirectionalLightActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\ParticleEffectActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\SkyboxActor.cpp" />
+    <ClCompile Include="Sources\Game\Actors\TankCharacter.cpp" />
+    <ClCompile Include="Sources\Game\Actors\TerrainActor.cpp" />
+    <ClCompile Include="Sources\Game\Components\AutoRepairComponent.cpp" />
+    <ClCompile Include="Sources\Game\Components\AutoRotateComponent.cpp" />
+    <ClCompile Include="Sources\Game\Components\MinimapCameraController.cpp" />
+    <ClCompile Include="Sources\Game\Components\BuildingCollisionResolver.cpp" />
+    <ClCompile Include="Sources\Game\Components\DamageSmokeEmitter.cpp" />
+    <ClCompile Include="Sources\Game\Components\TerrainDecalTrail.cpp" />
+    <ClCompile Include="Sources\Game\Actors\EnemyJet.cpp" />
+    <ClCompile Include="Sources\Game\Actors\EnemyTank.cpp" />
+    <ClCompile Include="Sources\Game\Actors\PlayerJet.cpp" />
+    <ClCompile Include="Sources\Game\Actors\PlayerTank.cpp" />
+    <ClCompile Include="Sources\Game\Components\TankControllerBase.cpp" />
+    <ClCompile Include="Sources\Game\Components\EnemyTankController.cpp" />
+    <ClCompile Include="Sources\Game\Components\PlayerCameraController.cpp" />
+    <ClCompile Include="Sources\Game\Components\PlayerAfterimage.cpp" />
+    <ClCompile Include="Sources\Game\Components\EnemyJetController.cpp" />
+    <ClCompile Include="Sources\Game\Components\JetControllerBase.cpp" />
+    <ClCompile Include="Sources\Game\Components\TargetTracker.cpp" />
+    <ClCompile Include="Sources\Game\Components\PlayerJetController.cpp" />
+    <ClCompile Include="Sources\Game\Components\PlayerTankController.cpp" />
+    <ClCompile Include="Sources\Game\Components\ExplosionEffect.cpp" />
+    <ClCompile Include="Sources\Framework\Graphics\DecalProjector.cpp" />
+    <ClCompile Include="Sources\Game\Components\ProjectileController.cpp" />
+    <ClCompile Include="Sources\Game\Core\MyEngine.cpp" />
+    <ClCompile Include="Sources\Game\Core\MyGame.cpp" />
+    <ClCompile Include="Sources\Game\Main.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_ResultBase.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_LevelClear.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_LevelFail.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_LevelBase.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_LevelGrass.cpp" />
+    <ClCompile Include="Sources\Game\UI\BaseTransition.cpp" />
+    <ClCompile Include="Sources\Game\UI\HudGaugeActor.cpp" />
+    <ClCompile Include="Sources\Game\UI\Transition.cpp" />
+    <ClCompile Include="Sources\Game\UI\WorldTransition.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_LevelRock.cpp" />
+    <ClCompile Include="Sources\Game\Worlds\World_Title.cpp" />
+    <ClCompile Include="Sources\Precompiled.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Terrain.cpp" />
+    <ClCompile Include="Sources\Framework\Actors\Animator.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\Collider.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\BoxCollider.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\PhysicsPlugin.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\PhysicsSubsystem.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\SphereCollider.cpp" />
+    <ClCompile Include="Sources\Framework\Physics\TerrainCollider.cpp" />
+    <ClCompile Include="Sources\Framework\Content\TerrainAsset.cpp" />
+    <ClCompile Include="Sources\Framework\Content\TerrainAssetImporter.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Content\Homework #6(2026.11-13 ~ 2026.12.11).rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Content\Icon\Homework #6%282026.11-13 ~ 2026.12.11%29.ico" />
+    <Image Include="Content\Textures\Title.dds" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Sources\Framework\Platform\DisplaySubsystem.hpp" />
+  </ItemGroup>
+  <PropertyGroup>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeAsset Include="Content\Models\**\*.tukmodel;Content\Meshes\**\*.tukmesh;Content\Materials\**\*.tukmat;Content\Textures\**\*.dds;Content\Fonts\**\*.tukfont;Content\Fonts\**\*.dds;Content\Animations\**\*.tukanim;Content\Cubemaps\**\*.dds;Content\Terrains\**\*.tukterrain" />
+  </ItemGroup>
+  <Target Name="CopyRuntimeAsset" AfterTargets="Build">
+    <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(Identity)')" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <None Include="Content\Meshes\Apartment_LOD1.tukmesh" />
+    <None Include="Content\Meshes\Apartment_LOD2.tukmesh" />
+    <None Include="Content\Meshes\BrickOffice_LOD1.tukmesh" />
+    <None Include="Content\Meshes\BrickOffice_LOD2.tukmesh" />
+    <None Include="Content\Meshes\BroadcastTower_LOD1.tukmesh" />
+    <None Include="Content\Meshes\BroadcastTower_LOD2.tukmesh" />
+    <None Include="Content\Meshes\Depot_LOD1.tukmesh" />
+    <None Include="Content\Meshes\Depot_LOD2.tukmesh" />
+    <None Include="Content\Meshes\SlabOffice_LOD1.tukmesh" />
+    <None Include="Content\Meshes\SlabOffice_LOD2.tukmesh" />
+    <None Include="Content\Meshes\Workshop_LOD1.tukmesh" />
+    <None Include="Content\Meshes\Workshop_LOD2.tukmesh" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\Lit.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\LitInput.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\TitleTerrain.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\LitInput.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\TessellationHull.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T vs_6_0 -E TessellationVS $src -Fo (Join-Path $outDir '%(Filename).vert.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; &amp; $dxc -nologo -T hs_6_0 -E TessellationHS $src -Fo (Join-Path $outDir '%(Filename).hull.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $meta = Get-Content -LiteralPath $src | ForEach-Object { if ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $Matches[1] + '=' + $Matches[2] } }; [System.IO.File]::WriteAllLines((Join-Path $outDir '%(Filename).meta'), [string[]]@($meta), [System.Text.UTF8Encoding]::new($false));"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\LitInput.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).hull.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TessellationMesh.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T ds_6_0 -E MeshDS $src -Fo (Join-Path $outDir '%(Filename).domain.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\LitInput.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).domain.cso</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TessellationTerrain.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; &amp; $dxc -nologo -T ds_6_0 -E TerrainDS $src -Fo (Join-Path $outDir '%(Filename).domain.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\TessellationPatch.hlsli;$(ProjectDir)Content\Shaders\LitInput.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).domain.cso</Outputs>
+    </CustomBuild>
+    <None Include="Content\Shaders\LitInput.hlsli" />
+    <None Include="Content\Shaders\TessellationPatch.hlsli" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\DecalTerrain.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DecalMesh.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Skybox.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <None Include="Content\Shaders\ParticlesCommon.hlsli" />
+    <CustomBuild Include="Content\Shaders\ParticlesSimulation.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+compute\s+(\S+)') { &amp; $dxc -nologo -T cs_6_0 -E $Matches[1] $src -Fo (Join-Path $outDir '%(Filename).comp.cso'); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } }"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\ParticlesCommon.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).comp.cso</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesUnlit.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\ParticlesCommon.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesLit.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\ParticlesCommon.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesSprite.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <AdditionalInputs>$(ProjectDir)Content\Shaders\ParticlesCommon.hlsli;%(AdditionalInputs)</AdditionalInputs>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\Billboard.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; geometry = @{ profile = 'gs_6_0'; ext = 'geom' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|geometry|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).geom.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DebugLine.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <ExcludedFromBuild Condition="'$(Configuration)' != 'Debug'">true</ExcludedFromBuild>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DebugWireframe.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <ExcludedFromBuild Condition="'$(Configuration)' != 'Debug'">true</ExcludedFromBuild>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\UIDebug.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\UIDefault.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\FullscreenColor.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\EdgeBlur.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\MinimapBorderShadow.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="Content\Shaders\UIText.hlsl">
+      <FileType>Document</FileType>
+      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
+      <Message>Compiling %(Filename)%(Extension)</Message>
+      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Fonts\BMDOHYEON_0.dds" />
+    <None Include="Content\Fonts\BMDOHYEON_ttf.tukfont" />
+    <None Include="Content\Fonts\BMDOHYEON_ttf_0.dds" />
+    <None Include="Content\Fonts\BMEuljiro10yearslater 1.tukfont" />
+    <None Include="Content\Fonts\BMEuljiro10yearslater 1_0.dds" />
+    <None Include="Content\Fonts\BMEuljiro10yearslater.tukfont" />
+    <None Include="Content\Fonts\BMEuljiro10yearslater_0.dds" />
+    <None Include="Content\Fonts\BMEuljirooraeorae.tukfont" />
+    <None Include="Content\Fonts\BMEuljirooraeorae_0.dds" />
+    <None Include="Content\Fonts\BMEULJIROTTF.tukfont" />
+    <None Include="Content\Fonts\BMEULJIROTTF_0.dds" />
+    <None Include="Content\Fonts\BMHANNA_11yrs_0.dds" />
+    <None Include="Content\Fonts\BMHANNA_11yrs_ttf.tukfont" />
+    <None Include="Content\Fonts\BMHANNA_11yrs_ttf_0.dds" />
+    <None Include="Content\Fonts\BMHANNAAir_0.dds" />
+    <None Include="Content\Fonts\BMHANNAAir_ttf.tukfont" />
+    <None Include="Content\Fonts\BMHANNAAir_ttf_0.dds" />
+    <None Include="Content\Fonts\BMHANNAPro.tukfont" />
+    <None Include="Content\Fonts\BMHANNAPro_0.dds" />
+    <None Include="Content\Fonts\BMJUA_0.dds" />
+    <None Include="Content\Fonts\BMJUA_ttf.tukfont" />
+    <None Include="Content\Fonts\BMJUA_ttf_0.dds" />
+    <None Include="Content\Fonts\BMKIRANGHAERANG-TTF.tukfont" />
+    <None Include="Content\Fonts\BMKIRANGHAERANG-TTF_0.dds" />
+    <None Include="Content\Fonts\BMKkubulimTTF.tukfont" />
+    <None Include="Content\Fonts\BMKkubulimTTF_0.dds" />
+    <None Include="Content\Fonts\BMYEONSUNG_0.dds" />
+    <None Include="Content\Fonts\BMYEONSUNG_ttf.tukfont" />
+    <None Include="Content\Fonts\BMYEONSUNG_ttf_0.dds" />
+    <None Include="Content\Materials\Billboard.tukmat" />
+    <None Include="Content\Materials\ImageUI.tukmat" />
+    <None Include="Content\Materials\TextUI.tukmat" />
+    <None Include="Content\Materials\Skybox.tukmat" />
+    <None Include="Content\Materials\TitleTerrain.tukmat" />
+    <None Include="Content\Terrains\Terrain_Title.tukterrain" />
+    <None Include="Content\Terrains\Terrain_LevelTank.tukterrain" />
+    <None Include="Content\Terrains\Terrain_LevelJet.tukterrain" />
+    <None Include="Sources\Framework\Content\Editor\TUKAnimationExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKAnimationExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKBinaryWriter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKCubemapExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKCubemapExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKFontExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKFontExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKMaterialExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKMaterialExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKMeshExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKMeshExporterWindow.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKModelExporter.cs" />
+    <None Include="Sources\Framework\Content\Editor\TUKModelExporterWindow.cs" />
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\DebugCollider.tukmat" />
+    <None Include="Content\Materials\DebugTerrainCollider.tukmat" />
+    <None Include="Content\Materials\DebugUI.tukmat" />
+    <None Include="Content\Materials\DebrisParticle.tukmat" />
+    <None Include="Content\Materials\ExplosionParticle.tukmat" />
+    <None Include="Content\Materials\Particle.tukmat" />
+    <None Include="Content\Materials\SmokeParticle.tukmat" />
+    <None Include="Content\Materials\TerrainDecal.tukmat" />
+    <None Include="Content\Materials\WorldTransition.tukmat" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\Bullets_M.tukmat" />
+    <None Include="Content\Meshes\SM_Bullet_01.tukmesh" />
+    <None Include="Content\Textures\Bullets_BaseColor.dds" />
+    <None Include="Content\Textures\crosshair-010.dds" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\BlueVehicle.tukmat" />
+    <None Include="Content\Materials\RedVehicle.tukmat" />
+    <None Include="Content\Meshes\RetroEnemyJet\Canopy.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\Engine.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\Fuselage.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\LeftIntake.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\LeftStabilizer.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\LeftWing.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\RightIntake.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\RightStabilizer.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\RightWing.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyJet\TailFin.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\GunBarrel.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\GunMantlet.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\Hull.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\LeftTrack.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\RightTrack.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyTank\Turret.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\Canopy.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\Fuselage.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\LeftEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\LeftIntake.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\LeftStabilizer.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\LeftTailFin.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\LeftWing.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\RightEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\RightIntake.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\RightStabilizer.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\RightTailFin.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerJet\RightWing.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\GunBarrel.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\GunMantlet.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\Hull.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\LeftTrack.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\RightTrack.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerTank\Turret.tukmesh" />
+    <None Include="Content\Models\RetroEnemyJet.tukmodel" />
+    <None Include="Content\Models\RetroEnemyTank.tukmodel" />
+    <None Include="Content\Models\RetroPlayerJet.tukmodel" />
+    <None Include="Content\Models\RetroPlayerTank.tukmodel" />
+    <None Include="Content\Textures\RetroForestGround_BaseColor.dds" />
+    <None Include="Content\Textures\RetroRockyGround_BaseColor.dds" />
+    <None Include="Content\Textures\BlueVehicle_BaseColor.dds" />
+    <None Include="Content\Textures\RedVehicle_BaseColor.dds" />
+    <None Include="Content\Textures\Vehicle_Mask.dds" />
+    <None Include="Content\Textures\Vehicle_MetallicSmoothness.dds" />
+    <None Include="Content\Textures\Vehicle_Normal.dds" />
+    <None Include="Content\Textures\Vehicle_Occlusion.dds" />
+    <None Include="Content\Textures\Vehicle_Roughness.dds" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Cubemaps\RetroDaySky.dds" />
+    <None Include="Content\Cubemaps\RetroCloudLayer.dds" />
+    <None Include="Content\Cubemaps\RetroNightSky.dds" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\RetroJetBullet.tukmat" />
+    <None Include="Content\Materials\RetroTankShell.tukmat" />
+    <None Include="Content\Meshes\RetroJetBullet.tukmesh" />
+    <None Include="Content\Meshes\RetroTankShell.tukmesh" />
+    <None Include="Content\Models\RetroJetBullet.tukmodel" />
+    <None Include="Content\Models\RetroTankShell.tukmodel" />
+    <None Include="Content\Textures\RetroProjectiles_BaseColor.dds" />
+    <None Include="Content\Textures\RetroProjectiles_Emissive.dds" />
+    <None Include="Content\Textures\RetroProjectiles_Mask.dds" />
+    <None Include="Content\Textures\RetroProjectiles_MetallicSmoothness.dds" />
+    <None Include="Content\Textures\RetroProjectiles_Normal.dds" />
+    <None Include="Content\Textures\RetroProjectiles_Occlusion.dds" />
+    <None Include="Content\Textures\RetroProjectiles_Roughness.dds" />
+    <None Include="Content\Textures\RetroDestructionScorch.dds" />
+    <None Include="Content\Textures\Explosion Fire and Smoke.dds" />
+    <None Include="Content\Textures\PSXExplosionIrregular.dds" />
+    <None Include="Content\Textures\RetroImpactScorch.dds" />
+    <None Include="Content\Textures\RetroTankTreadMark.dds" />
+    <None Include="Content\Materials\BlueHeli.tukmat" />
+    <None Include="Content\Materials\RedHeli.tukmat" />
+    <None Include="Content\Meshes\RetroPlayerHeli\Canopy.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\ChinGun.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\Fuselage.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\GunBarrel.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftRocketPod.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftSkid.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftStubWing.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\MainRotor.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\RightEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\RightRocketPod.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\RightSkid.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\RightStubWing.tukmesh" />
+    <None Include="Content\Meshes\RetroPlayerHeli\TailRotor.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\Canopy.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\Fuselage.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\GunBarrels.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftSkid.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftStubWing.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftTailFin.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftWeaponPod.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\MainRotorLower.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\MainRotorUpper.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\NoseCannon.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\RightEngine.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\RightSkid.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\RightStubWing.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\RightTailFin.tukmesh" />
+    <None Include="Content\Meshes\RetroEnemyHeli\RightWeaponPod.tukmesh" />
+    <None Include="Content\Models\RetroEnemyHeli.tukmodel" />
+    <None Include="Content\Models\RetroPlayerHeli.tukmodel" />
+    <None Include="Content\Textures\BlueHeli_BaseColor.dds" />
+    <None Include="Content\Textures\Heli_Mask.dds" />
+    <None Include="Content\Textures\Heli_MetallicSmoothness.dds" />
+    <None Include="Content\Textures\Heli_Normal.dds" />
+    <None Include="Content\Textures\Heli_Occlusion.dds" />
+    <None Include="Content\Textures\Heli_Roughness.dds" />
+    <None Include="Content\Textures\RedHeli_BaseColor.dds" />
+    <None Include="Content\Terrains\RetroTerrain_LevelJet.tukterrain" />
+    <None Include="Content\Terrains\RetroTerrain_LevelTank.tukterrain" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Textures\RetroGrassland_BaseColor.dds" />
+    <None Include="Content\Materials\RetroGrasslandTessellated.tukmat" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Textures\HelicopterMuzzleFlash.dds" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Animations\RetroEnemyHeli_RotorSpin.tukanim" />
+    <None Include="Content\Animations\RetroEnemyTank_FireRecoil.tukanim" />
+    <None Include="Content\Animations\RetroEnemyTank_Idle.tukanim" />
+    <None Include="Content\Animations\RetroEnemyTank_TrackDrive.tukanim" />
+    <None Include="Content\Animations\RetroPlayerHeli_RotorSpin.tukanim" />
+    <None Include="Content\Animations\RetroPlayerTank_FireRecoil.tukanim" />
+    <None Include="Content\Animations\RetroPlayerTank_Idle.tukanim" />
+    <None Include="Content\Animations\RetroPlayerTank_TrackDrive.tukanim" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Meshes\EnemyArmorShard_01.tukmesh" />
+    <None Include="Content\Meshes\EnemyArmorShard_02.tukmesh" />
+    <None Include="Content\Meshes\EnemyArmorShard_03.tukmesh" />
+    <None Include="Content\Textures\EnemyArmorDebris_BaseColor.dds" />
+    <None Include="Content\Textures\EnemyArmorDebris_Roughness.dds" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,1734 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Content">
+      <UniqueIdentifier>{c9abf943-ff0a-4081-a2e0-c79d422133e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Fonts">
+      <UniqueIdentifier>{61D37892-C59C-4059-AAF0-D03CE7DEB643}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Icon">
+      <UniqueIdentifier>{ce30deb5-0fa6-4819-8259-3de494e3b125}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Materials">
+      <UniqueIdentifier>{28E6E712-FDB8-49F2-9581-EAFA1E6A5871}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes">
+      <UniqueIdentifier>{87D33B37-9373-4C0E-A340-AFA17229B5CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Shaders">
+      <UniqueIdentifier>{ED90E0B9-7F4E-4103-9B7B-80DE416932BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Terrains">
+      <UniqueIdentifier>{1ef0298a-2cb8-4d91-b262-1798f9f276ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Textures">
+      <UniqueIdentifier>{FC6E692A-CA4E-4C51-B9B4-787CD8685414}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources">
+      <UniqueIdentifier>{d404648d-e0cf-4baa-8fac-57481c2802ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework">
+      <UniqueIdentifier>{e837df3f-3363-4211-9658-f3532933619a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Utilities">
+      <UniqueIdentifier>{17fdc2bb-4134-4678-8fdb-b58469bbc8db}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Core">
+      <UniqueIdentifier>{5EA6E942-B2E7-4D2A-898A-054D4397724A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Graphics">
+      <UniqueIdentifier>{1464633f-6db7-442e-968e-67c77d2bcbb2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Math">
+      <UniqueIdentifier>{8F2EC3C7-E445-449A-BC12-6FE36E8D0A85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Actors">
+      <UniqueIdentifier>{F9AA077E-A280-4C23-B731-C8F3986E182F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Physics">
+      <UniqueIdentifier>{7C9A4B2E-8D31-4F5A-9E12-6A8B3C4D5E6F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Platform">
+      <UniqueIdentifier>{A3A8B3C7-A5E7-4C30-8ED3-2C45E3F08021}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Content">
+      <UniqueIdentifier>{A0E6F22E-0CBF-4C2B-987C-7FF11B282A72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\Content\Editor">
+      <UniqueIdentifier>{1b8c3dfa-3e34-471d-8107-b91b31234be9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Framework\UI">
+      <UniqueIdentifier>{3ecb780f-ddc0-4d0e-9fee-0ba4b762e6ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game">
+      <UniqueIdentifier>{b4a5aea1-254d-4503-bc15-32b43ddd36ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game\Actors">
+      <UniqueIdentifier>{88fa96d9-d6a9-4a58-8953-17805557c51b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game\Components">
+      <UniqueIdentifier>{60b77e23-16ed-4f8a-b7c8-a8613607197a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game\Core">
+      <UniqueIdentifier>{ef4c2b3b-f671-4f6f-a4b5-a4b4e1eaa823}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game\Worlds">
+      <UniqueIdentifier>{9A98B935-C06F-48B3-A38A-CB795E409464}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Game\UI">
+      <UniqueIdentifier>{959dc655-7c02-4949-b3b0-96d97d389143}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Sources\Framework\Core.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Utilities\OptionParams.hpp">
+      <Filter>Sources\Framework\Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Utilities\Random.hpp">
+      <Filter>Sources\Framework\Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\App.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\AppSubsystem.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Assert.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\BinaryReader.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Types.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Delegate.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Engine.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\EngineSubsystem.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Logger.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\PluginBase.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\Subsystem.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\SystemContext.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\System.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Core\SystemStatus.hpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\Camera.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\DirectionalLight.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUBuffer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUResource.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUCommandBuffer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUComputePipeline.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUConstants.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUDevice.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUFence.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUGraphicsPipeline.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUMesh.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUShader.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUSwapChain.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUTarget.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\GPUTexture2D.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\MeshRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\MeshVertex.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\RenderPlugin.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\RenderSubsystem.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\ParticleRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\ParticleSimulator.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\BillboardRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\SkyboxRenderer.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\BoundingBox.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\BoundingFrustum.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\BoundingOrientedBox.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\BoundingSphere.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\CollisionTypes.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\ColorRGB.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\ColorRGBA.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Mathf.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Matrix4x4.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Quaternion.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Vector2D.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Vector3D.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Math\Vector4D.hpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\ComponentBase.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\Actor.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\Character.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\WorldBase.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\WorldPlugin.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\WorldSubsystem.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\Terrain.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\Animator.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Actors\Transform.hpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\BoxCollider.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\Collider.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\PhysicsPlugin.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\PhysicsSubsystem.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\PhysicsTypes.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\SphereCollider.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Physics\TerrainCollider.hpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\Display.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\DisplayEvents.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\DisplayOptions.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\DisplaySubsystem.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\Event.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\EventSubsystem.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputAction.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputEvents.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputPlugin.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputProvider.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputStates.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\InputSubsystem.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\PlatformPlugin.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Platform\TimeSubsystem.hpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AnimationClip.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AnimationClipImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AnimationCurve.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AnimationPlayback.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AnimatorController.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\Asset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AssetPlugin.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AssetSubsystem.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\BitmapFontAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\BitmapFontAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\CubemapAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\CubemapAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\MaterialAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\MaterialAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\MeshAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\MeshAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\ModelAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\ModelAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\AssetPath.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\ShaderAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\ShaderAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\TerrainAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\TerrainAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\TextureAsset.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Content\TextureAssetImporter.hpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Utilities.hpp">
+      <Filter>Sources\Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\ButtonUI.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\ImageView.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\ImageWidget.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\RectTransform.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\TextWidget.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\UIElement.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\Widget.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\UI\TextView.hpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\CameraActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\DirectionalLightActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\ParticleEffectActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\SkyboxActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\TankCharacter.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\TerrainActor.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\EnemyJet.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\EnemyTank.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\PlayerJet.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Actors\PlayerTank.hpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\EnemyTankController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\PlayerAfterimage.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\AutoRepairComponent.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\AutoRotateComponent.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\MinimapCameraController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\BuildingCollisionResolver.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\DamageSmokeEmitter.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\HealthComponent.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\TerrainDecalTrail.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\JetControllerBase.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\TargetTracker.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\PlayerJetController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\PlayerTankController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\DecalProjector.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\ExplosionEffect.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\ProjectileController.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Components\TankControllerBase.hpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Core\MyEngine.hpp">
+      <Filter>Sources\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Core\MyGame.hpp">
+      <Filter>Sources\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_ResultBase.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_LevelClear.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_LevelFail.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_LevelBase.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_LevelGrass.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_LevelRock.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\Worlds\World_Title.hpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\UI\BaseTransition.hpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\UI\WorldTransition.hpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\UI\HudGaugeActor.hpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Game\UI\Transition.hpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Precompiled.hpp">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Resources.hpp">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\LightBase.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Sources\Framework\Graphics\PointLight.hpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Sources\Framework\Core\App.cpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Core\BinaryReader.cpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Core\Engine.cpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Core\Logger.cpp">
+      <Filter>Sources\Framework\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\Camera.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\LightBase.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\PointLight.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\DirectionalLight.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUBuffer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUCommandBuffer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUDevice.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUFence.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUMesh.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUComputePipeline.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\GPUSwapChain.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\MeshRenderer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\RenderPlugin.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\RenderSubsystem.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\ParticleRenderer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\ParticleSimulator.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\BillboardRenderer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\SkyboxRenderer.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\BoundingBox.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\BoundingFrustum.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\BoundingOrientedBox.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\BoundingSphere.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\ColorRGB.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\ColorRGBA.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\Matrix4x4.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\Quaternion.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\Vector2D.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\Vector3D.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Math\Vector4D.cpp">
+      <Filter>Sources\Framework\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Actor.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Character.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\WorldBase.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\WorldSubsystem.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Terrain.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Animator.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Actors\Transform.cpp">
+      <Filter>Sources\Framework\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\BoxCollider.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\Collider.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\PhysicsPlugin.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\PhysicsSubsystem.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\SphereCollider.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Physics\TerrainCollider.cpp">
+      <Filter>Sources\Framework\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\Display.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\DisplaySubsystem.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\EventSubsystem.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\InputPlugin.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\InputSubsystem.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\PlatformPlugin.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Platform\TimeSubsystem.cpp">
+      <Filter>Sources\Framework\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\AnimationClipImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\AnimatorController.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\AssetPlugin.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\AssetSubsystem.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\BitmapFontAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\CubemapAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\MaterialAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\MaterialAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\MeshAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\MeshAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\ModelAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\ModelAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\ShaderAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\ShaderAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\TerrainAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\TerrainAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\TextureAsset.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Content\TextureAssetImporter.cpp">
+      <Filter>Sources\Framework\Content</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\ButtonUI.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Utilities\Random.cpp">
+      <Filter>Sources\Framework\Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\ImageView.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\ImageWidget.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\RectTransform.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\TextWidget.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\UIElement.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\Widget.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\UI\TextView.cpp">
+      <Filter>Sources\Framework\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\CameraActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\DirectionalLightActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\ParticleEffectActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\SkyboxActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\TankCharacter.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\TerrainActor.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\AutoRepairComponent.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\AutoRotateComponent.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\MinimapCameraController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\BuildingCollisionResolver.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\DamageSmokeEmitter.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\TerrainDecalTrail.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\EnemyJet.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\EnemyTank.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\PlayerJet.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Actors\PlayerTank.cpp">
+      <Filter>Sources\Game\Actors</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\TankControllerBase.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\EnemyTankController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\PlayerCameraController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\PlayerAfterimage.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\EnemyJetController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\JetControllerBase.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\TargetTracker.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\PlayerJetController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\PlayerTankController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Framework\Graphics\DecalProjector.cpp">
+      <Filter>Sources\Framework\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\ExplosionEffect.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Components\ProjectileController.cpp">
+      <Filter>Sources\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Core\MyEngine.cpp">
+      <Filter>Sources\Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Core\MyGame.cpp">
+      <Filter>Sources\Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Main.cpp">
+      <Filter>Sources\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_ResultBase.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_LevelClear.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_LevelFail.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_LevelBase.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_LevelGrass.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_LevelRock.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\Worlds\World_Title.cpp">
+      <Filter>Sources\Game\Worlds</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\UI\BaseTransition.cpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\UI\WorldTransition.cpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\UI\HudGaugeActor.cpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Game\UI\Transition.cpp">
+      <Filter>Sources\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Precompiled.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Content\Homework #6(2026.11-13 ~ 2026.12.11).rc">
+      <Filter>Content</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Content\Icon\Homework #6%282026.11-13 ~ 2026.12.11%29.ico">
+      <Filter>Content\Icon</Filter>
+    </Image>
+    <Image Include="Content\Textures\Title.dds">
+      <Filter>Content\Textures</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Shaders\ParticlesCommon.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+    <CustomBuild Include="Content\Shaders\ParticlesSimulation.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesSprite.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesLit.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DecalMesh.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DecalTerrain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\ParticlesUnlit.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Billboard.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DebugLine.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\DebugWireframe.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\UIDebug.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\UIDefault.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\FullscreenColor.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\EdgeBlur.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\MinimapBorderShadow.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Skybox.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TessellationHull.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TessellationMesh.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TessellationTerrain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\Lit.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\TitleTerrain.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\UIText.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Fonts\BMDOHYEON_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMDOHYEON_ttf_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMDOHYEON_ttf.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljiro10yearslater 1_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljiro10yearslater 1.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljiro10yearslater_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljiro10yearslater.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljirooraeorae_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEuljirooraeorae.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEULJIROTTF_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMEULJIROTTF.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNA_11yrs_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNA_11yrs_ttf_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNA_11yrs_ttf.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNAAir_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNAAir_ttf_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNAAir_ttf.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNAPro_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMHANNAPro.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMJUA_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMJUA_ttf_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMJUA_ttf.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMKIRANGHAERANG-TTF_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMKIRANGHAERANG-TTF.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMKkubulimTTF_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMKkubulimTTF.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMYEONSUNG_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMYEONSUNG_ttf_0.dds">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Fonts\BMYEONSUNG_ttf.tukfont">
+      <Filter>Content\Fonts</Filter>
+    </None>
+    <None Include="Content\Materials\ImageUI.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\Skybox.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\TitleTerrain.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\TextUI.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Terrains\Terrain_Title.tukterrain">
+      <Filter>Content\Terrains</Filter>
+    </None>
+    <None Include="Content\Terrains\Terrain_LevelTank.tukterrain">
+      <Filter>Content\Terrains</Filter>
+    </None>
+    <None Include="Content\Terrains\Terrain_LevelJet.tukterrain">
+      <Filter>Content\Terrains</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKAnimationExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKAnimationExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKBinaryWriter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKCubemapExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKCubemapExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKFontExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKFontExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKMaterialExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKMaterialExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKMeshExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKMeshExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKModelExporter.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Sources\Framework\Content\Editor\TUKModelExporterWindow.cs">
+      <Filter>Sources\Framework\Content\Editor</Filter>
+    </None>
+    <None Include="Content\Materials\Billboard.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Shaders\LitInput.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+    <None Include="Content\Shaders\TessellationPatch.hlsli">
+      <Filter>Content\Shaders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\DebugCollider.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\DebugTerrainCollider.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\DebugUI.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\DebrisParticle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\ExplosionParticle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\Particle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\SmokeParticle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\TerrainDecal.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\WorldTransition.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Materials\Bullets_M.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Meshes\SM_Bullet_01.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Textures\Bullets_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\crosshair-010.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Meshes\RetroEnemyJet">
+      <UniqueIdentifier>{9EFAE353-42BC-5274-86C6-BBD7F4412739}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroEnemyTank">
+      <UniqueIdentifier>{BCE6ED6D-5A65-584D-8D2D-49598BFE4E49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroPlayerJet">
+      <UniqueIdentifier>{8A364AC7-6742-506F-B032-5C6937CA0FB5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroPlayerTank">
+      <UniqueIdentifier>{8600B6AE-CDC4-5AAB-B501-666EAD3707E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Models">
+      <UniqueIdentifier>{312ACFBC-05B5-53F2-AA8C-759A44BB1774}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Materials\BlueVehicle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\RedVehicle.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\Engine.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\LeftIntake.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\LeftStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\LeftWing.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\RightIntake.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\RightStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\RightWing.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyJet\TailFin.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\GunBarrel.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\GunMantlet.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\Hull.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\LeftTrack.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\RightTrack.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyTank\Turret.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\LeftEngine.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\LeftIntake.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\LeftStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\LeftTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\LeftWing.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\RightEngine.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\RightIntake.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\RightStabilizer.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\RightTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerJet\RightWing.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerJet</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\GunBarrel.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\GunMantlet.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\Hull.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\LeftTrack.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\RightTrack.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerTank\Turret.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerTank</Filter>
+    </None>
+    <None Include="Content\Models\RetroEnemyJet.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Models\RetroEnemyTank.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Models\RetroPlayerJet.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Models\RetroPlayerTank.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Textures\RetroForestGround_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroRockyGround_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\BlueVehicle_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RedVehicle_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Vehicle_Mask.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Vehicle_MetallicSmoothness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Vehicle_Normal.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Vehicle_Occlusion.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Vehicle_Roughness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Cubemaps">
+      <UniqueIdentifier>{AEE98178-CC04-5E1A-ACAA-40B8C05FB123}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Cubemaps\RetroDaySky.dds">
+      <Filter>Content\Cubemaps</Filter>
+    </None>
+    <None Include="Content\Cubemaps\RetroCloudLayer.dds">
+      <Filter>Content\Cubemaps</Filter>
+    </None>
+    <None Include="Content\Cubemaps\RetroNightSky.dds">
+      <Filter>Content\Cubemaps</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Meshes\RetroPlayerHeli">
+      <UniqueIdentifier>{C68B18C2-7E6B-5367-81AB-6EEBAD0384B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Content\Meshes\RetroEnemyHeli">
+      <UniqueIdentifier>{7D03C615-1017-51B6-8D1A-55B76D73C018}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Materials\RetroJetBullet.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\RetroTankShell.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroJetBullet.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroTankShell.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Models\RetroJetBullet.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Models\RetroTankShell.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_Emissive.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_Mask.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_MetallicSmoothness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_Normal.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_Occlusion.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroProjectiles_Roughness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroDestructionScorch.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Explosion Fire and Smoke.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\PSXExplosionIrregular.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroImpactScorch.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RetroTankTreadMark.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Materials\BlueHeli.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Materials\RedHeli.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\ChinGun.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\GunBarrel.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftEngine.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftRocketPod.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftSkid.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\LeftStubWing.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\MainRotor.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\RightEngine.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\RightRocketPod.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\RightSkid.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\RightStubWing.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroPlayerHeli\TailRotor.tukmesh">
+      <Filter>Content\Meshes\RetroPlayerHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\Canopy.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\Fuselage.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\GunBarrels.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftEngine.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftSkid.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftStubWing.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\LeftWeaponPod.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\MainRotorLower.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\MainRotorUpper.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\NoseCannon.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\RightEngine.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\RightSkid.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\RightStubWing.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\RightTailFin.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Meshes\RetroEnemyHeli\RightWeaponPod.tukmesh">
+      <Filter>Content\Meshes\RetroEnemyHeli</Filter>
+    </None>
+    <None Include="Content\Models\RetroEnemyHeli.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Models\RetroPlayerHeli.tukmodel">
+      <Filter>Content\Models</Filter>
+    </None>
+    <None Include="Content\Textures\BlueHeli_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Heli_Mask.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Heli_MetallicSmoothness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Heli_Normal.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Heli_Occlusion.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\Heli_Roughness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\RedHeli_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Terrains\RetroTerrain_LevelJet.tukterrain">
+      <Filter>Content\Terrains</Filter>
+    </None>
+    <None Include="Content\Terrains\RetroTerrain_LevelTank.tukterrain">
+      <Filter>Content\Terrains</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Textures\RetroGrassland_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Materials\RetroGrasslandTessellated.tukmat">
+      <Filter>Content\Materials</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Textures\HelicopterMuzzleFlash.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Content\Animations">
+      <UniqueIdentifier>{A9F45B21-6E3D-4D5A-8B7C-4D3E1C8A9F02}</UniqueIdentifier>
+    </Filter>
+    <None Include="Content\Animations\RetroEnemyHeli_RotorSpin.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroEnemyTank_FireRecoil.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroEnemyTank_Idle.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroEnemyTank_TrackDrive.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroPlayerHeli_RotorSpin.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroPlayerTank_FireRecoil.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroPlayerTank_Idle.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+    <None Include="Content\Animations\RetroPlayerTank_TrackDrive.tukanim">
+      <Filter>Content\Animations</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Meshes\EnemyArmorShard_01.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\EnemyArmorShard_02.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\EnemyArmorShard_03.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Textures\EnemyArmorDebris_BaseColor.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\EnemyArmorDebris_Roughness.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Content\Meshes\Apartment_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\Apartment_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\BrickOffice_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\BrickOffice_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\BroadcastTower_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\BroadcastTower_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\Depot_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\Depot_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\SlabOffice_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\SlabOffice_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\Workshop_LOD1.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+    <None Include="Content\Meshes\Workshop_LOD2.tukmesh">
+      <Filter>Content\Meshes</Filter>
+    </None>
+  </ItemGroup>
+</Project>
