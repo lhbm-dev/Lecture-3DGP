@@ -178,9 +178,24 @@ private:
 	TUK::SkyboxRenderer* nightSkybox = nullptr;
 
 	/**
+	 * @brief 밤 전환 비율을 적용할 달 레이어.
+	 */
+	TUK::SkyboxRenderer* moonSkybox = nullptr;
+
+	/**
 	 * @brief 기체와 지형을 비추는 방향광.
 	 */
 	DirectionalLightActor* titleLight = nullptr;
+
+	/**
+	 * @brief 월드 공간에서 해를 향하는 단위 방향.
+	 */
+	TUK::Vector3D<TUK::F32> sunDirection;
+
+	/**
+	 * @brief 월드 공간에서 달을 향하는 단위 방향.
+	 */
+	TUK::Vector3D<TUK::F32> moonDirection;
 
 	/**
 	 * @brief 전차 전시 모델의 루트 변환.

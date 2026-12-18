@@ -19,7 +19,7 @@ void SkyboxActor::OnStart(SystemContext& context)
 
 	SetTag("Skybox");
 	GetTransform()->SetLocalPosition(Vector3D<F32>::GetZero());
-	GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(0.0f, initialYaw, 0.0f));
+	GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(initialPitch, initialYaw, 0.0f));
 
 	SkyboxRenderer* renderer = GetSkyboxRenderer();
 	if (!cubemapPath.empty())
@@ -40,7 +40,7 @@ void SkyboxActor::OnStart(SystemContext& context)
 			rotator = AddComponent<AutoRotateComponent>();
 		}
 
-		rotator->SetEulerAngles(Vector3D<F32>(0.0f, initialYaw, 0.0f));
+		rotator->SetEulerAngles(Vector3D<F32>(initialPitch, initialYaw, 0.0f));
 		rotator->SetAngularVelocity(Vector3D<F32>(0.0f, yawSpeed, 0.0f));
 		rotator->SetUseUnscaledTime(useUnscaledTime);
 	}
@@ -69,7 +69,13 @@ void SkyboxActor::SetMaterialPath(std::filesystem::path path)
 void SkyboxActor::SetInitialYaw(F32 value) noexcept
 {
 	initialYaw = value;
-	GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(0.0f, initialYaw, 0.0f));
+	GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(initialPitch, initialYaw, 0.0f));
+}
+
+void SkyboxActor::SetInitialPitch(F32 value) noexcept
+{
+	initialPitch = value;
+	GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(initialPitch, initialYaw, 0.0f));
 }
 
 void SkyboxActor::SetYawSpeed(F32 value) noexcept

@@ -12,6 +12,7 @@
 
 #include "../Actors/EnemyTank.hpp"
 #include "../Actors/PlayerTank.hpp"
+#include "../Actors/SkyboxActor.hpp"
 
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerTankController.hpp"
@@ -52,10 +53,11 @@ USize World_LevelRock::CreateLevel(const SystemContext& context)
 void World_LevelRock::CreateEnvironment(F32 groundHeight)
 {
 	CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
+	CreateSkybox("Skybox Sun", "Content/Cubemaps/RetroSunV2.dds");
 	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
 	CreateDirectionalLight(
 		groundHeight + 100.0f,
-		{ 55.0f, -45.0f, 0.0f },
+		-SkyboxActor::SUN_DIRECTION,
 		{ 1.0f, 0.98f, 0.92f, 1.0f },
 		1.2f,
 		{ 0.18f, 0.20f, 0.24f, 1.0f });

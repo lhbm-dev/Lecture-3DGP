@@ -11,6 +11,7 @@
 
 #include "../Actors/EnemyJet.hpp"
 #include "../Actors/PlayerJet.hpp"
+#include "../Actors/SkyboxActor.hpp"
 
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerJetController.hpp"
@@ -49,10 +50,11 @@ USize World_LevelGrass::CreateLevel(const SystemContext& context)
 void World_LevelGrass::CreateEnvironment(F32 groundHeight)
 {
 	CreateSkybox("Skybox Night", "Content/Cubemaps/RetroNightSky.dds");
+	CreateSkybox("Skybox Moon", "Content/Cubemaps/RetroMoon.dds");
 	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
 	CreateDirectionalLight(
 		groundHeight + 200.0f,
-		{ 65.0f, 135.0f, 0.0f },
+		-SkyboxActor::MOON_DIRECTION,
 		{ 0.65f, 0.78f, 1.0f, 1.0f },
 		0.8f,
 		{ 0.08f, 0.10f, 0.16f, 1.0f });

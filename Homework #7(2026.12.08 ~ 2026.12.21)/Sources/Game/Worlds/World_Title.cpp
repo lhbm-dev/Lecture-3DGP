@@ -74,13 +74,26 @@ void World_Title::CreateSkyboxes()
 	daySkybox->SetCubemapPath("Content/Cubemaps/RetroDaySky.dds");
 	daySkybox->SetInitialYaw(-36.0f);
 
+	SkyboxActor* sunActor = Instantiate<SkyboxActor>();
+	sunActor->SetName("Skybox Sun");
+	sunActor->SetCubemapPath("Content/Cubemaps/RetroSunV2.dds");
+	sunActor->SetInitialPitch(15.0f);
+	sunDirection = sunActor->GetTransform()->GetWorldRotation() * SkyboxActor::SUN_DIRECTION.GetNormalized();
+
 	SkyboxActor* nightActor = Instantiate<SkyboxActor>();
 	nightActor->SetName("Skybox Night");
 	nightActor->SetCubemapPath("Content/Cubemaps/RetroNightSky.dds");
 	nightActor->SetInitialYaw(48.0f);
 	nightSkybox = nightActor->GetSkyboxRenderer();
 
-	// 낮·밤 배경을 합성한 뒤 그 위에 자동 회전하는 구름을 그립니다.
+	SkyboxActor* moonActor = Instantiate<SkyboxActor>();
+	moonActor->SetName("Skybox Moon");
+	moonActor->SetCubemapPath("Content/Cubemaps/RetroMoon.dds");
+	moonActor->SetInitialPitch(15.0f);
+	moonDirection = moonActor->GetTransform()->GetWorldRotation() * SkyboxActor::MOON_DIRECTION.GetNormalized();
+	moonSkybox = moonActor->GetSkyboxRenderer();
+
+	// 낮 레이어 위에 밤 하늘과 달을 전환 비율로 합성하고 구름을 마지막에 그립니다.
 	SkyboxActor* cloudActor = Instantiate<SkyboxActor>();
 	cloudActor->SetName("Skybox Cloud");
 	cloudActor->SetCubemapPath("Content/Cubemaps/RetroCloudLayer.dds");
@@ -156,7 +169,7 @@ void World_Title::OnEnter(SystemContext& context)
 	titleLight = Instantiate<DirectionalLightActor>();
 	titleLight->SetName("Title Directional Light");
 	titleLight->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, 50.0f, 0.0f));
-	titleLight->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(40.0f, -12.0f, 0.0f));
+	titleLight->GetLight()->SetUseTransformRotation(false);
 
 	isAircraftSelected = false;
 	isAircraftVisible = false;
@@ -435,9 +448,12 @@ void World_Title::OnLateUpdate(SystemContext& context)
 void World_Title::ApplyEnvironment(F32 nightBlend)
 {
 	nightSkybox->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
+	moonSkybox->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
 	cloudSkybox->SetColor(ColorRGBA<F32>(1.0f - 0.60f * nightBlend, 1.0f - 0.52f * nightBlend, 1.0f - 0.36f * nightBlend, 1.0f));
 	terrainRenderer->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
 
+	// 방향광은 광원에서 장면으로 진행하므로 천체를 향하는 방향을 반전합니다.
+	titleLight->GetLight()->SetDirection(-Vector3D<F32>::Lerp(sunDirection, moonDirection, nightBlend));
 	titleLight->SetColor(ColorRGBA<F32>(1.0f - 0.28f * nightBlend, 1.0f - 0.14f * nightBlend, 1.0f, 1.0f));
 	titleLight->SetIntensity(1.0f - 0.50f * nightBlend);
 	titleLight->SetAmbientColor(ColorRGBA<F32>(0.24f - 0.09f * nightBlend, 0.24f - 0.06f * nightBlend, 0.29f, 1.0f));

@@ -11,6 +11,7 @@
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
 
 /**
  * @class SkyboxActor
@@ -19,6 +20,16 @@
 class SkyboxActor final : public TUK::Actor
 {
 public:
+	/**
+	 * @brief 해 큐브맵의 +Z 면에서 알파 가중 중심을 향하는 로컬 방향.
+	 */
+	inline static const TUK::Vector3D<TUK::F32> SUN_DIRECTION{ -0.301619f, 0.476966f, 1.0f };
+
+	/**
+	 * @brief 달 큐브맵의 +Z 면에서 알파 가중 중심을 향하는 로컬 방향.
+	 */
+	inline static const TUK::Vector3D<TUK::F32> MOON_DIRECTION{ 0.330908f, 0.555245f, 1.0f };
+
 	using TUK::Actor::Actor;
 
 	/**
@@ -52,6 +63,12 @@ public:
 	void SetInitialYaw(TUK::F32 value) noexcept;
 
 	/**
+	 * @brief 초기 X축 회전 각도(도)를 설정합니다.
+	 * @param[in] value 초기 X축 회전 각도(도)
+	 */
+	void SetInitialPitch(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 초당 Y축 자동 회전 속도(도)를 설정합니다.
 	 * @param[in] value 초당 Y축 회전 속도(도, 0이면 정지)
 	 */
@@ -78,6 +95,11 @@ private:
 	 * @brief 초기 Y축 회전 각도(도).
 	 */
 	TUK::F32 initialYaw = 0.0f;
+
+	/**
+	 * @brief 초기 X축 회전 각도(도).
+	 */
+	TUK::F32 initialPitch = 0.0f;
 
 	/**
 	 * @brief 초당 Y축 자동 회전 속도(도).

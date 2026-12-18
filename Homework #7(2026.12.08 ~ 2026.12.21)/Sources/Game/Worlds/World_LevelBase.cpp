@@ -748,7 +748,7 @@ void World_LevelBase::CreateSkybox(
 
 void World_LevelBase::CreateDirectionalLight(
 	F32                   height,
-	const Vector3D<F32>&  angles,
+	const Vector3D<F32>&  lightDirection,
 	const ColorRGBA<F32>& color,
 	F32                   intensity,
 	const ColorRGBA<F32>& ambientColor)
@@ -756,7 +756,9 @@ void World_LevelBase::CreateDirectionalLight(
 	DirectionalLightActor* lightActor = Instantiate<DirectionalLightActor>();
 	lightActor->SetName("Directional Light");
 	lightActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, height, 0.0f));
-	lightActor->GetTransform()->SetLocalRotation(Quaternion<F32>::Euler(angles));
+	DirectionalLight* light = lightActor->GetLight();
+	light->SetUseTransformRotation(false);
+	light->SetDirection(lightDirection);
 	lightActor->SetColor(color);
 	lightActor->SetIntensity(intensity);
 	lightActor->SetAmbientColor(ambientColor);

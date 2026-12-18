@@ -155,14 +155,14 @@ protected:
 	/**
 	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
 	 * @param[in] height 방향광 액터의 높이
-	 * @param[in] angles 방향광의 오일러 각도
+	 * @param[in] lightDirection 월드 공간에서 빛이 진행하는 방향
 	 * @param[in] color 직접광 색상
 	 * @param[in] intensity 직접광 세기
 	 * @param[in] ambientColor 주변광 색상
 	 */
 	void CreateDirectionalLight(
 		TUK::F32 height,
-		const TUK::Vector3D<TUK::F32>& angles,
+		const TUK::Vector3D<TUK::F32>& lightDirection,
 		const TUK::ColorRGBA<TUK::F32>& color,
 		TUK::F32 intensity,
 		const TUK::ColorRGBA<TUK::F32>& ambientColor);
