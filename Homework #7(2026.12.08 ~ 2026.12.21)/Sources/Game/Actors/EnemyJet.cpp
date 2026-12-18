@@ -62,7 +62,9 @@ void EnemyJet::OnStart(SystemContext& context)
 	Animator* animator = AddComponent<Animator>();
 	animator->SetController(&animatorController);
 
-	AddComponent<HealthComponent>()->InitializeHealth(MAX_HEALTH);
+	HealthComponent* health = AddComponent<HealthComponent>();
+	health->InitializeHealth(MAX_HEALTH);
+	health->SetCanDieFromDamage(false);
 	AddComponent<BuildingCollisionResolver>();
 
 	TargetTracker* targetTracker = AddComponent<TargetTracker>();
@@ -78,6 +80,7 @@ void EnemyJet::OnStart(SystemContext& context)
 	BoxCollider* collider = AddComponent<BoxCollider>();
 	collider->SetSize(Vector3D<F32>(11.0f, 5.0f, 12.0f));
 
-	AddComponent<DamageSmokeEmitter>();
+	DamageSmokeEmitter* smoke = AddComponent<DamageSmokeEmitter>();
+	smoke->SetLightSmokeHealthThreshold(EnemyJetController::GetCrashHealthThreshold(MAX_HEALTH));
 	NotifyComponentsReady();
 }

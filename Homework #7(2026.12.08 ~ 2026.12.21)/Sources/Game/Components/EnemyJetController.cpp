@@ -17,6 +17,7 @@
 
 #include "BuildingCollisionResolver.hpp"
 
+#include "HealthComponent.hpp"
 #include "ProjectileController.hpp"
 #include "TargetTracker.hpp"
 
@@ -25,6 +26,12 @@ using namespace TUK;
 EnemyJetController::EnemyJetController(Actor* owner) noexcept
 	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
 {
+}
+
+I32 EnemyJetController::GetCrashHealthThreshold(I32 maxHealth) noexcept
+{
+	constexpr I32 CRASH_HEALTH_PERCENT = 30;
+	return static_cast<I32>(static_cast<I64>(maxHealth) * CRASH_HEALTH_PERCENT / 100);
 }
 
 void EnemyJetController::OnStart(SystemContext&)
@@ -49,7 +56,13 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
-	const F32           deltaTime = timeSubsystem->GetDeltaTime();
+	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+	if (isCrashing || ShouldStartCrash())
+	{
+		UpdateCrash(context, deltaTime);
+		return;
+	}
+
 	const Vector3D<F32> position = transform->GetWorldPosition();
 	const Terrain*      terrain = GetTerrain();
 	const F32           altitudeCeiling = GetMaxAltitude();
@@ -221,6 +234,11 @@ void EnemyJetController::OnUpdate(SystemContext& context)
 
 void EnemyJetController::OnLateUpdate(SystemContext& context)
 {
+	if (isCrashing || ShouldStartCrash())
+	{
+		return;
+	}
+
 	const Transform*     transform = GetTransform();
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
@@ -288,6 +306,85 @@ const Terrain* EnemyJetController::GetTerrain() const noexcept
 	const Actor*   terrainActor = GetWorld()->FindActorByTag("Terrain");
 	const Terrain* terrain = terrainActor ? terrainActor->GetComponent<Terrain>() : nullptr;
 	return terrain && terrain->IsValid() ? terrain : nullptr;
+}
+
+bool EnemyJetController::ShouldStartCrash() const noexcept
+{
+	const HealthComponent* health = GetComponent<HealthComponent>();
+	return health && health->IsAlive() && health->GetHealth() <= GetCrashHealthThreshold(health->GetMaxHealth());
+}
+
+void EnemyJetController::UpdateCrash(SystemContext& context, F32 deltaTime)
+{
+	constexpr F32 LOSS_OF_CONTROL_DURATION = 1.5f;
+	constexpr F32 MAX_COLLISION_STEP = 1.0f / 60.0f;
+	constexpr F32 MAX_DESCENT_SPEED = 28.0f;
+	constexpr LayerMask CRASH_COLLISION_LAYERS =
+		LayerMask::FromLayer(BuildingCollisionResolver::TERRAIN_LAYER) |
+		LayerMask::FromLayer(BuildingCollisionResolver::BUILDING_LAYER);
+
+	if (!isCrashing)
+	{
+		isCrashing = true;
+		currentVelocity.SetY(std::min(0.0f, currentVelocity.GetY()));
+
+		if (Animator* animator = GetComponent<Animator>())
+		{
+			animator->SetBool("HasTarget", false);
+		}
+	}
+
+	Transform*              transform = GetTransform();
+	const BoxCollider*      collider = GetComponent<BoxCollider>();
+	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
+	const Terrain*          terrain = GetTerrain();
+	ASSERT_FMT(collider && physics, "적 헬기의 추락에 필요한 충돌체 또는 PhysicsSubsystem을 찾을 수 없습니다.");
+
+	// 한 프레임을 짧은 구간으로 나눠 낙하 중 건물이나 지형을 건너뛰는 거리를 줄입니다.
+	while (deltaTime > 0.0f)
+	{
+		const F32 step = std::min(deltaTime, MAX_COLLISION_STEP);
+		deltaTime -= step;
+		crashElapsed += step;
+
+		const F32 instability = std::min(crashElapsed / LOSS_OF_CONTROL_DURATION, 1.0f);
+		const F32 yawSpeed = Mathf::Lerp(18.0f, 105.0f, instability);
+		const F32 wobble = std::sin(crashElapsed * 7.0f);
+		yawDegrees = std::remainder(yawDegrees + strafeDirection * yawSpeed * step, 360.0f);
+
+		const F32 targetPitch = Mathf::Lerp(10.0f, 32.0f, instability) + wobble * 7.0f * instability;
+		const F32 targetRoll = strafeDirection * (Mathf::Lerp(18.0f, 55.0f, instability) + wobble * 15.0f * instability);
+		const F32 tiltBlend = 1.0f - std::exp(-TILT_SMOOTH_SPEED * step);
+		tiltPitchDegrees = Mathf::Lerp(tiltPitchDegrees, targetPitch, tiltBlend);
+		tiltRollDegrees = Mathf::Lerp(tiltRollDegrees, targetRoll, tiltBlend);
+
+		const Quaternion<F32> yawRotation = Quaternion<F32>::Euler(0.0f, yawDegrees, 0.0f);
+		const Quaternion<F32> tiltRotation = Quaternion<F32>::Euler(tiltPitchDegrees, 0.0f, tiltRollDegrees);
+		const Vector3D<F32>   driftVelocity = yawRotation * Vector3D<F32>(strafeDirection * 8.0f, 0.0f, 6.0f);
+		const F32             driftBlend = 1.0f - std::exp(-step);
+		const F32             fallAcceleration = Mathf::Lerp(4.0f, 17.0f, instability);
+		currentVelocity.SetX(Mathf::Lerp(currentVelocity.GetX(), driftVelocity.GetX(), driftBlend));
+		currentVelocity.SetY(std::max(-MAX_DESCENT_SPEED, currentVelocity.GetY() - fallAcceleration * step));
+		currentVelocity.SetZ(Mathf::Lerp(currentVelocity.GetZ(), driftVelocity.GetZ(), driftBlend));
+
+		const Vector3D<F32> nextPosition = transform->GetWorldPosition() + currentVelocity * step;
+		transform->SetWorldRotation(tiltRotation * yawRotation);
+		transform->SetWorldPosition(nextPosition);
+
+		const BoundingOrientedBox box = collider->GetWorldBox();
+		const bool                hitSurface = physics->CheckBox(
+			box.GetCenter(),
+			box.GetExtents(),
+			box.GetOrientation(),
+			CRASH_COLLISION_LAYERS);
+		const F32                 groundY = terrain ? terrain->SampleHeightAtWorldPosition(nextPosition) : 0.0f;
+
+		if (hitSurface || nextPosition.GetY() <= groundY)
+		{
+			GetComponent<HealthComponent>()->Kill();
+			return;
+		}
+	}
 }
 
 void EnemyJetController::SelectRandomDirection()

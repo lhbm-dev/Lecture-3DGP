@@ -33,7 +33,6 @@ void DamageSmokeEmitter::EmitSmokeAt(const Vector3D<F32>& position, SmokeEffectP
 
 void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
 {
-	constexpr I32 LIGHT_SMOKE_HEALTH = 15;
 	constexpr I32 HEAVY_SMOKE_HEALTH = 5;
 	constexpr F32 LIGHT_MAX_INTERVAL = 0.44f;
 	constexpr F32 LIGHT_MIN_INTERVAL = 0.26f;
@@ -42,7 +41,7 @@ void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
 	const HealthComponent* health = GetComponent<HealthComponent>();
 	const bool             shouldEmit =
 		health && health->IsAlive() && health->GetHealth() < health->GetMaxHealth() &&
-		health->GetHealth() <= LIGHT_SMOKE_HEALTH;
+		health->GetHealth() <= lightSmokeHealthThreshold;
 	if (!shouldEmit)
 	{
 		emissionProgress = 1.0f;
@@ -60,7 +59,7 @@ void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
 	F32        emissionInterval = HEAVY_EMISSION_INTERVAL;
 	if (!isHeavy)
 	{
-		const F32 lightRange = static_cast<F32>(LIGHT_SMOKE_HEALTH - HEAVY_SMOKE_HEALTH);
+		const F32 lightRange = static_cast<F32>(lightSmokeHealthThreshold - HEAVY_SMOKE_HEALTH);
 		const F32 ratio = std::clamp(static_cast<F32>(currentHealth - HEAVY_SMOKE_HEALTH) / lightRange, 0.0f, 1.0f);
 		emissionInterval = LIGHT_MIN_INTERVAL + (LIGHT_MAX_INTERVAL - LIGHT_MIN_INTERVAL) * ratio;
 	}
@@ -125,4 +124,9 @@ void DamageSmokeEmitter::OnLateUpdate(SystemContext& context)
 	const Vector3D<F32> position = transform->TransformPoint(localPosition);
 	EmitSmokeAt(position, preset, scaleFactor);
 	emissionProgress = 0.0f;
+}
+
+void DamageSmokeEmitter::SetLightSmokeHealthThreshold(I32 value) noexcept
+{
+	lightSmokeHealthThreshold = value;
 }

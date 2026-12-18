@@ -20,6 +20,13 @@ public:
 	explicit EnemyJetController(TUK::Actor* owner) noexcept;
 
 	/**
+	 * @brief 추락을 시작하는 체력 상한을 최대 체력의 30%로 계산합니다.
+	 * @param[in] maxHealth 적 헬기의 최대 체력
+	 * @return 추락을 시작하는 최대 현재 체력
+	 */
+	[[nodiscard]] static TUK::I32 GetCrashHealthThreshold(TUK::I32 maxHealth) noexcept;
+
+	/**
 	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
 	 */
 	void OnStart(TUK::SystemContext&) override;
@@ -208,6 +215,19 @@ private:
 	[[nodiscard]] const TUK::Terrain* GetTerrain() const noexcept;
 
 	/**
+	 * @brief 현재 체력이 추락 기준에 도달했는지 확인합니다.
+	 * @return 추락을 시작할 체력인지 여부
+	 */
+	[[nodiscard]] bool ShouldStartCrash() const noexcept;
+
+	/**
+	 * @brief 제어를 잃은 기체를 낙하시키고 지형이나 건물에 닿으면 파괴합니다.
+	 * @param[in,out] context 충돌 검사에 사용할 시스템 컨텍스트
+	 * @param[in] deltaTime 프레임 경과 시간(초)
+	 */
+	void UpdateCrash(TUK::SystemContext& context, TUK::F32 deltaTime);
+
+	/**
 	 * @brief 순찰 시 사용할 새 수평 비행 각도와 목표 고도를 선택합니다.
 	 */
 	void SelectRandomDirection();
@@ -293,6 +313,16 @@ private:
 	 * @brief 관성이 반영된 현재 월드 비행 속도.
 	 */
 	TUK::Vector3D<TUK::F32> currentVelocity{};
+
+	/**
+	 * @brief 기체가 제어를 잃고 추락 중인지 여부.
+	 */
+	bool isCrashing = false;
+
+	/**
+	 * @brief 제어를 잃은 뒤 경과한 시간(초).
+	 */
+	TUK::F32 crashElapsed = 0.0f;
 };
 
 inline TUK::F32 EnemyJetController::GetDirectionChangeInterval() const noexcept

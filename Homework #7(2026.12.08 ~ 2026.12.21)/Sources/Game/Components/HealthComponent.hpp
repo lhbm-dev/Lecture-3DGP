@@ -70,6 +70,13 @@ public:
 	void TakeDamage(TUK::I32 amount = 1) noexcept;
 
 	/**
+	 * @brief 피해로 체력이 0이 될 수 있는지 설정합니다.
+	 * @param[in] value 거짓이면 피해를 받아도 체력을 최소 1로 유지
+	 * @see Kill
+	 */
+	void SetCanDieFromDamage(bool value) noexcept;
+
+	/**
 	 * @brief 현재 체력을 즉시 0으로 만들고 사망 이벤트를 통지합니다.
 	 */
 	void Kill() noexcept;
@@ -113,6 +120,11 @@ private:
 	 * @brief 체력 변경 또는 사망 이벤트 통지 진행 여부.
 	 */
 	bool isNotifying = false;
+
+	/**
+	 * @brief 피해를 받아 체력이 0이 될 수 있는지 여부.
+	 */
+	bool canDieFromDamage = true;
 
 	/**
 	 * @brief 체력 값 변경 시 통지하는 이벤트.
@@ -179,8 +191,14 @@ inline void HealthComponent::TakeDamage(TUK::I32 amount) noexcept
 {
 	if (amount > 0)
 	{
-		SetHealth(health - amount);
+		const TUK::I32 MIN_HEALTH_AFTER_DAMAGE = canDieFromDamage ? 0 : 1;
+		SetHealth(std::max(MIN_HEALTH_AFTER_DAMAGE, health - amount));
 	}
+}
+
+inline void HealthComponent::SetCanDieFromDamage(bool value) noexcept
+{
+	canDieFromDamage = value;
 }
 
 inline void HealthComponent::Kill() noexcept
