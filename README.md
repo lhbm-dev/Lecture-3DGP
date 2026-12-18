@@ -12,4 +12,4 @@
 | 3번 과제 | [`project/homework-3`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-3) | O |
 | 4번 과제 | [`project/homework-4`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-4) | O |
 | 5번 과제 | [`project/homework-5`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-5) | O |
-| 6번 과제 | [`project/homework-6`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-6) | X |
+| 6번 과제 | [`project/homework-6`](https://github.com/lhbm-dev/Lecture-3DGP/tree/project/homework-6) | O |
