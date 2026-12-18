@@ -412,6 +412,7 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 		ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
 
 		stageTimeRemaining = std::max(0.0, stageTimeRemaining - time->GetDeltaTime());
+		UpdateCelestialEnvironment();
 	}
 
 	UpdateStageTimerHud(context);
@@ -553,6 +554,7 @@ void World_LevelBase::OnExit(SystemContext& context)
 	enemyRemainingDisplayRemaining = 0.0f;
 	minimapController = nullptr;
 	minimapShadowPipeline.reset();
+	celestialEnvironment.reset();
 	meshDecalProjector = nullptr;
 	impactScorchTexture = nullptr;
 	playerDestructionScorchTexture = nullptr;
@@ -763,7 +765,7 @@ PlayerCameraController* World_LevelBase::CreatePlayerCamera(F32 height)
 	return cameraActor->GetPlayerCameraController();
 }
 
-void World_LevelBase::CreateSkybox(
+SkyboxActor* World_LevelBase::CreateSkybox(
 	std::string_view name,
 	const std::filesystem::path& cubemapPath)
 {
@@ -774,24 +776,73 @@ void World_LevelBase::CreateSkybox(
 	skybox->SetInitialYaw(isCloudLayer ? INITIAL_CLOUD_YAW : 0.0f);
 	skybox->SetYawSpeed(isCloudLayer ? CLOUD_YAW_SPEED : 0.0f);
 	skybox->SetUseUnscaledTime(false);
+	return skybox;
 }
 
-void World_LevelBase::CreateDirectionalLight(
-	F32                   height,
-	const Vector3D<F32>&  lightDirection,
+void World_LevelBase::CreateCelestialEnvironment(
+	SkyboxActor* skybox,
+	SkyboxRenderer* transitionSky,
+	const Vector3D<F32>& localDirection,
+	const Vector3D<F32>& orbitCenter,
+	F32 orbitRadius,
 	const ColorRGBA<F32>& color,
-	F32                   intensity,
+	F32 intensity,
 	const ColorRGBA<F32>& ambientColor)
 {
-	DirectionalLightActor* lightActor = Instantiate<DirectionalLightActor>();
-	lightActor->SetName("Directional Light");
-	lightActor->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, height, 0.0f));
-	DirectionalLight* light = lightActor->GetLight();
-	light->SetUseTransformRotation(false);
-	light->SetDirection(lightDirection);
-	lightActor->SetColor(color);
-	lightActor->SetIntensity(intensity);
-	lightActor->SetAmbientColor(ambientColor);
+	constexpr F32 RADIANS_TO_DEGREES = 180.0f / std::numbers::pi_v<F32>;
+	const F32     risingPitch = std::atan2(localDirection.GetY(), localDirection.GetZ()) * RADIANS_TO_DEGREES;
+	skybox->SetInitialPitch(risingPitch);
+
+	DirectionalLightActor* light = Instantiate<DirectionalLightActor>();
+	light->SetName("Directional Light");
+	light->GetLight()->SetDirection(Vector3D<F32>::GetForward());
+	light->SetColor(color);
+	light->SetAmbientColor(ambientColor);
+
+	celestialEnvironment = CelestialEnvironment{
+		.skybox = skybox,
+		.transitionSky = transitionSky,
+		.light = light,
+		.localDirection = localDirection.GetNormalized(),
+		.orbitCenter = orbitCenter,
+		.orbitRadius = orbitRadius,
+		.risingPitch = risingPitch,
+		.intensity = intensity
+	};
+	UpdateCelestialEnvironment();
+}
+
+void World_LevelBase::UpdateCelestialEnvironment()
+{
+	if (!celestialEnvironment)
+	{
+		return;
+	}
+
+	constexpr F32 ORBIT_DEGREES = 180.0f;
+	constexpr F32 SKY_TRANSITION_SECONDS = 30.0f;
+	constexpr F32 FULL_LIGHT_ELEVATION_SINE = 0.15f;
+	const F32     elapsed = static_cast<F32>(STAGE_TIME_LIMIT_SECONDS - stageTimeRemaining);
+	const F32     remaining = static_cast<F32>(stageTimeRemaining);
+	const F32     orbitProgress = elapsed / STAGE_TIME_LIMIT_SECONDS;
+	const auto&   environment = *celestialEnvironment;
+	const auto    rotation = Quaternion<F32>::Euler(
+		environment.risingPitch - ORBIT_DEGREES * orbitProgress,
+		0.0f,
+		0.0f);
+	const auto    toCelestial = rotation * environment.localDirection;
+
+	environment.skybox->GetTransform()->SetLocalRotation(rotation);
+	Transform* lightTransform = environment.light->GetTransform();
+	lightTransform->SetWorldPosition(environment.orbitCenter + toCelestial * environment.orbitRadius);
+	lightTransform->LookAt(environment.orbitCenter);
+
+	const F32 elevation = std::clamp(toCelestial.GetY() / FULL_LIGHT_ELEVATION_SINE, 0.0f, 1.0f);
+	environment.light->SetIntensity(environment.intensity * elevation * elevation * (3.0f - 2.0f * elevation));
+
+	const F32 blend = std::clamp(std::min(elapsed, remaining) / SKY_TRANSITION_SECONDS, 0.0f, 1.0f);
+	const F32 alpha = blend * blend * (3.0f - 2.0f * blend);
+	environment.transitionSky->SetColor({ 1.0f, 1.0f, 1.0f, alpha });
 }
 
 Vector3D<F32> World_LevelBase::GetEnemySpawnPosition(const Terrain* terrain, I32 index, I32 spawnCount, F32 altitude)

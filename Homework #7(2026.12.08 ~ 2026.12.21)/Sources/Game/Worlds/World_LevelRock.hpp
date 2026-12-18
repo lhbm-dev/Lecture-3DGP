@@ -67,9 +67,9 @@ private:
 
 	/**
 	 * @brief 스테이지의 하늘과 방향광을 배치합니다.
-	 * @param[in] groundHeight 플레이어 시작 지점의 지면 높이
+	 * @param[in] orbitCenter 방향광이 바라볼 플레이어 시작 지점의 지면 위치
 	 */
-	void CreateEnvironment(TUK::F32 groundHeight);
+	void CreateEnvironment(const TUK::Vector3D<TUK::F32>& orbitCenter);
 
 	/**
 	 * @brief 지정한 위치에 플레이어 기체를 배치하고 추적 카메라를 연결합니다.

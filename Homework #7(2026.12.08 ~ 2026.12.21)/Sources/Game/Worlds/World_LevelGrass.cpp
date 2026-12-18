@@ -38,7 +38,7 @@ USize World_LevelGrass::CreateLevel(const SystemContext& context)
 	PlayerCameraController* cameraController = CreatePlayerCamera(groundSpawn.GetY() + FLIGHT_ALTITUDE);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 0.38f, 4.05f));
 
-	CreateEnvironment(groundSpawn.GetY());
+	CreateEnvironment(groundSpawn);
 	PlayerJet* playerJet = SpawnPlayer(assets, groundSpawn + Vector3D<F32>(0.0f, FLIGHT_ALTITUDE, 0.0f), cameraController);
 	CreateWeaponGauges<PlayerJetController>(context, assets, playerJet, "CHAMBERING...");
 
@@ -47,14 +47,19 @@ USize World_LevelGrass::CreateLevel(const SystemContext& context)
 	return ENEMY_JET_COUNT;
 }
 
-void World_LevelGrass::CreateEnvironment(F32 groundHeight)
+void World_LevelGrass::CreateEnvironment(const Vector3D<F32>& orbitCenter)
 {
-	CreateSkybox("Skybox Night", "Content/Cubemaps/RetroNightSky.dds");
-	CreateSkybox("Skybox Moon", "Content/Cubemaps/RetroMoon.dds");
+	CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
+	SkyboxActor* transitionSky = CreateSkybox("Skybox Night", "Content/Cubemaps/RetroNightSky.dds");
+	SkyboxActor* celestial = CreateSkybox("Skybox Moon", "Content/Cubemaps/RetroMoon.dds");
 	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
-	CreateDirectionalLight(
-		groundHeight + 200.0f,
-		-SkyboxActor::MOON_DIRECTION,
+
+	CreateCelestialEnvironment(
+		celestial,
+		transitionSky->GetSkyboxRenderer(),
+		SkyboxActor::MOON_DIRECTION,
+		orbitCenter,
+		200.0f,
 		{ 0.65f, 0.78f, 1.0f, 1.0f },
 		0.8f,
 		{ 0.08f, 0.10f, 0.16f, 1.0f });

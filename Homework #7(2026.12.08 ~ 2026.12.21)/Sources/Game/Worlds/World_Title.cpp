@@ -68,6 +68,7 @@ void World_Title::CreateSkyboxes()
 {
 	constexpr F32 INITIAL_CLOUD_YAW = -28.0f;
 	constexpr F32 CLOUD_YAW_SPEED = 1.2f;
+	constexpr F32 CELESTIAL_PITCH = 6.0f;
 
 	SkyboxActor* daySkybox = Instantiate<SkyboxActor>();
 	daySkybox->SetName("Skybox Day");
@@ -77,7 +78,7 @@ void World_Title::CreateSkyboxes()
 	SkyboxActor* sunActor = Instantiate<SkyboxActor>();
 	sunActor->SetName("Skybox Sun");
 	sunActor->SetCubemapPath("Content/Cubemaps/RetroSunV2.dds");
-	sunActor->SetInitialPitch(15.0f);
+	sunActor->SetInitialPitch(CELESTIAL_PITCH);
 	sunDirection = sunActor->GetTransform()->GetWorldRotation() * SkyboxActor::SUN_DIRECTION.GetNormalized();
 
 	SkyboxActor* nightActor = Instantiate<SkyboxActor>();
@@ -89,7 +90,7 @@ void World_Title::CreateSkyboxes()
 	SkyboxActor* moonActor = Instantiate<SkyboxActor>();
 	moonActor->SetName("Skybox Moon");
 	moonActor->SetCubemapPath("Content/Cubemaps/RetroMoon.dds");
-	moonActor->SetInitialPitch(15.0f);
+	moonActor->SetInitialPitch(CELESTIAL_PITCH);
 	moonDirection = moonActor->GetTransform()->GetWorldRotation() * SkyboxActor::MOON_DIRECTION.GetNormalized();
 	moonSkybox = moonActor->GetSkyboxRenderer();
 
@@ -168,8 +169,7 @@ void World_Title::OnEnter(SystemContext& context)
 
 	titleLight = Instantiate<DirectionalLightActor>();
 	titleLight->SetName("Title Directional Light");
-	titleLight->GetTransform()->SetLocalPosition(Vector3D<F32>(0.0f, 50.0f, 0.0f));
-	titleLight->GetLight()->SetUseTransformRotation(false);
+	titleLight->GetLight()->SetDirection(Vector3D<F32>::GetForward());
 
 	isAircraftSelected = false;
 	isAircraftVisible = false;
@@ -452,8 +452,12 @@ void World_Title::ApplyEnvironment(F32 nightBlend)
 	cloudSkybox->SetColor(ColorRGBA<F32>(1.0f - 0.60f * nightBlend, 1.0f - 0.52f * nightBlend, 1.0f - 0.36f * nightBlend, 1.0f));
 	terrainRenderer->SetColor(ColorRGBA<F32>(1.0f, 1.0f, 1.0f, nightBlend));
 
-	// 방향광은 광원에서 장면으로 진행하므로 천체를 향하는 방향을 반전합니다.
-	titleLight->GetLight()->SetDirection(-Vector3D<F32>::Lerp(sunDirection, moonDirection, nightBlend));
+	constexpr F32 LIGHT_DISTANCE = 50.0f;
+	const auto    toCelestial = Vector3D<F32>::Lerp(sunDirection, moonDirection, nightBlend).GetNormalized();
+	Transform*    lightTransform = titleLight->GetTransform();
+	lightTransform->SetLocalPosition(toCelestial * LIGHT_DISTANCE);
+	lightTransform->LookAt(Vector3D<F32>::GetZero());
+
 	titleLight->SetColor(ColorRGBA<F32>(1.0f - 0.28f * nightBlend, 1.0f - 0.14f * nightBlend, 1.0f, 1.0f));
 	titleLight->SetIntensity(1.0f - 0.50f * nightBlend);
 	titleLight->SetAmbientColor(ColorRGBA<F32>(0.24f - 0.09f * nightBlend, 0.24f - 0.06f * nightBlend, 0.29f, 1.0f));

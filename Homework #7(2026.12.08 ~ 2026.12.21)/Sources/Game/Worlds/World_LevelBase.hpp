@@ -23,11 +23,13 @@
 #include "Framework/Platform.hpp"
 #include "Framework/UI.hpp"
 
+class DirectionalLightActor;
 class HudGaugeActor;
 class MinimapCameraController;
 class ParticleEffectActor;
 
 class PlayerCameraController;
+class SkyboxActor;
 
 /**
  * @class World_LevelBase
@@ -149,20 +151,27 @@ protected:
 	 * @brief 지정한 큐브맵으로 스카이박스를 생성합니다.
 	 * @param[in] name 스카이박스 액터 이름
 	 * @param[in] cubemapPath 큐브맵 에셋 경로
+	 * @return 생성한 스카이박스 액터
 	 */
-	void CreateSkybox(std::string_view name, const std::filesystem::path& cubemapPath);
+	SkyboxActor* CreateSkybox(std::string_view name, const std::filesystem::path& cubemapPath);
 
 	/**
-	 * @brief 스테이지의 방향광을 생성하고 직접광과 주변광을 설정합니다.
-	 * @param[in] height 방향광 액터의 높이
-	 * @param[in] lightDirection 월드 공간에서 빛이 진행하는 방향
+	 * @brief 천체와 하늘의 전환 레이어, 방향광을 스테이지 시간에 연결합니다.
+	 * @param[in,out] skybox 해 또는 달을 표시하는 스카이박스
+	 * @param[in,out] transitionSky 천체가 떠 있는 동안 기본 하늘 위에 합성할 하늘 레이어
+	 * @param[in] localDirection 큐브맵에서 천체의 중심을 향하는 방향
+	 * @param[in] orbitCenter 방향광이 바라볼 궤도 중심
+	 * @param[in] orbitRadius 궤도 중심에서 방향광 액터까지의 거리
 	 * @param[in] color 직접광 색상
-	 * @param[in] intensity 직접광 세기
+	 * @param[in] intensity 천체가 지평선에서 충분히 높을 때의 직접광 세기
 	 * @param[in] ambientColor 주변광 색상
 	 */
-	void CreateDirectionalLight(
-		TUK::F32 height,
-		const TUK::Vector3D<TUK::F32>& lightDirection,
+	void CreateCelestialEnvironment(
+		SkyboxActor* skybox,
+		TUK::SkyboxRenderer* transitionSky,
+		const TUK::Vector3D<TUK::F32>& localDirection,
+		const TUK::Vector3D<TUK::F32>& orbitCenter,
+		TUK::F32 orbitRadius,
 		const TUK::ColorRGBA<TUK::F32>& color,
 		TUK::F32 intensity,
 		const TUK::ColorRGBA<TUK::F32>& ambientColor);
@@ -248,6 +257,58 @@ protected:
 		std::string_view cooldownLabel);
 
 private:
+	/**
+	 * @struct CelestialEnvironment
+	 * @brief 천체, 하늘 전환 레이어와 방향광의 궤도 설정을 정의합니다.
+	 */
+	struct CelestialEnvironment
+	{
+		/**
+		 * @brief 천체를 그리는 스카이박스.
+		 */
+		SkyboxActor* skybox;
+
+		/**
+		 * @brief 천체가 떠 있는 동안 기본 하늘 위에 합성할 하늘 레이어.
+		 */
+		TUK::SkyboxRenderer* transitionSky;
+
+		/**
+		 * @brief 천체에서 스테이지를 비추는 방향광.
+		 */
+		DirectionalLightActor* light;
+
+		/**
+		 * @brief 큐브맵에서 천체의 중심을 향하는 단위 벡터.
+		 */
+		TUK::Vector3D<TUK::F32> localDirection;
+
+		/**
+		 * @brief 월드 공간에서 방향광이 바라보는 지점.
+		 */
+		TUK::Vector3D<TUK::F32> orbitCenter;
+
+		/**
+		 * @brief 월드 공간에서 궤도 중심과 방향광 사이의 거리.
+		 */
+		TUK::F32 orbitRadius;
+
+		/**
+		 * @brief 천체 중심을 시작 쪽 지평선까지 내리는 X축 회전 각도.
+		 */
+		TUK::F32 risingPitch;
+
+		/**
+		 * @brief 지평선 부근의 감쇠를 적용하기 전 직접광 세기.
+		 */
+		TUK::F32 intensity;
+	};
+
+	/**
+	 * @brief 스테이지 시간에 맞춰 천체의 회전과 직접광을 갱신하고 하늘의 전환 레이어를 합성합니다.
+	 */
+	void UpdateCelestialEnvironment();
+
 	/**
 	 * @brief 무기 타이머 변경을 게이지에 연결합니다.
 	 * @param[in,out] gauge 남은 시간을 표시할 게이지, 널이면 연결을 생략
@@ -703,6 +764,11 @@ private:
 	 * @brief 스테이지 제한 시간까지 남은 시간(초).
 	 */
 	TUK::F64 stageTimeRemaining = STAGE_TIME_LIMIT_SECONDS;
+
+	/**
+	 * @brief 현재 스테이지의 천체와 방향광 설정.
+	 */
+	std::optional<CelestialEnvironment> celestialEnvironment;
 
 	/**
 	 * @brief 미니맵 외곽 드롭 섀도우와 내부 가장자리 음영을 그리는 파이프라인.

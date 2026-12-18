@@ -40,7 +40,7 @@ USize World_LevelRock::CreateLevel(const SystemContext& context)
 	PlayerCameraController* cameraController = CreatePlayerCamera(groundSpawn.GetY() + 3.0f);
 	cameraController->SetFirstPersonOffset(Vector3D<F32>(0.0f, 3.3f, 0.5f));
 
-	CreateEnvironment(groundSpawn.GetY());
+	CreateEnvironment(groundSpawn);
 	PlayerTank* playerTank = SpawnPlayer(assets, groundSpawn, cameraController);
 	CreateWeaponGauges<PlayerTankController>(context, assets, playerTank, "COOLDOWN...");
 
@@ -50,14 +50,19 @@ USize World_LevelRock::CreateLevel(const SystemContext& context)
 	return ENEMY_TANK_COUNT;
 }
 
-void World_LevelRock::CreateEnvironment(F32 groundHeight)
+void World_LevelRock::CreateEnvironment(const Vector3D<F32>& orbitCenter)
 {
-	CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
-	CreateSkybox("Skybox Sun", "Content/Cubemaps/RetroSunV2.dds");
+	CreateSkybox("Skybox Night", "Content/Cubemaps/RetroNightSky.dds");
+	SkyboxActor* transitionSky = CreateSkybox("Skybox Day", "Content/Cubemaps/RetroDaySky.dds");
+	SkyboxActor* celestial = CreateSkybox("Skybox Sun", "Content/Cubemaps/RetroSunV2.dds");
 	CreateSkybox("Skybox Cloud", "Content/Cubemaps/RetroCloudLayer.dds");
-	CreateDirectionalLight(
-		groundHeight + 100.0f,
-		-SkyboxActor::SUN_DIRECTION,
+
+	CreateCelestialEnvironment(
+		celestial,
+		transitionSky->GetSkyboxRenderer(),
+		SkyboxActor::SUN_DIRECTION,
+		orbitCenter,
+		100.0f,
 		{ 1.0f, 0.98f, 0.92f, 1.0f },
 		1.2f,
 		{ 0.18f, 0.20f, 0.24f, 1.0f });
