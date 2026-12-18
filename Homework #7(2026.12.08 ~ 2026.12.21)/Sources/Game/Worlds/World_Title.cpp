@@ -308,7 +308,7 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		font,
 		textMaterial,
 		"Title Subtitle",
-		"2ND HOMEWORK",
+		"3RD HOMEWORK",
 		{ menuRightEdge - SUBTITLE_WIDTH * 0.5f, subtitleCenterY },
 		{ SUBTITLE_WIDTH, SUBTITLE_HEIGHT },
 		24.0f,
