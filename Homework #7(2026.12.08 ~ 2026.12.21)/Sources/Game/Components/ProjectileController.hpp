@@ -5,11 +5,14 @@
 
 #pragma once
 
+#include <array>
+#include <memory>
 #include <string>
 #include <string_view>
 
 #include "Framework/Actors.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Math.hpp"
 
 #ifdef _DEBUG
 namespace TUK
@@ -36,6 +39,23 @@ public:
 	 * @brief 매 프레임의 일반 갱신 단계에서 호출됩니다.
 	 */
 	void OnUpdate(TUK::SystemContext&) override;
+
+	/**
+	 * @brief 월드에 남아 있는 활성 적 기체를 확인합니다.
+	 * @param[in] world 표적을 확인할 월드
+	 * @param[in] target 선택할 때 기록한 표적 주소
+	 * @return 확인된 표적, 유효하지 않으면 널 포인터
+	 */
+	[[nodiscard]] static const TUK::Actor* FindActiveTarget(
+		const TUK::WorldBase* world,
+		const TUK::Actor*     target) noexcept;
+
+	/**
+	 * @brief 지정한 기체를 향해 휘어지는 비행과 리본 기록을 시작합니다.
+	 * @param[in] target 발사 시 유효한 표적 기체
+	 * @param[in] spreadPhase 궤적을 분산시키는 0 이상 1 미만의 위상
+	 */
+	void SetBezierFlight(const TUK::Actor* target, TUK::F32 spreadPhase);
 
 #ifdef _DEBUG
 	/**
@@ -228,6 +248,28 @@ public:
 
 private:
 	/**
+	 * @struct BezierFlight
+	 * @brief 유도 발사체의 남은 곡선과 표적을 정의합니다.
+	 */
+	struct BezierFlight
+	{
+		/**
+		 * @brief 추적 중인 적 기체. 표적을 잃으면 널 포인터.
+		 */
+		const TUK::Actor* target = nullptr;
+
+		/**
+		 * @brief 아직 지나지 않은 3차 베지어 곡선의 제어점.
+		 */
+		std::array<TUK::Vector3D<TUK::F32>, 4> controlPoints{};
+
+		/**
+		 * @brief 비행이 끝나 리본만 남았는지 여부.
+		 */
+		bool finished = false;
+	};
+
+	/**
 	 * @brief 기본 명중 피해량.
 	 */
 	static constexpr TUK::I32 DEFAULT_DAMAGE = 1;
@@ -270,6 +312,30 @@ private:
 	 * @return 계산된 발사체 속도 벡터
 	 */
 	[[nodiscard]] TUK::Vector3D<TUK::F32> ComputeVelocityAt(TUK::F32 time) const noexcept;
+
+	/**
+	 * @brief 지정한 시간만큼 이동하고 해당 구간의 충돌을 처리합니다.
+	 * @param[in,out] context 충돌과 효과에 접근할 실행 컨텍스트
+	 * @param[in] deltaTime 이번 이동 단계의 시간(초)
+	 */
+	void UpdateFlight(TUK::SystemContext& context, TUK::F32 deltaTime);
+
+	/**
+	 * @brief 남은 곡선을 나눠 다음 위치로 이동합니다.
+	 * @param[in] progress 이번 단계에서 이동할 남은 곡선의 비율
+	 * @return 이동한 위치
+	 */
+	[[nodiscard]] TUK::Vector3D<TUK::F32> AdvanceBezier(TUK::F32 progress) noexcept;
+
+	/**
+	 * @brief 일반 탄을 제거하거나 유도 탄의 리본 페이드아웃을 시작합니다.
+	 */
+	void FinishFlight() noexcept;
+
+	/**
+	 * @brief 유도 발사체에서만 할당하는 곡선과 리본 상태.
+	 */
+	std::unique_ptr<BezierFlight> bezierFlight;
 
 	/**
 	 * @brief 발사체가 이동을 시작할 위치.

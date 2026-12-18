@@ -6,10 +6,9 @@
 #include "Precompiled.hpp"
 #include "ProjectileController.hpp"
 
-#ifdef _DEBUG
-	#include <algorithm>
-	#include <array>
-#endif
+#include <algorithm>
+#include <cmath>
+#include <numbers>
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -25,6 +24,24 @@
 #include "HealthComponent.hpp"
 
 using namespace TUK;
+
+namespace
+{
+	/**
+	 * @brief 기체의 충돌 상자 중심을 조준점으로 반환합니다.
+	 * @param[in] target 조준할 기체
+	 * @return 월드 공간 조준점
+	 */
+	[[nodiscard]] Vector3D<F32> GetTargetAimPoint(const Actor* target) noexcept
+	{
+		if (const BoxCollider* collider = target->GetComponent<BoxCollider>())
+		{
+			return collider->GetWorldBox().GetCenter();
+		}
+
+		return target->GetTransform()->GetWorldPosition();
+	}
+}
 
 Quaternion<F32> ProjectileController::ComputeAimRotation(const Vector3D<F32>& direction) noexcept
 {
@@ -52,6 +69,63 @@ void ProjectileController::SpawnMuzzleSmoke(
 	}
 }
 
+const Actor* ProjectileController::FindActiveTarget(const WorldBase* world, const Actor* target) noexcept
+{
+	if (!target)
+	{
+		return nullptr;
+	}
+
+	for (const Actor* candidate : world->GetActors())
+	{
+		if (candidate == target)
+		{
+			const bool IS_ACTIVE = candidate->IsEnabled() && !candidate->IsDestroyed() && candidate->CompareTag("Enemy");
+			return IS_ACTIVE ? candidate : nullptr;
+		}
+	}
+
+	return nullptr;
+}
+
+void ProjectileController::SetBezierFlight(const Actor* target, F32 spreadPhase)
+{
+	bezierFlight = std::make_unique<BezierFlight>();
+	bezierFlight->target = target;
+
+	const Vector3D<F32>    DESTINATION = GetTargetAimPoint(target);
+	const Vector3D<F32>    TO_TARGET = DESTINATION - launchPosition;
+	const F32              DISTANCE = TO_TARGET.GetMagnitude();
+	const Vector3D<F32>    DIRECTION = DISTANCE > Mathf::EPSILON ? TO_TARGET / DISTANCE : launchDirection;
+	const Quaternion<F32> AIM = ComputeAimRotation(DIRECTION);
+	const F32              ANGLE = spreadPhase * (2.0f * std::numbers::pi_v<F32>);
+	const F32              SPREAD = std::clamp(DISTANCE * 0.27f, 3.0f, 80.0f);
+	const Vector3D<F32>    SIDE = AIM * Vector3D<F32>::GetRight();
+	const Vector3D<F32>    UP = AIM * Vector3D<F32>::GetUp();
+	const Vector3D<F32>    OFFSET = SIDE * (std::cos(ANGLE) * SPREAD) +
+		UP * ((0.52f + std::sin(ANGLE) * 0.4f) * SPREAD);
+
+	bezierFlight->controlPoints = {
+		launchPosition,
+		launchPosition + TO_TARGET * 0.24f + OFFSET,
+		launchPosition + TO_TARGET * 0.72f + OFFSET * 1.35f,
+		DESTINATION
+	};
+	TrailRenderer* trail = GetOwner()->AddComponent<TrailRenderer>();
+	trail->SetEmitting(false);
+	trail->SetTime(0.36f);
+	trail->SetStartWidth(2.3f);
+	trail->SetEndWidth(0.0f);
+	trail->SetStartColor(ColorRGBA<F32>{ 0.72f, 0.96f, 1.0f, 1.0f });
+	trail->SetEndColor(ColorRGBA<F32>{ 0.08f, 0.48f, 1.0f, 0.0f });
+	trail->AddPosition(launchPosition);
+
+	lifetime = std::clamp(DISTANCE / std::max(moveSpeed, 1.0f), 0.45f, 3.0f);
+
+	const Vector3D<F32> TANGENT = (bezierFlight->controlPoints[1] - launchPosition).GetNormalized();
+	GetTransform()->SetWorldRotation(Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * ComputeAimRotation(TANGENT));
+}
+
 void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
 {
 	elapsedTime = 0.0f;
@@ -59,16 +133,56 @@ void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
 
 void ProjectileController::OnUpdate(SystemContext& context)
 {
-	Actor*               owner = GetOwner();
-	const F32            previousTime = elapsedTime;
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
-	const F32 deltaTime = timeSubsystem->GetDeltaTime();
+	F32 deltaTime = timeSubsystem->GetDeltaTime();
+	if (!bezierFlight)
+	{
+		UpdateFlight(context, deltaTime);
+		return;
+	}
+
+	if (!bezierFlight->finished && deltaTime > 0.0f)
+	{
+		bezierFlight->target = FindActiveTarget(GetWorld(), bezierFlight->target);
+		if (bezierFlight->target)
+		{
+			auto& points = bezierFlight->controlPoints;
+			const Vector3D<F32> DESTINATION = GetTargetAimPoint(bezierFlight->target);
+			points[2] += DESTINATION - points[3];
+			points[3] = DESTINATION;
+		}
+
+		constexpr F32 MAX_FLIGHT_STEP = 1.0f / 60.0f;
+		while (deltaTime > 0.0f && !bezierFlight->finished)
+		{
+			const F32 STEP = std::min(deltaTime, MAX_FLIGHT_STEP);
+			UpdateFlight(context, STEP);
+			deltaTime -= STEP;
+		}
+	}
+
+	if (bezierFlight->finished)
+	{
+		const TrailRenderer* trail = GetComponent<TrailRenderer>();
+		if (!trail || trail->GetPositionCount() == 0)
+		{
+			GetOwner()->Destroy();
+		}
+	}
+}
+
+void ProjectileController::UpdateFlight(SystemContext& context, F32 deltaTime)
+{
+	const Actor* owner = GetOwner();
+	const F32    previousTime = elapsedTime;
 	elapsedTime = std::min(lifetime, elapsedTime + deltaTime);
 
-	const Vector3D<F32> previousPosition = ComputePositionAt(previousTime);
-	const Vector3D<F32> position = ComputePositionAt(elapsedTime);
+	const Vector3D<F32> previousPosition = bezierFlight ? bezierFlight->controlPoints[0] : ComputePositionAt(previousTime);
+	const Vector3D<F32> position = bezierFlight ?
+		AdvanceBezier((elapsedTime - previousTime) / (lifetime - previousTime)) : ComputePositionAt(elapsedTime);
+
 	const Vector3D<F32> stepDelta = position - previousPosition;
 	const F32           stepDistance = stepDelta.GetMagnitude();
 	const Vector3D<F32> stepDirection = stepDistance > Mathf::EPSILON ? stepDelta / stepDistance : launchDirection;
@@ -82,6 +196,11 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		const auto isProjectileTarget = [this](const Collider* collider)
 		{
 			const Actor* hitActor = collider->GetOwner();
+			if (bezierFlight && hitActor->IsDestroyed())
+			{
+				return false;
+			}
+
 			return hitActor->CompareTag(targetTag) || hitActor->CompareTag("Terrain") || hitActor->CompareTag("Building");
 		};
 
@@ -93,12 +212,18 @@ void ProjectileController::OnUpdate(SystemContext& context)
 			isProjectileTarget));
 	}
 
+	if (TrailRenderer* trail = GetComponent<TrailRenderer>())
+	{
+		trail->AddPosition(nearestHit.actor ? nearestHit.point : position);
+	}
+
 	if (!nearestHit.actor)
 	{
 		Transform* transform = GetTransform();
 		transform->SetWorldPosition(position);
 
-		const Vector3D<F32> currentVelocity = ComputeVelocityAt(elapsedTime);
+		const Vector3D<F32> currentVelocity = bezierFlight ?
+			bezierFlight->controlPoints[1] - bezierFlight->controlPoints[0] : ComputeVelocityAt(elapsedTime);
 		if (currentVelocity.GetSqrMagnitude() > Mathf::EPSILON)
 		{
 			const Quaternion<F32> aimRotation = ComputeAimRotation(currentVelocity.GetNormalized());
@@ -107,7 +232,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 
 		if (elapsedTime >= lifetime)
 		{
-			owner->Destroy();
+			FinishFlight();
 		}
 
 		return;
@@ -125,7 +250,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		}
 
 		static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
-		owner->Destroy();
+		FinishFlight();
 		return;
 	}
 
@@ -148,7 +273,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 			static_cast<void>(SpawnExplosionBillboard(context, GetWorld(), nearestHit.point, terrainExplosionSize));
 		}
 
-		owner->Destroy();
+		FinishFlight();
 		return;
 	}
 
@@ -184,7 +309,41 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		nearestHit.actor->GetName(),
 		nearestHit.actor->GetTag());
 
-	owner->Destroy();
+	FinishFlight();
+}
+
+Vector3D<F32> ProjectileController::AdvanceBezier(F32 progress) noexcept
+{
+	auto& points = bezierFlight->controlPoints;
+
+	const Vector3D<F32> AB = points[0] + (points[1] - points[0]) * progress;
+	const Vector3D<F32> BC = points[1] + (points[2] - points[1]) * progress;
+	const Vector3D<F32> CD = points[2] + (points[3] - points[2]) * progress;
+	const Vector3D<F32> ABC = AB + (BC - AB) * progress;
+	const Vector3D<F32> BCD = BC + (CD - BC) * progress;
+	const Vector3D<F32> POSITION = ABC + (BCD - ABC) * progress;
+
+	// 오른쪽 구간을 남기면 다음 갱신에서도 현재 위치와 접선이 이어집니다.
+	points[0] = POSITION;
+	points[1] = BCD;
+	points[2] = CD;
+	return POSITION;
+}
+
+void ProjectileController::FinishFlight() noexcept
+{
+	if (!bezierFlight)
+	{
+		GetOwner()->Destroy();
+		return;
+	}
+
+	bezierFlight->finished = true;
+	bezierFlight->target = nullptr;
+	if (MeshRenderer* renderer = GetComponent<MeshRenderer>())
+	{
+		renderer->SetEnabled(false);
+	}
 }
 
 Vector3D<F32> ProjectileController::ComputePositionAt(F32 time) const noexcept
@@ -204,7 +363,7 @@ Vector3D<F32> ProjectileController::ComputeVelocityAt(F32 time) const noexcept
 #ifdef _DEBUG
 void ProjectileController::OnDrawGizmos(SystemContext& context)
 {
-	if (!debugGizmoEnabled)
+	if (!debugGizmoEnabled || bezierFlight)
 	{
 		return;
 	}

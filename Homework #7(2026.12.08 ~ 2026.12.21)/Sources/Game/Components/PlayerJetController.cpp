@@ -14,8 +14,9 @@
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
 
-#include "BuildingCollisionResolver.hpp"
+#include "../Actors/EnemyJet.hpp"
 
+#include "BuildingCollisionResolver.hpp"
 #include "HealthComponent.hpp"
 #include "PlayerBoostTrail.hpp"
 #include "PlayerCameraController.hpp"
@@ -102,6 +103,8 @@ void PlayerJetController::OnLateUpdate(SystemContext& context)
 	{
 		Fire();
 	}
+
+	UpdateBezierBurst(input->IsKeyPressed(KeyCode::Q), deltaTime);
 
 	if (fireCooldownRemaining != previousFireCooldown)
 	{
@@ -284,6 +287,81 @@ void PlayerJetController::Fire()
 	else
 	{
 		fireCooldownRemaining = FIRE_INTERVAL;
+	}
+}
+
+const Actor* PlayerJetController::FindClosestEnemyJet() const noexcept
+{
+	const Vector3D<F32> POSITION = GetTransform()->GetWorldPosition();
+	const Actor*        closest = nullptr;
+	F32                 closestDistance = 0.0f;
+
+	for (const Actor* candidate : GetWorld()->GetActors())
+	{
+		const bool IS_ACTIVE_ENEMY = candidate->CompareTag("Enemy") && candidate->IsEnabled() && !candidate->IsDestroyed();
+		if (!IS_ACTIVE_ENEMY || !dynamic_cast<const EnemyJet*>(candidate))
+		{
+			continue;
+		}
+
+		const F32 DISTANCE = (candidate->GetTransform()->GetWorldPosition() - POSITION).GetSqrMagnitude();
+		if (!closest || DISTANCE < closestDistance)
+		{
+			closest = candidate;
+			closestDistance = DISTANCE;
+		}
+	}
+
+	return closest;
+}
+
+void PlayerJetController::UpdateBezierBurst(bool burstPressed, F32 deltaTime)
+{
+	if (deltaTime <= 0.0f)
+	{
+		return;
+	}
+
+	if (burstTarget)
+	{
+		burstTarget = ProjectileController::FindActiveTarget(GetWorld(), burstTarget);
+		burstShotCountdown -= deltaTime;
+	}
+	else if (burstPressed)
+	{
+		burstTarget = FindClosestEnemyJet();
+		burstShotsFired = 0;
+		burstShotCountdown = 0.0f;
+	}
+
+	if (!burstTarget)
+	{
+		return;
+	}
+
+	const Quaternion<F32> AIM_ROTATION = ProjectileController::ComputeAimRotation(
+		baseRotation * Vector3D<F32>::GetForward());
+
+	while (burstShotCountdown <= 0.0f && burstShotsFired < BURST_SHOT_COUNT)
+	{
+		const Vector3D<F32>   POSITION = GetMuzzleWorldPosition(GetTransform());
+		ProjectileController* shot = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
+		if (!shot)
+		{
+			burstTarget = nullptr;
+			return;
+		}
+
+		const F32 SPREAD_PHASE = static_cast<F32>(burstShotsFired) / BURST_SHOT_COUNT;
+		shot->SetBezierFlight(burstTarget, SPREAD_PHASE);
+
+		++burstShotsFired;
+		burstShotCountdown += BURST_SHOT_INTERVAL;
+	}
+
+	if (burstShotsFired == BURST_SHOT_COUNT)
+	{
+		burstTarget = nullptr;
 	}
 }
 

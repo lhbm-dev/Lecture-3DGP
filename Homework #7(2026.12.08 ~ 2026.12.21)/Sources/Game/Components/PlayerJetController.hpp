@@ -107,6 +107,16 @@ public:
 
 private:
 	/**
+	 * @brief 한 번의 연발에 사용하는 발사체 수.
+	 */
+	static constexpr TUK::U32 BURST_SHOT_COUNT = 10;
+
+	/**
+	 * @brief 연발의 발사 간격(초).
+	 */
+	static constexpr TUK::F32 BURST_SHOT_INTERVAL = 0.05f;
+
+	/**
 	 * @brief 기본 가속 배율.
 	 */
 	static constexpr TUK::F32 DEFAULT_BOOST_MULTIPLIER = 2.0f;
@@ -184,6 +194,19 @@ private:
 	void Fire();
 
 	/**
+	 * @brief 현재 위치에 가장 가까운 활성 적 기체를 찾습니다.
+	 * @return 조준할 적 기체, 대상이 없으면 널 포인터
+	 */
+	[[nodiscard]] const TUK::Actor* FindClosestEnemyJet() const noexcept;
+
+	/**
+	 * @brief 연발을 시작하거나 예정된 탄을 발사합니다.
+	 * @param[in] burstPressed 이번 프레임에 연발 키를 눌렀는지 여부
+	 * @param[in] deltaTime 이전 프레임부터 경과한 시간(초)
+	 */
+	void UpdateBezierBurst(bool burstPressed, TUK::F32 deltaTime);
+
+	/**
 	 * @brief 지형이나 건물에 충돌한 소유 액터의 제거를 예약합니다.
 	 * @param[in] obstacleType 충돌한 장애물 종류
 	 */
@@ -243,6 +266,21 @@ private:
 	 * @brief 탄창 소진 후 재장전 완료까지 남은 대기 시간(초).
 	 */
 	TUK::F32 reloadTimeRemaining = 0.0f;
+
+	/**
+	 * @brief 현재 연발에서 선택한 적 기체.
+	 */
+	const TUK::Actor* burstTarget = nullptr;
+
+	/**
+	 * @brief 현재 연발에서 발사한 탄의 수.
+	 */
+	TUK::U32 burstShotsFired = 0;
+
+	/**
+	 * @brief 연발의 다음 발사까지 남은 시간(초).
+	 */
+	TUK::F32 burstShotCountdown = 0.0f;
 
 	/**
 	 * @brief 연사 발사 대기 시간 변경을 알리는 이벤트.

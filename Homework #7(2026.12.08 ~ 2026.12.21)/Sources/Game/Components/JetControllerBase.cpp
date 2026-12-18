@@ -96,9 +96,41 @@ void JetControllerBase::SpawnProjectile(
 	EProjectileSide        side,
 	bool                   emitFlash)
 {
-	if (!projectileMesh || !projectileMaterial)
+	ProjectileController* controller = CreateProjectile(position, aimRotation, side);
+	if (!controller)
 	{
 		return;
+	}
+
+	const bool IS_PLAYER_PROJECTILE = side == EProjectileSide::PLAYER;
+
+	++firedShotCount;
+	if (firedShotCount % TRACER_SHOT_INTERVAL == 0)
+	{
+		constexpr F32 TRACER_LIGHT_RANGE = 22.0f;
+		constexpr F32 TRACER_LIGHT_INTENSITY = 18.0f;
+
+		PointLight* tracerLight = controller->GetOwner()->AddComponent<PointLight>();
+		tracerLight->SetColor(
+			IS_PLAYER_PROJECTILE ? ColorRGBA<F32>(0.35f, 0.88f, 1.0f, 1.0f) : ColorRGBA<F32>(1.0f, 0.36f, 0.18f, 1.0f));
+		tracerLight->SetRange(TRACER_LIGHT_RANGE);
+		tracerLight->SetIntensity(TRACER_LIGHT_INTENSITY);
+	}
+
+	if (emitFlash)
+	{
+		SpawnMuzzleFlash(position);
+	}
+}
+
+ProjectileController* JetControllerBase::CreateProjectile(
+	const Vector3D<F32>&   position,
+	const Quaternion<F32>& aimRotation,
+	EProjectileSide        side)
+{
+	if (!projectileMesh || !projectileMaterial)
+	{
+		return nullptr;
 	}
 
 	WorldBase* world = GetWorld();
@@ -126,23 +158,7 @@ void JetControllerBase::SpawnProjectile(
 	controller->SetLifetime(projectileLifetime);
 	controller->SetTargetTag(isPlayerProjectile ? "Enemy" : "Player");
 
-	++firedShotCount;
-	if (firedShotCount % TRACER_SHOT_INTERVAL == 0)
-	{
-		constexpr F32 TRACER_LIGHT_RANGE = 22.0f;
-		constexpr F32 TRACER_LIGHT_INTENSITY = 18.0f;
-
-		PointLight* tracerLight = projectile->AddComponent<PointLight>();
-		tracerLight->SetColor(
-			isPlayerProjectile ? ColorRGBA<F32>(0.35f, 0.88f, 1.0f, 1.0f) : ColorRGBA<F32>(1.0f, 0.36f, 0.18f, 1.0f));
-		tracerLight->SetRange(TRACER_LIGHT_RANGE);
-		tracerLight->SetIntensity(TRACER_LIGHT_INTENSITY);
-	}
-
-	if (emitFlash)
-	{
-		SpawnMuzzleFlash(position);
-	}
+	return controller;
 }
 
 F32 JetControllerBase::GetMoveSpeed() const noexcept

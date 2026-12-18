@@ -17,6 +17,8 @@ namespace TUK
 	class Transform;
 }
 
+class ProjectileController;
+
 /**
  * @class JetControllerBase
  * @brief 플레이어와 적 제트기가 공유하는 이동 설정과 발사체 생성을 제공합니다.
@@ -233,6 +235,18 @@ protected:
 		const TUK::Quaternion<TUK::F32>& aimRotation,
 		EProjectileSide                  side,
 		bool                             emitFlash = true);
+
+	/**
+	 * @brief 공통 외형과 충돌 설정을 적용한 발사체를 생성합니다.
+	 * @param[in] position 발사 위치
+	 * @param[in] aimRotation 발사 방향의 회전
+	 * @param[in] side 발사체의 소속
+	 * @return 생성된 발사체 제어 컴포넌트, 에셋이 없으면 널 포인터
+	 */
+	[[nodiscard]] ProjectileController* CreateProjectile(
+		const TUK::Vector3D<TUK::F32>&   position,
+		const TUK::Quaternion<TUK::F32>& aimRotation,
+		EProjectileSide                  side);
 
 private:
 	/**
