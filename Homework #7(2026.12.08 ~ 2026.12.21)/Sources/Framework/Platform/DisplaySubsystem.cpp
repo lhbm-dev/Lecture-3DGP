@@ -191,7 +191,7 @@ namespace TUK
 		windowClass.cbWndExtra = sizeof(LONG_PTR);
 		windowClass.lpfnWndProc = WindowProc;
 		windowClass.hInstance = instance;
-		windowClass.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(IDI_HOMEWORK06));
+		windowClass.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(IDI_HOMEWORK07));
 		windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 		windowClass.lpszClassName = wndClassName;
 		windowClass.hIconSm = windowClass.hIcon;

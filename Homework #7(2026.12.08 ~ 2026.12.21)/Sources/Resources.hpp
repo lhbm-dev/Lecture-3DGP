@@ -1,8 +1,8 @@
 ﻿//{{NO_DEPENDENCIES}}
 // Microsoft Visual C++에서 생성한 포함 파일입니다.
-// Homework #6(2026.11-13 ~ 2026.12.11).rc에서 사용되고 있습니다.
+// Homework #7(2026.12.08 ~ 2026.12.21).rc에서 사용되고 있습니다.
 //
-#define IDI_HOMEWORK06                  101
+#define IDI_HOMEWORK07                  101
 #define IDS_WNDCLASS                    102
 #define IDS_WNDCAPTION                  103
 

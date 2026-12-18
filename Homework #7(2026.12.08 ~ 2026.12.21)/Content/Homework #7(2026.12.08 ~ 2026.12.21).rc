@@ -53,7 +53,7 @@ END
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_HOMEWORK06          ICON                    "Icon/Homework #6(2026.11-13 ~ 2026.12.11).ico"
+IDI_HOMEWORK07          ICON                    "Icon/Homework #7(2026.12.08 ~ 2026.12.21).ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -64,7 +64,7 @@ IDI_HOMEWORK06          ICON                    "Icon/Homework #6(2026.11-13 ~ 2
 STRINGTABLE
 BEGIN
     IDS_WNDCLASS            "TUK"
-    IDS_WNDCAPTION          "Homework #6(2026.11-13 ~ 2026.12.11)"
+    IDS_WNDCAPTION          "Homework #7(2026.12.08 ~ 2026.12.21)"
 END
 
 #endif    // 한국어(대한민국) content
