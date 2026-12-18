@@ -319,7 +319,7 @@
     <ClInclude Include="Sources\Game\Actors\PlayerTank.hpp" />
     <ClInclude Include="Sources\Game\Components\EnemyTankController.hpp" />
     <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp" />
-    <ClInclude Include="Sources\Game\Components\PlayerAfterimage.hpp" />
+    <ClInclude Include="Sources\Game\Components\PlayerBoostTrail.hpp" />
     <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp" />
     <ClInclude Include="Sources\Game\Components\AutoRepairComponent.hpp" />
     <ClInclude Include="Sources\Game\Components\AutoRotateComponent.hpp" />
@@ -466,7 +466,7 @@
     <ClCompile Include="Sources\Game\Components\TankControllerBase.cpp" />
     <ClCompile Include="Sources\Game\Components\EnemyTankController.cpp" />
     <ClCompile Include="Sources\Game\Components\PlayerCameraController.cpp" />
-    <ClCompile Include="Sources\Game\Components\PlayerAfterimage.cpp" />
+    <ClCompile Include="Sources\Game\Components\PlayerBoostTrail.cpp" />
     <ClCompile Include="Sources\Game\Components\EnemyJetController.cpp" />
     <ClCompile Include="Sources\Game\Components\JetControllerBase.cpp" />
     <ClCompile Include="Sources\Game\Components\TargetTracker.cpp" />
@@ -687,12 +687,6 @@
       <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\MinimapBorderShadow.hlsl">
-      <FileType>Document</FileType>
-      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
-      <Message>Compiling %(Filename)%(Extension)</Message>
-      <Outputs>$(OutDir)Content\Shaders\%(Filename).vert.cso;$(OutDir)Content\Shaders\%(Filename).frag.cso;$(OutDir)Content\Shaders\%(Filename).meta</Outputs>
-    </CustomBuild>
-    <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
       <FileType>Document</FileType>
       <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$src = '%(FullPath)'; $outDir = '$(OutDir)Content\Shaders'; $dxc = '$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxc.exe'; New-Item -ItemType Directory -Force -Path $outDir | Out-Null; $stages = @{ vertex = @{ profile = 'vs_6_0'; ext = 'vert' }; pixel = @{ profile = 'ps_6_0'; ext = 'frag' } }; $meta = @(); Get-Content $src | ForEach-Object { if ($_ -match '^#pragma\s+(vertex|pixel)\s+(\S+)') { $s = $stages[$Matches[1]]; &amp; $dxc -nologo -T $s.profile -E $Matches[2] $src -Fo (Join-Path $outDir ('%(Filename).' + $s.ext + '.cso')); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } elseif ($_ -match '^\s*//\s*@(\w+)\s+(\S+)') { $meta += ($Matches[1] + '=' + $Matches[2]) } }; [System.IO.File]::WriteAllLines((Join-Path $outDir ('%(Filename).meta')), [string[]]$meta, [System.Text.UTF8Encoding]::new($false))"</Command>
       <Message>Compiling %(Filename)%(Extension)</Message>

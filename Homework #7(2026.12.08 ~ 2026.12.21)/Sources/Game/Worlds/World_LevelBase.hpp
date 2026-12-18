@@ -85,12 +85,6 @@ protected:
 	void OnLateUpdate(TUK::SystemContext& context) final;
 
 	/**
-	 * @brief 각 카메라의 장면을 그린 뒤 화면 후처리 전에 호출됩니다.
-	 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
-	 */
-	void OnRenderTransparent(TUK::SystemContext& context) final;
-
-	/**
 	 * @brief 각 카메라의 후처리 이후 해당 뷰포트 위에 오버레이를 그릴 때 호출됩니다.
 	 * @param[in,out] context 현재 렌더링의 시스템 컨텍스트
 	 */

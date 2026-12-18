@@ -10,7 +10,7 @@
 #include "../Components/BuildingCollisionResolver.hpp"
 #include "../Components/DamageSmokeEmitter.hpp"
 #include "../Components/HealthComponent.hpp"
-#include "../Components/PlayerAfterimage.hpp"
+#include "../Components/PlayerBoostTrail.hpp"
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/PlayerJetController.hpp"
 
@@ -95,6 +95,6 @@ void PlayerJet::OnStart(SystemContext& context)
 	collider->SetSize(Vector3D<F32>(2.0f, 1.0f, 2.0f));
 
 	AddComponent<DamageSmokeEmitter>();
-	AddComponent<PlayerAfterimage>();
+	AddComponent<PlayerBoostTrail>();
 	NotifyComponentsReady();
 }

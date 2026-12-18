@@ -23,7 +23,6 @@
 #include "../Components/HealthComponent.hpp"
 #include "../Components/MinimapCameraController.hpp"
 #include "../Components/JetControllerBase.hpp"
-#include "../Components/PlayerAfterimage.hpp"
 #include "../Components/PlayerCameraController.hpp"
 #include "../Components/ProjectileController.hpp"
 #include "../Components/TankControllerBase.hpp"
@@ -628,21 +627,6 @@ DecalProjector* World_LevelBase::GetDecalProjector() noexcept
 
 	DecalProjector* decals = terrainActor->GetComponent<DecalProjector>();
 	return decals && decals->IsEnabled() ? decals : nullptr;
-}
-
-void World_LevelBase::OnRenderTransparent(SystemContext& context)
-{
-	const Actor* player = FindActorByTag("Player");
-	if (!player || !player->IsEnabled())
-	{
-		return;
-	}
-
-	const PlayerAfterimage* afterimage = player->GetComponent<PlayerAfterimage>();
-	if (afterimage && afterimage->IsEnabled())
-	{
-		afterimage->Draw(context);
-	}
 }
 
 void World_LevelBase::OnRenderOverlay(SystemContext& context)

@@ -495,7 +495,7 @@
     <ClInclude Include="Sources\Game\Components\PlayerCameraController.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
-    <ClInclude Include="Sources\Game\Components\PlayerAfterimage.hpp">
+    <ClInclude Include="Sources\Game\Components\PlayerBoostTrail.hpp">
       <Filter>Sources\Game\Components</Filter>
     </ClInclude>
     <ClInclude Include="Sources\Game\Components\EnemyJetController.hpp">
@@ -899,7 +899,7 @@
     <ClCompile Include="Sources\Game\Components\PlayerCameraController.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
-    <ClCompile Include="Sources\Game\Components\PlayerAfterimage.cpp">
+    <ClCompile Include="Sources\Game\Components\PlayerBoostTrail.cpp">
       <Filter>Sources\Game\Components</Filter>
     </ClCompile>
     <ClCompile Include="Sources\Game\Components\EnemyJetController.cpp">
@@ -1029,9 +1029,6 @@
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\MinimapBorderShadow.hlsl">
-      <Filter>Content\Shaders</Filter>
-    </CustomBuild>
-    <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
     <CustomBuild Include="Content\Shaders\Trail.hlsl">

@@ -17,7 +17,7 @@
 #include "BuildingCollisionResolver.hpp"
 
 #include "HealthComponent.hpp"
-#include "PlayerAfterimage.hpp"
+#include "PlayerBoostTrail.hpp"
 #include "PlayerCameraController.hpp"
 #include "ProjectileController.hpp"
 
@@ -218,9 +218,9 @@ bool PlayerJetController::UpdateMovement(
 			cameraController->NotifyBoostMovement();
 		}
 
-		if (PlayerAfterimage* afterimage = GetComponent<PlayerAfterimage>())
+		if (PlayerBoostTrail* boostTrail = GetComponent<PlayerBoostTrail>())
 		{
-			afterimage->NotifyBoostMovement();
+			boostTrail->NotifyBoostMovement();
 		}
 	}
 
