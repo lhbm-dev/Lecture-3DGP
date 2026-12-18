@@ -645,6 +645,17 @@ private:
 		const TUK::TextureAsset* scorchTexture);
 
 	/**
+	 * @brief 적 헬기의 접촉 위치에 파괴 그을음을 투영합니다.
+	 * @param[in,out] target 기체가 부딪힌 지형 또는 건물
+	 * @param[in] point 접촉점의 월드 위치
+	 * @param[in] normal 접촉한 표면의 바깥쪽 월드 단위 법선
+	 */
+	void LeaveEnemyCrashScorch(
+		TUK::Actor* target,
+		const TUK::Vector3D<TUK::F32>& point,
+		const TUK::Vector3D<TUK::F32>& normal);
+
+	/**
 	 * @brief 지정한 위치에 단발성 파편 파티클을 배치합니다.
 	 * @param[in] position 파편을 방출할 월드 위치
 	 * @param[in] trackStageClear 스테이지 클리어 대기 카운트에 포함할지 여부

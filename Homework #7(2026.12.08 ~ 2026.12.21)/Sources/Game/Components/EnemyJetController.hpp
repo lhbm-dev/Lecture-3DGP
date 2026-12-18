@@ -17,6 +17,28 @@
 class EnemyJetController final : public JetControllerBase
 {
 public:
+	/**
+	 * @struct CrashContact
+	 * @brief 추락 중 기체가 부딪힌 표면의 정보를 정의합니다.
+	 */
+	struct CrashContact
+	{
+		/**
+		 * @brief 접촉한 표면을 소유한 액터.
+		 */
+		TUK::Actor* target = nullptr;
+
+		/**
+		 * @brief 접촉점의 월드 위치.
+		 */
+		TUK::Vector3D<TUK::F32> point{};
+
+		/**
+		 * @brief 접촉한 표면의 바깥쪽 월드 단위 법선.
+		 */
+		TUK::Vector3D<TUK::F32> normal{};
+	};
+
 	explicit EnemyJetController(TUK::Actor* owner) noexcept;
 
 	/**
@@ -25,6 +47,12 @@ public:
 	 * @return 추락을 시작하는 최대 현재 체력
 	 */
 	[[nodiscard]] static TUK::I32 GetCrashHealthThreshold(TUK::I32 maxHealth) noexcept;
+
+	/**
+	 * @brief 파괴 직전에 기록한 추락 접촉 정보를 반환합니다.
+	 * @return 추락 접촉 정보, 확인된 접촉점이 없으면 널 값
+	 */
+	[[nodiscard]] const CrashContact* GetCrashContact() const noexcept;
 
 	/**
 	 * @brief 해당 컴포넌트의 첫 갱신 직전에 호출됩니다.
@@ -323,6 +351,11 @@ private:
 	 * @brief 제어를 잃은 뒤 경과한 시간(초).
 	 */
 	TUK::F32 crashElapsed = 0.0f;
+
+	/**
+	 * @brief 사망 이벤트의 그을음 투영에 사용할 추락 접촉 정보.
+	 */
+	CrashContact crashContact{};
 };
 
 inline TUK::F32 EnemyJetController::GetDirectionChangeInterval() const noexcept

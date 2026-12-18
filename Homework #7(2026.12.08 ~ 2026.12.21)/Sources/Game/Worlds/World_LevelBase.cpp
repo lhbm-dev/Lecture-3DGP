@@ -20,6 +20,7 @@
 #include "../Actors/TerrainActor.hpp"
 
 #include "../Components/AutoRepairComponent.hpp"
+#include "../Components/EnemyJetController.hpp"
 #include "../Components/HealthComponent.hpp"
 #include "../Components/MinimapCameraController.hpp"
 #include "../Components/JetControllerBase.hpp"
@@ -49,6 +50,11 @@ using namespace TUK;
 
 namespace
 {
+	/**
+	 * @brief 파괴 그을음의 월드 단위 크기.
+	 */
+	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
+
 	/**
 	 * @brief 기체 폭발의 빛이 지면에 닿도록 필요한 추가 범위를 구합니다.
 	 * @param[in] actor 파괴된 액터
@@ -2032,8 +2038,6 @@ void World_LevelBase::LeaveDestructionScorch(
 	const Vector3D<F32>& position,
 	const TextureAsset* scorchTexture)
 {
-	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
-
 	if (!scorchTexture)
 	{
 		return;
@@ -2091,6 +2095,46 @@ void World_LevelBase::LeaveDestructionScorch(
 	decals->Project(scorchTexture, position, DESTRUCTION_SCORCH_SIZE);
 }
 
+void World_LevelBase::LeaveEnemyCrashScorch(
+	Actor*               target,
+	const Vector3D<F32>& point,
+	const Vector3D<F32>& normal)
+{
+	if (!enemyDestructionScorchTexture)
+	{
+		return;
+	}
+
+	if (target->CompareTag("Terrain"))
+	{
+		if (DecalProjector* decals = target->GetComponent<DecalProjector>(); decals && decals->IsEnabled())
+		{
+			decals->Project(enemyDestructionScorchTexture, point, DESTRUCTION_SCORCH_SIZE);
+		}
+
+		return;
+	}
+
+	if (!meshDecalProjector || !target->CompareTag("Building"))
+	{
+		return;
+	}
+
+	const Vector3D<F32> up = Vector3D<F32>::GetUp();
+	const Vector3D<F32> reference = std::abs(normal.Dot(up)) > 0.95f ? Vector3D<F32>::GetRight() : up;
+	const Vector3D<F32> right = Vector3D<F32>::Cross(normal, reference).GetNormalized();
+	const Vector3D<F32> vertical = Vector3D<F32>::Cross(right, normal);
+	meshDecalProjector->ProjectOnMeshOrthographic(
+		GetSystemContext(),
+		target,
+		point,
+		right,
+		vertical,
+		-normal,
+		enemyDestructionScorchTexture,
+		DESTRUCTION_SCORCH_SIZE);
+}
+
 void World_LevelBase::SpawnDestructionDebris(
 	const Vector3D<F32>& position,
 	bool trackStageClear,
@@ -2140,7 +2184,18 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 		position = transform->TransformPoint(collider->GetCenter());
 	}
 
-	LeaveDestructionScorch(position, enemyDestructionScorchTexture);
+	if (const EnemyJetController* jet = actor->GetComponent<EnemyJetController>())
+	{
+		if (const EnemyJetController::CrashContact* contact = jet->GetCrashContact())
+		{
+			LeaveEnemyCrashScorch(contact->target, contact->point, contact->normal);
+		}
+	}
+	else
+	{
+		LeaveDestructionScorch(position, enemyDestructionScorchTexture);
+	}
+
 	SpawnDestructionDebris(position, true);
 	SpawnDestructionExplosion(actor, position, true);
 

@@ -445,6 +445,81 @@ namespace TUK
 		return value.Intersects(Vector3D<F32>::Load(v0), Vector3D<F32>::Load(v1), Vector3D<F32>::Load(v2));
 	}
 
+	bool BoundingOrientedBox::TryGetSurfaceContact(
+		std::span<const Vector3D<F32>> surface,
+		Vector3D<F32>&                point) const noexcept
+	{
+		constexpr USize MAX_SURFACE_VERTICES = 4;
+		constexpr USize BOX_FACE_COUNT = 6;
+		constexpr F32   CONTACT_TOLERANCE = 1.0e-4f;
+
+		if (surface.size() < 3 || surface.size() > MAX_SURFACE_VERTICES)
+		{
+			return false;
+		}
+
+		const Vector3D<F32>   center = GetCenter();
+		const Vector3D<F32>   extents = GetExtents();
+		const Quaternion<F32> orientation = GetOrientation();
+		const Quaternion<F32> inverseOrientation = Quaternion<F32>::Inverse(orientation);
+		std::array<Vector3D<F32>, MAX_SURFACE_VERTICES + BOX_FACE_COUNT> polygon{};
+		std::array<Vector3D<F32>, MAX_SURFACE_VERTICES + BOX_FACE_COUNT> clipped{};
+		USize count = surface.size();
+
+		for (USize i = 0; i < count; ++i)
+		{
+			polygon[i] = inverseOrientation * (surface[i] - center);
+		}
+
+		// 볼록 다각형에 평면 하나를 적용할 때 정점은 최대 하나 늘어납니다.
+		for (USize face = 0; face < BOX_FACE_COUNT; ++face)
+		{
+			const USize axis = face / 2;
+			const F32   sign = face % 2 == 0 ? 1.0f : -1.0f;
+			const F32   extent = extents[axis] + CONTACT_TOLERANCE;
+			USize       clippedCount = 0;
+
+			for (USize i = 0; i < count; ++i)
+			{
+				const Vector3D<F32>& from = polygon[i];
+				const Vector3D<F32>& to = polygon[(i + 1) % count];
+				const F32            fromDistance = extent - sign * from[axis];
+				const F32            toDistance = extent - sign * to[axis];
+				const bool           crossesPlane =
+					(fromDistance > 0.0f && toDistance < 0.0f) ||
+					(fromDistance < 0.0f && toDistance > 0.0f);
+
+				if (fromDistance >= 0.0f)
+				{
+					clipped[clippedCount++] = from;
+				}
+
+				if (crossesPlane)
+				{
+					const F32 fraction = fromDistance / (fromDistance - toDistance);
+					clipped[clippedCount++] = from + (to - from) * fraction;
+				}
+			}
+
+			if (clippedCount == 0)
+			{
+				return false;
+			}
+
+			polygon.swap(clipped);
+			count = clippedCount;
+		}
+
+		Vector3D<F32> localPoint{};
+		for (USize i = 0; i < count; ++i)
+		{
+			localPoint += polygon[i];
+		}
+
+		point = center + orientation * (localPoint / static_cast<F32>(count));
+		return true;
+	}
+
 	PlaneIntersectionType BoundingOrientedBox::Intersects(const Vector4D<F32>& plane) const noexcept
 	{
 		return static_cast<PlaneIntersectionType>(value.Intersects(Detail::NormalizePlane(plane)));

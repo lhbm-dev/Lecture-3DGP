@@ -7,7 +7,10 @@
 #include "EnemyJetController.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
+#include <span>
 
 #include "Framework/Core.hpp"
 #include "Framework/Math.hpp"
@@ -23,6 +26,113 @@
 
 using namespace TUK;
 
+namespace
+{
+	/**
+	 * @brief 기체와 겹치는 건물 상자 면에서 충돌 직전 기체에 가까운 접촉점을 구합니다.
+	 * @param[in] aircraftBox 추락한 기체의 월드 경계 상자
+	 * @param[in] buildingBox 접촉한 건물의 월드 경계 상자
+	 * @param[in] previousPosition 이번 이동 구간 시작 시의 기체 위치
+	 * @param[out] contact 건물 표면의 접촉점과 법선
+	 * @return 접촉한 건물 외벽 또는 지붕을 찾았는지 여부
+	 */
+	[[nodiscard]] bool TryGetBuildingContact(
+		const BoundingOrientedBox&        aircraftBox,
+		const BoundingOrientedBox&        buildingBox,
+		const Vector3D<F32>&              previousPosition,
+		EnemyJetController::CrashContact& contact) noexcept
+	{
+		const Vector3D<F32>    center = buildingBox.GetCenter();
+		const Vector3D<F32>    extents = buildingBox.GetExtents();
+		const Quaternion<F32> orientation = buildingBox.GetOrientation();
+		F32                   closestDistance = std::numeric_limits<F32>::max();
+
+		for (USize axis = 0; axis < 3; ++axis)
+		{
+			Vector3D<F32> firstEdge{};
+			Vector3D<F32> secondEdge{};
+			firstEdge[(axis + 1) % 3] = extents[(axis + 1) % 3];
+			secondEdge[(axis + 2) % 3] = extents[(axis + 2) % 3];
+			firstEdge = orientation * firstEdge;
+			secondEdge = orientation * secondEdge;
+
+			for (const F32 SIGN : { -1.0f, 1.0f })
+			{
+				Vector3D<F32> axisNormal{};
+				axisNormal[axis] = SIGN;
+				const Vector3D<F32> normal = orientation * axisNormal;
+				const Vector3D<F32> faceCenter = center + normal * extents[axis];
+				const std::array    surface{
+					faceCenter - firstEdge - secondEdge,
+					faceCenter + firstEdge - secondEdge,
+					faceCenter + firstEdge + secondEdge,
+					faceCenter - firstEdge + secondEdge };
+				Vector3D<F32> point{};
+				if (!aircraftBox.TryGetSurfaceContact(surface, point))
+				{
+					continue;
+				}
+
+				const F32 distance = (point - previousPosition).GetSqrMagnitude();
+				if (distance < closestDistance)
+				{
+					closestDistance = distance;
+					contact.point = point;
+					contact.normal = normal;
+				}
+			}
+		}
+
+		return closestDistance < std::numeric_limits<F32>::max();
+	}
+
+	/**
+	 * @brief 기체와 겹치는 표면 중 직전 기체 위치에 가까운 추락 접촉을 구합니다.
+	 * @param[in] box 접촉 영역을 검사할 기체의 월드 경계 상자
+	 * @param[in] previousPosition 이번 이동 구간 시작 시의 기체 위치
+	 * @param[in] overlaps 기체와 겹치는 충돌체 목록
+	 * @return 가장 가까운 접촉 정보, 찾지 못하면 대상이 널인 접촉 정보
+	 */
+	[[nodiscard]] EnemyJetController::CrashContact GetClosestCrashContact(
+		const BoundingOrientedBox& box,
+		const Vector3D<F32>&       previousPosition,
+		std::span<Collider* const> overlaps) noexcept
+	{
+		EnemyJetController::CrashContact closestContact{};
+		F32                              closestDistance = std::numeric_limits<F32>::max();
+
+		for (Collider* surface : overlaps)
+		{
+			EnemyJetController::CrashContact contact{};
+			bool                             foundContact = false;
+
+			if (const auto* ground = dynamic_cast<const TerrainCollider*>(surface))
+			{
+				foundContact = ground->TryGetBoxContact(box, contact.point, contact.normal);
+			}
+			else if (const auto* building = dynamic_cast<const BoxCollider*>(surface))
+			{
+				foundContact = TryGetBuildingContact(box, building->GetWorldBox(), previousPosition, contact);
+			}
+
+			if (!foundContact)
+			{
+				continue;
+			}
+
+			const F32 distance = (contact.point - previousPosition).GetSqrMagnitude();
+			if (distance < closestDistance)
+			{
+				closestDistance = distance;
+				contact.target = surface->GetOwner();
+				closestContact = contact;
+			}
+		}
+
+		return closestContact;
+	}
+}
+
 EnemyJetController::EnemyJetController(Actor* owner) noexcept
 	: JetControllerBase(owner, DEFAULT_MOVE_SPEED, DEFAULT_ROTATION_SPEED, DEFAULT_MUZZLE_OFFSET)
 {
@@ -32,6 +142,11 @@ I32 EnemyJetController::GetCrashHealthThreshold(I32 maxHealth) noexcept
 {
 	constexpr I32 CRASH_HEALTH_PERCENT = 30;
 	return static_cast<I32>(static_cast<I64>(maxHealth) * CRASH_HEALTH_PERCENT / 100);
+}
+
+const EnemyJetController::CrashContact* EnemyJetController::GetCrashContact() const noexcept
+{
+	return crashContact.target ? &crashContact : nullptr;
 }
 
 void EnemyJetController::OnStart(SystemContext&)
@@ -367,23 +482,33 @@ void EnemyJetController::UpdateCrash(SystemContext& context, F32 deltaTime)
 		currentVelocity.SetY(std::max(-MAX_DESCENT_SPEED, currentVelocity.GetY() - fallAcceleration * step));
 		currentVelocity.SetZ(Mathf::Lerp(currentVelocity.GetZ(), driftVelocity.GetZ(), driftBlend));
 
-		const Vector3D<F32> nextPosition = transform->GetWorldPosition() + currentVelocity * step;
+		const Vector3D<F32> previousPosition = transform->GetWorldPosition();
+		const Vector3D<F32> nextPosition = previousPosition + currentVelocity * step;
 		transform->SetWorldRotation(tiltRotation * yawRotation);
 		transform->SetWorldPosition(nextPosition);
 
 		const BoundingOrientedBox box = collider->GetWorldBox();
-		const bool                hitSurface = physics->CheckBox(
+		const auto                overlaps = physics->OverlapBox(
 			box.GetCenter(),
 			box.GetExtents(),
 			box.GetOrientation(),
 			CRASH_COLLISION_LAYERS);
-		const F32                 groundY = terrain ? terrain->SampleHeightAtWorldPosition(nextPosition) : 0.0f;
-
-		if (hitSurface || nextPosition.GetY() <= groundY)
+		if (overlaps.empty())
 		{
-			GetComponent<HealthComponent>()->Kill();
-			return;
+			const F32  groundY = terrain ? terrain->SampleHeightAtWorldPosition(nextPosition) : 0.0f;
+			const bool hasTerrainSurface = terrain && terrain->ContainsWorldPosition(nextPosition);
+			const F32  ceilingY = hasTerrainSurface ? box.GetCenter().GetY() + box.GetExtents().GetMagnitude() : nextPosition.GetY();
+
+			// 지형 높이 보정은 충돌 상자 전체가 표면 아래에 있거나 지형 밖으로 벗어났을 때 적용합니다.
+			if (ceilingY > groundY)
+			{
+				continue;
+			}
 		}
+
+		crashContact = GetClosestCrashContact(box, previousPosition, overlaps);
+		GetComponent<HealthComponent>()->Kill();
+		return;
 	}
 }
 

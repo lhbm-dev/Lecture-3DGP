@@ -75,6 +75,18 @@ namespace TUK
 		[[nodiscard]] bool Intersects(const BoundingOrientedBox& box) const noexcept override;
 
 		/**
+		 * @brief 상자와 겹치는 지형 삼각형 중 상자 중심에 가까운 표면의 접촉점을 구합니다.
+		 * @param[in] box 접촉 영역을 검사할 월드 경계 상자
+		 * @param[out] point 접촉점의 월드 위치
+		 * @param[out] normal 접촉한 지형 삼각형의 월드 단위 법선
+		 * @return 지형 표면과 상자가 접촉했는지 여부
+		 */
+		[[nodiscard]] bool TryGetBoxContact(
+			const BoundingOrientedBox& box,
+			Vector3D<F32>&             point,
+			Vector3D<F32>&             normal) const noexcept;
+
+		/**
 		 * @brief 지정한 광선이 해당 충돌 영역과 교차하는지 검사합니다.
 		 * @param[in] origin 광선의 시작 위치
 		 * @param[in] direction 광선의 진행 방향

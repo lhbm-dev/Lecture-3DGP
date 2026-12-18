@@ -272,6 +272,16 @@ namespace TUK
 			const noexcept;
 
 		/**
+		 * @brief 상자와 겹치는 표면 영역에서 접촉점 하나를 구합니다.
+		 * @param[in] surface 둘레 순서대로 나열한 볼록한 삼각형 또는 사각형의 월드 정점
+		 * @param[out] point 겹치는 표면 위의 월드 위치
+		 * @return 상자 내부 또는 경계에 표면이 닿았는지 여부
+		 */
+		[[nodiscard]] bool TryGetSurfaceContact(
+			std::span<const Vector3D<F32>> surface,
+			Vector3D<F32>&                point) const noexcept;
+
+		/**
 		 * @brief 해당 경계 상자와 지정한 평면의 위치 및 교차 관계를 판정합니다.
 		 * @param[in] plane 법선과 원점 거리를 담은 평면 방정식 계수
 		 * @return 평면 앞쪽·뒤쪽·교차 중 해당하는 상태

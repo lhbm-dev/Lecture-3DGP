@@ -6,6 +6,9 @@
 #include "Precompiled.hpp"
 #include "TerrainCollider.hpp"
 
+#include <array>
+#include <limits>
+
 #include "../Content/TerrainAsset.hpp"
 
 #include "../Core/Assert.hpp"
@@ -209,6 +212,45 @@ namespace TUK
 			{
 				return box.Intersects(v0, v1, v2);
 			});
+	}
+
+	bool TerrainCollider::TryGetBoxContact(
+		const BoundingOrientedBox& box,
+		Vector3D<F32>&             point,
+		Vector3D<F32>&             normal) const noexcept
+	{
+		if (!IsQueryEnabled() || !box.IsValid())
+		{
+			return false;
+		}
+
+		const Vector3D<F32> center = box.GetCenter();
+		F32                closestDistance = std::numeric_limits<F32>::max();
+		VisitTerrainTriangles(
+			GetTerrain(),
+			GetWorldMatrix(),
+			BoundingBox::CreateFromPoints(box.GetCorners()),
+			[&](const Vector3D<F32>& v0, const Vector3D<F32>& v1, const Vector3D<F32>& v2)
+			{
+				const std::array surface{ v0, v1, v2 };
+				Vector3D<F32>    candidate{};
+				if (!box.TryGetSurfaceContact(surface, candidate))
+				{
+					return false;
+				}
+
+				const F32 distance = (candidate - center).GetSqrMagnitude();
+				if (distance < closestDistance)
+				{
+					closestDistance = distance;
+					point = candidate;
+					normal = Vector3D<F32>::Cross(v1 - v0, v2 - v0).GetNormalized();
+				}
+
+				return false;
+			});
+
+		return closestDistance < std::numeric_limits<F32>::max();
 	}
 
 	bool TerrainCollider::Raycast(
