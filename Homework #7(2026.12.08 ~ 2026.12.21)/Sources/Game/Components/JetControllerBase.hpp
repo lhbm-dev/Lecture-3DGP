@@ -299,7 +299,7 @@ private:
 	/**
 	 * @brief 포구 섬광 점광원의 초기 밝기.
 	 */
-	TUK::F32 muzzleFlashLightIntensity = 7.0f;
+	TUK::F32 muzzleFlashLightIntensity = 21.0f;
 
 	/**
 	 * @brief 포구 섬광 크기에 곱할 점광원 범위 배율.

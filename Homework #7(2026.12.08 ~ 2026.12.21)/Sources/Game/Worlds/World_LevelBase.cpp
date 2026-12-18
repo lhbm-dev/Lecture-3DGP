@@ -6,13 +6,16 @@
 #include "Precompiled.hpp"
 #include "World_LevelBase.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
 #include <numbers>
 
 #include "../Actors/CameraActor.hpp"
 #include "../Actors/DirectionalLightActor.hpp"
+#include "../Actors/EnemyJet.hpp"
 #include "../Actors/ParticleEffectActor.hpp"
+#include "../Actors/PlayerJet.hpp"
 #include "../Actors/SkyboxActor.hpp"
 #include "../Actors/TerrainActor.hpp"
 
@@ -44,6 +47,33 @@
 #include "World_Title.hpp"
 
 using namespace TUK;
+
+namespace
+{
+	/**
+	 * @brief 기체 폭발의 빛이 지면에 닿도록 필요한 추가 범위를 구합니다.
+	 * @param[in] actor 파괴된 액터
+	 * @param[in] position 폭발 중심의 월드 위치
+	 * @return 폭발 중심과 지면의 높이 차, 기체 또는 유효한 지면이 없으면 0
+	 */
+	[[nodiscard]] F32 GetAircraftExplosionRangeBonus(const Actor* actor, const Vector3D<F32>& position) noexcept
+	{
+		const bool isAircraft = dynamic_cast<const PlayerJet*>(actor) || dynamic_cast<const EnemyJet*>(actor);
+		if (!isAircraft)
+		{
+			return 0.0f;
+		}
+
+		const Actor*   ground = actor->GetWorld()->FindActorByTag("Terrain");
+		const Terrain* terrain = ground && ground->IsEnabled() ? ground->GetComponent<Terrain>() : nullptr;
+		if (!terrain || !terrain->ContainsWorldPosition(position))
+		{
+			return 0.0f;
+		}
+
+		return std::max(0.0f, position.GetY() - terrain->SampleHeightAtWorldPosition(position));
+	}
+}
 
 void World_LevelBase::AddImpactScorch(Actor* target, const Ray& ray, F32 markSize)
 {
@@ -1934,7 +1964,7 @@ void World_LevelBase::BindHealthEvents(Actor* actor)
 
 				LeaveDestructionScorch(effectPosition, playerDestructionScorchTexture);
 				SpawnDestructionDebris(effectPosition, false, true);
-				SpawnDestructionExplosion(effectPosition, false);
+				SpawnDestructionExplosion(actor, effectPosition, false);
 				actor->Destroy();
 				OnPlayerDead();
 			});
@@ -2041,11 +2071,14 @@ void World_LevelBase::SpawnDestructionDebris(
 	}
 }
 
-void World_LevelBase::SpawnDestructionExplosion(const Vector3D<F32>& position, bool trackStageClear)
+void World_LevelBase::SpawnDestructionExplosion(
+	const Actor* actor,
+	const Vector3D<F32>& position,
+	bool trackStageClear)
 {
 	ParticleEffectActor* effect = Instantiate<ParticleEffectActor>();
 	effect->GetTransform()->SetLocalPosition(position);
-	effect->SetExplosion();
+	effect->SetExplosion(GetAircraftExplosionRangeBonus(actor, position));
 
 	if (trackStageClear)
 	{
@@ -2074,7 +2107,7 @@ void World_LevelBase::OnEnemyDead(Actor* actor)
 
 	LeaveDestructionScorch(position, enemyDestructionScorchTexture);
 	SpawnDestructionDebris(position, true);
-	SpawnDestructionExplosion(position, true);
+	SpawnDestructionExplosion(actor, position, true);
 
 	actor->Destroy();
 
@@ -2109,7 +2142,7 @@ void World_LevelBase::OnBuildingDead(Actor* actor)
 
 	LeaveDestructionScorch(groundPosition, impactScorchTexture);
 	SpawnDestructionDebris(effectPosition, false);
-	SpawnDestructionExplosion(effectPosition, false);
+	SpawnDestructionExplosion(actor, effectPosition, false);
 	LOG_INFO("배치 건물 파괴: 이름={}", actor->GetName());
 
 	actor->Destroy();

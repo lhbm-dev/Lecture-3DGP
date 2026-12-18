@@ -201,9 +201,10 @@ void ParticleEffectActor::SetDebris(USize variant, bool playerDebris) noexcept
 	isPlayerDebris = playerDebris;
 }
 
-void ParticleEffectActor::SetExplosion() noexcept
+void ParticleEffectActor::SetExplosion(F32 lightRangeBonus) noexcept
 {
 	mode = ParticleMode::EXPLOSION;
+	explosionLightRangeBonus = lightRangeBonus;
 }
 
 void ParticleEffectActor::SetOnComplete(Action<> callback) noexcept
@@ -340,6 +341,6 @@ bool ParticleEffectActor::StartExplosion(AssetSubsystem* assets, const ShaderAss
 	});
 	renderer->SetAnimationSettings({ .smokeFrameEase = 0.0f, .explosionGrowthEnd = 0.75f });
 
-	AttachExplosionLight(this, EXPLOSION_LIGHT_RANGE);
+	AttachExplosionLight(this, EXPLOSION_LIGHT_RANGE + explosionLightRangeBonus);
 	return true;
 }

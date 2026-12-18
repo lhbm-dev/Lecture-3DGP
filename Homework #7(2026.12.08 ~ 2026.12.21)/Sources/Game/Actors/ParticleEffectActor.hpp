@@ -74,9 +74,10 @@ public:
 	void SetDebris(TUK::USize variant, bool playerDebris) noexcept;
 
 	/**
-	 * @brief 파괴 폭발 프리셋을 선택합니다.
+	 * @brief 파괴 폭발 프리셋과 점광원의 추가 범위를 설정합니다.
+	 * @param[in] lightRangeBonus 점광원의 기본 범위에 더할 거리
 	 */
-	void SetExplosion() noexcept;
+	void SetExplosion(TUK::F32 lightRangeBonus = 0.0f) noexcept;
 
 	/**
 	 * @brief 재생 완료 또는 리소스 로드 실패를 알릴 콜백을 설정합니다.
@@ -143,4 +144,9 @@ private:
 	 * @brief 입자 크기와 이동 속도에 곱할 배율.
 	 */
 	TUK::F32 scaleFactor = 1.0f;
+
+	/**
+	 * @brief 폭발 점광원의 기본 범위에 더할 거리.
+	 */
+	TUK::F32 explosionLightRangeBonus = 0.0f;
 };

@@ -601,11 +601,15 @@ private:
 		bool isPlayerDebris = false);
 
 	/**
-	 * @brief 지정한 위치에 여러 빌보드 입자로 구성된 폭발을 배치합니다.
+	 * @brief 지정한 위치에 폭발 입자와 점광원을 배치합니다.
+	 * @param[in] actor 폭발을 일으킨 액터
 	 * @param[in] position 폭발 입자를 방출할 월드 위치
 	 * @param[in] trackStageClear 스테이지 클리어 대기 카운트에 포함할지 여부
 	 */
-	void SpawnDestructionExplosion(const TUK::Vector3D<TUK::F32>& position, bool trackStageClear);
+	void SpawnDestructionExplosion(
+		const TUK::Actor* actor,
+		const TUK::Vector3D<TUK::F32>& position,
+		bool trackStageClear);
 
 	/**
 	 * @brief 적 파괴 효과가 종료될 때까지 스테이지 결과 전환을 늦춥니다.

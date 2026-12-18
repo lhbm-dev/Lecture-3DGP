@@ -70,8 +70,8 @@ namespace
 			clip->AddCurveTrack(
 				"LightIntensity",
 				AnimationCurve(
-					{ CurveKey{ 0.0f, 7.0f },
-					  CurveKey{ 0.10f, 2.5f },
+					{ CurveKey{ 0.0f, 21.0f },
+					  CurveKey{ 0.10f, 7.5f },
 					  CurveKey{ EXPLOSION_LIGHT_DURATION, 0.0f } },
 					ECurveInterpolation::LINEAR));
 			clip->AddEventAtTime(EXPLOSION_LIGHT_DURATION, "Destroy");

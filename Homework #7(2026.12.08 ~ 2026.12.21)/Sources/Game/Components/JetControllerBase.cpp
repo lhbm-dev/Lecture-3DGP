@@ -130,7 +130,7 @@ void JetControllerBase::SpawnProjectile(
 	if (firedShotCount % TRACER_SHOT_INTERVAL == 0)
 	{
 		constexpr F32 TRACER_LIGHT_RANGE = 22.0f;
-		constexpr F32 TRACER_LIGHT_INTENSITY = 6.0f;
+		constexpr F32 TRACER_LIGHT_INTENSITY = 18.0f;
 
 		PointLight* tracerLight = projectile->AddComponent<PointLight>();
 		tracerLight->SetColor(
