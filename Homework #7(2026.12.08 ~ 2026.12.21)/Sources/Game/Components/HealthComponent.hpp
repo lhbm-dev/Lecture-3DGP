@@ -70,11 +70,11 @@ public:
 	void TakeDamage(TUK::I32 amount = 1) noexcept;
 
 	/**
-	 * @brief 피해로 체력이 0이 될 수 있는지 설정합니다.
-	 * @param[in] value 거짓이면 피해를 받아도 체력을 최소 1로 유지
-	 * @see Kill
+	 * @brief 다음 한 번의 피해로 사망하는 체력 상한을 설정합니다.
+	 * @param[in] value 치명상이 되는 현재 체력의 상한, 0이면 일반 피해 계산을 사용
+	 * @note 양수로 설정하면 상한을 넘는 체력에서 받은 피해는 체력을 최소 1로 유지합니다.
 	 */
-	void SetCanDieFromDamage(bool value) noexcept;
+	void SetFatalHitHealthThreshold(TUK::I32 value) noexcept;
 
 	/**
 	 * @brief 현재 체력을 즉시 0으로 만들고 사망 이벤트를 통지합니다.
@@ -122,9 +122,9 @@ private:
 	bool isNotifying = false;
 
 	/**
-	 * @brief 피해를 받아 체력이 0이 될 수 있는지 여부.
+	 * @brief 다음 피해로 사망하는 체력 상한. 0이면 일반 피해 계산을 사용합니다.
 	 */
-	bool canDieFromDamage = true;
+	TUK::I32 fatalHitHealthThreshold = 0;
 
 	/**
 	 * @brief 체력 값 변경 시 통지하는 이벤트.
@@ -189,16 +189,30 @@ inline bool HealthComponent::IsAlive() const noexcept
 
 inline void HealthComponent::TakeDamage(TUK::I32 amount) noexcept
 {
-	if (amount > 0)
+	if (amount <= 0)
 	{
-		const TUK::I32 MIN_HEALTH_AFTER_DAMAGE = canDieFromDamage ? 0 : 1;
-		SetHealth(std::max(MIN_HEALTH_AFTER_DAMAGE, health - amount));
+		return;
 	}
+
+	const TUK::I32 nextHealth = health - amount;
+	if (fatalHitHealthThreshold == 0)
+	{
+		SetHealth(nextHealth);
+		return;
+	}
+
+	if (health <= fatalHitHealthThreshold)
+	{
+		Kill();
+		return;
+	}
+
+	SetHealth(std::max(1, nextHealth));
 }
 
-inline void HealthComponent::SetCanDieFromDamage(bool value) noexcept
+inline void HealthComponent::SetFatalHitHealthThreshold(TUK::I32 value) noexcept
 {
-	canDieFromDamage = value;
+	fatalHitHealthThreshold = std::max(0, value);
 }
 
 inline void HealthComponent::Kill() noexcept

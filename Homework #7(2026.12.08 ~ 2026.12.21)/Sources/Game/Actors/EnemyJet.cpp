@@ -48,6 +48,7 @@ void EnemyJet::OnStart(SystemContext& context)
 	constexpr I32 MAX_HEALTH = 30;
 	constexpr F32 DETECTION_RANGE = 175.0f;
 	constexpr F32 RELEASE_RANGE = 230.0f;
+	const I32     CRASH_HEALTH = EnemyJetController::GetCrashHealthThreshold(MAX_HEALTH);
 
 	SetTag("Enemy");
 
@@ -64,7 +65,7 @@ void EnemyJet::OnStart(SystemContext& context)
 
 	HealthComponent* health = AddComponent<HealthComponent>();
 	health->InitializeHealth(MAX_HEALTH);
-	health->SetCanDieFromDamage(false);
+	health->SetFatalHitHealthThreshold(CRASH_HEALTH);
 	AddComponent<BuildingCollisionResolver>();
 
 	TargetTracker* targetTracker = AddComponent<TargetTracker>();
@@ -81,6 +82,6 @@ void EnemyJet::OnStart(SystemContext& context)
 	collider->SetSize(Vector3D<F32>(11.0f, 5.0f, 12.0f));
 
 	DamageSmokeEmitter* smoke = AddComponent<DamageSmokeEmitter>();
-	smoke->SetLightSmokeHealthThreshold(EnemyJetController::GetCrashHealthThreshold(MAX_HEALTH));
+	smoke->SetLightSmokeHealthThreshold(CRASH_HEALTH);
 	NotifyComponentsReady();
 }
