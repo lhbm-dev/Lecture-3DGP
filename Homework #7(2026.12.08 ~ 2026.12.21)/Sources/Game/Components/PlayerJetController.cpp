@@ -7,9 +7,11 @@
 #include "PlayerJetController.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "Framework/Core.hpp"
+#include "Framework/Graphics.hpp"
 #include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
@@ -99,12 +101,13 @@ void PlayerJetController::OnLateUpdate(SystemContext& context)
 	}
 
 	const InputProvider* provider = input->GetProvider();
-	if (provider && provider->IsMouseButtonHeld(ButtonCode::LEFT))
-	{
-		Fire();
-	}
+	const bool           BASIC_FIRE_HELD = provider && provider->IsMouseButtonHeld(ButtonCode::LEFT);
+	Fire(context, BASIC_FIRE_HELD);
 
-	UpdateBezierBurst(input->IsKeyPressed(KeyCode::Q), deltaTime);
+	if (deltaTime > 0.0f && input->IsKeyPressed(KeyCode::Q))
+	{
+		FireHomingMissile();
+	}
 
 	if (fireCooldownRemaining != previousFireCooldown)
 	{
@@ -265,19 +268,45 @@ void PlayerJetController::ApplyOrientation() noexcept
 	}
 }
 
-void PlayerJetController::Fire()
+void PlayerJetController::Fire(SystemContext& context, bool basicFireHeld)
 {
 	if (fireCooldownRemaining > 0.0f || reloadTimeRemaining > 0.0f || ammoRemaining <= 0)
 	{
 		return;
 	}
 
-	const Transform*    transform = GetTransform();
-	const Vector3D<F32> direction = baseRotation * Vector3D<F32>::GetForward();
-	SpawnProjectile(
-		GetMuzzleWorldPosition(transform),
-		ProjectileController::ComputeAimRotation(direction),
-		EProjectileSide::PLAYER);
+	const Actor* target = FindEnemyJetByCrosshair(context);
+	if (!target && !basicFireHeld)
+	{
+		return;
+	}
+
+	const Vector3D<F32>    POSITION = GetMuzzleWorldPosition(GetTransform());
+	const Quaternion<F32> AIM_ROTATION = ProjectileController::ComputeAimRotation(
+		baseRotation * Vector3D<F32>::GetForward());
+	if (target)
+	{
+		static const std::array<ProjectileController::BezierPattern, 5> PATTERNS{ {
+			{ { -0.13f, 0.04f }, { -0.09f, 0.02f } },
+			{ { 0.13f, 0.04f }, { 0.09f, 0.02f } },
+			{ { 0.0f, 0.15f }, { 0.0f, 0.10f } },
+			{ { -0.15f, 0.05f }, { 0.13f, 0.03f } },
+			{ { 0.15f, 0.05f }, { -0.13f, 0.03f } }
+		} };
+
+		ProjectileController* shot = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
+		if (!shot)
+		{
+			return;
+		}
+
+		shot->SetBezierFlight(target, PATTERNS[nextBezierPattern]);
+		nextBezierPattern = (nextBezierPattern + 1) % PATTERNS.size();
+	}
+	else
+	{
+		SpawnProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
+	}
 
 	--ammoRemaining;
 	if (ammoRemaining <= 0)
@@ -288,6 +317,59 @@ void PlayerJetController::Fire()
 	{
 		fireCooldownRemaining = FIRE_INTERVAL;
 	}
+}
+
+const Actor* PlayerJetController::FindEnemyJetByCrosshair(const SystemContext& context) const
+{
+	if (!cameraController || !cameraController->IsFirstPerson() || !cameraController->IsEnabled())
+	{
+		return nullptr;
+	}
+
+	const Camera*           camera = cameraController->GetComponent<Camera>();
+	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
+	if (!camera || !physics)
+	{
+		return nullptr;
+	}
+
+	const Transform* cameraTransform = camera->GetTransform();
+	const Ray         CENTER_RAY{
+		.origin = cameraTransform->GetWorldPosition(),
+		.direction = cameraTransform->GetForward()
+	};
+	const Actor*     player = GetOwner();
+	const WorldBase* world = GetWorld();
+	const auto       canBlockAim = [player, world](const Collider* collider)
+	{
+		const Actor* actor = collider->GetOwner();
+		return actor != player && actor->GetWorld() == world && !collider->IsTrigger();
+	};
+
+	RaycastHit hit{};
+	const bool HIT = physics->Raycast(
+		CENTER_RAY,
+		hit,
+		camera->GetFarPlane(),
+		LayerMask(LayerMask::ALL),
+		canBlockAim);
+	if (!HIT || !dynamic_cast<const EnemyJet*>(hit.actor))
+	{
+		return nullptr;
+	}
+
+	const BoxCollider* collider = dynamic_cast<const BoxCollider*>(hit.collider);
+	if (!collider)
+	{
+		return nullptr;
+	}
+
+	BoundingOrientedBox aimBounds = collider->GetWorldBox();
+	aimBounds.SetExtents(aimBounds.GetExtents() * CROSSHAIR_HITBOX_SCALE);
+
+	F32 distance = 0.0f;
+	const bool HITS_CENTER = aimBounds.Intersects(CENTER_RAY.origin, CENTER_RAY.direction, distance);
+	return HITS_CENTER && distance <= camera->GetFarPlane() ? hit.actor : nullptr;
 }
 
 const Actor* PlayerJetController::FindClosestEnemyJet() const noexcept
@@ -315,54 +397,35 @@ const Actor* PlayerJetController::FindClosestEnemyJet() const noexcept
 	return closest;
 }
 
-void PlayerJetController::UpdateBezierBurst(bool burstPressed, F32 deltaTime)
+void PlayerJetController::FireHomingMissile()
 {
-	if (deltaTime <= 0.0f)
+	const Actor* target = FindClosestEnemyJet();
+	if (!target)
 	{
 		return;
 	}
 
-	if (burstTarget)
-	{
-		burstTarget = ProjectileController::FindActiveTarget(GetWorld(), burstTarget);
-		burstShotCountdown -= deltaTime;
-	}
-	else if (burstPressed)
-	{
-		burstTarget = FindClosestEnemyJet();
-		burstShotsFired = 0;
-		burstShotCountdown = 0.0f;
-	}
-
-	if (!burstTarget)
-	{
-		return;
-	}
-
+	const Vector3D<F32>    POSITION = GetMuzzleWorldPosition(GetTransform());
 	const Quaternion<F32> AIM_ROTATION = ProjectileController::ComputeAimRotation(
 		baseRotation * Vector3D<F32>::GetForward());
-
-	while (burstShotCountdown <= 0.0f && burstShotsFired < BURST_SHOT_COUNT)
+	ProjectileController* missile = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
+	if (!missile)
 	{
-		const Vector3D<F32>   POSITION = GetMuzzleWorldPosition(GetTransform());
-		ProjectileController* shot = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
-		if (!shot)
-		{
-			burstTarget = nullptr;
-			return;
-		}
-
-		const F32 SPREAD_PHASE = static_cast<F32>(burstShotsFired) / BURST_SHOT_COUNT;
-		shot->SetBezierFlight(burstTarget, SPREAD_PHASE);
-
-		++burstShotsFired;
-		burstShotCountdown += BURST_SHOT_INTERVAL;
+		return;
 	}
 
-	if (burstShotsFired == BURST_SHOT_COUNT)
-	{
-		burstTarget = nullptr;
-	}
+	static const ProjectileController::BezierPattern PATTERN{ { 0.6f, 0.55f }, { 0.35f, 0.65f } };
+	missile->SetBezierFlight(target, PATTERN);
+	missile->SetTargetHealthDamageRatio(0.5f);
+
+	TrailRenderer* trail = missile->GetOwner()->AddComponent<TrailRenderer>();
+	trail->SetEmitting(false);
+	trail->SetTime(0.36f);
+	trail->SetStartWidth(2.3f);
+	trail->SetEndWidth(0.0f);
+	trail->SetStartColor(ColorRGBA<F32>{ 0.72f, 0.96f, 1.0f, 1.0f });
+	trail->SetEndColor(ColorRGBA<F32>{ 0.08f, 0.48f, 1.0f, 0.0f });
+	trail->AddPosition(POSITION);
 }
 
 void PlayerJetController::CrashIntoObstacle(std::string_view obstacleType)

@@ -107,14 +107,9 @@ public:
 
 private:
 	/**
-	 * @brief 한 번의 연발에 사용하는 발사체 수.
+	 * @brief 조준 판정에 사용하는 적기 충돌 상자의 축별 크기 비율.
 	 */
-	static constexpr TUK::U32 BURST_SHOT_COUNT = 10;
-
-	/**
-	 * @brief 연발의 발사 간격(초).
-	 */
-	static constexpr TUK::F32 BURST_SHOT_INTERVAL = 0.05f;
+	static constexpr TUK::F32 CROSSHAIR_HITBOX_SCALE = 0.80f;
 
 	/**
 	 * @brief 기본 가속 배율.
@@ -189,9 +184,18 @@ private:
 	void ApplyOrientation() noexcept;
 
 	/**
-	 * @brief 발사 가능 상태일 때 기체 기준 전방으로 탄환을 발사하고 탄약과 대기 타이머를 갱신합니다.
+	 * @brief 1인칭 조준 표적에 사격하거나 기본 사격을 처리하고 탄창 상태를 갱신합니다.
+	 * @param[in,out] context 카메라 조준선의 충돌 질의에 사용할 컨텍스트
+	 * @param[in] basicFireHeld 기본 사격 입력이 눌려 있는지 여부
 	 */
-	void Fire();
+	void Fire(TUK::SystemContext& context, bool basicFireHeld);
+
+	/**
+	 * @brief 1인칭 카메라 중심선이 가려짐 없이 적기 중앙부와 만나는지 확인합니다.
+	 * @param[in] context 물리 서브시스템에 접근할 실행 컨텍스트
+	 * @return 조준한 적 기체, 조건을 충족하지 않으면 널 포인터
+	 */
+	[[nodiscard]] const TUK::Actor* FindEnemyJetByCrosshair(const TUK::SystemContext& context) const;
 
 	/**
 	 * @brief 현재 위치에 가장 가까운 활성 적 기체를 찾습니다.
@@ -200,11 +204,9 @@ private:
 	[[nodiscard]] const TUK::Actor* FindClosestEnemyJet() const noexcept;
 
 	/**
-	 * @brief 연발을 시작하거나 예정된 탄을 발사합니다.
-	 * @param[in] burstPressed 이번 프레임에 연발 키를 눌렀는지 여부
-	 * @param[in] deltaTime 이전 프레임부터 경과한 시간(초)
+	 * @brief 가장 가까운 적 기체를 향해 리본 트레일이 있는 유도탄 한 발을 발사합니다.
 	 */
-	void UpdateBezierBurst(bool burstPressed, TUK::F32 deltaTime);
+	void FireHomingMissile();
 
 	/**
 	 * @brief 지형이나 건물에 충돌한 소유 액터의 제거를 예약합니다.
@@ -268,19 +270,9 @@ private:
 	TUK::F32 reloadTimeRemaining = 0.0f;
 
 	/**
-	 * @brief 현재 연발에서 선택한 적 기체.
+	 * @brief 다음 1인칭 베지어 탄환에 적용할 궤적 패턴 인덱스.
 	 */
-	const TUK::Actor* burstTarget = nullptr;
-
-	/**
-	 * @brief 현재 연발에서 발사한 탄의 수.
-	 */
-	TUK::U32 burstShotsFired = 0;
-
-	/**
-	 * @brief 연발의 다음 발사까지 남은 시간(초).
-	 */
-	TUK::F32 burstShotCountdown = 0.0f;
+	TUK::USize nextBezierPattern = 0;
 
 	/**
 	 * @brief 연사 발사 대기 시간 변경을 알리는 이벤트.

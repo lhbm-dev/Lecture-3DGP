@@ -28,6 +28,23 @@ namespace TUK
 class ProjectileController final : public TUK::ComponentBase
 {
 public:
+	/**
+	 * @struct BezierPattern
+	 * @brief 표적으로 향하는 두 제어점의 좌우·상하 오프셋을 정의합니다.
+	 */
+	struct BezierPattern
+	{
+		/**
+		 * @brief 첫 제어점의 조준 방향 기준 좌우·상하 오프셋 비율.
+		 */
+		TUK::Vector2D<TUK::F32> departureOffset{};
+
+		/**
+		 * @brief 둘째 제어점의 조준 방향 기준 좌우·상하 오프셋 비율.
+		 */
+		TUK::Vector2D<TUK::F32> arrivalOffset{};
+	};
+
 	using ComponentBase::ComponentBase;
 
 	/**
@@ -51,11 +68,11 @@ public:
 		const TUK::Actor*     target) noexcept;
 
 	/**
-	 * @brief 지정한 기체를 향해 휘어지는 비행과 리본 기록을 시작합니다.
+	 * @brief 지정한 기체를 향해 휘어지는 비행을 시작합니다.
 	 * @param[in] target 발사 시 유효한 표적 기체
-	 * @param[in] spreadPhase 궤적을 분산시키는 0 이상 1 미만의 위상
+	 * @param[in] pattern 궤적의 두 제어점에 적용할 오프셋 패턴
 	 */
-	void SetBezierFlight(const TUK::Actor* target, TUK::F32 spreadPhase);
+	void SetBezierFlight(const TUK::Actor* target, const BezierPattern& pattern);
 
 #ifdef _DEBUG
 	/**
@@ -235,6 +252,13 @@ public:
 	void SetDamage(TUK::I32 value) noexcept;
 
 	/**
+	 * @brief 대상의 최대 체력을 기준으로 적용할 피해 비율을 설정합니다.
+	 * @param[in] value 0부터 1까지의 비율, 0이면 고정 피해량 사용
+	 * @note 지형과 건물에 대한 충돌 처리에는 적용되지 않습니다.
+	 */
+	void SetTargetHealthDamageRatio(TUK::F32 value) noexcept;
+
+	/**
 	 * @brief 발사체가 생성된 뒤 경과한 시간을 반환합니다.
 	 * @return 발사체 생성 후 누적된 경과 시간(초)
 	 */
@@ -391,6 +415,11 @@ private:
 	 * @brief 명중 시 대상에게 입힐 피해량.
 	 */
 	TUK::I32 damage = DEFAULT_DAMAGE;
+
+	/**
+	 * @brief 명중한 대상의 최대 체력에 곱할 피해 비율. 0이면 고정 피해량을 사용합니다.
+	 */
+	TUK::F32 targetHealthDamageRatio = 0.0f;
 
 	/**
 	 * @brief 발사체가 생성된 뒤 누적된 경과 시간.

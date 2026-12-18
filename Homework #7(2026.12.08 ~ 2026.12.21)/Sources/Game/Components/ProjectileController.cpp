@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -88,7 +87,7 @@ const Actor* ProjectileController::FindActiveTarget(const WorldBase* world, cons
 	return nullptr;
 }
 
-void ProjectileController::SetBezierFlight(const Actor* target, F32 spreadPhase)
+void ProjectileController::SetBezierFlight(const Actor* target, const BezierPattern& pattern)
 {
 	bezierFlight = std::make_unique<BezierFlight>();
 	bezierFlight->target = target;
@@ -98,32 +97,26 @@ void ProjectileController::SetBezierFlight(const Actor* target, F32 spreadPhase)
 	const F32              DISTANCE = TO_TARGET.GetMagnitude();
 	const Vector3D<F32>    DIRECTION = DISTANCE > Mathf::EPSILON ? TO_TARGET / DISTANCE : launchDirection;
 	const Quaternion<F32> AIM = ComputeAimRotation(DIRECTION);
-	const F32              ANGLE = spreadPhase * (2.0f * std::numbers::pi_v<F32>);
 	const F32              SPREAD = std::clamp(DISTANCE * 0.27f, 3.0f, 80.0f);
-	const Vector3D<F32>    SIDE = AIM * Vector3D<F32>::GetRight();
-	const Vector3D<F32>    UP = AIM * Vector3D<F32>::GetUp();
-	const Vector3D<F32>    OFFSET = SIDE * (std::cos(ANGLE) * SPREAD) +
-		UP * ((0.52f + std::sin(ANGLE) * 0.4f) * SPREAD);
+	const Vector3D<F32>    DEPARTURE = AIM * Vector3D<F32>{ pattern.departureOffset.GetX(), pattern.departureOffset.GetY(), 0.0f };
+	const Vector3D<F32>    ARRIVAL = AIM * Vector3D<F32>{ pattern.arrivalOffset.GetX(), pattern.arrivalOffset.GetY(), 0.0f };
 
 	bezierFlight->controlPoints = {
 		launchPosition,
-		launchPosition + TO_TARGET * 0.24f + OFFSET,
-		launchPosition + TO_TARGET * 0.72f + OFFSET * 1.35f,
+		launchPosition + TO_TARGET * 0.24f + DEPARTURE * SPREAD,
+		launchPosition + TO_TARGET * 0.72f + ARRIVAL * SPREAD,
 		DESTINATION
 	};
-	TrailRenderer* trail = GetOwner()->AddComponent<TrailRenderer>();
-	trail->SetEmitting(false);
-	trail->SetTime(0.36f);
-	trail->SetStartWidth(2.3f);
-	trail->SetEndWidth(0.0f);
-	trail->SetStartColor(ColorRGBA<F32>{ 0.72f, 0.96f, 1.0f, 1.0f });
-	trail->SetEndColor(ColorRGBA<F32>{ 0.08f, 0.48f, 1.0f, 0.0f });
-	trail->AddPosition(launchPosition);
 
 	lifetime = std::clamp(DISTANCE / std::max(moveSpeed, 1.0f), 0.45f, 3.0f);
 
 	const Vector3D<F32> TANGENT = (bezierFlight->controlPoints[1] - launchPosition).GetNormalized();
 	GetTransform()->SetWorldRotation(Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * ComputeAimRotation(TANGENT));
+}
+
+void ProjectileController::SetTargetHealthDamageRatio(F32 value) noexcept
+{
+	targetHealthDamageRatio = std::clamp(value, 0.0f, 1.0f);
 }
 
 void ProjectileController::OnStart([[maybe_unused]] SystemContext& context)
@@ -163,7 +156,7 @@ void ProjectileController::OnUpdate(SystemContext& context)
 		}
 	}
 
-	if (bezierFlight->finished)
+	if (bezierFlight->finished && !GetOwner()->IsDestroyed())
 	{
 		const TrailRenderer* trail = GetComponent<TrailRenderer>();
 		if (!trail || trail->GetPositionCount() == 0)
@@ -280,7 +273,10 @@ void ProjectileController::UpdateFlight(SystemContext& context, F32 deltaTime)
 	bool hasActorDied = false;
 	if (HealthComponent* health = nearestHit.actor->GetComponent<HealthComponent>())
 	{
-		health->TakeDamage(damage);
+		const F64 MAX_HEALTH_DAMAGE = static_cast<F64>(health->GetMaxHealth()) * targetHealthDamageRatio;
+		const I32 HIT_DAMAGE = targetHealthDamageRatio > 0.0f ?
+			static_cast<I32>(std::ceil(MAX_HEALTH_DAMAGE)) : damage;
+		health->TakeDamage(HIT_DAMAGE);
 		hasActorDied = nearestHit.actor->IsDestroyed();
 		if (nearestHit.actor->CompareTag("Player") || nearestHit.actor->CompareTag("Enemy"))
 		{
@@ -340,6 +336,12 @@ void ProjectileController::FinishFlight() noexcept
 
 	bezierFlight->finished = true;
 	bezierFlight->target = nullptr;
+	if (!GetComponent<TrailRenderer>())
+	{
+		GetOwner()->Destroy();
+		return;
+	}
+
 	if (MeshRenderer* renderer = GetComponent<MeshRenderer>())
 	{
 		renderer->SetEnabled(false);
