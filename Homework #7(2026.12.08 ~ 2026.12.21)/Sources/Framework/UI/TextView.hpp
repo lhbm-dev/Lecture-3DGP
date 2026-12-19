@@ -88,6 +88,12 @@ namespace TUK
 		void SetText(std::string value) noexcept;
 
 		/**
+		 * @brief 지정한 문자열로 화면에 표시할 텍스트를 설정합니다.
+		 * @param[in] value 새로 설정할 UTF-8 문자열
+		 */
+		void SetText(std::string_view value) noexcept;
+
+		/**
 		 * @brief 화면에 출력할 글꼴의 표시 크기를 반환합니다.
 		 * @return 텍스트 렌더링에 적용하는 글꼴 크기
 		 */
@@ -255,6 +261,11 @@ namespace TUK
 	inline void TextView::SetText(std::string value) noexcept
 	{
 		text = std::move(value);
+	}
+
+	inline void TextView::SetText(std::string_view value) noexcept
+	{
+		text.assign(value);
 	}
 
 	inline F32 TextView::GetFontSize() const noexcept

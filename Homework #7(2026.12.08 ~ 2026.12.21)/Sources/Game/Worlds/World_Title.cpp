@@ -274,11 +274,19 @@ void World_Title::SelectPreview(bool selectAircraft)
 
 void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& clientSize)
 {
-	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
-	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
-	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
-	ASSERT_FMT(fontTexture, "타이틀 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/BMHANNAPro_0.dds");
-	ASSERT_FMT(font, "타이틀 글꼴을 불러오지 못했습니다: Content/Fonts/BMHANNAPro.tukfont");
+	const TextureAsset* logoTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Bevel_0.dds");
+	ASSERT_FMT(logoTexture, "타이틀 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/PSX-Tower_0.dds");
+
+	const BitmapFontAsset* logoFont = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Bevel.tukfont");
+	ASSERT_FMT(logoFont, "타이틀 글꼴을 불러오지 못했습니다: Content/Fonts/PSX-Tower.tukfont");
+
+	const TextureAsset* menuTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Tower_0.dds");
+	ASSERT_FMT(menuTexture, "타이틀 메뉴 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/PSX-Tower_0.dds");
+
+	const BitmapFontAsset* menuFont = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Tower.tukfont");
+	ASSERT_FMT(menuFont, "타이틀 메뉴 글꼴을 불러오지 못했습니다: Content/Fonts/PSX-Tower.tukfont");
+
+	const MaterialAsset* textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
 	ASSERT_FMT(textMaterial, "타이틀 텍스트 머티리얼을 불러오지 못했습니다: Content/Materials/TextUI.tukmat");
 
 	constexpr F32        SCREEN_MARGIN_X = 48.0f;
@@ -306,8 +314,8 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 	const F32 bottomRowCenter = halfHeight - BOTTOM_MARGIN - MENU_ROW_HEIGHT * 0.5f;
 
 	static_cast<void>(CreateMenuText(
-		fontTexture,
-		font,
+		logoTexture,
+		logoFont,
 		textMaterial,
 		"Title Logo",
 		"3D GAME PROGRAMMING",
@@ -317,8 +325,8 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		TextHorizontalAlignment::RIGHT));
 
 	static_cast<void>(CreateMenuText(
-		fontTexture,
-		font,
+		logoTexture,
+		logoFont,
 		textMaterial,
 		"Title Subtitle",
 		"3RD HOMEWORK",
@@ -329,8 +337,8 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		ColorRGBA<F32>(0.88f, 0.84f, 0.72f, 0.92f)));
 
 	static_cast<void>(CreateMenuText(
-		fontTexture,
-		font,
+		logoTexture,
+		logoFont,
 		textMaterial,
 		"Student Info",
 		"2023180030 LEE HYEOUN BEOM",
@@ -341,8 +349,8 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		ColorRGBA<F32>(0.92f, 0.93f, 0.96f, 0.82f)));
 
 	indicatorWidget = CreateMenuText(
-		fontTexture,
-		font,
+		menuTexture,
+		menuFont,
 		textMaterial,
 		"Menu Indicator",
 		">",
@@ -353,20 +361,20 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		selectedTextColor);
 
 	menuEntries[0] = CreateMenuEntry(
-		fontTexture,
-		font,
+		menuTexture,
+		menuFont,
 		textMaterial,
 		"Play Mech Button",
 		"PLAY WITH MECH",
 		bottomRowCenter - 2.0f * MENU_ROW_STEP);
 	menuEntries[1] = CreateMenuEntry(
-		fontTexture,
-		font,
+		menuTexture,
+		menuFont,
 		textMaterial,
 		"Play Aircraft Button",
 		"PLAY WITH AIRCRAFT",
 		bottomRowCenter - MENU_ROW_STEP);
-	menuEntries[2] = CreateMenuEntry(fontTexture, font, textMaterial, "Exit Button", "EXIT", bottomRowCenter);
+	menuEntries[2] = CreateMenuEntry(menuTexture, menuFont, textMaterial, "Exit Button", "EXIT", bottomRowCenter);
 	ActivateMenuEntry(0);
 }
 

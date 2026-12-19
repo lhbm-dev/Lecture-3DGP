@@ -46,8 +46,8 @@ bool HudGaugeActor::Initialize(
 		label->SetName(std::format("{} Label", GetName()));
 		label->SetRect({ 0.0f, labelCenterY }, { GAUGE_WIDTH, LABEL_HEIGHT });
 		label->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-		label->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds"));
-		label->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont"));
+        label->SetTexture(assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Stencil_0.dds"));
+		label->SetFont(assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Stencil.tukfont"));
 		label->SetMaterial(assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat"));
 		label->SetFontSize(LABEL_FONT_SIZE);
 		SetLabel(labelText);

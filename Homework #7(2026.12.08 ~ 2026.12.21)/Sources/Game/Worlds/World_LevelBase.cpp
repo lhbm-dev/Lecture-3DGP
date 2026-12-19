@@ -1290,17 +1290,21 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		return;
 	}
 
-	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
-	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const TextureAsset*    stencilFontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Stencil_0.dds");
+	const BitmapFontAsset* stencilFont = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Stencil.tukfont");
+	const TextureAsset*    timerFontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Segment_0.dds");
+	const BitmapFontAsset* timerFont = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Segment.tukfont");
+  const TextureAsset*    chamferFontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Chamfer_0.dds");
+	const BitmapFontAsset* chamferFont = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Chamfer.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
-	const bool             hasTextAssets = fontTexture && font && textMaterial;
-	if (!hasTextAssets)
-	{
-		Logger::LogWarning("글꼴 또는 텍스트 머티리얼을 불러오지 못해 스테이지 HUD 텍스트를 생략합니다.");
-		return;
-	}
 
-	const auto createTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
+	const auto createTextView = [&](const TextureAsset*    texture,
+									const BitmapFontAsset* font,
+									std::string_view       name,
+									F32                    offsetY,
+									F32                    width,
+									F32                    height,
+									F32                    fontSize)
 	{
 		Actor* actor = Instantiate();
 		actor->SetName(name);
@@ -1312,12 +1316,24 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 		TextView* textView = actor->AddComponent<TextView>();
 		textView->SetHorizontalAlignment(TextHorizontalAlignment::CENTER);
-		textView->SetTexture(fontTexture);
+		textView->SetTexture(texture);
 		textView->SetFont(font);
 		textView->SetMaterial(textMaterial);
 		textView->SetFontSize(fontSize);
 		textView->SetColor(ColorRGBA<F32>::GetWhite());
 		return textView;
+	};
+	const auto createTimerTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
+	{
+		return createTextView(timerFontTexture, timerFont, name, offsetY, width, height, fontSize);
+	};
+	const auto createStencilTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
+	{
+		return createTextView(stencilFontTexture, stencilFont, name, offsetY, width, height, fontSize);
+	};
+	const auto createChamferTextView = [&](std::string_view name, F32 offsetY, F32 width, F32 height, F32 fontSize)
+	{
+		return createTextView(chamferFontTexture, chamferFont, name, offsetY, width, height, fontSize);
 	};
 
 	F32 timerLabelWidth = TIMER_DEFAULT_LABEL_WIDTH;
@@ -1326,7 +1342,7 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 	F32 colonWidth = 10.0f;
 	F32 commaWidth = 10.0f;
 
-	if (font)
+   if (stencilFont && timerFont && chamferFont)
 	{
 		F32 digitAdvance = 0.0f;
 		F32 colonAdvance = 0.0f;
@@ -1334,7 +1350,7 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 		F32 labelAdvance = 0.0f;
 		F32 fpsLabelAdvance = 0.0f;
 
-		for (const FontCharacterData& character : font->GetCharacters())
+		for (const FontCharacterData& character : timerFont->GetCharacters())
 		{
 			if (character.unicode < 128)
 			{
@@ -1342,11 +1358,6 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 				if (TIMER_LABEL.find(ascii) != std::string_view::npos)
 				{
 					labelAdvance += character.advance;
-				}
-
-				if (FPS_LABEL.find(ascii) != std::string_view::npos)
-				{
-					fpsLabelAdvance += character.advance;
 				}
 			}
 
@@ -1363,43 +1374,51 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 				commaAdvance = character.advance;
 			}
 		}
+     for (const FontCharacterData& character : chamferFont->GetCharacters())
+		{
+			if (character.unicode < 128 &&
+				FPS_LABEL.find(static_cast<char>(character.unicode)) != std::string_view::npos)
+			{
+				fpsLabelAdvance += character.advance;
+			}
+		}
 
-		const F32 POINT_SIZE = font->GetPointSize();
-		const F32 FONT_SCALE = POINT_SIZE > 0.0f ? TIMER_FONT_SIZE / POINT_SIZE : 1.0f;
+		const F32 TIMER_POINT_SIZE = timerFont->GetPointSize();
+		const F32 TIMER_FONT_SCALE = TIMER_POINT_SIZE > 0.0f ? TIMER_FONT_SIZE / TIMER_POINT_SIZE : 1.0f;
+     const F32 CHAMFER_POINT_SIZE = chamferFont->GetPointSize();
+		const F32 CHAMFER_FONT_SCALE = CHAMFER_POINT_SIZE > 0.0f ? TIMER_FONT_SIZE / CHAMFER_POINT_SIZE : 1.0f;
 
-		timerLabelWidth = labelAdvance * FONT_SCALE;
+		timerLabelWidth = labelAdvance * TIMER_FONT_SCALE;
 		if (fpsLabelAdvance > 0.0f)
 		{
-			fpsLabelWidth = fpsLabelAdvance * FONT_SCALE;
+           fpsLabelWidth = fpsLabelAdvance * CHAMFER_FONT_SCALE;
 		}
 		if (digitAdvance > 0.0f)
 		{
-			digitWidth = digitAdvance * FONT_SCALE;
+			digitWidth = digitAdvance * TIMER_FONT_SCALE;
 		}
 
 		if (colonAdvance > 0.0f)
 		{
-			colonWidth = colonAdvance * FONT_SCALE;
+			colonWidth = colonAdvance * TIMER_FONT_SCALE;
 		}
 
 		if (commaAdvance > 0.0f)
 		{
-			commaWidth = commaAdvance * FONT_SCALE;
+			commaWidth = commaAdvance * TIMER_FONT_SCALE;
 		}
 	}
 
-	stageTimerLabelTextView = createTextView("Stage Timer Label", 0.0f, timerLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	stageTimerLabelTextView =
+		createTimerTextView("Stage Timer Label", 0.0f, timerLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
 	stageTimerLabelTextView->SetHorizontalAlignment(TextHorizontalAlignment::RIGHT);
 	stageTimerLabelTextView->SetText(std::string(TIMER_LABEL));
 
-	stageTimerCharWidths = {
-		digitWidth, digitWidth, colonWidth,
-		digitWidth, digitWidth, commaWidth,
-		digitWidth, digitWidth, digitWidth
-	};
+	stageTimerCharWidths = { digitWidth, digitWidth, colonWidth, digitWidth, digitWidth,
+							 commaWidth, digitWidth, digitWidth, digitWidth };
 	for (USize index = 0; index < STAGE_TIMER_CHAR_COUNT; ++index)
 	{
-		stageTimerCharViews[index] = createTextView(
+		stageTimerCharViews[index] = createTimerTextView(
 			std::format("Stage Timer Char {}", index),
 			0.0f,
 			stageTimerCharWidths[index],
@@ -1410,13 +1429,13 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 	UpdateStageTimerHud(context);
 
-	fpsLabelTextView = createTextView("FPS Label", 0.0f, fpsLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
+  fpsLabelTextView = createChamferTextView("FPS Label", 0.0f, fpsLabelWidth, TIMER_HEIGHT, TIMER_FONT_SIZE);
 	fpsLabelTextView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
-	fpsLabelTextView->SetText(std::string(FPS_LABEL));
+	fpsLabelTextView->SetText(FPS_LABEL);
 
-	fpsValueTextView = createTextView("FPS Value", 0.0f, FPS_VALUE_WIDTH, TIMER_HEIGHT, TIMER_FONT_SIZE);
+	fpsValueTextView = createStencilTextView("FPS Value", 0.0f, FPS_VALUE_WIDTH, TIMER_HEIGHT, TIMER_FONT_SIZE);
 	fpsValueTextView->SetHorizontalAlignment(TextHorizontalAlignment::LEFT);
-	fpsValueTextView->SetText("0.0");
+	fpsValueTextView->SetText(std::string("0.0"));
 	UpdateFpsHud(context);
 
 #ifdef _DEBUG
@@ -1425,7 +1444,7 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 	constexpr F32 DEBUG_HUD_FONT_SIZE = 16.0f;
 	for (USize index = 0; index < DEBUG_HUD_LINE_COUNT; ++index)
 	{
-		debugHudTextViews[index] = createTextView(
+		debugHudTextViews[index] = createStencilTextView(
 			std::format("Debug Overlay {}", index + 1),
 			0.0f,
 			DEBUG_HUD_WIDTH,
@@ -1436,7 +1455,7 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 
 	for (USize index = 0; index < DEBUG_STATS_LINE_COUNT; ++index)
 	{
-		debugStatsTextViews[index] = createTextView(
+		debugStatsTextViews[index] = createStencilTextView(
 			std::format("Debug Stats {}", index + 1),
 			0.0f,
 			DEBUG_HUD_WIDTH + 60.0f,
@@ -1450,8 +1469,8 @@ void World_LevelBase::CreateHud(const SystemContext& context, AssetSubsystem* as
 	UpdateDebugStatsHud(context);
 #endif
 
-	enemyRemainingTextView = createTextView(
-		"Remaining Enemy Text", BANNER_OFFSET_Y, BANNER_WIDTH, BANNER_HEIGHT, BANNER_FONT_SIZE);
+	enemyRemainingTextView =
+		createStencilTextView("Remaining Enemy Text", BANNER_OFFSET_Y, BANNER_WIDTH, BANNER_HEIGHT, BANNER_FONT_SIZE);
 	enemyRemainingTextView->GetOwner()->SetEnabled(false);
 }
 
@@ -1601,7 +1620,8 @@ void World_LevelBase::UpdateStageTimerHud(const SystemContext& context)
 
 void World_LevelBase::UpdateFpsHud(const SystemContext& context)
 {
-	if (!fpsLabelTextView || fpsLabelTextView->IsDestroyed() || !fpsValueTextView || fpsValueTextView->IsDestroyed())
+	if (!fpsLabelTextView || fpsLabelTextView->IsDestroyed() || 
+		!fpsValueTextView || fpsValueTextView->IsDestroyed())
 	{
 		return;
 	}

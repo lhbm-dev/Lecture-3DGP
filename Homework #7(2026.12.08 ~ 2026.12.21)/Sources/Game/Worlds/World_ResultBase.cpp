@@ -36,11 +36,11 @@ void World_ResultBase::OnEnter(SystemContext& context)
 	cameraActor->SetClearColor(ColorRGBA<F32>::GetBlack());
 	cameraActor->SetMissingDisplayMessage(spec.missingDisplayMessage);
 
-	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
-	const BitmapFontAsset* fontAsset = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Tower_0.dds");
+	const BitmapFontAsset* fontAsset = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Tower.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
-	ASSERT_FMT(fontTexture, "결과 화면 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/BMHANNAPro_0.dds");
-	ASSERT_FMT(fontAsset, "결과 화면 글꼴을 불러오지 못했습니다: Content/Fonts/BMHANNAPro.tukfont");
+	ASSERT_FMT(fontTexture, "결과 화면 글꼴 텍스처를 불러오지 못했습니다: Content/Fonts/PSX-Tower_0.dds");
+	ASSERT_FMT(fontAsset, "결과 화면 글꼴을 불러오지 못했습니다: Content/Fonts/PSX-Tower.tukfont");
 	ASSERT_FMT(textMaterial, "결과 화면 텍스트 머티리얼을 불러오지 못했습니다: Content/Materials/TextUI.tukmat");
 
 	TextWidget* titleWidget = Instantiate<TextWidget>();

@@ -33,11 +33,12 @@ void MinimapCameraController::Initialize(const SystemContext& context, AssetSubs
 	minimapCamera->SetFarPlane(MINIMAP_FAR_PLANE);
 	minimapCamera->SetClearColor(ColorRGBA<F32>(0.08f, 0.10f, 0.09f, 1.0f));
 
-	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/BMHANNAPro_0.dds");
-	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/BMHANNAPro.tukfont");
+	const TextureAsset*    fontTexture = assets->LoadAsset<TextureAsset>("Content/Fonts/PSX-Chamfer_0.dds");
+	const BitmapFontAsset* font = assets->LoadAsset<BitmapFontAsset>("Content/Fonts/PSX-Chamfer.tukfont");
 	const MaterialAsset*   textMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/TextUI.tukmat");
 
-	const auto createCoordinateText = [this, fontTexture, font, textMaterial](std::string_view name, TextHorizontalAlignment alignment)
+	const auto createCoordinateText =
+		[this, fontTexture, font, textMaterial](std::string_view name, TextHorizontalAlignment alignment)
 	{
 		Actor* actor = GetWorld()->Instantiate();
 		actor->SetName(name);
@@ -56,10 +57,12 @@ void MinimapCameraController::Initialize(const SystemContext& context, AssetSubs
 	for (USize axis = 0; axis < MINIMAP_AXIS_LABELS.size(); ++axis)
 	{
 		minimapCoordinateLabels[axis] = createCoordinateText(
-			std::format("Minimap {} Label", MINIMAP_AXIS_LABELS[axis]), TextHorizontalAlignment::RIGHT);
+			std::format("Minimap {} Label", MINIMAP_AXIS_LABELS[axis]),
+			TextHorizontalAlignment::RIGHT);
 		minimapCoordinateLabels[axis]->SetText(std::string(MINIMAP_AXIS_LABELS[axis]));
 		minimapCoordinateValues[axis] = createCoordinateText(
-			std::format("Minimap {} Value", MINIMAP_AXIS_LABELS[axis]), TextHorizontalAlignment::LEFT);
+			std::format("Minimap {} Value", MINIMAP_AXIS_LABELS[axis]),
+			TextHorizontalAlignment::LEFT);
 	}
 
 	Refresh(context);

@@ -29,7 +29,7 @@ cbuffer TextUIConstants : register(b2)
 };
 
 Texture2D<float4> imageTexture : register(t0);
-SamplerState      linearClamp : register(s1);
+SamplerState      pointClamp : register(s2);
 
 /**
  * @struct VSOutput
@@ -65,5 +65,5 @@ VSOutput VSMain(uint vertexID : SV_VertexID)
 float4 PSMain(VSOutput input)
 	: SV_TARGET
 {
-	return imageTexture.Sample(linearClamp, input.uv) * textColor;
+	return imageTexture.Sample(pointClamp, input.uv) * textColor;
 }
