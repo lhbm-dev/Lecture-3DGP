@@ -137,10 +137,8 @@ void World_Title::OnEnter(SystemContext& context)
 	tankPosition.SetY(terrain->SampleHeightAtWorldPosition(tankPosition) - 0.15f);
 
 	// 전시 모델만 배치해 전투 입력과 물리 동작이 타이틀에 개입하지 않도록 합니다.
-	const ModelAsset* tank =
-		assets->LoadAsset<ModelAsset>("Content/Models/RetroPlayerTank.tukmodel");
-	const ModelAsset* aircraft =
-		assets->LoadAsset<ModelAsset>("Content/Models/RetroPlayerHeli.tukmodel");
+	const ModelAsset* tank = assets->LoadAsset<ModelAsset>("Content/Models/RetroPlayerTank.tukmodel");
+	const ModelAsset* aircraft = assets->LoadAsset<ModelAsset>("Content/Models/RetroPlayerHeli.tukmodel");
 	ASSERT_FMT(tank, "전시용 전차 모델을 불러오지 못했습니다.");
 	ASSERT_FMT(aircraft, "전시용 헬기 모델을 불러오지 못했습니다.");
 
@@ -171,13 +169,16 @@ void World_Title::OnEnter(SystemContext& context)
 	titleLight->SetName("Title Directional Light");
 	titleLight->GetLight()->SetDirection(Vector3D<F32>::GetForward());
 
+	selectedMenuIndex.reset();
+	menuConfirmTime.reset();
 	isAircraftSelected = false;
 	isAircraftVisible = false;
 	isTurnToAircraft = false;
 	turnProgress = 1.0f;
 	ApplyEnvironment(0.0f);
 	CreateMenuLayout(assets, clientSize);
-	BindMenuEvents(static_cast<MyGame&>(context.GetApp()));
+	BindMenuEvents();
+	SelectPreview(false);
 }
 
 TextWidget* World_Title::CreateMenuText(
@@ -215,7 +216,6 @@ World_Title::MenuEntry World_Title::CreateMenuEntry(
 {
 	constexpr F32 MENU_ROW_HEIGHT = 64.0f;
 	constexpr F32 MENU_FONT_SIZE = 58.0f;
-	constexpr F32 ACTIVE_MENU_FONT_SIZE = MENU_FONT_SIZE * 1.08f;
 	constexpr F32 MENU_GLYPH_WIDTH_SCALE = 0.88f;
 	constexpr F32 BUTTON_HIT_PADDING_X = 28.0f;
 
@@ -235,41 +235,36 @@ World_Title::MenuEntry World_Title::CreateMenuEntry(
 	widget->SetGlyphWidthScale(MENU_GLYPH_WIDTH_SCALE);
 
 	const F32 baseWidth = text->MeasureTextWidth(label, MENU_FONT_SIZE);
-	const F32 activeWidth = text->MeasureTextWidth(label, ACTIVE_MENU_FONT_SIZE);
+	const F32 activeWidth = baseWidth;
 	const F32 hitWidth = std::max(140.0f, baseWidth + BUTTON_HIT_PADDING_X);
 	widget->SetRect({ menuRightEdge - hitWidth * 0.5f, rowCenter }, { hitWidth, MENU_ROW_HEIGHT });
 
-	return MenuEntry{
-		.widget = widget,
-		.activeTextWidth = activeWidth,
-		.rowCenter = rowCenter };
+	return MenuEntry{ .widget = widget, .activeTextWidth = activeWidth, .rowCenter = rowCenter };
 }
 
 void World_Title::ActivateMenuEntry(USize activeIndex)
 {
-	constexpr F32        MENU_ROW_HEIGHT = 64.0f;
-	constexpr F32        MENU_FONT_SIZE = 58.0f;
-	constexpr F32        ACTIVE_MENU_FONT_SIZE = MENU_FONT_SIZE * 1.08f;
-	constexpr F32        INDICATOR_WIDTH = 36.0f;
-	constexpr F32        INDICATOR_GAP = 18.0f;
-	const ColorRGBA<F32> selectedTextColor(1.0f, 0.84f, 0.45f, 1.0f);
+	constexpr F32 MENU_ROW_HEIGHT = 64.0f;
+	constexpr F32 MENU_FONT_SIZE = 58.0f;
+	constexpr F32 INDICATOR_WIDTH = 36.0f;
+	constexpr F32 INDICATOR_GAP = 18.0f;
 
 	for (USize index = 0; index < menuEntries.size(); ++index)
 	{
-		const bool isActive = index == activeIndex;
-		menuEntries[index].widget->SetColor(isActive ? selectedTextColor : ColorRGBA<F32>::GetWhite());
-		menuEntries[index].widget->SetFontSize(isActive ? ACTIVE_MENU_FONT_SIZE : MENU_FONT_SIZE);
+     menuEntries[index].widget->SetFontSize(MENU_FONT_SIZE);
 	}
 
 	const MenuEntry& activeEntry = menuEntries[activeIndex];
 	const F32        indicatorCenterX = menuRightEdge - activeEntry.activeTextWidth - INDICATOR_GAP - INDICATOR_WIDTH * 0.5f;
 	indicatorWidget->SetRect({ indicatorCenterX, activeEntry.rowCenter }, { INDICATOR_WIDTH, MENU_ROW_HEIGHT });
+	indicatorWidget->SetEnabled(true);
 }
 
 void World_Title::SelectPreview(bool selectAircraft)
 {
 	isAircraftSelected = selectAircraft;
-	ActivateMenuEntry(selectAircraft ? 1 : 0);
+	selectedMenuIndex = selectAircraft ? 1 : 0;
+	ActivateMenuEntry(*selectedMenuIndex);
 }
 
 void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& clientSize)
@@ -359,6 +354,7 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		ACTIVE_MENU_FONT_SIZE,
 		TextHorizontalAlignment::RIGHT,
 		selectedTextColor);
+	indicatorWidget->SetEnabled(false);
 
 	menuEntries[0] = CreateMenuEntry(
 		menuTexture,
@@ -374,43 +370,40 @@ void World_Title::CreateMenuLayout(AssetSubsystem* assets, const Vector2D<I32>& 
 		"Play Aircraft Button",
 		"PLAY WITH AIRCRAFT",
 		bottomRowCenter - MENU_ROW_STEP);
-	menuEntries[2] = CreateMenuEntry(menuTexture, menuFont, textMaterial, "Exit Button", "EXIT", bottomRowCenter);
-	ActivateMenuEntry(0);
+	menuEntries[2] = CreateMenuEntry(
+		menuTexture,
+		menuFont,
+		textMaterial,
+		"Exit Button",
+		"EXIT",
+		bottomRowCenter);
 }
 
-void World_Title::BindMenuEvents(MyGame& game)
+void World_Title::BindMenuEvents()
 {
 	WorldSubsystem* worlds = GetWorldSubsystem();
 
-	ButtonUI* tankButton = menuEntries[0].widget->GetButton();
-	tankButton->OnEnter() += [this]()
+	for (USize index = 0; index < 2; ++index)
 	{
-		SelectPreview(false);
-	};
-	tankButton->OnClick() += [worlds, &game]()
-	{
-		static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelRock>()));
-	};
+		ButtonUI* button = menuEntries[index].widget->GetButton();
+		button->OnClick() += [this, index]()
+		{
+			if (menuConfirmTime)
+			{
+				return;
+			}
 
-	ButtonUI* aircraftButton = menuEntries[1].widget->GetButton();
-	aircraftButton->OnEnter() += [this]()
-	{
-		SelectPreview(true);
-	};
-	aircraftButton->OnClick() += [worlds, &game]()
-	{
-		static_cast<void>(game.RequestWorldChange(worlds->FindWorldByType<World_LevelGrass>()));
-	};
+			if (selectedMenuIndex == index)
+			{
+				menuConfirmTime = 0.0f;
+				return;
+			}
+
+			SelectPreview(index == 1);
+		};
+	}
 
 	ButtonUI* exitButton = menuEntries[2].widget->GetButton();
-	exitButton->OnEnter() += [this]()
-	{
-		ActivateMenuEntry(2);
-	};
-	exitButton->OnExit() += [this]()
-	{
-		ActivateMenuEntry(isAircraftSelected ? 1 : 0);
-	};
 	exitButton->OnClick() += [worlds]()
 	{
 		worlds->ExitWorld();
@@ -425,6 +418,51 @@ void World_Title::OnLateUpdate(SystemContext& context)
 	const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
 
+	constexpr F32 CONFIRM_BLINK_INTERVAL = 0.1f;
+	constexpr U32 CONFIRM_BLINK_STEPS = 6;
+	const F32     deltaTime = time->GetUnscaledDeltaTime();
+	bool          hideConfirmedButton = false;
+
+	if (menuConfirmTime)
+	{
+		*menuConfirmTime += deltaTime;
+		constexpr F32 CONFIRM_DURATION = CONFIRM_BLINK_INTERVAL * CONFIRM_BLINK_STEPS;
+		if (*menuConfirmTime >= CONFIRM_DURATION)
+		{
+			menuConfirmTime.reset();
+
+			WorldSubsystem* worlds = GetWorldSubsystem();
+			WorldBase*      target = selectedMenuIndex == 0
+				? static_cast<WorldBase*>(worlds->FindWorldByType<World_LevelRock>())
+				: worlds->FindWorldByType<World_LevelGrass>();
+			MyGame&         game = static_cast<MyGame&>(context.GetApp());
+			static_cast<void>(game.RequestWorldChange(target));
+		}
+		else
+		{
+			const U32 blinkStep = static_cast<U32>(*menuConfirmTime / CONFIRM_BLINK_INTERVAL);
+			hideConfirmedButton = blinkStep % 2 == 0;
+		}
+	}
+
+	for (USize index = 0; index < menuEntries.size(); ++index)
+	{
+		TextWidget*    widget = menuEntries[index].widget;
+		const bool     isSelected = selectedMenuIndex == index;
+		const bool     isHovered = widget->GetButton()->IsHovered();
+		ColorRGBA<F32> color = isSelected
+			? ColorRGBA<F32>(1.0f, 0.84f, 0.45f, 1.0f)
+			: ColorRGBA<F32>::GetWhite();
+
+		if (isHovered || (isSelected && menuConfirmTime))
+		{
+            color = ColorRGBA<F32>(1.0f, 0.84f, 0.45f, 1.0f);
+		}
+
+		color.SetA(isSelected && hideConfirmedButton ? 0.0f : 1.0f);
+		widget->SetColor(color);
+	}
+
 	if (turnProgress >= 1.0f)
 	{
 		if (isAircraftSelected == isAircraftVisible)
@@ -436,7 +474,6 @@ void World_Title::OnLateUpdate(SystemContext& context)
 		turnProgress = 0.0f;
 	}
 
-	const F32 deltaTime = time->GetUnscaledDeltaTime();
 	turnProgress = std::min(1.0f, turnProgress + deltaTime / PREVIEW_TURN_DURATION);
 	const F32 easedProgress = turnProgress * turnProgress * (3.0f - 2.0f * turnProgress);
 	const F32 yaw = turnProgress < 1.0f ? 360.0f * easedProgress : 0.0f;

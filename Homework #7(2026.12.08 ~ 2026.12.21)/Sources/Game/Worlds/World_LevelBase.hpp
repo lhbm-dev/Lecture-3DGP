@@ -38,7 +38,7 @@ class SkyboxActor;
 class World_LevelBase : public TUK::WorldBase
 {
 public:
-	TUK_FRAMEWORK_WORLD;
+	TUK_WORLD;
 
 	/**
 	 * @brief 해당 스테이지에 남아 있는 적의 수를 반환합니다.

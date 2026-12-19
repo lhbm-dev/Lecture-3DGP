@@ -26,7 +26,7 @@
  * @def TUK_FRAMEWORK_WORLD
  * @brief 파생 월드 클래스에서 기반 월드의 생성자를 상속하는 매크로를 정의합니다.
  */
-#define TUK_FRAMEWORK_WORLD using WorldBase::WorldBase
+#define TUK_WORLD using WorldBase::WorldBase
 
 namespace TUK
 {

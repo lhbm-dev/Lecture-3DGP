@@ -6,6 +6,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -17,7 +18,6 @@
 #include "Framework/UI.hpp"
 
 class DirectionalLightActor;
-class MyGame;
 
 /**
  * @class World_Title
@@ -26,7 +26,7 @@ class MyGame;
 class World_Title : public TUK::WorldBase
 {
 public:
-	TUK_FRAMEWORK_WORLD;
+	TUK_WORLD;
 
 	/**
 	 * @brief 해당 월드에 들어갈 때 호출됩니다.
@@ -77,9 +77,8 @@ private:
 
 	/**
 	 * @brief 배치된 메뉴에 미리보기, 레벨 시작과 종료 동작을 연결합니다.
-	 * @param[in,out] game 레벨 전환을 요청할 게임
 	 */
-	void BindMenuEvents(MyGame& game);
+	void BindMenuEvents();
 
 	/**
 	 * @brief 공통 글꼴과 머티리얼을 적용한 타이틀 텍스트 위젯을 생성합니다.
@@ -126,13 +125,13 @@ private:
 		TUK::F32                    rowCenter);
 
 	/**
-	 * @brief 지정한 인덱스의 메뉴 항목을 강조하고 지시자 위치를 갱신합니다.
-	 * @param[in] activeIndex 활성화할 메뉴 항목 인덱스(0: 전차, 1: 헬기, 2: 종료)
+	 * @brief 선택된 메뉴의 글꼴 크기와 지시자 위치를 갱신합니다.
+	 * @param[in] activeIndex 선택된 기체 메뉴 인덱스
 	 */
 	void ActivateMenuEntry(TUK::USize activeIndex);
 
 	/**
-	 * @brief 미리보기 기체를 선택하고 대응하는 메뉴 항목을 강조합니다.
+	 * @brief 미리보기 기체와 대응하는 메뉴 항목을 선택합니다.
 	 * @param[in] selectAircraft 헬기 미리보기를 선택하려면 참
 	 */
 	void SelectPreview(bool selectAircraft);
@@ -208,7 +207,7 @@ private:
 	TUK::Transform* aircraftTransform = nullptr;
 
 	/**
-	 * @brief 현재 강조된 메뉴 옆에 표시할 지시자 위젯.
+	 * @brief 현재 선택된 메뉴 옆에 표시할 지시자 위젯.
 	 */
 	TUK::TextWidget* indicatorWidget = nullptr;
 
@@ -221,6 +220,16 @@ private:
 	 * @brief 우측 여백을 제외한 메뉴 정렬 기준 X 좌표.
 	 */
 	TUK::F32 menuRightEdge = 0.0f;
+
+	/**
+	 * @brief 클릭으로 선택된 기체 메뉴의 인덱스.
+	 */
+	std::optional<TUK::USize> selectedMenuIndex;
+
+	/**
+	 * @brief 다시 선택한 버튼의 깜빡임이 시작된 뒤 경과한 시간(초).
+	 */
+	std::optional<TUK::F32> menuConfirmTime;
 
 	/**
 	 * @brief 카메라를 한 바퀴 돌리는 전환의 진행 비율.
