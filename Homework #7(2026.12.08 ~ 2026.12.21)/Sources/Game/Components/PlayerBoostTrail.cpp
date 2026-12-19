@@ -78,12 +78,19 @@ void PlayerBoostTrail::OnLateUpdate(SystemContext& context)
 	for (const MeshRenderer* renderer : RENDERERS)
 	{
 		const MeshAsset* mesh = renderer->GetMesh();
-		if (!mesh || !renderer->GetMaterial())
+		const MaterialAsset* material = renderer->GetMaterial();
+		if (!mesh || !material)
 		{
 			continue;
 		}
 
-		snapshot.poses.push_back({ mesh, renderer->GetTransform()->GetWorldMatrix() });
+		constexpr USize BASE_COLOR_SLOT = static_cast<USize>(MaterialTextureSlot::BASE_COLOR);
+		snapshot.poses.push_back({
+			.mesh = mesh,
+			.baseTexture = material->GetTextures()[BASE_COLOR_SLOT],
+			.baseColor = material->GetBaseColor() * renderer->GetColor(),
+			.world = renderer->GetTransform()->GetWorldMatrix()
+		});
 	}
 
 	snapshot.remainingTime = SNAPSHOT_LIFETIME;
@@ -134,6 +141,31 @@ void PlayerBoostTrail::Draw(SystemContext& context) const
 			if (!BOUND)
 			{
 				LOG_ERROR("플레이어 잔상 월드 행렬을 바인딩하지 못했습니다: {}", BOUND.error());
+				return;
+			}
+
+			constexpr USize BASE_COLOR_SLOT = static_cast<USize>(MaterialTextureSlot::BASE_COLOR);
+			const MaterialConstants MATERIAL_CONSTANTS{
+				.baseColor = pose.baseColor,
+				.textureMask = pose.baseTexture ? (1u << BASE_COLOR_SLOT) : 0u
+			};
+			std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> textures{};
+			if (pose.baseTexture)
+			{
+				textures[BASE_COLOR_SLOT] = &pose.baseTexture->GetGPUTexture2D();
+			}
+
+			const auto MATERIAL_BOUND = commands.SetGraphicsConstants(MATERIAL_CONSTANTS);
+			if (!MATERIAL_BOUND)
+			{
+				LOG_ERROR("잔상 머티리얼을 바인딩하지 못했습니다: {}", MATERIAL_BOUND.error());
+				return;
+			}
+
+			const auto TEXTURES_BOUND = commands.BindTextures(textures);
+			if (!TEXTURES_BOUND)
+			{
+				LOG_ERROR("잔상 텍스처를 바인딩하지 못했습니다: {}", TEXTURES_BOUND.error());
 				return;
 			}
 

@@ -17,6 +17,7 @@
 namespace TUK
 {
 	class MeshAsset;
+	class TextureAsset;
 }
 
 /**
@@ -81,6 +82,16 @@ private:
 		 * @brief 잔상을 그릴 때 원본 모델과 공유하는 메시 에셋.
 		 */
 		const TUK::MeshAsset* mesh;
+
+		/**
+		 * @brief 기록한 모델 부품의 베이스 컬러 텍스처.
+		 */
+		const TUK::TextureAsset* baseTexture;
+
+		/**
+		 * @brief 원본 머티리얼과 메시 렌더러의 기본 색상.
+		 */
+		TUK::ColorRGBA<TUK::F32> baseColor;
 
 		/**
 		 * @brief 해당 메시를 기록한 시점의 월드 변환.

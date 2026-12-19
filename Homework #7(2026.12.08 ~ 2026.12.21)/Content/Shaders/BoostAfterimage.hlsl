@@ -24,18 +24,46 @@ cbuffer ObjectConstants : register(b1)
 	float4x4 world;
 };
 
+Texture2D<float4> baseColorTexture : register(t0);
+SamplerState materialSampler : register(s0);
+
+cbuffer MaterialConstants : register(b2)
+{
+	float4 baseColor : packoffset(c0);
+	uint textureMask : packoffset(c2.z);
+};
+
 cbuffer AfterimageConstants : register(b3)
 {
 	float age;
 };
 
-float4 VSMain(float3 position : POSITION) : SV_POSITION
+/**
+ * @struct AfterimageVertex
+ * @brief 화면 위치와 원본 메시의 텍스처 좌표를 전달합니다.
+ */
+struct AfterimageVertex
 {
-	return mul(mul(mul(float4(position, 1.0f), world), view), projection);
+	float4 position : SV_POSITION;
+	float2 uv : TEXCOORD0;
+};
+
+AfterimageVertex VSMain(float3 position : POSITION, float2 uv : TEXCOORD0)
+{
+	AfterimageVertex output;
+	output.position = mul(mul(mul(float4(position, 1.0f), world), view), projection);
+	output.uv = uv;
+	return output;
 }
 
-float4 PSMain() : SV_TARGET
+float4 PSMain(AfterimageVertex input) : SV_TARGET
 {
 	const float alpha = 0.20f * (1.0f - smoothstep(0.0f, 1.0f, age));
-	return float4(0.45f, 0.75f, 1.0f, alpha);
+	float3 color = baseColor.rgb;
+	if ((textureMask & 1u) != 0u)
+	{
+		color *= baseColorTexture.Sample(materialSampler, input.uv).rgb;
+	}
+
+	return float4(color, alpha);
 }
