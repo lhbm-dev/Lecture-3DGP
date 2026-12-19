@@ -54,6 +54,7 @@ void PlayerJet::OnStart(SystemContext& context)
 {
 	constexpr I32 MAX_HEALTH = 20;
 	constexpr F32 MOVE_SPEED = 20.0f;
+	constexpr F32 PROJECTILE_SPEED = 280.0f;
 	constexpr F32 ROTATION_SPEED = 0.1f;
 
 	SetName("Jet");
@@ -88,6 +89,7 @@ void PlayerJet::OnStart(SystemContext& context)
 	controller->SetCameraAnchor(cameraAnchor->GetTransform());
 	controller->SetCameraController(cameraController);
 	controller->SetMoveSpeed(MOVE_SPEED);
+	controller->SetProjectileSpeed(PROJECTILE_SPEED);
 	controller->SetRotationSpeed(ROTATION_SPEED);
 	controller->SetMuzzleOffset(Vector3D<F32>(0.0f, -0.72f, 5.19f));
 	controller->SetProjectileAssets(

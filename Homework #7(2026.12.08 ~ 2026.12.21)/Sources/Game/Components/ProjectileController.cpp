@@ -108,7 +108,7 @@ void ProjectileController::SetBezierFlight(const Actor* target, const BezierPatt
 		DESTINATION
 	};
 
-	lifetime = std::clamp(DISTANCE / std::max(moveSpeed, 1.0f), 0.45f, 3.0f);
+	lifetime = std::clamp(DISTANCE / std::max(moveSpeed, 1.0f), 0.26f, 1.71f);
 
 	const Vector3D<F32> TANGENT = (bezierFlight->controlPoints[1] - launchPosition).GetNormalized();
 	GetTransform()->SetWorldRotation(Quaternion<F32>::Euler(90.0f, 0.0f, 0.0f) * ComputeAimRotation(TANGENT));
