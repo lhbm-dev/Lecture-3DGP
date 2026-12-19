@@ -6,11 +6,16 @@
 #include "Precompiled.hpp"
 #include "PlayerTankController.hpp"
 
+#include <algorithm>
+
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
 #include "Framework/Graphics.hpp"
+#include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
+
+#include "../Actors/EnemyTank.hpp"
 
 #include "BuildingCollisionResolver.hpp"
 #include "HealthComponent.hpp"
@@ -65,18 +70,28 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
 	const F32           deltaTime = timeSubsystem->GetDeltaTime();
 
-	yawRotation *= Quaternion<F32>::Euler(Vector3D<F32>::GetDown() * (axis.GetX() * rotationSpeed * deltaTime));
-	if (GetBarrel())
+	if (deltaTime > 0.0f && input->IsKeyPressed(KeyCode::Q))
 	{
-		constexpr F32 THIRD_PERSON_MAX_TURRET_YAW = 90.0f;
-		RotateAimBy(
-			static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity,
-			static_cast<F32>(mouseDelta.GetY()) * mouseSensitivity,
-			isFirstPerson ? 0.0f : THIRD_PERSON_MAX_TURRET_YAW);
+		SelectFocusTarget();
 	}
-	else
+
+	UpdateFocusAim(0.0f);
+
+	yawRotation *= Quaternion<F32>::Euler(Vector3D<F32>::GetDown() * (axis.GetX() * rotationSpeed * deltaTime));
+	if (!focusTarget)
 	{
-		yawRotation *= Quaternion<F32>::Euler(0.0f, static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity, 0.0f);
+		if (GetBarrel())
+		{
+			constexpr F32 THIRD_PERSON_MAX_TURRET_YAW = 90.0f;
+			RotateAimBy(
+				static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity,
+				static_cast<F32>(mouseDelta.GetY()) * mouseSensitivity,
+				isFirstPerson ? 0.0f : THIRD_PERSON_MAX_TURRET_YAW);
+		}
+		else
+		{
+			yawRotation *= Quaternion<F32>::Euler(0.0f, static_cast<F32>(mouseDelta.GetX()) * mouseSensitivity, 0.0f);
+		}
 	}
 
 	yawRotation.Normalize();
@@ -133,6 +148,7 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 
 	transform->SetWorldPosition(movement);
 	transform->SetWorldRotation(alignedRotation);
+	UpdateFocusAim(deltaTime);
 	AdvanceTreads(movement - previousPosition, previousRotation, alignedRotation, deltaTime);
 
 	const Vector3D<F32> DISPLACEMENT = transform->GetWorldPosition() - previousPosition;
@@ -188,6 +204,28 @@ void PlayerTankController::OnLateUpdate(SystemContext& context)
 	{
 		onReloadTimeChanged.Broadcast(reloadTimeRemaining);
 	}
+}
+
+void PlayerTankController::OnDestroy(SystemContext&)
+{
+	ClearFocusTarget();
+}
+
+const Actor* PlayerTankController::GetFocusTarget() const noexcept
+{
+	if (focusReleaseRequested)
+	{
+		return nullptr;
+	}
+
+	const Actor* target = ProjectileController::FindActiveTarget(GetWorld(), focusTarget);
+	if (!target)
+	{
+		return nullptr;
+	}
+
+	const Vector3D<F32> offset = target->GetTransform()->GetWorldPosition() - GetTransform()->GetWorldPosition();
+	return offset.GetSqrMagnitude() <= FOCUS_RANGE * FOCUS_RANGE ? target : nullptr;
 }
 
 void PlayerTankController::Fire()
@@ -250,4 +288,124 @@ void PlayerTankController::Fire()
 	{
 		fireCooldownRemaining = FIRE_INTERVAL;
 	}
+}
+
+void PlayerTankController::SelectFocusTarget()
+{
+	ClearFocusTarget();
+
+	Actor* target = FindClosestEnemyTank();
+	if (!target)
+	{
+		return;
+	}
+
+	HealthComponent* health = target->GetComponent<HealthComponent>();
+	if (!health)
+	{
+		return;
+	}
+
+	focusTarget = target;
+	if (!GetFocusTarget())
+	{
+		focusTarget = nullptr;
+		return;
+	}
+
+	focusHealthListenerId = health->SubscribeToValueChanged(
+		[this](I32 healthValue, I32 maxHealth)
+		{
+			constexpr I64 RELEASE_HEALTH_PERCENT = 15;
+			focusReleaseRequested |=
+				static_cast<I64>(healthValue) * 100 <= static_cast<I64>(maxHealth) * RELEASE_HEALTH_PERCENT;
+		});
+}
+
+void PlayerTankController::ClearFocusTarget() noexcept
+{
+	if (focusTarget && GetWorld()->IsEntered())
+	{
+		for (Actor* actor : GetWorld()->GetActors())
+		{
+			if (actor != focusTarget)
+			{
+				continue;
+			}
+
+			if (HealthComponent* health = actor->GetComponent<HealthComponent>())
+			{
+				health->OnValueChanged().RemoveListener(focusHealthListenerId);
+			}
+
+			break;
+		}
+	}
+
+	focusTarget = nullptr;
+	focusHealthListenerId = 0;
+	focusReleaseRequested = false;
+}
+
+Actor* PlayerTankController::FindClosestEnemyTank() noexcept
+{
+	const Vector3D<F32> position = GetTransform()->GetWorldPosition();
+	Actor*              closest = nullptr;
+	F32                 closestDistance = 0.0f;
+
+	for (Actor* candidate : GetWorld()->GetActors())
+	{
+		const bool isActiveEnemy =
+			candidate->CompareTag("Enemy") && candidate->IsEnabled() && !candidate->IsDestroyed();
+		if (!isActiveEnemy || !dynamic_cast<const EnemyTank*>(candidate))
+		{
+			continue;
+		}
+
+		const F32 distance = (candidate->GetTransform()->GetWorldPosition() - position).GetSqrMagnitude();
+		if (!closest || distance < closestDistance)
+		{
+			closest = candidate;
+			closestDistance = distance;
+		}
+	}
+
+	return closest;
+}
+
+void PlayerTankController::UpdateFocusAim(F32 deltaTime) noexcept
+{
+	if (!focusTarget)
+	{
+		return;
+	}
+
+	const Actor* activeTarget = GetFocusTarget();
+	if (!activeTarget)
+	{
+		ClearFocusTarget();
+		return;
+	}
+
+	if (deltaTime <= 0.0f)
+	{
+		return;
+	}
+
+	const Transform*    transform = GetTransform();
+	const Transform*    barrel = GetBarrel();
+	const Vector3D<F32> launchPosition =
+		barrel ? barrel->TransformPoint(ToBarrelLocal(muzzleOffset))
+			   : transform->GetWorldPosition() + transform->TransformDirection(muzzleOffset);
+	const BoxCollider*  collider = activeTarget->GetComponent<BoxCollider>();
+	const Vector3D<F32> aimPoint =
+		collider ? collider->GetWorldBox().GetCenter() : activeTarget->GetTransform()->GetWorldPosition();
+
+	const Vector3D<F32> desiredDirection =
+		ComputeBallisticDirection(launchPosition, aimPoint, projectileSpeed, projectileGravity);
+	AimTowardsDirection(
+		desiredDirection,
+		FOCUS_TURRET_TURN_SPEED * deltaTime,
+		FOCUS_GUN_TURN_SPEED * deltaTime,
+		FOCUS_MAX_GUN_DEPRESSION);
 }

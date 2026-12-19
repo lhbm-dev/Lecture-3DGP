@@ -40,6 +40,11 @@ public:
 	void OnLateUpdate(TUK::SystemContext&) override;
 
 	/**
+	 * @brief 해당 컴포넌트를 제거할 때 호출됩니다.
+	 */
+	void OnDestroy(TUK::SystemContext&) override;
+
+	/**
 	 * @brief 비트리거 콜라이더와의 충돌이 시작될 때 호출됩니다.
 	 * @param[in] collision 충돌 대상 정보
 	 */
@@ -105,11 +110,17 @@ public:
 	 */
 	[[nodiscard]] TUK::Delegate<TUK::F32>& OnReloadTimeChanged() noexcept;
 
+	/**
+	 * @brief 현재 유효한 포커싱 표적을 반환합니다.
+	 * @return 포커싱 중인 적 기체, 해제되었으면 널 포인터
+	 */
+	[[nodiscard]] const TUK::Actor* GetFocusTarget() const noexcept;
+
 private:
 	/**
-	 * @brief 조준 판정에 사용하는 적기 충돌 상자의 축별 크기 비율.
+	 * @brief 포커싱을 시작하고 유지할 수 있는 최대 월드 거리.
 	 */
-	static constexpr TUK::F32 CROSSHAIR_HITBOX_SCALE = 0.80f;
+	static constexpr TUK::F32 FOCUS_RANGE = 100.0f;
 
 	/**
 	 * @brief 기본 가속 배율.
@@ -184,29 +195,33 @@ private:
 	void ApplyOrientation() noexcept;
 
 	/**
-	 * @brief 1인칭 조준 표적에 사격하거나 기본 사격을 처리하고 탄창 상태를 갱신합니다.
-	 * @param[in,out] context 카메라 조준선의 충돌 질의에 사용할 컨텍스트
-	 * @param[in] basicFireHeld 기본 사격 입력이 눌려 있는지 여부
+	 * @brief 선택한 적 기체의 현재 위치를 향해 기준 비행 회전을 보간합니다.
+	 * @param[in] deltaTime 회전에 적용할 경과 시간(초)
 	 */
-	void Fire(TUK::SystemContext& context, bool basicFireHeld);
+	void UpdateFocusRotation(TUK::F32 deltaTime) noexcept;
 
 	/**
-	 * @brief 1인칭 카메라 중심선이 가려짐 없이 적기 중앙부와 만나는지 확인합니다.
-	 * @param[in] context 물리 서브시스템에 접근할 실행 컨텍스트
-	 * @return 조준한 적 기체, 조건을 충족하지 않으면 널 포인터
+	 * @brief 가장 가까운 적 기체를 선택하고 체력 변경 이벤트를 구독합니다.
 	 */
-	[[nodiscard]] const TUK::Actor* FindEnemyJetByCrosshair(const TUK::SystemContext& context) const;
+	void SelectFocusTarget();
+
+	/**
+	 * @brief 표적을 해제하고 남아 있는 체력 이벤트 구독을 정리합니다.
+	 */
+	void ClearFocusTarget() noexcept;
+
+	/**
+	 * @brief 기체 전방으로 일반탄을 발사하고 탄창 상태를 갱신합니다.
+	 */
+	void Fire();
 
 	/**
 	 * @brief 현재 위치에 가장 가까운 활성 적 기체를 찾습니다.
 	 * @return 조준할 적 기체, 대상이 없으면 널 포인터
 	 */
-	[[nodiscard]] const TUK::Actor* FindClosestEnemyJet() const noexcept;
+	[[nodiscard]] TUK::Actor* FindClosestEnemyJet() noexcept;
 
-	/**
-	 * @brief 가장 가까운 적 기체를 향해 리본 트레일이 있는 유도탄 한 발을 발사합니다.
-	 */
-	void FireHomingMissile();
+	void FireHomingMissile(const TUK::Actor* target);
 
 	/**
 	 * @brief 지형이나 건물에 충돌한 소유 액터의 제거를 예약합니다.
@@ -233,6 +248,21 @@ private:
 	 * @brief 이동 기울기를 제외한 기체의 기준 비행 회전.
 	 */
 	TUK::Quaternion<TUK::F32> baseRotation{};
+
+	/**
+	 * @brief 현재 기수 방향이 추적하는 적 기체.
+	 */
+	const TUK::Actor* focusTarget = nullptr;
+
+	/**
+	 * @brief 현재 표적의 체력 변경 이벤트 구독 식별자.
+	 */
+	TUK::I32 focusHealthListenerId = 0;
+
+	/**
+	 * @brief 표적의 체력 변경 이벤트에서 조준 해제를 요청했는지 여부.
+	 */
+	bool focusReleaseRequested = false;
 
 	/**
 	 * @brief 마우스 조종으로 누적된 상하 조준 각도(도).
@@ -268,11 +298,6 @@ private:
 	 * @brief 탄창 소진 후 재장전 완료까지 남은 대기 시간(초).
 	 */
 	TUK::F32 reloadTimeRemaining = 0.0f;
-
-	/**
-	 * @brief 다음 1인칭 베지어 탄환에 적용할 궤적 패턴 인덱스.
-	 */
-	TUK::USize nextBezierPattern = 0;
 
 	/**
 	 * @brief 연사 발사 대기 시간 변경을 알리는 이벤트.

@@ -88,6 +88,13 @@ public:
 	[[nodiscard]] TUK::Delegate<TUK::I32, TUK::I32>& OnValueChanged() noexcept;
 
 	/**
+	 * @brief 구독자에게 현재 체력 상태를 전달한 뒤 변경 이벤트를 연결합니다.
+	 * @param[in] listener 현재 체력과 최대 체력을 받을 콜백
+	 * @return 변경 이벤트 구독 식별자
+	 */
+	[[nodiscard]] TUK::I32 SubscribeToValueChanged(const TUK::Action<TUK::I32, TUK::I32>& listener);
+
+	/**
 	 * @brief 체력이 양수에서 0으로 떨어졌을 때 1회 호출되는 이벤트를 반환합니다.
 	 * @return 사망 통지 델리게이트
 	 */
@@ -136,6 +143,12 @@ private:
 	 */
 	TUK::Delegate<> onDead;
 };
+
+inline TUK::I32 HealthComponent::SubscribeToValueChanged(const TUK::Action<TUK::I32, TUK::I32>& listener)
+{
+	listener(health, maxHealth);
+	return onValueChanged.AddListener(listener);
+}
 
 inline void HealthComponent::OnDestroy([[maybe_unused]] TUK::SystemContext& context)
 {

@@ -6,6 +6,8 @@
 #include "Precompiled.hpp"
 #include "TankControllerBase.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "Framework/Actors.hpp"
@@ -330,6 +332,77 @@ void TankControllerBase::AimTowards(const Vector3D<F32>* point, F32 yawStep, F32
 	}
 
 	SetGunPitch(pitch + std::clamp(desiredPitch - pitch, -pitchStep, pitchStep));
+}
+
+void TankControllerBase::AimTowardsDirection(
+	const Vector3D<F32>& direction,
+	F32                  yawStep,
+	F32                  pitchStep,
+	F32                  maxDepression) noexcept
+{
+	if (!barrel || direction.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		return;
+	}
+
+	const Quaternion<F32> neutralTurret = turretRest * turret->GetParent()->GetWorldRotation();
+	const Vector3D<F32>   localTurretDirection = Quaternion<F32>::Inverse(neutralTurret) * direction;
+	const F32             desiredYaw =
+		localTurretDirection.GetX() == 0.0f && localTurretDirection.GetZ() == 0.0f
+			? yaw
+			: std::atan2(localTurretDirection.GetX(), localTurretDirection.GetZ()) * RADIANS_TO_DEGREES;
+
+	const F32 yawError = std::remainder(desiredYaw - yaw, 360.0f);
+	SetTurretYaw(std::remainder(yaw + std::clamp(yawError, -yawStep, yawStep), 360.0f));
+
+	const Quaternion<F32> neutralMantlet = mantletRest * turret->GetWorldRotation();
+	const Vector3D<F32>   localMantletDirection = Quaternion<F32>::Inverse(neutralMantlet) * direction;
+	F32                   desiredPitch =
+		std::atan2(
+			-localMantletDirection.GetY(),
+			std::hypot(localMantletDirection.GetX(), localMantletDirection.GetZ())) *
+		RADIANS_TO_DEGREES;
+	desiredPitch = std::clamp(desiredPitch, MIN_PITCH, maxDepression);
+
+	SetGunPitch(pitch + std::clamp(desiredPitch - pitch, -pitchStep, pitchStep));
+}
+
+Vector3D<F32> TankControllerBase::ComputeBallisticDirection(
+	const Vector3D<F32>& launchPosition,
+	const Vector3D<F32>& targetPosition,
+	F32                  projectileSpeed,
+	F32                  projectileGravity) const noexcept
+{
+	const Vector3D<F32> offset = targetPosition - launchPosition;
+	if (offset.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		return GetTransform()->GetForward();
+	}
+
+	const Vector3D<F32> horizontalOffset{ offset.GetX(), 0.0f, offset.GetZ() };
+	const F32           horizontalDistance = horizontalOffset.GetMagnitude();
+	const F32           gravity = -projectileGravity;
+	if (horizontalDistance <= Mathf::EPSILON || std::abs(gravity) <= Mathf::EPSILON || projectileSpeed <= Mathf::EPSILON)
+	{
+		return offset.GetNormalized();
+	}
+
+	const F64 speedSq = static_cast<F64>(projectileSpeed) * projectileSpeed;
+	const F64 g = static_cast<F64>(gravity);
+	const F64 r = static_cast<F64>(horizontalDistance);
+	const F64 h = static_cast<F64>(offset.GetY());
+	const F64 discriminant = speedSq * speedSq - g * (g * r * r + 2.0 * h * speedSq);
+	if (discriminant < 0.0)
+	{
+		return offset.GetNormalized();
+	}
+
+	const F64           tanTheta = (speedSq - std::sqrt(discriminant)) / (g * r);
+	const F64           pitchRadians = std::atan(tanTheta);
+	const F32           cosPitch = static_cast<F32>(std::cos(pitchRadians));
+	const F32           sinPitch = static_cast<F32>(std::sin(pitchRadians));
+	const Vector3D<F32> horizontalDirection = horizontalOffset / horizontalDistance;
+	return (horizontalDirection * cosPitch + Vector3D<F32>::GetUp() * sinPitch).GetNormalized();
 }
 
 Quaternion<F32> TankControllerBase::ExtractHorizontalYawRotation(const Quaternion<F32>& rotation) const noexcept

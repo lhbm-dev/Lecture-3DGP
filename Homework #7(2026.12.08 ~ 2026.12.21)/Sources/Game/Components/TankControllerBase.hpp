@@ -143,6 +143,33 @@ protected:
 		TUK::F32                       maxDepression) noexcept;
 
 	/**
+	 * @brief 제한된 각도 변화로 지정한 월드 방향을 향해 포탑과 포신을 회전시킵니다.
+	 * @param[in] direction 조준할 월드 방향 벡터
+	 * @param[in] yawStep 한 프레임에 적용할 최대 수평 각도
+	 * @param[in] pitchStep 한 프레임에 적용할 최대 상하 각도
+	 * @param[in] maxDepression 포신을 아래로 내릴 수 있는 최대 각도
+	 */
+	void AimTowardsDirection(
+		const TUK::Vector3D<TUK::F32>& direction,
+		TUK::F32                       yawStep,
+		TUK::F32                       pitchStep,
+		TUK::F32                       maxDepression) noexcept;
+
+	/**
+	 * @brief 발사 위치에서 목표 위치를 명중시키기 위한 저각 탄도 발사 방향을 계산합니다.
+	 * @param[in] launchPosition 포탄 발사 월드 위치
+	 * @param[in] targetPosition 목표 조준 월드 위치
+	 * @param[in] projectileSpeed 포탄의 초기 비행 속도
+	 * @param[in] projectileGravity 포탄에 적용되는 Y축 중력 가속도
+	 * @return 정규화된 탄도 발사 방향 벡터
+	 */
+	[[nodiscard]] TUK::Vector3D<TUK::F32> ComputeBallisticDirection(
+		const TUK::Vector3D<TUK::F32>& launchPosition,
+		const TUK::Vector3D<TUK::F32>& targetPosition,
+		TUK::F32                       projectileSpeed,
+		TUK::F32                       projectileGravity) const noexcept;
+
+	/**
 	 * @brief 차체 회전에서 수평 진행 방향만 추출합니다.
 	 * @param[in] rotation 현재 차체 회전
 	 * @return 기울기를 제외한 수평 회전

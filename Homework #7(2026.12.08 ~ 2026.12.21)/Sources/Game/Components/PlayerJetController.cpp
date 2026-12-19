@@ -15,6 +15,7 @@
 #include "Framework/Math.hpp"
 #include "Framework/Physics.hpp"
 #include "Framework/Platform.hpp"
+#include "Framework/Utilities.hpp"
 
 #include "../Actors/EnemyJet.hpp"
 
@@ -55,8 +56,15 @@ void PlayerJetController::OnUpdate(SystemContext& context)
 	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
 
+	if (deltaTime > 0.0f && input->IsKeyPressed(KeyCode::Q))
+	{
+		SelectFocusTarget();
+	}
+
+	UpdateFocusRotation(0.0f);
+
 	const Vector2D<I32> mouseDelta = input->GetMousePositionDelta();
-	if (mouseDelta.GetX() != 0 || mouseDelta.GetY() != 0)
+	if (!focusTarget && (mouseDelta.GetX() != 0 || mouseDelta.GetY() != 0))
 	{
 		pitchDegrees = std::clamp(
 			pitchDegrees + static_cast<F32>(mouseDelta.GetY()) * GetRotationSpeed(),
@@ -79,6 +87,7 @@ void PlayerJetController::OnUpdate(SystemContext& context)
 		return;
 	}
 
+	UpdateFocusRotation(deltaTime);
 	UpdateTilt(axis, isBoosting, deltaTime);
 	ApplyOrientation();
 }
@@ -106,12 +115,17 @@ void PlayerJetController::OnLateUpdate(SystemContext& context)
 	}
 
 	const InputProvider* provider = input->GetProvider();
-	const bool           BASIC_FIRE_HELD = provider && provider->IsMouseButtonHeld(ButtonCode::LEFT);
-	Fire(context, BASIC_FIRE_HELD);
-
-	if (deltaTime > 0.0f && input->IsKeyPressed(KeyCode::Q))
+	if (provider && provider->IsMouseButtonHeld(ButtonCode::LEFT))
 	{
-		FireHomingMissile();
+		Fire();
+	}
+
+	if (input->IsKeyPressed(KeyCode::Q))
+	{
+		if (const Actor* target = GetFocusTarget())
+		{
+			FireHomingMissile(target);
+		}
 	}
 
 	if (fireCooldownRemaining != previousFireCooldown)
@@ -240,7 +254,7 @@ bool PlayerJetController::UpdateMovement(
 
 void PlayerJetController::UpdateTilt(const Vector2D<F32>& axis, bool isBoosting, F32 deltaTime) noexcept
 {
-	if (cameraController && cameraController->IsFirstPerson())
+	if (focusTarget || (cameraController && cameraController->IsFirstPerson()))
 	{
 		tiltPitchDegrees = 0.0f;
 		tiltRollDegrees = 0.0f;
@@ -262,6 +276,128 @@ void PlayerJetController::UpdateTilt(const Vector2D<F32>& axis, bool isBoosting,
 	tiltRollDegrees = Mathf::Lerp(tiltRollDegrees, targetRoll, blend);
 }
 
+const Actor* PlayerJetController::GetFocusTarget() const noexcept
+{
+	if (focusReleaseRequested)
+	{
+		return nullptr;
+	}
+
+	const Actor* target = ProjectileController::FindActiveTarget(GetWorld(), focusTarget);
+	if (!target)
+	{
+		return nullptr;
+	}
+
+	const Vector3D<F32> OFFSET = target->GetTransform()->GetWorldPosition() - GetTransform()->GetWorldPosition();
+	return OFFSET.GetSqrMagnitude() <= FOCUS_RANGE * FOCUS_RANGE ? target : nullptr;
+}
+
+void PlayerJetController::OnDestroy(SystemContext&)
+{
+	ClearFocusTarget();
+}
+
+void PlayerJetController::SelectFocusTarget()
+{
+	ClearFocusTarget();
+
+	Actor* target = FindClosestEnemyJet();
+	if (!target)
+	{
+		return;
+	}
+
+	HealthComponent* health = target->GetComponent<HealthComponent>();
+	if (!health)
+	{
+		return;
+	}
+
+	focusTarget = target;
+	if (!GetFocusTarget())
+	{
+		focusTarget = nullptr;
+		return;
+	}
+
+	focusHealthListenerId = health->SubscribeToValueChanged(
+		[this](I32 healthValue, I32 maxHealth)
+		{
+			constexpr I64 RELEASE_HEALTH_PERCENT = 15;
+			focusReleaseRequested |= static_cast<I64>(healthValue) * 100 <=
+				static_cast<I64>(maxHealth) * RELEASE_HEALTH_PERCENT;
+		});
+}
+
+void PlayerJetController::ClearFocusTarget() noexcept
+{
+	if (focusTarget && GetWorld()->IsEntered())
+	{
+		for (Actor* actor : GetWorld()->GetActors())
+		{
+			if (actor != focusTarget)
+			{
+				continue;
+			}
+
+			if (HealthComponent* health = actor->GetComponent<HealthComponent>())
+			{
+				health->OnValueChanged().RemoveListener(focusHealthListenerId);
+			}
+
+			break;
+		}
+	}
+
+	focusTarget = nullptr;
+	focusHealthListenerId = 0;
+	focusReleaseRequested = false;
+}
+
+void PlayerJetController::UpdateFocusRotation(F32 deltaTime) noexcept
+{
+	if (!focusTarget)
+	{
+		return;
+	}
+
+	if (!GetFocusTarget())
+	{
+		ClearFocusTarget();
+		return;
+	}
+
+	const BoxCollider* collider = focusTarget->GetComponent<BoxCollider>();
+	const Vector3D<F32> AIM_POINT = collider ? collider->GetWorldBox().GetCenter() :
+		focusTarget->GetTransform()->GetWorldPosition();
+	const Vector3D<F32> DIRECTION = AIM_POINT - GetTransform()->GetWorldPosition();
+	if (DIRECTION.GetSqrMagnitude() <= Mathf::EPSILON)
+	{
+		return;
+	}
+
+	if (deltaTime <= 0.0f)
+	{
+		return;
+	}
+
+	constexpr F32 FOCUS_TURN_SPEED = 9.44355f;
+	constexpr F32 FOCUS_TURN_RESPONSE = 12.03f;
+
+	const Quaternion<F32> DESIRED_ROTATION = ProjectileController::ComputeAimRotation(DIRECTION.GetNormalized());
+	const F32              DOT = std::abs(Quaternion<F32>::Dot(baseRotation, DESIRED_ROTATION));
+	const F32              ANGLE = 2.0f * std::acos(std::clamp(DOT, 0.0f, 1.0f));
+	const F32              RESPONSE_STEP = 1.0f - std::exp(-FOCUS_TURN_RESPONSE * deltaTime);
+	const F32              STEP = ANGLE > Mathf::EPSILON ?
+		std::min(RESPONSE_STEP, FOCUS_TURN_SPEED * deltaTime / ANGLE) : 1.0f;
+
+	baseRotation = Quaternion<F32>::Slerp(baseRotation, DESIRED_ROTATION, STEP);
+	const Vector3D<F32> ANGLES = baseRotation.GetEulerAngles();
+	pitchDegrees = std::clamp(ANGLES.GetX(), -MAX_PITCH_DEGREES, MAX_PITCH_DEGREES);
+	yawDegrees = ANGLES.GetY();
+}
+
 void PlayerJetController::ApplyOrientation() noexcept
 {
 	const Quaternion<F32> tiltRotation = Quaternion<F32>::Euler(tiltPitchDegrees, 0.0f, tiltRollDegrees);
@@ -273,45 +409,18 @@ void PlayerJetController::ApplyOrientation() noexcept
 	}
 }
 
-void PlayerJetController::Fire(SystemContext& context, bool basicFireHeld)
+void PlayerJetController::Fire()
 {
 	if (fireCooldownRemaining > 0.0f || reloadTimeRemaining > 0.0f || ammoRemaining <= 0)
 	{
 		return;
 	}
 
-	const Actor* target = FindEnemyJetByCrosshair(context);
-	if (!target && !basicFireHeld)
-	{
-		return;
-	}
-
-	const Vector3D<F32>    POSITION = GetMuzzleWorldPosition(GetTransform());
-	const Quaternion<F32> AIM_ROTATION = ProjectileController::ComputeAimRotation(
-		baseRotation * Vector3D<F32>::GetForward());
-	if (target)
-	{
-		static const std::array<ProjectileController::BezierPattern, 5> PATTERNS{ {
-			{ { -0.13f, 0.04f }, { -0.09f, 0.02f } },
-			{ { 0.13f, 0.04f }, { 0.09f, 0.02f } },
-			{ { 0.0f, 0.15f }, { 0.0f, 0.10f } },
-			{ { -0.15f, 0.05f }, { 0.13f, 0.03f } },
-			{ { 0.15f, 0.05f }, { -0.13f, 0.03f } }
-		} };
-
-		ProjectileController* shot = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
-		if (!shot)
-		{
-			return;
-		}
-
-		shot->SetBezierFlight(target, PATTERNS[nextBezierPattern]);
-		nextBezierPattern = (nextBezierPattern + 1) % PATTERNS.size();
-	}
-	else
-	{
-		SpawnProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
-	}
+	const Vector3D<F32> DIRECTION = baseRotation * Vector3D<F32>::GetForward();
+	SpawnProjectile(
+		GetMuzzleWorldPosition(GetTransform()),
+		ProjectileController::ComputeAimRotation(DIRECTION),
+		EProjectileSide::PLAYER);
 
 	--ammoRemaining;
 	if (ammoRemaining <= 0)
@@ -324,66 +433,13 @@ void PlayerJetController::Fire(SystemContext& context, bool basicFireHeld)
 	}
 }
 
-const Actor* PlayerJetController::FindEnemyJetByCrosshair(const SystemContext& context) const
-{
-	if (!cameraController || !cameraController->IsFirstPerson() || !cameraController->IsEnabled())
-	{
-		return nullptr;
-	}
-
-	const Camera*           camera = cameraController->GetComponent<Camera>();
-	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
-	if (!camera || !physics)
-	{
-		return nullptr;
-	}
-
-	const Transform* cameraTransform = camera->GetTransform();
-	const Ray         CENTER_RAY{
-		.origin = cameraTransform->GetWorldPosition(),
-		.direction = cameraTransform->GetForward()
-	};
-	const Actor*     player = GetOwner();
-	const WorldBase* world = GetWorld();
-	const auto       canBlockAim = [player, world](const Collider* collider)
-	{
-		const Actor* actor = collider->GetOwner();
-		return actor != player && actor->GetWorld() == world && !collider->IsTrigger();
-	};
-
-	RaycastHit hit{};
-	const bool HIT = physics->Raycast(
-		CENTER_RAY,
-		hit,
-		camera->GetFarPlane(),
-		LayerMask(LayerMask::ALL),
-		canBlockAim);
-	if (!HIT || !dynamic_cast<const EnemyJet*>(hit.actor))
-	{
-		return nullptr;
-	}
-
-	const BoxCollider* collider = dynamic_cast<const BoxCollider*>(hit.collider);
-	if (!collider)
-	{
-		return nullptr;
-	}
-
-	BoundingOrientedBox aimBounds = collider->GetWorldBox();
-	aimBounds.SetExtents(aimBounds.GetExtents() * CROSSHAIR_HITBOX_SCALE);
-
-	F32 distance = 0.0f;
-	const bool HITS_CENTER = aimBounds.Intersects(CENTER_RAY.origin, CENTER_RAY.direction, distance);
-	return HITS_CENTER && distance <= camera->GetFarPlane() ? hit.actor : nullptr;
-}
-
-const Actor* PlayerJetController::FindClosestEnemyJet() const noexcept
+Actor* PlayerJetController::FindClosestEnemyJet() noexcept
 {
 	const Vector3D<F32> POSITION = GetTransform()->GetWorldPosition();
-	const Actor*        closest = nullptr;
+	Actor*              closest = nullptr;
 	F32                 closestDistance = 0.0f;
 
-	for (const Actor* candidate : GetWorld()->GetActors())
+	for (Actor* candidate : GetWorld()->GetActors())
 	{
 		const bool IS_ACTIVE_ENEMY = candidate->CompareTag("Enemy") && candidate->IsEnabled() && !candidate->IsDestroyed();
 		if (!IS_ACTIVE_ENEMY || !dynamic_cast<const EnemyJet*>(candidate))
@@ -402,9 +458,8 @@ const Actor* PlayerJetController::FindClosestEnemyJet() const noexcept
 	return closest;
 }
 
-void PlayerJetController::FireHomingMissile()
+void PlayerJetController::FireHomingMissile(const Actor* target)
 {
-	const Actor* target = FindClosestEnemyJet();
 	if (!target)
 	{
 		return;

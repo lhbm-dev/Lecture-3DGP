@@ -39,6 +39,11 @@ public:
 	void OnLateUpdate(TUK::SystemContext&) override;
 
 	/**
+	 * @brief 해당 컴포넌트를 제거할 때 호출됩니다.
+	 */
+	void OnDestroy(TUK::SystemContext&) override;
+
+	/**
 	 * @brief 초기화할 때 포신을 1인칭 추적 대상으로 연결할 카메라를 설정합니다.
 	 * @param[in] value 플레이어 전차의 카메라 제어 컴포넌트
 	 */
@@ -195,7 +200,33 @@ public:
 	 */
 	[[nodiscard]] TUK::Delegate<TUK::F32>& OnReloadTimeChanged() noexcept;
 
+	/**
+	 * @brief 현재 유효한 포커싱 표적을 반환합니다.
+	 * @return 포커싱 중인 적 전차, 해제되었으면 널 포인터
+	 */
+	[[nodiscard]] const TUK::Actor* GetFocusTarget() const noexcept;
+
 private:
+	/**
+	 * @brief 포커싱을 시작하고 유지할 수 있는 최대 월드 거리.
+	 */
+	static constexpr TUK::F32 FOCUS_RANGE = 190.0f;
+
+	/**
+	 * @brief 포커싱 중 포탑의 초당 최대 수평 회전 각도(도).
+	 */
+	static constexpr TUK::F32 FOCUS_TURRET_TURN_SPEED = 180.0f;
+
+	/**
+	 * @brief 포커싱 중 포신의 초당 최대 상하 회전 각도(도).
+	 */
+	static constexpr TUK::F32 FOCUS_GUN_TURN_SPEED = 90.0f;
+
+	/**
+	 * @brief 포커싱 중 포신을 아래로 내릴 수 있는 최대 각도(도).
+	 */
+	static constexpr TUK::F32 FOCUS_MAX_GUN_DEPRESSION = 8.0f;
+
 	/**
 	 * @brief 기본 이동 속도.
 	 */
@@ -292,6 +323,28 @@ private:
 	void Fire();
 
 	/**
+	 * @brief 가장 가까운 적 전차를 선택하고 체력 변경 이벤트를 구독합니다.
+	 */
+	void SelectFocusTarget();
+
+	/**
+	 * @brief 표적을 해제하고 남아 있는 체력 이벤트 구독을 정리합니다.
+	 */
+	void ClearFocusTarget() noexcept;
+
+	/**
+	 * @brief 현재 위치에 가장 가까운 활성 적 전차를 찾습니다.
+	 * @return 조준할 적 전차, 대상이 없으면 널 포인터
+	 */
+	[[nodiscard]] TUK::Actor* FindClosestEnemyTank() noexcept;
+
+	/**
+	 * @brief 포커싱 표적과의 거리와 탄도 특성을 반영해 포탑과 포신을 회전시킵니다.
+	 * @param[in] deltaTime 회전에 적용할 경과 시간(초)
+	 */
+	void UpdateFocusAim(TUK::F32 deltaTime) noexcept;
+
+	/**
 	 * @brief 플레이어 전차가 이동할 때 적용할 기본 속도.
 	 */
 	TUK::F32 moveSpeed = DEFAULT_MOVE_SPEED;
@@ -380,6 +433,21 @@ private:
 	 * @brief 플레이어 전차가 생성한 발사체에 적용할 머티리얼.
 	 */
 	const TUK::MaterialAsset* projectileMaterial = nullptr;
+
+	/**
+	 * @brief 현재 포탑과 포신이 추적하는 적 전차.
+	 */
+	const TUK::Actor* focusTarget = nullptr;
+
+	/**
+	 * @brief 현재 표적의 체력 변경 이벤트 구독 식별자.
+	 */
+	TUK::I32 focusHealthListenerId = 0;
+
+	/**
+	 * @brief 표적의 체력 변경 이벤트에서 조준 해제를 요청했는지 여부.
+	 */
+	bool focusReleaseRequested = false;
 };
 
 inline void PlayerTankController::SetCameraController(PlayerCameraController* value) noexcept
