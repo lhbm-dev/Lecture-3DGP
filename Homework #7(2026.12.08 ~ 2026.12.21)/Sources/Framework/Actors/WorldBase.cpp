@@ -221,7 +221,7 @@ namespace TUK
 			const auto lightsUploaded = renderSubsystem->BindLights(
 				cameraConstants.view,
 				GetLights(),
-				shadowViewProjection);
+				activeCamera->IsDirectionalShadowsEnabled() ? shadowViewProjection : std::nullopt);
 			if (!lightsUploaded)
 			{
 				LOG_ERROR("월드의 조명 상수 설정에 실패했습니다: {}", lightsUploaded.error());

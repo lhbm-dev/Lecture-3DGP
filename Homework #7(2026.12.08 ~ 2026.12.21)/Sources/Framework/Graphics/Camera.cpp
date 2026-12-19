@@ -44,6 +44,16 @@ namespace TUK
 		return translationMatrix * rotationMatrix;
 	}
 
+	bool Camera::IsDirectionalShadowsEnabled() const noexcept
+	{
+		return directionalShadowsEnabled;
+	}
+
+	void Camera::SetDirectionalShadowsEnabled(bool value) noexcept
+	{
+		directionalShadowsEnabled = value;
+	}
+
 	Matrix4x4<F32> Camera::GetProjectionMatrix() const noexcept
 	{
 		ASSERT_FMT(viewport.Width > 0.0f, "viewport.Width가 0보다 커야 합니다.");

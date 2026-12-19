@@ -76,6 +76,18 @@ namespace TUK
 		void SetEdgeBlurStrength(F32 value) noexcept;
 
 		/**
+		 * @brief 해당 카메라의 렌더링에 방향광 그림자를 적용하는지 확인합니다.
+		 * @return 방향광 그림자가 활성화되어 있으면 참
+		 */
+		[[nodiscard]] bool IsDirectionalShadowsEnabled() const noexcept;
+
+		/**
+		 * @brief 해당 카메라의 렌더링에 방향광 그림자를 적용할지 설정합니다.
+		 * @param[in] value 방향광 그림자를 적용하려면 참
+		 */
+		void SetDirectionalShadowsEnabled(bool value) noexcept;
+
+		/**
 		 * @brief 투영 유형을 반환합니다.
 		 * @return 카메라에 설정된 투영 방식
 		 */
@@ -198,6 +210,11 @@ namespace TUK
 		 * @brief 카메라가 사용하는 투영 방식.
 		 */
 		CameraProjectionType projectionType = CameraProjectionType::PERSPECTIVE;
+
+		/**
+		 * @brief 방향광 그림자 적용 여부.
+		 */
+		bool directionalShadowsEnabled = true;
 
 		/**
 		 * @brief 원근 투영에 사용하는 세로 시야각.

@@ -27,6 +27,7 @@ void MinimapCameraController::Initialize(const SystemContext& context, AssetSubs
 	GetTransform()->SetLocalRotation(topDownRotation);
 	minimapCamera = GetOwner()->AddComponent<Camera>();
 	minimapCamera->SetProjectionType(CameraProjectionType::ORTHOGRAPHIC);
+	minimapCamera->SetDirectionalShadowsEnabled(false);
 	minimapCamera->SetOrthoSize(MINIMAP_ORTHO_SIZE);
 	minimapCamera->SetNearPlane(MINIMAP_NEAR_PLANE);
 	minimapCamera->SetFarPlane(MINIMAP_FAR_PLANE);
