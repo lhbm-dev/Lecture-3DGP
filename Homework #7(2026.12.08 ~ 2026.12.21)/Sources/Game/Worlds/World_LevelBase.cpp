@@ -442,7 +442,9 @@ void World_LevelBase::OnLateUpdate(SystemContext& context)
 	const bool isStageInProgress = isStageUnresolved && enemyCount != 0;
 	const bool hasStageTimedOut = stageTimeRemaining <= 0.0;
 	bool       isRepairing = false;
-	if (isStageInProgress && !hasStageTimedOut && input->IsKeyHeld(KeyCode::R))
+	const Actor* player = FindActorByTag("Player");
+	const KeyCode REPAIR_KEY = dynamic_cast<const PlayerJet*>(player) ? KeyCode::T : KeyCode::R;
+	if (isStageInProgress && !hasStageTimedOut && input->IsKeyHeld(REPAIR_KEY))
 	{
 		isRepairing = UpdatePlayerRepair(context);
 	}

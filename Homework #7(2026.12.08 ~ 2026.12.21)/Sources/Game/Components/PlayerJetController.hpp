@@ -123,6 +123,21 @@ private:
 	static constexpr TUK::F32 FOCUS_RANGE = 100.0f;
 
 	/**
+	 * @brief 한 번의 연발에 발사하는 유도탄 수.
+	 */
+	static constexpr TUK::USize MISSILE_COUNT = 10;
+
+	/**
+	 * @brief 유도탄 사이의 최소 발사 간격(초).
+	 */
+	static constexpr TUK::F32 MIN_MISSILE_INTERVAL = 0.018f;
+
+	/**
+	 * @brief 유도탄 사이의 최대 발사 간격(초).
+	 */
+	static constexpr TUK::F32 MAX_MISSILE_INTERVAL = 0.062f;
+
+	/**
 	 * @brief 기본 가속 배율.
 	 */
 	static constexpr TUK::F32 DEFAULT_BOOST_MULTIPLIER = 2.0f;
@@ -221,7 +236,20 @@ private:
 	 */
 	[[nodiscard]] TUK::Actor* FindClosestEnemyJet() noexcept;
 
-	void FireHomingMissile(const TUK::Actor* target);
+	/**
+	 * @brief 발사 입력과 경과 시간에 따라 유도탄 연발을 진행합니다.
+	 * @param[in] pressed 이번 프레임의 유도탄 발사 입력
+	 * @param[in] deltaTime 이전 프레임부터 경과한 시간(초)
+	 */
+	void UpdateMissileBurst(bool pressed, TUK::F32 deltaTime);
+
+	/**
+	 * @brief 지정한 포커싱 표적에 리본 유도탄을 발사합니다.
+	 * @param[in] target 조준할 적 기체
+	 * @param[in] patternIndex 베지어 궤적 인덱스
+	 * @return 발사에 성공하면 참
+	 */
+	[[nodiscard]] bool FireHomingMissile(const TUK::Actor* target, TUK::USize patternIndex);
 
 	/**
 	 * @brief 지형이나 건물에 충돌한 소유 액터의 제거를 예약합니다.
@@ -253,6 +281,16 @@ private:
 	 * @brief 현재 기수 방향이 추적하는 적 기체.
 	 */
 	const TUK::Actor* focusTarget = nullptr;
+
+	/**
+	 * @brief 현재 연발의 다음 유도탄 패턴 인덱스.
+	 */
+	TUK::USize nextMissile = MISSILE_COUNT;
+
+	/**
+	 * @brief 다음 유도탄까지 남은 대기 시간(초).
+	 */
+	TUK::F32 missileCountdown = 0.0f;
 
 	/**
 	 * @brief 현재 표적의 체력 변경 이벤트 구독 식별자.

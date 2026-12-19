@@ -120,13 +120,7 @@ void PlayerJetController::OnLateUpdate(SystemContext& context)
 		Fire();
 	}
 
-	if (input->IsKeyPressed(KeyCode::Q))
-	{
-		if (const Actor* target = GetFocusTarget())
-		{
-			FireHomingMissile(target);
-		}
-	}
+	UpdateMissileBurst(input->IsKeyPressed(KeyCode::R), deltaTime);
 
 	if (fireCooldownRemaining != previousFireCooldown)
 	{
@@ -351,6 +345,8 @@ void PlayerJetController::ClearFocusTarget() noexcept
 	}
 
 	focusTarget = nullptr;
+	nextMissile = MISSILE_COUNT;
+	missileCountdown = 0.0f;
 	focusHealthListenerId = 0;
 	focusReleaseRequested = false;
 }
@@ -458,24 +454,67 @@ Actor* PlayerJetController::FindClosestEnemyJet() noexcept
 	return closest;
 }
 
-void PlayerJetController::FireHomingMissile(const Actor* target)
+void PlayerJetController::UpdateMissileBurst(bool pressed, F32 deltaTime)
 {
-	if (!target)
+	if (deltaTime <= 0.0f || (!pressed && nextMissile == MISSILE_COUNT))
 	{
 		return;
 	}
 
+	const Actor* target = GetFocusTarget();
+	if (!target)
+	{
+		nextMissile = MISSILE_COUNT;
+		return;
+	}
+
+	if (nextMissile == MISSILE_COUNT)
+	{
+		nextMissile = 0;
+		missileCountdown = 0.0f;
+	}
+	else
+	{
+		missileCountdown -= deltaTime;
+	}
+
+	while (nextMissile < MISSILE_COUNT && missileCountdown <= 0.0f)
+	{
+		if (!FireHomingMissile(target, nextMissile))
+		{
+			nextMissile = MISSILE_COUNT;
+			return;
+		}
+
+		++nextMissile;
+		missileCountdown += Random::RandFloat(MIN_MISSILE_INTERVAL, MAX_MISSILE_INTERVAL);
+	}
+}
+
+bool PlayerJetController::FireHomingMissile(const Actor* target, USize patternIndex)
+{
 	const Vector3D<F32>    POSITION = GetMuzzleWorldPosition(GetTransform());
 	const Quaternion<F32> AIM_ROTATION = ProjectileController::ComputeAimRotation(
 		baseRotation * Vector3D<F32>::GetForward());
 	ProjectileController* missile = CreateProjectile(POSITION, AIM_ROTATION, EProjectileSide::PLAYER);
 	if (!missile)
 	{
-		return;
+		return false;
 	}
 
-	static const ProjectileController::BezierPattern PATTERN{ { 0.6f, 0.55f }, { 0.35f, 0.65f } };
-	missile->SetBezierFlight(target, PATTERN);
+	static const std::array<ProjectileController::BezierPattern, MISSILE_COUNT> PATTERNS{ {
+		{ { -0.95f, 0.08f }, { -0.60f, 0.02f } },
+		{ { 0.95f, 0.08f }, { 0.60f, 0.02f } },
+		{ { 0.30f, -0.55f }, { 0.43f, -0.20f } },
+		{ { -0.30f, 0.85f }, { -0.28f, 0.50f } },
+		{ { -0.90f, 0.32f }, { 0.80f, -0.30f } },
+		{ { 0.90f, -0.32f }, { -0.80f, 0.30f } },
+		{ { -0.48f, -0.62f }, { -0.68f, -0.25f } },
+		{ { 0.45f, 0.60f }, { 0.18f, 0.72f } },
+		{ { -0.18f, -0.48f }, { 0.15f, 0.52f } },
+		{ { 0.70f, 0.40f }, { -0.70f, 0.38f } }
+	} };
+	missile->SetBezierFlight(target, PATTERNS[patternIndex]);
 	missile->SetTargetHealthDamageRatio(0.5f);
 
 	TrailRenderer* trail = missile->GetOwner()->AddComponent<TrailRenderer>();
@@ -486,6 +525,7 @@ void PlayerJetController::FireHomingMissile(const Actor* target)
 	trail->SetStartColor(ColorRGBA<F32>{ 0.72f, 0.96f, 1.0f, 1.0f });
 	trail->SetEndColor(ColorRGBA<F32>{ 0.08f, 0.48f, 1.0f, 0.0f });
 	trail->AddPosition(POSITION);
+	return true;
 }
 
 void PlayerJetController::CrashIntoObstacle(std::string_view obstacleType)
