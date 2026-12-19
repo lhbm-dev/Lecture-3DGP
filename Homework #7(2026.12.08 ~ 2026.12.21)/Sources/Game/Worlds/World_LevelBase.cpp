@@ -54,6 +54,47 @@ using namespace TUK;
 namespace
 {
 	/**
+	 * @brief 표적 마스크에서 픽셀의 포함 여부를 저장하는 단일 채널 형식.
+	 */
+	constexpr DXGI_FORMAT FOCUS_MASK_FORMAT = DXGI_FORMAT_R8_UNORM;
+
+	/**
+	 * @brief 표적 마스크 패스에 사용할 셰이더를 불러오고 파이프라인을 생성합니다.
+	 * @param[in,out] assets 셰이더를 불러올 에셋 서브시스템
+	 * @param[in] device 파이프라인을 생성할 그래픽 장치
+	 * @param[in] vertexPath 컴파일된 정점 셰이더 경로
+	 * @param[in] pixelPath 컴파일된 픽셀 셰이더 경로
+	 * @param[in] format 파이프라인의 컬러 타깃 형식
+	 * @return 생성한 파이프라인, 셰이더 로드나 생성에 실패하면 빈 값
+	 */
+	[[nodiscard]] std::optional<GPUGraphicsPipeline> CreateFocusPipeline(
+		AssetSubsystem* assets,
+		const GPUDevice& device,
+		const char* vertexPath,
+		const char* pixelPath,
+		DXGI_FORMAT format)
+	{
+		const ShaderAsset* vertex = assets->LoadAsset<ShaderAsset>(vertexPath);
+		const ShaderAsset* pixel = assets->LoadAsset<ShaderAsset>(pixelPath);
+		if (!vertex || !pixel)
+		{
+			return std::nullopt;
+		}
+
+		auto description = vertex->CreatePipelineDescription(format);
+		description.VS = vertex->GetGPUShader().GetD3DBytecode();
+		description.PS = pixel->GetGPUShader().GetD3DBytecode();
+		auto pipeline = device.CreateGraphicsPipeline(description);
+		if (!pipeline)
+		{
+			LOG_ERROR("표적 테두리 파이프라인을 생성하지 못했습니다 ({}): {}", pixelPath, pipeline.error());
+			return std::nullopt;
+		}
+
+		return std::move(*pipeline);
+	}
+
+	/**
 	 * @brief 파괴 그을음의 월드 단위 크기.
 	 */
 	constexpr F32 DESTRUCTION_SCORCH_SIZE = 24.0f;
@@ -174,6 +215,20 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			}
 		}
 
+		focusMaskPipeline = CreateFocusPipeline(
+			assets,
+			renderer->GetGPUDevice(),
+			"Content/Shaders/FocusTargetMask.vert.cso",
+			"Content/Shaders/FocusTargetMask.frag.cso",
+			FOCUS_MASK_FORMAT);
+		focusOutlinePipeline = CreateFocusPipeline(
+			assets,
+			renderer->GetGPUDevice(),
+			"Content/Shaders/FocusTargetOutline.vert.cso",
+			"Content/Shaders/FocusTargetOutline.frag.cso",
+			DXGI_FORMAT_R8G8B8A8_UNORM);
+
+#ifdef _DEBUG
 		const ShaderAsset* outlineVertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.vert.cso");
 		const ShaderAsset* outlinePixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.frag.cso");
 		if (outlineVertex && outlinePixel)
@@ -187,15 +242,6 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			visibleDesc.DepthStencilState.DepthEnable = TRUE;
 			visibleDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 			visibleDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
-            D3D12_GRAPHICS_PIPELINE_STATE_DESC focusDesc = visibleDesc;
-			focusDesc.DepthStencilState.DepthEnable = FALSE;
-			focusDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
-			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(focusDesc))
-			{
-				focusOutlinePipeline.emplace(std::move(*pipeline));
-			}
-
-#ifdef _DEBUG
 			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(visibleDesc))
 			{
 				enemyOutlineVisiblePipeline.emplace(std::move(*pipeline));
@@ -209,8 +255,8 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			{
 				enemyOutlineOccludedPipeline.emplace(std::move(*pipeline));
 			}
-#endif
 		}
+#endif
 	}
 
 	totalEnemyCount = CreateLevel(context);
@@ -522,6 +568,10 @@ void World_LevelBase::OnExit(SystemContext& context)
 	input->RemoveAction(MINIMAP_TOGGLE_ACTION_NAME);
 	input->RemoveAction(LOD_DEBUG_TOGGLE_ACTION_NAME);
 	MeshRenderer::SetLODDebugColorEnabled(false);
+	focusMask.reset();
+	focusMaskPipeline.reset();
+	focusOutlinePipeline.reset();
+
 #ifdef _DEBUG
 	input->RemoveAction(DEBUG_ENEMY_RANGE_ACTION_NAME);
 	input->RemoveAction(DEBUG_LOD_ACTION_NAME);
@@ -669,18 +719,19 @@ void World_LevelBase::OnRenderOverlay(SystemContext& context)
 	Actor* mainCamera = FindActorByTag("Main Camera");
 	const bool IS_MAIN_CAMERA = camera && mainCamera && camera == mainCamera->GetComponent<Camera>();
 	PlayerCameraController* cameraController = IS_MAIN_CAMERA ? mainCamera->GetComponent<PlayerCameraController>() : nullptr;
+	const Actor* player = FindActorByTag("Player");
+	const Actor* focus = nullptr;
+	if (const PlayerJetController* jetController = player ? player->GetComponent<PlayerJetController>() : nullptr)
+	{
+		focus = jetController->GetFocusTarget();
+	}
+	else if (const PlayerTankController* tankController = player ? player->GetComponent<PlayerTankController>() : nullptr)
+	{
+		focus = tankController->GetFocusTarget();
+	}
+
 	if (cameraController && cameraController->IsEnabled())
 	{
-		const Actor* player = FindActorByTag("Player");
-		const Actor* focus = nullptr;
-		if (const PlayerJetController* jetController = player ? player->GetComponent<PlayerJetController>() : nullptr)
-		{
-			focus = jetController->GetFocusTarget();
-		}
-		else if (const PlayerTankController* tankController = player ? player->GetComponent<PlayerTankController>() : nullptr)
-		{
-			focus = tankController->GetFocusTarget();
-		}
 		if (focus)
 		{
 			const BoxCollider* collider = focus->GetComponent<BoxCollider>();
@@ -696,7 +747,11 @@ void World_LevelBase::OnRenderOverlay(SystemContext& context)
 #ifdef _DEBUG
 	RenderEnemyOutlineGizmos(context);
 #endif
-	RenderFocusTargetOutline(context);
+
+	if (focus)
+	{
+		RenderFocusTargetOutline(context, focus);
+	}
 
 	const Camera* minimapCamera = minimapController ? minimapController->GetCamera() : nullptr;
 	if (!minimapShadowPipeline || !minimapCamera || minimapCamera->IsDestroyed())
@@ -1823,22 +1878,60 @@ void World_LevelBase::UpdateDebugStatsHud(const SystemContext& context)
 }
 #endif
 
-void World_LevelBase::RenderFocusTargetOutline(SystemContext& context)
+bool World_LevelBase::PrepareFocusMask(const GPUDevice& device, const D3D12_RECT& bounds)
 {
- const Actor* focusedTarget = nullptr;
-	if (const Actor* player = FindActorByTag("Player"))
+	const U32 WIDTH = static_cast<U32>(bounds.right - bounds.left);
+	const U32 HEIGHT = static_cast<U32>(bounds.bottom - bounds.top);
+	if (focusMask)
 	{
-		if (const PlayerJetController* jetController = player->GetComponent<PlayerJetController>())
+		const auto DESCRIPTION = focusMask->texture.GetD3DResource().GetDesc();
+		if (DESCRIPTION.Width == WIDTH && DESCRIPTION.Height == HEIGHT)
 		{
-			focusedTarget = jetController->GetFocusTarget();
-		}
-		else if (const PlayerTankController* tankController = player->GetComponent<PlayerTankController>())
-		{
-			focusedTarget = tankController->GetFocusTarget();
+			return true;
 		}
 	}
 
-   if (!focusedTarget || !focusOutlinePipeline)
+	ID3D12Device& d3dDevice = device.GetD3DDevice();
+	const CD3DX12_HEAP_PROPERTIES HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
+	const auto DESCRIPTION = CD3DX12_RESOURCE_DESC::Tex2D(
+		FOCUS_MASK_FORMAT, WIDTH, HEIGHT, 1, 1, 1, 0, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+	const D3D12_CLEAR_VALUE CLEAR_VALUE{ .Format = FOCUS_MASK_FORMAT, .Color = { 0.0f, 0.0f, 0.0f, 0.0f } };
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> texture;
+	const HRESULT TEXTURE_RESULT = d3dDevice.CreateCommittedResource(
+		&HEAP_PROPERTIES,
+		D3D12_HEAP_FLAG_NONE,
+		&DESCRIPTION,
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+		&CLEAR_VALUE,
+		IID_PPV_ARGS(texture.GetAddressOf()));
+	if (FAILED(TEXTURE_RESULT))
+	{
+		LOG_ERROR("표적 마스크 텍스처를 생성하지 못했습니다.");
+		return false;
+	}
+
+	const D3D12_DESCRIPTOR_HEAP_DESC RTV_DESCRIPTION{
+		.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
+		.NumDescriptors = 1
+	};
+	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> renderTargetViews;
+	const HRESULT RTV_RESULT =
+		d3dDevice.CreateDescriptorHeap(&RTV_DESCRIPTION, IID_PPV_ARGS(renderTargetViews.GetAddressOf()));
+	if (FAILED(RTV_RESULT))
+	{
+		LOG_ERROR("표적 마스크의 렌더 타깃 뷰를 준비하지 못했습니다.");
+		return false;
+	}
+
+	d3dDevice.CreateRenderTargetView(texture.Get(), nullptr, renderTargetViews->GetCPUDescriptorHandleForHeapStart());
+	focusMask.emplace(FocusMaskTarget{ GPUTexture2D(std::move(texture)), std::move(renderTargetViews) });
+	return true;
+}
+
+void World_LevelBase::RenderFocusTargetOutline(SystemContext& context, const Actor* target)
+{
+	if (!focusMaskPipeline || !focusOutlinePipeline)
 	{
 		return;
 	}
@@ -1861,15 +1954,30 @@ void World_LevelBase::RenderFocusTargetOutline(SystemContext& context)
 		return;
 	}
 
-	const BoundingFrustum* frustum = GetRenderFrustum();
-   const ColorRGBA<F32>   FOCUS_OUTLINE_COLOR(1.0f, 1.0f, 1.0f, 0.5f);
-	constexpr F32          OUTLINE_SCALE = 1.10f;
-
-	const auto isFocusedHierarchy = [focusedTarget](const Actor* actor) noexcept -> bool
+	const D3D12_RECT& bounds = commandBuffer.GetActiveTargetBounds();
+	if (!PrepareFocusMask(renderSubsystem->GetGPUDevice(), bounds))
 	{
-		for (const Transform* cursor = actor ? actor->GetTransform() : nullptr; cursor; cursor = cursor->GetParent())
+		return;
+	}
+
+	const GPUTexture2D& maskTexture = focusMask->texture;
+	const D3D12_CPU_DESCRIPTOR_HANDLE MASK_RTV = focusMask->renderTargetViews->GetCPUDescriptorHandleForHeapStart();
+	constexpr F32 MASK_CLEAR_COLOR[]{ 0.0f, 0.0f, 0.0f, 0.0f };
+	commandBuffer.Transition(maskTexture, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+	// 장면의 깊이 버퍼와 분리하여 가려진 부위도 같은 마스크에 기록합니다.
+	auto& commandList = commandBuffer.GetD3DCommandList();
+	commandList.OMSetRenderTargets(1, &MASK_RTV, FALSE, nullptr);
+	commandList.ClearRenderTargetView(MASK_RTV, MASK_CLEAR_COLOR, 0, nullptr);
+	commandBuffer.SetGPUGraphicsPipeline(*focusMaskPipeline);
+	commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	const BoundingFrustum* frustum = GetRenderFrustum();
+	const auto belongsToTarget = [target](const Actor* actor) noexcept
+	{
+		for (const Transform* cursor = actor->GetTransform(); cursor; cursor = cursor->GetParent())
 		{
-			if (cursor->GetOwner() == focusedTarget)
+			if (cursor->GetOwner() == target)
 			{
 				return true;
 			}
@@ -1878,32 +1986,9 @@ void World_LevelBase::RenderFocusTargetOutline(SystemContext& context)
 		return false;
 	};
 
-	const auto drawOutlinePass = [&](const GPUGraphicsPipeline& pipeline,
-									 const GPUMesh&             gpuMesh,
-									 const Matrix4x4<F32>&      worldMatrix,
-									 const ColorRGBA<F32>&      outlineColor)
+	for (const Actor* actor : GetActors())
 	{
-		const ObjectConstants objectConstants{ .world = worldMatrix };
-		if (!commandBuffer.SetGraphicsConstants(objectConstants))
-		{
-			return;
-		}
-
-		if (!commandBuffer.SetGraphicsConstants(2, outlineColor))
-		{
-			return;
-		}
-
-		commandBuffer.SetGPUGraphicsPipeline(pipeline);
-		commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
-		commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
-		commandBuffer.DrawIndexedInstanced(gpuMesh.GetIndexCount(), 1);
-	};
-
-  for (const Actor* actor : GetActors())
-	{
-      if (!actor || !actor->IsEnabled() || actor->IsDestroyed() || !isFocusedHierarchy(actor))
+		if (!actor || !actor->IsEnabled() || actor->IsDestroyed() || !belongsToTarget(actor))
 		{
 			continue;
 		}
@@ -1930,16 +2015,32 @@ void World_LevelBase::RenderFocusTargetOutline(SystemContext& context)
 			}
 		}
 
-		const Vector3D<F32>  boundsCenter = mesh->GetBoundsCenter();
-		const Matrix4x4<F32> localExpand =
-			Matrix4x4<F32>::Translate(-boundsCenter) *
-			Matrix4x4<F32>::Scale(Vector3D<F32>(OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE)) *
-			Matrix4x4<F32>::Translate(boundsCenter);
-		const Matrix4x4<F32> outlineWorld = localExpand * worldMatrix;
-		const GPUMesh&       gpuMesh = mesh->GetGPUMesh();
+		const ObjectConstants OBJECT_CONSTANTS{ .world = worldMatrix };
+		if (!commandBuffer.SetGraphicsConstants(OBJECT_CONSTANTS))
+		{
+			continue;
+		}
 
-        drawOutlinePass(*focusOutlinePipeline, gpuMesh, outlineWorld, FOCUS_OUTLINE_COLOR);
+		const GPUMesh& gpuMesh = mesh->GetGPUMesh();
+		commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
+		commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
+		commandBuffer.DrawIndexedInstanced(gpuMesh.GetIndexCount(), 1);
 	}
+
+	commandBuffer.RestoreGPUTarget();
+	commandBuffer.Transition(maskTexture, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+	const std::array<const GPUTexture2D*, GPUCommandBuffer::TEXTURE_SLOT_COUNT> TEXTURES{ &maskTexture };
+	const auto BOUND = commandBuffer.BindTextures(TEXTURES);
+	if (!BOUND)
+	{
+		LOG_ERROR("표적 마스크를 바인딩하지 못했습니다: {}", BOUND.error());
+		return;
+	}
+
+	commandBuffer.SetGPUGraphicsPipeline(*focusOutlinePipeline);
+	commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandBuffer.Draw(3);
 }
 
 #ifdef _DEBUG

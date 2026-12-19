@@ -1025,6 +1025,12 @@
     <CustomBuild Include="Content\Shaders\FullscreenColor.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
+    <CustomBuild Include="Content\Shaders\FocusTargetMask.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
+    <CustomBuild Include="Content\Shaders\FocusTargetOutline.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\EdgeBlur.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>

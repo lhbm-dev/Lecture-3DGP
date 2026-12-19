@@ -14,6 +14,8 @@
 #include <unordered_set>
 #include <vector>
 
+#include <wrl/client.h>
+
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
@@ -257,6 +259,23 @@ protected:
 		std::string_view cooldownLabel);
 
 private:
+	/**
+	 * @struct FocusMaskTarget
+	 * @brief 표적 마스크의 텍스처와 렌더 타깃 뷰를 보관합니다.
+	 */
+	struct FocusMaskTarget
+	{
+		/**
+		 * @brief 화면 공간 마스크를 저장하는 텍스처.
+		 */
+		TUK::GPUTexture2D texture;
+
+		/**
+		 * @brief 마스크 텍스처를 그리는 데 사용할 디스크립터 힙.
+		 */
+		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> renderTargetViews;
+	};
+
 	/**
 	 * @struct CelestialEnvironment
 	 * @brief 천체, 하늘 전환 레이어와 방향광의 궤도 설정을 정의합니다.
@@ -561,10 +580,19 @@ private:
 	void UpdateFpsHud(const TUK::SystemContext& context);
 
 	/**
-     * @brief 포커싱한 적군 기체의 흰색 실루엣 테두리를 그립니다.
-	 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
+	 * @brief 현재 렌더 타깃의 해상도에 맞는 표적 마스크를 준비합니다.
+	 * @param[in] device 텍스처와 렌더 타깃 뷰를 생성할 그래픽 장치
+	 * @param[in] bounds 현재 렌더 타깃의 전체 영역
+	 * @return 마스크를 사용할 수 있으면 참
 	 */
- void RenderFocusTargetOutline(TUK::SystemContext& context);
+	[[nodiscard]] bool PrepareFocusMask(const TUK::GPUDevice& device, const D3D12_RECT& bounds);
+
+	/**
+	 * @brief 지정한 표적의 투영 실루엣 바깥에 흰색 테두리를 합성합니다.
+	 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
+	 * @param[in] target 테두리를 표시할 표적
+	 */
+	void RenderFocusTargetOutline(TUK::SystemContext& context, const TUK::Actor* target);
 
 #ifdef _DEBUG
 	/**
@@ -878,10 +906,20 @@ private:
 	 */
 	TUK::F32 displayedFps = 0.0f;
 
- /**
-	 * @brief 포커싱한 기체의 흰색 실루엣 테두리를 그리는 그래픽 파이프라인.
+	/**
+	 * @brief 표적을 구성하는 메시를 하나의 마스크로 그리는 그래픽 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> focusMaskPipeline;
+
+	/**
+	 * @brief 마스크 바깥쪽에 흰색 테두리를 합성하는 그래픽 파이프라인.
 	 */
 	std::optional<TUK::GPUGraphicsPipeline> focusOutlinePipeline;
+
+	/**
+	 * @brief 현재 렌더 타깃과 같은 해상도의 표적 마스크.
+	 */
+	std::optional<FocusMaskTarget> focusMask;
 
 #ifdef _DEBUG
 	/**
