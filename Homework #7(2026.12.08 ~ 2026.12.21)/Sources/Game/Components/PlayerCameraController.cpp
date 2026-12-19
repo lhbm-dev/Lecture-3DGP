@@ -31,6 +31,24 @@ namespace
 	{
 		return candidate && !candidate->IsDestroyed() && !candidate->GetOwner()->IsDestroyed();
 	}
+
+	/**
+	 * @brief 조준 UI 불투명도를 표시 상태에 맞춰 갱신합니다.
+	 * @param[in] context 현재 프레임 시간에 접근할 실행 컨텍스트
+	 * @param[in] visible 표시가 필요한 상태이면 참
+	 * @param[in,out] opacity 갱신할 불투명도
+	 */
+	void UpdateAimOpacity(const SystemContext& context, bool visible, F32& opacity)
+	{
+		const TimeSubsystem* time = context.GetEngineSubsystem<TimeSubsystem>();
+		ASSERT_FMT(time, "TimeSubsystem을 찾을 수 없습니다.");
+
+		constexpr F32 FADE_IN_TIME = 0.12f;
+		constexpr F32 FADE_OUT_TIME = 0.18f;
+		const F32     DELTA = time->GetUnscaledDeltaTime();
+		const F32     FADE_STEP = visible ? DELTA / FADE_IN_TIME : -DELTA / FADE_OUT_TIME;
+		opacity = Mathf::Clamp(opacity + FADE_STEP, 0.0f, 1.0f);
+	}
 }
 
 void PlayerCameraController::OnStart(SystemContext& context)
@@ -38,8 +56,8 @@ void PlayerCameraController::OnStart(SystemContext& context)
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
 
-	crosshairTexture = assets->LoadAsset<TextureAsset>("Content/Textures/crosshair-010.dds");
 	crosshairMaterial = assets->LoadAsset<MaterialAsset>("Content/Materials/ImageUI.tukmat");
+	focusTexture = assets->LoadAsset<TextureAsset>("Content/Textures/EnemyTarget.dds");
 }
 
 void PlayerCameraController::OnUpdate(SystemContext& context)
@@ -127,6 +145,11 @@ void PlayerCameraController::OnLateUpdate(SystemContext& context)
 	cameraTransform->SetWorldRotation(newRotation);
 }
 
+void PlayerCameraController::SetCrosshairTexture(const TextureAsset* value) noexcept
+{
+	crosshairTexture = value;
+}
+
 void PlayerCameraController::NotifyBoostMovement() noexcept
 {
 	movedWithBoost = true;
@@ -134,12 +157,13 @@ void PlayerCameraController::NotifyBoostMovement() noexcept
 
 void PlayerCameraController::OnPostRender(SystemContext& context)
 {
-	if (!isFirstPerson)
+	if (!crosshairTexture || !crosshairMaterial)
 	{
 		return;
 	}
 
-	if (!target || !crosshairTexture || !crosshairMaterial)
+	UpdateAimOpacity(context, isFirstPerson && IsAliveTransform(target), crosshairOpacity);
+	if (crosshairOpacity <= 0.0f)
 	{
 		return;
 	}
@@ -160,20 +184,95 @@ void PlayerCameraController::OnPostRender(SystemContext& context)
 	commandBuffer.SetViewport(viewport);
 	commandBuffer.SetScissorRect(bounds);
 
-	const ObjectConstants  objectConstants{ .world = Matrix4x4<F32>::Scale({ CROSSHAIR_SIZE, CROSSHAIR_SIZE, 1.0f }) };
-	const ImageUIConstants uiConstants{ .viewportSize = { width, height }, .color = ColorRGBA<F32>::GetWhite() };
-	const TextureSlots     textures{ &crosshairTexture->GetGPUTexture2D() };
+	DrawAimTexture(commandBuffer, crosshairTexture, {}, CROSSHAIR_SIZE, crosshairOpacity);
+}
 
-	const auto bound = commandBuffer.SetGraphicsConstants(objectConstants)
+void PlayerCameraController::DrawFocusMarker(
+	SystemContext& context,
+	const Camera* camera,
+	const Vector3D<F32>* worldPosition)
+{
+	if (!focusTexture || !crosshairMaterial)
+	{
+		return;
+	}
+
+	if (worldPosition)
+	{
+		const Matrix4x4<F32> VIEW_PROJECTION = camera->GetViewMatrix() * camera->GetProjectionMatrix();
+		const Vector4D<F32>  POINT{ worldPosition->GetX(), worldPosition->GetY(), worldPosition->GetZ(), 1.0f };
+		const F32           X = POINT.Dot(VIEW_PROJECTION.GetColumn(0));
+		const F32           Y = POINT.Dot(VIEW_PROJECTION.GetColumn(1));
+		const F32           Z = POINT.Dot(VIEW_PROJECTION.GetColumn(2));
+		const F32           W = POINT.Dot(VIEW_PROJECTION.GetColumn(3));
+
+		const bool IS_VISIBLE = W > Mathf::EPSILON && X >= -W && X <= W && Y >= -W && Y <= W && Z >= 0.0f && Z <= W;
+		if (!IS_VISIBLE)
+		{
+			focusMarkerOpacity = 0.0f;
+			return;
+		}
+
+		focusMarkerOffset = Vector2D<F32>{ X / W, -Y / W };
+	}
+
+	UpdateAimOpacity(context, worldPosition != nullptr, focusMarkerOpacity);
+	if (focusMarkerOpacity <= 0.0f)
+	{
+		return;
+	}
+
+	RenderSubsystem* render = context.GetEngineSubsystem<RenderSubsystem>();
+	if (!render)
+	{
+		return;
+	}
+
+	GPUCommandBuffer& commands = render->GetGPUCommandBuffer();
+	const D3D12_VIEWPORT& VIEWPORT = commands.GetActiveViewport();
+	const Vector2D<F32> PIXEL_OFFSET{
+		focusMarkerOffset.GetX() * VIEWPORT.Width * 0.5f,
+		focusMarkerOffset.GetY() * VIEWPORT.Height * 0.5f
+	};
+
+	constexpr F32 FOCUS_SIZE = 64.0f;
+	DrawAimTexture(commands, focusTexture, PIXEL_OFFSET, FOCUS_SIZE, focusMarkerOpacity);
+}
+
+void PlayerCameraController::DrawAimTexture(
+	GPUCommandBuffer& commands,
+	const TextureAsset* texture,
+	const Vector2D<F32>& pixelOffset,
+	F32 size,
+	F32 opacity) const
+{
+	const D3D12_VIEWPORT& VIEWPORT = commands.GetActiveViewport();
+	if (VIEWPORT.Width <= 0.0f || VIEWPORT.Height <= 0.0f ||
+		commands.GetActiveTargetFormat() != crosshairMaterial->GetTargetFormat())
+	{
+		return;
+	}
+
+	const ObjectConstants OBJECT_CONSTANTS{
+		.world = Matrix4x4<F32>::Scale({ size, size, 1.0f }) *
+			Matrix4x4<F32>::Translate({ pixelOffset.GetX(), pixelOffset.GetY(), 0.0f })
+	};
+	const ImageUIConstants UI_CONSTANTS{
+		.viewportSize = { VIEWPORT.Width, VIEWPORT.Height },
+		.color = ColorRGBA<F32>{ 1.0f, 1.0f, 1.0f, opacity }
+	};
+	const TextureSlots TEXTURES{ &texture->GetGPUTexture2D() };
+
+	const auto bound = commands.SetGraphicsConstants(OBJECT_CONSTANTS)
 						   .and_then(
 							   [&]()
 							   {
-								   return commandBuffer.SetGraphicsConstants(uiConstants);
+								   return commands.SetGraphicsConstants(UI_CONSTANTS);
 							   })
 						   .and_then(
 							   [&]()
 							   {
-								   return commandBuffer.BindTextures(textures);
+								   return commands.BindTextures(TEXTURES);
 							   });
 	if (!bound)
 	{
@@ -181,9 +280,9 @@ void PlayerCameraController::OnPostRender(SystemContext& context)
 		return;
 	}
 
-	commandBuffer.SetGPUGraphicsPipeline(crosshairMaterial->GetGPUGraphicsPipeline());
-	commandBuffer.SetPrimitiveTopology(crosshairMaterial->GetPrimitive());
+	commands.SetGPUGraphicsPipeline(crosshairMaterial->GetGPUGraphicsPipeline());
+	commands.SetPrimitiveTopology(crosshairMaterial->GetPrimitive());
 
 	constexpr U32 CROSSHAIR_VERTEX_COUNT = 4;
-	commandBuffer.Draw(CROSSHAIR_VERTEX_COUNT);
+	commands.Draw(CROSSHAIR_VERTEX_COUNT);
 }

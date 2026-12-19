@@ -784,7 +784,9 @@
     <None Include="Content\Materials\Bullets_M.tukmat" />
     <None Include="Content\Meshes\SM_Bullet_01.tukmesh" />
     <None Include="Content\Textures\Bullets_BaseColor.dds" />
-    <None Include="Content\Textures\crosshair-010.dds" />
+    <None Include="Content\Textures\EnemyTarget.dds" />
+    <None Include="Content\Textures\JetCrosshair.dds" />
+    <None Include="Content\Textures\TankCrosshair.dds" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Content\Materials\BlueVehicle.tukmat" />

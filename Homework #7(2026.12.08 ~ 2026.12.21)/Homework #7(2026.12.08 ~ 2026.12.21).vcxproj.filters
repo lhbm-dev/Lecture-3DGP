@@ -1273,7 +1273,13 @@
     <None Include="Content\Textures\Bullets_BaseColor.dds">
       <Filter>Content\Textures</Filter>
     </None>
-    <None Include="Content\Textures\crosshair-010.dds">
+    <None Include="Content\Textures\EnemyTarget.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\JetCrosshair.dds">
+      <Filter>Content\Textures</Filter>
+    </None>
+    <None Include="Content\Textures\TankCrosshair.dds">
       <Filter>Content\Textures</Filter>
     </None>
   </ItemGroup>

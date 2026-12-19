@@ -26,6 +26,8 @@
 #include "../Components/JetControllerBase.hpp"
 #include "../Components/PlayerBoostTrail.hpp"
 #include "../Components/PlayerCameraController.hpp"
+#include "../Components/PlayerJetController.hpp"
+#include "../Components/PlayerTankController.hpp"
 #include "../Components/ProjectileController.hpp"
 #include "../Components/TankControllerBase.hpp"
 #include "../Components/TargetTracker.hpp"
@@ -653,6 +655,34 @@ void World_LevelBase::OnRenderTransparent(SystemContext& context)
 
 void World_LevelBase::OnRenderOverlay(SystemContext& context)
 {
+	const Camera* camera = GetRenderCamera();
+	Actor* mainCamera = FindActorByTag("Main Camera");
+	const bool IS_MAIN_CAMERA = camera && mainCamera && camera == mainCamera->GetComponent<Camera>();
+	PlayerCameraController* cameraController = IS_MAIN_CAMERA ? mainCamera->GetComponent<PlayerCameraController>() : nullptr;
+	if (cameraController && cameraController->IsEnabled())
+	{
+		const Actor* player = FindActorByTag("Player");
+		const Actor* focus = nullptr;
+		if (const PlayerJetController* jetController = player ? player->GetComponent<PlayerJetController>() : nullptr)
+		{
+			focus = jetController->GetFocusTarget();
+		}
+		else if (const PlayerTankController* tankController = player ? player->GetComponent<PlayerTankController>() : nullptr)
+		{
+			focus = tankController->GetFocusTarget();
+		}
+		if (focus)
+		{
+			const BoxCollider* collider = focus->GetComponent<BoxCollider>();
+			const Vector3D<F32> POSITION = collider ? collider->GetWorldBox().GetCenter() :
+				focus->GetTransform()->GetWorldPosition();
+			cameraController->DrawFocusMarker(context, camera, &POSITION);
+		}
+		else
+		{
+			cameraController->DrawFocusMarker(context, camera, nullptr);
+		}
+	}
 #ifdef _DEBUG
 	RenderEnemyOutlineGizmos(context);
 #endif

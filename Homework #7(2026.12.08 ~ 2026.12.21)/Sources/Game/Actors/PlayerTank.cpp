@@ -36,13 +36,16 @@ void PlayerTank::OnStart(SystemContext& context)
 	Transform* transform = GetTransform();
 	transform->SetLocalRotation(Quaternion<F32>{});
 	transform->SetLocalScale(Vector3D<F32>::GetOne());
-	if (cameraController)
-	{
-		cameraController->SetTarget(transform);
-	}
 
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	if (cameraController)
+	{
+		cameraController->SetTarget(transform);
+		cameraController->SetCrosshairTexture(
+			assets->LoadAsset<TextureAsset>("Content/Textures/TankCrosshair.dds"));
+	}
 
 	InitializeTankAnimator(assets, "RetroPlayerTank");
 

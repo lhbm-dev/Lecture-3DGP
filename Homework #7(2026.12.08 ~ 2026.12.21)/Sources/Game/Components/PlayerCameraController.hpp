@@ -8,6 +8,13 @@
 #include "Framework/Actors.hpp"
 #include "Framework/Content.hpp"
 #include "Framework/Core.hpp"
+#include "Framework/Math.hpp"
+
+namespace TUK
+{
+	class Camera;
+	class GPUCommandBuffer;
+}
 
 /**
  * @class PlayerCameraController
@@ -55,6 +62,12 @@ public:
 	 * @param[in] value 플레이어 카메라의 위치와 방향을 결정할 추적 대상의 변환
 	 */
 	void SetTarget(const TUK::Transform* value) noexcept;
+
+	/**
+	 * @brief 1인칭 시점에서 표시할 조준선 텍스처를 지정합니다.
+	 * @param[in] value 조준선에 사용할 텍스처, 널 값이면 조준선 숨김
+	 */
+	void SetCrosshairTexture(const TUK::TextureAsset* value) noexcept;
 
 	/**
 	 * @brief 1인칭에서 사용할 별도의 추적 기준과 로컬 카메라 위치를 지정합니다.
@@ -123,7 +136,32 @@ public:
 	 */
 	void SetFirstPersonOffset(const TUK::Vector3D<TUK::F32>& value) noexcept;
 
+	/**
+	 * @brief 현재 카메라의 화면 안에 있는 표적 위치에 포커싱 표식을 그립니다.
+	 * @param[in,out] context 렌더링 명령에 접근할 실행 컨텍스트
+	 * @param[in] camera 현재 장면을 그리는 카메라
+	 * @param[in] worldPosition 표식을 놓을 월드 위치, 포커싱이 해제되었으면 널 포인터
+	 */
+	void DrawFocusMarker(
+		TUK::SystemContext& context,
+		const TUK::Camera* camera,
+		const TUK::Vector3D<TUK::F32>* worldPosition);
+
 private:
+	/**
+	 * @brief 뷰포트 중심을 기준으로 지정한 픽셀 위치에 조준 UI 텍스처를 그립니다.
+	 * @param[in,out] commands UI를 그릴 그래픽 명령 버퍼
+	 * @param[in] texture 표시할 텍스처
+	 * @param[in] pixelOffset 뷰포트 중심에서의 픽셀 위치
+	 * @param[in] size 정사각형 UI의 한 변 크기(픽셀)
+	 * @param[in] opacity UI의 불투명도
+	 */
+	void DrawAimTexture(
+		TUK::GPUCommandBuffer& commands,
+		const TUK::TextureAsset* texture,
+		const TUK::Vector2D<TUK::F32>& pixelOffset,
+		TUK::F32 size,
+		TUK::F32 opacity) const;
 	/**
 	 * @brief 3인칭 카메라의 기본 추적 거리.
 	 */
@@ -208,6 +246,26 @@ private:
 	 * @brief 조준점 텍스처.
 	 */
 	const TUK::TextureAsset* crosshairTexture = nullptr;
+
+	/**
+	 * @brief 1인칭 조준점의 현재 불투명도.
+	 */
+	TUK::F32 crosshairOpacity = 0.0f;
+
+	/**
+	 * @brief 선택한 적기 위에 그리는 포커싱 표식 텍스처.
+	 */
+	const TUK::TextureAsset* focusTexture = nullptr;
+
+	/**
+	 * @brief 포커싱 표식이 마지막으로 표시된 정규화 화면 위치.
+	 */
+	TUK::Vector2D<TUK::F32> focusMarkerOffset{};
+
+	/**
+	 * @brief 포커싱 표식의 현재 불투명도.
+	 */
+	TUK::F32 focusMarkerOpacity = 0.0f;
 
 	/**
 	 * @brief 조준점 렌더링에 사용할 머티리얼.

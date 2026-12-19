@@ -65,13 +65,16 @@ void PlayerJet::OnStart(SystemContext& context)
 
 	Actor* cameraAnchor = GetWorld()->Instantiate(Vector3D<F32>::GetZero(), Quaternion<F32>{}, transform);
 	cameraAnchor->SetName("Camera Anchor");
-	if (cameraController)
-	{
-		cameraController->SetTarget(cameraAnchor->GetTransform());
-	}
 
 	AssetSubsystem* assets = context.GetAppSubsystem<AssetSubsystem>();
 	ASSERT_FMT(assets, "AssetSubsystem을 찾을 수 없습니다.");
+
+	if (cameraController)
+	{
+		cameraController->SetTarget(cameraAnchor->GetTransform());
+		cameraController->SetCrosshairTexture(
+			assets->LoadAsset<TextureAsset>("Content/Textures/JetCrosshair.dds"));
+	}
 
 	BuildAnimatorController(assets);
 	Animator* animator = AddComponent<Animator>();
