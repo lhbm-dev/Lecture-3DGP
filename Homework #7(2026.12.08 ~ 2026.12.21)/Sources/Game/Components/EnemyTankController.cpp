@@ -59,7 +59,9 @@ void EnemyTankController::OnUpdate(SystemContext& context)
 
 		const F32 distance = offset.GetMagnitude();
 		const F32 engagementRange = attackRange * ENGAGEMENT_RANGE_RATIO;
-		movementDistance = std::min(movementDistance, std::max(0.0f, distance - engagementRange));
+		const F32 chaseMultiplier = distance > attackRange ? OUT_OF_RANGE_CHASE_MULTIPLIER : CHASE_SPEED_MULTIPLIER;
+		const F32 chaseDistance = moveSpeed * chaseMultiplier * deltaTime;
+		movementDistance = std::min(chaseDistance, std::max(0.0f, distance - engagementRange));
 		if (!offset.IsZero())
 		{
 			direction = offset / distance;
@@ -139,7 +141,12 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 
 	const Vector3D<F32> targetPosition = targetTransform->GetWorldPosition();
 	const Vector3D<F32> aimPosition = targetPosition + aimOffset;
-	AimTowards(&aimPosition, yawStep, pitchStep, MAX_GUN_DEPRESSION);
+	const Transform*    barrel = GetBarrel();
+	const Vector3D<F32> muzzlePosition =
+		barrel ? barrel->TransformPoint(ToBarrelLocal(muzzleOffset)) : transform->TransformPoint(muzzleOffset);
+	const Vector3D<F32> desiredDirection =
+		ComputeBallisticDirection(muzzlePosition, aimPosition, projectileSpeed, projectileGravity);
+	AimTowardsDirection(desiredDirection, yawStep, pitchStep, MAX_GUN_DEPRESSION);
 
 	if (fireTimeRemaining > 0.0f)
 	{
@@ -164,18 +171,14 @@ void EnemyTankController::OnLateUpdate(SystemContext& context)
 		}
 	}
 
-	const Transform*    barrel = GetBarrel();
-	const Vector3D<F32> muzzlePosition =
-		barrel ? barrel->TransformPoint(ToBarrelLocal(muzzleOffset)) : transform->TransformPoint(muzzleOffset);
 	const Vector3D<F32> aimOffsetFromMuzzle = aimPosition - muzzlePosition;
 	if (aimOffsetFromMuzzle.IsZero())
 	{
 		return;
 	}
 
-	const Vector3D<F32> aimDirection = aimOffsetFromMuzzle.GetNormalized();
-	Vector3D<F32>       shotDirection = barrel ? barrel->GetForward() : transform->GetForward();
-	if (shotDirection.Dot(aimDirection) < MIN_FIRE_ALIGNMENT)
+	const Vector3D<F32> shotDirection = barrel ? barrel->GetForward() : transform->GetForward();
+	if (shotDirection.Dot(desiredDirection) < MIN_FIRE_ALIGNMENT)
 	{
 		return;
 	}

@@ -201,7 +201,17 @@ private:
 	/**
 	 * @brief 최대 사거리보다 안쪽에서 추적을 멈출 거리의 배율.
 	 */
-	static constexpr TUK::F32 ENGAGEMENT_RANGE_RATIO = 0.80f;
+	static constexpr TUK::F32 ENGAGEMENT_RANGE_RATIO = 0.55f;
+
+	/**
+	 * @brief 사거리 안에서 명중 거리를 좁히며 추격할 때 기본 이동 속도에 곱하는 배율.
+	 */
+	static constexpr TUK::F32 CHASE_SPEED_MULTIPLIER = 1.5f;
+
+	/**
+	 * @brief 표적이 공격 사거리 밖으로 도망갔을 때 추격 속도에 곱하는 배율.
+	 */
+	static constexpr TUK::F32 OUT_OF_RANGE_CHASE_MULTIPLIER = 1.85f;
 
 	/**
 	 * @brief 기본 차체 경사 정렬 속도.
