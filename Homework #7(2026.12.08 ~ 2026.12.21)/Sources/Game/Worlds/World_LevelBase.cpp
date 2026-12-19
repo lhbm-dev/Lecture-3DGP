@@ -174,7 +174,6 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			}
 		}
 
-#ifdef _DEBUG
 		const ShaderAsset* outlineVertex = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.vert.cso");
 		const ShaderAsset* outlinePixel = assets->LoadAsset<ShaderAsset>("Content/Shaders/DebugWireframe.frag.cso");
 		if (outlineVertex && outlinePixel)
@@ -188,6 +187,15 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			visibleDesc.DepthStencilState.DepthEnable = TRUE;
 			visibleDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 			visibleDesc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+            D3D12_GRAPHICS_PIPELINE_STATE_DESC focusDesc = visibleDesc;
+			focusDesc.DepthStencilState.DepthEnable = FALSE;
+			focusDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(focusDesc))
+			{
+				focusOutlinePipeline.emplace(std::move(*pipeline));
+			}
+
+#ifdef _DEBUG
 			if (auto pipeline = renderer->GetGPUDevice().CreateGraphicsPipeline(visibleDesc))
 			{
 				enemyOutlineVisiblePipeline.emplace(std::move(*pipeline));
@@ -201,8 +209,8 @@ void World_LevelBase::OnEnter(SystemContext& context)
 			{
 				enemyOutlineOccludedPipeline.emplace(std::move(*pipeline));
 			}
-		}
 #endif
+		}
 	}
 
 	totalEnemyCount = CreateLevel(context);
@@ -686,6 +694,7 @@ void World_LevelBase::OnRenderOverlay(SystemContext& context)
 #ifdef _DEBUG
 	RenderEnemyOutlineGizmos(context);
 #endif
+	RenderFocusTargetOutline(context);
 
 	const Camera* minimapCamera = minimapController ? minimapController->GetCamera() : nullptr;
 	if (!minimapShadowPipeline || !minimapCamera || minimapCamera->IsDestroyed())
@@ -1790,7 +1799,128 @@ void World_LevelBase::UpdateDebugStatsHud(const SystemContext& context)
 		textView->SetColor(STATS_COLOR);
 	}
 }
+#endif
 
+void World_LevelBase::RenderFocusTargetOutline(SystemContext& context)
+{
+ const Actor* focusedTarget = nullptr;
+	if (const Actor* player = FindActorByTag("Player"))
+	{
+		if (const PlayerJetController* jetController = player->GetComponent<PlayerJetController>())
+		{
+			focusedTarget = jetController->GetFocusTarget();
+		}
+		else if (const PlayerTankController* tankController = player->GetComponent<PlayerTankController>())
+		{
+			focusedTarget = tankController->GetFocusTarget();
+		}
+	}
+
+   if (!focusedTarget || !focusOutlinePipeline)
+	{
+		return;
+	}
+
+	const Camera* camera = GetRenderCamera();
+	if (!camera || camera->GetProjectionType() == CameraProjectionType::ORTHOGRAPHIC)
+	{
+		return;
+	}
+
+	RenderSubsystem* renderSubsystem = context.GetEngineSubsystem<RenderSubsystem>();
+	if (!renderSubsystem)
+	{
+		return;
+	}
+
+	GPUCommandBuffer& commandBuffer = renderSubsystem->GetGPUCommandBuffer();
+	if (commandBuffer.GetActiveTargetFormat() != DXGI_FORMAT_R8G8B8A8_UNORM)
+	{
+		return;
+	}
+
+	const BoundingFrustum* frustum = GetRenderFrustum();
+   const ColorRGBA<F32>   FOCUS_OUTLINE_COLOR(1.0f, 1.0f, 1.0f, 0.5f);
+	constexpr F32          OUTLINE_SCALE = 1.10f;
+
+	const auto isFocusedHierarchy = [focusedTarget](const Actor* actor) noexcept -> bool
+	{
+		for (const Transform* cursor = actor ? actor->GetTransform() : nullptr; cursor; cursor = cursor->GetParent())
+		{
+			if (cursor->GetOwner() == focusedTarget)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	};
+
+	const auto drawOutlinePass = [&](const GPUGraphicsPipeline& pipeline,
+									 const GPUMesh&             gpuMesh,
+									 const Matrix4x4<F32>&      worldMatrix,
+									 const ColorRGBA<F32>&      outlineColor)
+	{
+		const ObjectConstants objectConstants{ .world = worldMatrix };
+		if (!commandBuffer.SetGraphicsConstants(objectConstants))
+		{
+			return;
+		}
+
+		if (!commandBuffer.SetGraphicsConstants(2, outlineColor))
+		{
+			return;
+		}
+
+		commandBuffer.SetGPUGraphicsPipeline(pipeline);
+		commandBuffer.SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		commandBuffer.SetVertexBuffer(0, gpuMesh.GetD3DVertexBufferView());
+		commandBuffer.SetIndexBuffer(gpuMesh.GetD3DIndexBufferView());
+		commandBuffer.DrawIndexedInstanced(gpuMesh.GetIndexCount(), 1);
+	};
+
+  for (const Actor* actor : GetActors())
+	{
+      if (!actor || !actor->IsEnabled() || actor->IsDestroyed() || !isFocusedHierarchy(actor))
+		{
+			continue;
+		}
+
+		const MeshRenderer* meshRenderer = actor->GetComponent<MeshRenderer>();
+		if (!meshRenderer || !meshRenderer->IsEnabled() || meshRenderer->IsDestroyed())
+		{
+			continue;
+		}
+
+		const MeshAsset* mesh = meshRenderer->GetMesh();
+		if (!mesh)
+		{
+			continue;
+		}
+
+		const Matrix4x4<F32>& worldMatrix = actor->GetTransform()->GetWorldMatrix();
+		if (frustum)
+		{
+			const BoundingBox localBounds(mesh->GetBoundsCenter(), mesh->GetBoundsExtents());
+			if (frustum->IsOutside(localBounds.GetTransformed(worldMatrix)))
+			{
+				continue;
+			}
+		}
+
+		const Vector3D<F32>  boundsCenter = mesh->GetBoundsCenter();
+		const Matrix4x4<F32> localExpand =
+			Matrix4x4<F32>::Translate(-boundsCenter) *
+			Matrix4x4<F32>::Scale(Vector3D<F32>(OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE)) *
+			Matrix4x4<F32>::Translate(boundsCenter);
+		const Matrix4x4<F32> outlineWorld = localExpand * worldMatrix;
+		const GPUMesh&       gpuMesh = mesh->GetGPUMesh();
+
+        drawOutlinePass(*focusOutlinePipeline, gpuMesh, outlineWorld, FOCUS_OUTLINE_COLOR);
+	}
+}
+
+#ifdef _DEBUG
 void World_LevelBase::RenderEnemyOutlineGizmos(SystemContext& context)
 {
 	if (!debugEnemyOutlineEnabled || !enemyOutlineVisiblePipeline || !enemyOutlineOccludedPipeline)
@@ -1841,12 +1971,8 @@ void World_LevelBase::RenderEnemyOutlineGizmos(SystemContext& context)
 									 const ColorRGBA<F32>&      outlineColor)
 	{
 		const ObjectConstants objectConstants{ .world = worldMatrix };
-		if (!commandBuffer.SetGraphicsConstants(objectConstants))
-		{
-			return;
-		}
-
-		if (!commandBuffer.SetGraphicsConstants(2, outlineColor))
+		if (!commandBuffer.SetGraphicsConstants(objectConstants) ||
+			!commandBuffer.SetGraphicsConstants(2, outlineColor))
 		{
 			return;
 		}

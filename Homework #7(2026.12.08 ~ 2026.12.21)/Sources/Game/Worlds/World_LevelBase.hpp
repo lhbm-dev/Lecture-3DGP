@@ -560,6 +560,12 @@ private:
 	 */
 	void UpdateFpsHud(const TUK::SystemContext& context);
 
+	/**
+     * @brief 포커싱한 적군 기체의 흰색 실루엣 테두리를 그립니다.
+	 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
+	 */
+ void RenderFocusTargetOutline(TUK::SystemContext& context);
+
 #ifdef _DEBUG
 	/**
 	 * @brief 화면 좌측의 디버그 토글 안내 텍스트 위치와 활성 상태를 갱신합니다.
@@ -587,10 +593,11 @@ private:
 	void UpdateDebugStatsHud(const TUK::SystemContext& context);
 
 	/**
-	 * @brief 적군 액터와 하위 메시의 외곽선을 건물 뒤 투시 포함으로 그립니다.
+	 * @brief 모든 적군의 디버그 외곽선을 건물 뒤 투시 포함으로 그립니다.
 	 * @param[in,out] context 렌더링 서브시스템에 접근할 시스템 컨텍스트
 	 */
 	void RenderEnemyOutlineGizmos(TUK::SystemContext& context);
+
 #endif
 
 	/**
@@ -871,6 +878,11 @@ private:
 	 */
 	TUK::F32 displayedFps = 0.0f;
 
+ /**
+	 * @brief 포커싱한 기체의 흰색 실루엣 테두리를 그리는 그래픽 파이프라인.
+	 */
+	std::optional<TUK::GPUGraphicsPipeline> focusOutlinePipeline;
+
 #ifdef _DEBUG
 	/**
 	 * @brief 화면 좌측에 디버그 키 안내와 활성 상태를 표시하는 텍스트 뷰 목록.
@@ -883,12 +895,12 @@ private:
 	std::array<TUK::TextView*, DEBUG_STATS_LINE_COUNT> debugStatsTextViews{};
 
 	/**
-	 * @brief 가시 영역의 적군 외곽선을 그리는 디버그 그래픽 파이프라인.
+	 * @brief 가시 영역의 디버그 적군 외곽선을 그리는 파이프라인.
 	 */
 	std::optional<TUK::GPUGraphicsPipeline> enemyOutlineVisiblePipeline;
 
 	/**
-	 * @brief 건물이나 지형 뒤에 가려진 적군 외곽선을 투시해 그리는 디버그 그래픽 파이프라인.
+	 * @brief 가려진 디버그 적군 외곽선을 투시해 그리는 파이프라인.
 	 */
 	std::optional<TUK::GPUGraphicsPipeline> enemyOutlineOccludedPipeline;
 
