@@ -1031,6 +1031,9 @@
     <CustomBuild Include="Content\Shaders\MinimapBorderShadow.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>
+    <CustomBuild Include="Content\Shaders\BoostAfterimage.hlsl">
+      <Filter>Content\Shaders</Filter>
+    </CustomBuild>
     <CustomBuild Include="Content\Shaders\Trail.hlsl">
       <Filter>Content\Shaders</Filter>
     </CustomBuild>

@@ -47,6 +47,11 @@ void PlayerTankController::SetProjectileAssets(const MeshAsset* mesh, const Mate
 
 void PlayerTankController::OnUpdate(SystemContext& context)
 {
+	if (PlayerBoostTrail* boostTrail = GetComponent<PlayerBoostTrail>())
+	{
+		boostTrail->SetEmitting(false);
+	}
+
 	Transform*            transform = GetTransform();
 	const InputSubsystem* input = context.GetAppSubsystem<InputSubsystem>();
 	ASSERT_FMT(input, "InputSubsystem을 찾을 수 없습니다.");
@@ -142,7 +147,7 @@ void PlayerTankController::OnUpdate(SystemContext& context)
 
 		if (PlayerBoostTrail* boostTrail = GetComponent<PlayerBoostTrail>())
 		{
-			boostTrail->NotifyBoostMovement();
+			boostTrail->SetEmitting(true);
 		}
 	}
 }

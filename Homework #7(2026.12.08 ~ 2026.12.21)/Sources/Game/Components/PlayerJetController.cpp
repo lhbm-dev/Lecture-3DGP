@@ -42,6 +42,11 @@ void PlayerJetController::OnStart(SystemContext&)
 
 void PlayerJetController::OnUpdate(SystemContext& context)
 {
+	if (PlayerBoostTrail* boostTrail = GetComponent<PlayerBoostTrail>())
+	{
+		boostTrail->SetEmitting(false);
+	}
+
 	const TimeSubsystem* timeSubsystem = context.GetEngineSubsystem<TimeSubsystem>();
 	ASSERT_FMT(timeSubsystem, "TimeSubsystem을 찾을 수 없습니다.");
 
@@ -226,7 +231,7 @@ bool PlayerJetController::UpdateMovement(
 
 		if (PlayerBoostTrail* boostTrail = GetComponent<PlayerBoostTrail>())
 		{
-			boostTrail->NotifyBoostMovement();
+			boostTrail->SetEmitting(true);
 		}
 	}
 
