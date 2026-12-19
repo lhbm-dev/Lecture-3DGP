@@ -452,7 +452,6 @@ void EnemyJetController::UpdateCrash(SystemContext& context, F32 deltaTime)
 	Transform*              transform = GetTransform();
 	const BoxCollider*      collider = GetComponent<BoxCollider>();
 	const PhysicsSubsystem* physics = context.GetAppSubsystem<PhysicsSubsystem>();
-	const Terrain*          terrain = GetTerrain();
 	ASSERT_FMT(collider && physics, "적 헬기의 추락에 필요한 충돌체 또는 PhysicsSubsystem을 찾을 수 없습니다.");
 
 	// 한 프레임을 짧은 구간으로 나눠 낙하 중 건물이나 지형을 건너뛰는 거리를 줄입니다.
@@ -493,17 +492,10 @@ void EnemyJetController::UpdateCrash(SystemContext& context, F32 deltaTime)
 			box.GetExtents(),
 			box.GetOrientation(),
 			CRASH_COLLISION_LAYERS);
+
 		if (overlaps.empty())
 		{
-			const F32  groundY = terrain ? terrain->SampleHeightAtWorldPosition(nextPosition) : 0.0f;
-			const bool hasTerrainSurface = terrain && terrain->ContainsWorldPosition(nextPosition);
-			const F32  ceilingY = hasTerrainSurface ? box.GetCenter().GetY() + box.GetExtents().GetMagnitude() : nextPosition.GetY();
-
-			// 지형 높이 보정은 충돌 상자 전체가 표면 아래에 있거나 지형 밖으로 벗어났을 때 적용합니다.
-			if (ceilingY > groundY)
-			{
-				continue;
-			}
+			continue;
 		}
 
 		crashContact = GetClosestCrashContact(box, previousPosition, overlaps);
