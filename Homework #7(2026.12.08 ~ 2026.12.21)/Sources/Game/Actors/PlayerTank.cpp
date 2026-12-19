@@ -28,7 +28,7 @@ void PlayerTank::SetCameraController(PlayerCameraController* value) noexcept
 
 void PlayerTank::OnStart(SystemContext& context)
 {
-	constexpr I32 MAX_HEALTH = 10;
+	constexpr I32 MAX_HEALTH = 20;
 
 	SetName("Tank");
 	SetTag("Player");

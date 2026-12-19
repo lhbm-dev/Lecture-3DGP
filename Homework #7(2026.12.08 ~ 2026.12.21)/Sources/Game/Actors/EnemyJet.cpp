@@ -79,7 +79,7 @@ void EnemyJet::OnStart(SystemContext& context)
 		assets->LoadAsset<MaterialAsset>("Content/Materials/RetroJetBullet.tukmat"));
 
 	BoxCollider* collider = AddComponent<BoxCollider>();
-	collider->SetSize(Vector3D<F32>(11.0f, 5.0f, 12.0f));
+	collider->SetSize(Vector3D<F32>(8.0f, 3.5f, 9.0f));
 
 	DamageSmokeEmitter* smoke = AddComponent<DamageSmokeEmitter>();
 	smoke->SetLightSmokeHealthThreshold(CRASH_HEALTH);

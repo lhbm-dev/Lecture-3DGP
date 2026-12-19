@@ -52,7 +52,7 @@ void PlayerJet::BuildAnimatorController(AssetSubsystem* assets)
 
 void PlayerJet::OnStart(SystemContext& context)
 {
-	constexpr I32 MAX_HEALTH = 10;
+	constexpr I32 MAX_HEALTH = 20;
 	constexpr F32 MOVE_SPEED = 20.0f;
 	constexpr F32 ROTATION_SPEED = 0.1f;
 
@@ -95,7 +95,7 @@ void PlayerJet::OnStart(SystemContext& context)
 		assets->LoadAsset<MaterialAsset>("Content/Materials/RetroJetBullet.tukmat"));
 
 	BoxCollider* collider = AddComponent<BoxCollider>();
-	collider->SetSize(Vector3D<F32>(2.0f, 1.0f, 2.0f));
+	collider->SetSize(Vector3D<F32>(1.5f, 0.75f, 1.5f));
 
 	AddComponent<DamageSmokeEmitter>();
 	AddComponent<PlayerBoostTrail>();
