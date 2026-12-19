@@ -81,7 +81,6 @@ void EnemyJet::OnStart(SystemContext& context)
 	BoxCollider* collider = AddComponent<BoxCollider>();
 	collider->SetSize(Vector3D<F32>(8.0f, 3.5f, 9.0f));
 
-	DamageSmokeEmitter* smoke = AddComponent<DamageSmokeEmitter>();
-	smoke->SetLightSmokeHealthThreshold(CRASH_HEALTH);
+	AddComponent<DamageSmokeEmitter>();
 	NotifyComponentsReady();
 }

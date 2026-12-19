@@ -26,12 +26,6 @@ public:
 	 */
 	void OnLateUpdate(TUK::SystemContext& context) override;
 
-	/**
-	 * @brief 연기를 내기 시작하는 체력 상한을 설정합니다.
-	 * @param[in] value 연기를 방출할 수 있는 최대 현재 체력
-	 */
-	void SetLightSmokeHealthThreshold(TUK::I32 value) noexcept;
-
 private:
 	/**
 	 * @brief 지정한 위치에 손상 연기 파티클 액터를 생성합니다.
@@ -42,17 +36,12 @@ private:
 	void EmitSmokeAt(const TUK::Vector3D<TUK::F32>& position, SmokeEffectPreset preset, TUK::F32 scaleFactor);
 
 	/**
-	 * @brief 연기를 내기 시작하는 체력 상한.
-	 */
-	TUK::I32 lightSmokeHealthThreshold = 15;
-
-	/**
 	 * @brief 다음 연기 방출까지 진행된 비율. 1이면 즉시 방출합니다.
 	 */
 	TUK::F32 emissionProgress = 1.0f;
 
 	/**
-	 * @brief 배기구가 여러 개인 기체에서 경증 시 교대 방출할 인덱스.
+	 * @brief 배기구가 여러 개인 기체에서 교대 방출할 인덱스.
 	 */
 	TUK::USize exhaustIndex = 0;
 };
